@@ -3,16 +3,47 @@ from django.contrib import admin
 from django.db import models
 from django.utils import timezone
 
-from .models import ApiToken, Piece, Profile
+from .models import ApiToken, Book, Gusheh, Mode, OnsetRun, PageImage, Piece, PieceVersion, Profile, Recording
+
+
+class VersionInline(admin.TabularInline):
+    model = PieceVersion
+    fields = ("n", "saved_at", "saved_by", "note", "status", "size")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+    show_change_link = True
+    ordering = ("-n",)
+
+    def size(self, v):
+        return f"{len(v.rt or '')} characters"
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+class RecordingInline(admin.TabularInline):
+    model = Recording
+    fields = ("n", "performer", "instrument", "url", "start", "end", "marks", "onsets")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Piece)
 class PieceAdmin(admin.ModelAdmin):
-    list_display = ("title", "folder", "status", "owner", "example", "updated_at")
-    list_filter = ("status", ("example", admin.EmptyFieldListFilter))
+    list_display = ("title", "book", "gusheh", "status", "owner", "example", "updated_at")
+    list_filter = ("status", "book", "gusheh__mode", ("example", admin.EmptyFieldListFilter))
+    inlines = [RecordingInline, VersionInline]
+
+    def save_model(self, request, obj, form, change):
+        obj.save(by=request.user, note="edited in /admin/")
     formfield_overrides = {models.TextField: {"widget": forms.Textarea(attrs={"rows": 30, "cols": 110, "style": "font-family: monospace; font-size: 12px"})}}
-    search_fields = ("id", "title", "folder", "owner__email")
-    readonly_fields = ("id", "created_at", "updated_at", "reviewed_by", "reviewed_at")
+    search_fields = ("id", "title", "folder", "owner__email", "book__name", "gusheh__name")
+    readonly_fields = ("id", "book", "gusheh", "number", "page", "created_at", "updated_at", "reviewed_by", "reviewed_at")
     actions = ["approve", "send_back"]
 
     @admin.action(description="Approve: put in the menu")
@@ -36,3 +67,71 @@ class ProfileAdmin(admin.ModelAdmin):
 class ApiTokenAdmin(admin.ModelAdmin):
     list_display = ("user", "created_at", "last_used")
     readonly_fields = ("key_hash", "user", "created_at", "last_used")
+
+
+@admin.register(PieceVersion)
+class PieceVersionAdmin(admin.ModelAdmin):
+    list_display = ("piece", "n", "saved_at", "saved_by", "note", "status")
+    list_filter = ("piece__book",)
+    search_fields = ("piece__id", "piece__title", "note")
+    formfield_overrides = PieceAdmin.formfield_overrides
+    readonly_fields = ("piece", "n", "title", "folder", "rt", "align", "status", "content_hash", "saved_by", "saved_at", "note")
+    actions = ["restore"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Restore: make this the piece again (kept as a new version)")
+    def restore(self, request, qs):
+        done = set()
+        for v in qs.order_by("-n"):
+            if v.piece_id in done:
+                continue
+            p = v.piece
+            p.title, p.folder, p.rt, p.align = v.title, v.folder, v.rt, v.align
+            p.save(by=request.user, note=f"restored version {v.n}")
+            done.add(v.piece_id)
+        self.message_user(request, f"{len(done)} restored.")
+
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_display = ("name", "author", "year", "instrument", "school")
+    search_fields = ("name", "author")
+
+
+class GushehInline(admin.TabularInline):
+    model = Gusheh
+    extra = 0
+
+
+@admin.register(Mode)
+class ModeAdmin(admin.ModelAdmin):
+    list_display = ("name", "kind")
+    inlines = [GushehInline]
+
+
+@admin.register(Gusheh)
+class GushehAdmin(admin.ModelAdmin):
+    list_display = ("name", "mode")
+    list_filter = ("mode",)
+
+
+@admin.register(Recording)
+class RecordingAdmin(admin.ModelAdmin):
+    list_display = ("piece", "n", "performer", "instrument", "host", "marks", "onsets")
+    list_filter = ("host", "instrument")
+    search_fields = ("performer", "url", "piece__title")
+    readonly_fields = [f.name for f in Recording._meta.fields]
+
+
+@admin.register(PageImage)
+class PageImageAdmin(admin.ModelAdmin):
+    list_display = ("piece", "n", "src", "embedded", "notes")
+    readonly_fields = [f.name for f in PageImage._meta.fields]
+
+
+@admin.register(OnsetRun)
+class OnsetRunAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "by", "recording_url", "start", "end", "duration", "seconds")
+    readonly_fields = [f.name for f in OnsetRun._meta.fields]

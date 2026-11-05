@@ -5,7 +5,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from .models import MAX_PIECES, Piece
+from .models import MAX_PIECES, MAX_VERSIONS, Book, Gusheh, Piece, PieceVersion, Recording
 
 User = get_user_model()
 
@@ -133,6 +133,93 @@ class Api(TestCase):
         self.assertEqual(st, 400)
         st, out = self.call("post", "pieces", {"align": [1, 2]}, a)
         self.assertEqual(st, 400)
+
+
+    RT = "book: During 1995\ndastgah: Shur\ngusheh: Daramad 1\npage: 86\n\nG4/4 A4\n"
+    AL = {"format": "radif-alignment", "version": 2, "page": {"image": "scans/during-1995-p86.jpg", "notes": {"n1": [1, 2]}},
+          "recordings": [{"url": "https://youtu.be/biI4sLYpO88", "performer": "Nur-Ali Borumand", "instrument": "tar",
+                          "marks": {"n1": 1.5, "n2": 2.0}, "onsets": [1.4, 1.9], "range": [0, 60]}]}
+
+    def test_versions_and_restore(self):
+        a, _ = self.sign_in("a@test.org")
+        _, p = self.call("post", "pieces", {"title": "One", "rt": "A4"}, a)
+        self.call("patch", f"pieces/{p['id']}", {"rt": "B4"}, a)
+        self.call("patch", f"pieces/{p['id']}", {"rt": "B4"}, a)  # nothing changed: no new version
+        self.call("patch", f"pieces/{p['id']}", {"rt": "C5", "note": "third"}, a)
+        st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
+        self.assertEqual([v["n"] for v in vs["versions"]], [3, 2, 1])
+        self.assertEqual((vs["versions"][0]["note"], vs["versions"][0]["current"]), ("third", True))
+        st, v1 = self.call("get", f"pieces/{p['id']}/versions/1", token=a)
+        self.assertEqual(v1["rt"], "A4")
+        st, out = self.call("post", f"pieces/{p['id']}/versions/1/restore", {}, a)
+        self.assertEqual((st, out["rt"]), (200, "A4"))
+        st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
+        self.assertEqual((vs["versions"][0]["n"], vs["versions"][0]["note"]), (4, "restored version 1"))
+        b, _ = self.sign_in("b@test.org")
+        self.assertEqual(self.call("get", f"pieces/{p['id']}/versions", token=b)[0], 404)
+        self.assertEqual(self.call("post", f"pieces/{p['id']}/versions/2/restore", {}, b)[0], 404)
+
+    def test_versions_are_capped_but_the_first_stays(self):
+        a, _ = self.sign_in("a@test.org")
+        _, p = self.call("post", "pieces", {"title": "Many", "rt": "v0"}, a)
+        for i in range(1, MAX_VERSIONS + 5):
+            self.call("patch", f"pieces/{p['id']}", {"rt": f"v{i}"}, a)
+        ns = list(PieceVersion.objects.filter(piece_id=p["id"]).order_by("n").values_list("n", flat=True))
+        self.assertEqual(len(ns), MAX_VERSIONS + 1)
+        self.assertEqual(ns[0], 1)
+
+    def test_corpus_tables(self):
+        s, _ = self.sign_in("boss@test.org")
+        User.objects.filter(email="boss@test.org").update(is_superuser=True)
+        st, p = self.call("post", "pieces", {"title": "During", "rt": self.RT, "align": self.AL, "status": "public"}, s)
+        piece = Piece.objects.get(id=p["id"])
+        self.assertEqual((piece.book.name, piece.book.year, piece.gusheh.name, piece.gusheh.mode.name, piece.page),
+                         ("During 1995", 1995, "Daramad 1", "Shur", "86"))
+        r = Recording.objects.get(piece=piece)
+        self.assertEqual((r.host, r.marks, r.onsets, r.end), ("youtube", 2, 2, 60))
+        self.assertEqual(piece.pages.get().src, "scans/during-1995-p86.jpg")
+        self.call("patch", f"pieces/{p['id']}", {"rt": self.RT.replace("Daramad 1", "Kereshmeh")}, s)
+        self.assertEqual(Piece.objects.get(id=p["id"]).gusheh.name, "Kereshmeh")
+        self.assertEqual(Gusheh.objects.count(), 2)
+        self.assertEqual(Book.objects.count(), 1)
+        st, c = self.call("get", "corpus")
+        self.assertEqual((c["pieces"][0]["book"], c["pieces"][0]["gusheh"], c["pieces"][0]["recordings"][0]["performer"]),
+                         ("During 1995", "Kereshmeh", "Nur-Ali Borumand"))
+        st, cat = self.call("get", "catalog")
+        self.assertEqual(cat["modes"][0]["gushehs"][0]["pieces"][0]["id"], p["id"])
+
+    def test_onsets_from_a_file(self):
+        import io
+        import wave
+        import numpy as np
+        sr, times = 22050, [0.5, 1.1, 1.6, 2.4]
+        x = np.random.default_rng(0).normal(0, 0.003, int(3.2 * sr))  # a quiet room
+        for t in times:
+            n = np.arange(int(0.35 * sr))
+            fade = np.minimum(1, (len(n) - n) / (0.05 * sr))  # dies away (a cut would be a click: an onset)
+            x[int(t * sr):int(t * sr) + len(n)] += 0.6 * np.exp(-n / sr * 9) * np.sin(2 * np.pi * 220 * n / sr) * fade
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+            w.writeframes((x * 32767).astype("<i2").tobytes())
+        a, _ = self.sign_in("a@test.org")
+        def send(**extra):
+            buf.seek(0)
+            from django.core.files.uploadedfile import SimpleUploadedFile
+            f = SimpleUploadedFile("take.wav", buf.read(), content_type="audio/wav")
+            r = self.client.post("/api/onsets", dict(audio=f, **extra), HTTP_AUTHORIZATION="Bearer " + a)
+            return r.status_code, r.json()
+        st, out = send()
+        self.assertEqual(st, 200, out)
+        self.assertEqual(len(out["onsets"]), 4)
+        for got, want in zip(out["onsets"], times):
+            self.assertLess(abs(got - want), 0.03)
+        st, again = send()
+        self.assertTrue(again["cached"])
+        st, part = send(start="1.0", end="2.0")
+        self.assertEqual(len(part["onsets"]), 2)
+        self.assertTrue(all(1.0 <= t <= 2.0 for t in part["onsets"]))
+        self.assertEqual(self.client.post("/api/onsets", {}).status_code, 401)
 
 
 class LoadExamples(TestCase):

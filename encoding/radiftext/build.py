@@ -214,6 +214,46 @@ def piece_pages(site, examples):
         (site / old / ".piece").write_text(pid)
 
 
+def externalize(page, assets, prefix="assets/"):
+    """Each big script to its own file named by its content: the same script on two pages is one file, cached once."""
+    def one(m):
+        body = m.group(1)
+        if len(body) < 20000:
+            return m.group(0)
+        name = hashlib.sha256(body.encode()).hexdigest()[:12] + ".js"
+        (assets / name).write_text(body)
+        return f'<script src="{prefix}{name}"></script>'
+    return re.sub(r"<script>\n(.*?)\n</script>", one, page, flags=re.S)
+
+
+def site_head(title, extra=""):
+    return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n" + title
+            + '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n'
+            '<meta name="theme-color" content="#109097">\n' + extra + "</head>\n<body>\n")
+
+
+def corpus_pages(site, js_data, fonts, examples, aligns, template):
+    """/compare/ (one gusheh in every book, each in its own notation beside its page) and /search/ (notes and the signs
+    on them, across the corpus): one template, the editor's converter and fonts."""
+    brand = re.search(r'<a class="brand".*?</a>', template, re.S).group(0).replace('href="./"', 'href="/"')
+    src = (HERE / "corpus_template.html").read_text()
+    for mode, title in (("compare", "Compare"), ("search", "Search")):
+        page = (src.replace("{{PAGE_TITLE}}", title).replace("{{MODE}}", mode).replace("{{BRAND}}", brand)
+                   .replace("{{VEROVIO_VERSION}}", VEROVIO).replace("{{DATA_JS}}", js_data)
+                   .replace("{{CONVERTER_JS}}", (HERE / "radiftext.js").read_text().split("// ------------------------------------------------------------------ command line")[0])
+                   .replace("{{FONTS_JSON}}", json.dumps(fonts)).replace("{{FONT_FACES}}", font_faces())
+                   .replace("{{EXAMPLES_JSON}}", json.dumps(examples, ensure_ascii=False))
+                   .replace("{{EXAMPLES_ALIGN_JSON}}", json.dumps(aligns, ensure_ascii=False))
+                   .replace("{{API_URL}}", API_URL))
+        body = externalize(page, site / "assets", "/assets/")
+        t = re.search(r"<title>.*?</title>\n?", body)
+        body = body.replace(t.group(0), "", 1)
+        (site / mode).mkdir(exist_ok=True)
+        (site / mode / "index.html").write_text(site_head(t.group(0)) + body + "\n</body>\n</html>\n")
+
+
 def editor(js_data):
     fonts = []
     for school, fid, base in SCHOOLS:
@@ -245,14 +285,7 @@ def editor(js_data):
     if assets.exists():
         shutil.rmtree(assets)
     assets.mkdir()
-    def externalize(m):
-        body = m.group(1)
-        if len(body) < 20000:
-            return m.group(0)
-        name = hashlib.sha256(body.encode()).hexdigest()[:12] + ".js"
-        (assets / name).write_text(body)
-        return f'<script src="assets/{name}"></script>'
-    site_page = re.sub(r"<script>\n(.*?)\n</script>", externalize, page, flags=re.S)
+    site_page = externalize(page, assets)
     # the browser tab's icon (icons/): files at the site's root, so every page, and the browser's own /favicon.ico, finds them
     site_page = re.sub(r'<link rel="icon"[^>]*>\n?', "", site_page, count=1)
     title = re.search(r"<title>.*?</title>\n?", site_page)
@@ -270,6 +303,8 @@ def editor(js_data):
         "display": "standalone", "background_color": "#ffffff", "theme_color": "#109097",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
     piece_pages(site, examples)
+    corpus_pages(site, js_data, fonts, examples, {p.name[:-len(".align.json")]: json.loads(p.read_text()) for p in sorted((HERE / "examples").glob("*.align.json"))},
+                 (HERE / "editor_template.html").read_text())
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():
@@ -293,8 +328,17 @@ def editor(js_data):
     print(f"wrote radif-editor.html ({len(page) // 1024} KB)")
 
 
+def server_books(d):
+    """The server's list of books (server/pieces/books.json): each edition's key, instrument and notation."""
+    books = {name: {"key": e["sid"], "instrument": e.get("instrument", ""), "school": e.get("school", "")}
+             for name, e in d["editions"].items()}
+    (HERE / "server" / "pieces" / "books.json").write_text(json.dumps(books, indent=1, ensure_ascii=False) + "\n")
+
+
 if __name__ == "__main__":
-    js = write_data(data())
+    d = data()
+    server_books(d)
+    js = write_data(d)
     fails = check_examples()
     if (HERE / "editor_template.html").exists():
         editor(js)

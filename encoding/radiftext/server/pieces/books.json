@@ -1,0 +1,147 @@
+{
+ "Hedayat 1920": {
+  "key": "hedayat-1920",
+  "instrument": "setar",
+  "school": "hedayat"
+ },
+ "Vaziri 1922": {
+  "key": "vaziri-1922",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Vaziri 1933": {
+  "key": "vaziri-1933",
+  "instrument": "violin",
+  "school": "vaziri"
+ },
+ "Vaziri 1936": {
+  "key": "vaziri-1936",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Saba 1951": {
+  "key": "saba-1951",
+  "instrument": "setar",
+  "school": "vaziri"
+ },
+ "Maroufi 1963": {
+  "key": "maroufi-1963",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Lotfi 1976": {
+  "key": "lotfi-1976",
+  "instrument": "voice",
+  "school": "vaziri"
+ },
+ "Saba 1981": {
+  "key": "saba-1981",
+  "instrument": "violin",
+  "school": "vaziri"
+ },
+ "Massoudieh 1985": {
+  "key": "massoudieh-1985",
+  "instrument": "voice",
+  "school": "massoudieh"
+ },
+ "Tajvidi 1991": {
+  "key": "tajvidi-1991",
+  "instrument": "violin",
+  "school": "vaziri"
+ },
+ "During 1995": {
+  "key": "during-1995",
+  "instrument": "tar",
+  "school": "during"
+ },
+ "Talai 1995": {
+  "key": "talai-1995",
+  "instrument": "setar",
+  "school": "talai"
+ },
+ "Payvar 1996": {
+  "key": "payvar-1996",
+  "instrument": "voice",
+  "school": "vaziri"
+ },
+ "Vohdani 1997": {
+  "key": "vohdani-1997",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Massoudieh 1997": {
+  "key": "massoudieh-1997",
+  "instrument": "voice",
+  "school": "massoudieh"
+ },
+ "Ebrahimi and Samadpour 1998": {
+  "key": "ebrahimi-and-samadpour-1998",
+  "instrument": "setar",
+  "school": "vaziri"
+ },
+ "Pirniakan 2001": {
+  "key": "pirniakan-2001",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Mehrani 2001": {
+  "key": "mehrani-2001",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Lashgari 2003": {
+  "key": "lashgari-2003",
+  "instrument": "violin",
+  "school": "vaziri"
+ },
+ "Ghafouri 2004": {
+  "key": "ghafouri-2004",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Fereydouni 2004": {
+  "key": "fereydouni-2004",
+  "instrument": "tar",
+  "school": "talai"
+ },
+ "During 2006": {
+  "key": "during-2006",
+  "instrument": "tar",
+  "school": "during"
+ },
+ "Payvar 2007": {
+  "key": "payvar-2007",
+  "instrument": "santour",
+  "school": "vaziri"
+ },
+ "Nariman 2008": {
+  "key": "nariman-2008",
+  "instrument": "oud",
+  "school": "vaziri"
+ },
+ "Salehi 2011": {
+  "key": "salehi-2011",
+  "instrument": "tar",
+  "school": "vaziri"
+ },
+ "Hedayat 2012": {
+  "key": "hedayat-2012",
+  "instrument": "setar",
+  "school": "hedayat"
+ },
+ "Hedayat 2013": {
+  "key": "hedayat-2013",
+  "instrument": "setar",
+  "school": "hedayat"
+ },
+ "Barkhordar 2018": {
+  "key": "barkhordar-2018",
+  "instrument": "piano",
+  "school": "vaziri"
+ },
+ "Azadehfar 2024": {
+  "key": "azadehfar-2024",
+  "instrument": "piano",
+  "school": "vaziri"
+ }
+}

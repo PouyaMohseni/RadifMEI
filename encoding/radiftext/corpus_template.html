@@ -1,0 +1,497 @@
+<title>{{PAGE_TITLE}} | Radif Editor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
+<style>
+/* Compare (one gusheh in every book) and Search (notes and signs across the corpus): the editor's look */
+:root {
+  --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
+  --accent: #0d7378; --accent-soft: #dcefef; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
+  --score-bg: #ffffff; --hover: #f1f4f4; --bar-line: #dde2e3; --pane-line: #d9dfe0; --hit: #c2410c;
+  --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+    --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
+    --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+  --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
+  --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--f-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 10px 24px; }
+a { color: var(--accent); }
+header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--bar-line); margin-bottom: 12px; }
+a.brand { display: flex; align-items: center; color: var(--ink); text-decoration: none; margin-right: auto; }
+.logo05 { height: 34px; width: auto; display: block; margin: -4px 0; }
+nav.tabs { display: flex; gap: 4px; }
+nav.tabs a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 6px; border: 1px solid transparent; }
+nav.tabs a:hover { background: var(--hover); }
+nav.tabs a[aria-current="page"] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
+select, button, input[type="search"] { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; }
+select, button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.controls select { max-width: 100%; }
+.muted { color: var(--muted); }
+.status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.score { background: var(--score-bg); color: #000; padding: 6px; border-radius: 3px; overflow-x: auto; min-height: 60px; }
+.score svg { display: block; max-width: 100%; height: auto; }
+.score .wait { color: #5a6670; font-size: 13px; padding: 12px; }
+.score g.note.hit, .score g.note.hit * { fill: var(--hit); color: var(--hit); }
+.score g.note.cur, .score g.note.cur * { fill: #0d7378; color: #0d7378; }
+.poem { font: 16px/1.9 var(--f-fa); color: #000; display: grid; gap: 2px; justify-content: center; padding: 6px 0 12px; }
+.poem .beyt { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 32px; }
+.tag { display: inline-block; font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--pane-line); color: var(--muted); margin-left: 6px; vertical-align: 1px; }
+
+/* compare */
+.signs { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; }
+.signs summary { cursor: pointer; padding: 8px 12px; font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+table.counts { border-collapse: collapse; font-size: 12.5px; margin: 0 12px 12px; }
+table.counts th, table.counts td { padding: 3px 10px; border-bottom: 1px solid var(--pane-line); text-align: right; white-space: nowrap; }
+table.counts th:first-child, table.counts td:first-child { text-align: left; }
+table.counts thead th { font-weight: 600; color: var(--muted); vertical-align: bottom; }
+table.counts td.zero { color: var(--muted); opacity: .45; }
+table.counts td .bar { display: inline-block; height: 7px; background: var(--accent); opacity: .55; border-radius: 1px; margin-right: 6px; vertical-align: 0; }
+table.counts tr.sub td { color: var(--muted); }
+.pieces { display: grid; gap: 14px; }
+article.piece { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
+article.piece > header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
+article.piece > header h2 { font-size: 15px; margin: 0; }
+article.piece > header .meta { font-size: 12.5px; color: var(--muted); }
+article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
+.body { display: grid; gap: 10px; padding: 10px; grid-template-columns: minmax(0, 1fr); }
+.body.withpage { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.page { min-width: 0; }
+.page img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-line); background: #fff; }
+.page .pn { font-size: 12px; color: var(--muted); margin-top: 4px; }
+@media (max-width: 860px) { .body.withpage { grid-template-columns: minmax(0, 1fr); } .page img { max-height: 70vh; object-fit: contain; } }
+
+/* search */
+.qrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.qrow input[type="search"] { flex: 1 1 320px; min-width: 0; font: 15px/1.2 var(--f-mono); padding: 9px 11px; }
+.vocab { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 12px; font-size: 12px; }
+.vocab button { font: 12px/1 var(--f-mono); padding: 4px 7px; border-radius: 3px; }
+.vocab button small { color: var(--muted); margin-left: 4px; font-family: var(--f-body); }
+.vocab .k { color: var(--muted); align-self: center; margin-right: 2px; font-family: var(--f-body); }
+.res { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1000px) { .res.open { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .preview { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; } }
+.hits { display: grid; gap: 10px; min-width: 0; }
+.group { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
+.group > header { padding: 7px 12px; border-bottom: 1px solid var(--pane-line); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.group > header b { font-size: 14px; }
+.group ol { list-style: none; margin: 0; padding: 0; }
+.group li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 8px; padding: 5px 12px; border-top: 1px solid var(--pane-line); cursor: pointer; font-size: 12.5px; }
+.group li:first-child { border-top: 0; }
+.group li:hover { background: var(--hover); }
+.group li.cur { background: var(--accent-soft); }
+.group li .where { color: var(--muted); font-family: var(--f-mono); }
+.group li code { font: 12.5px/1.5 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.group li mark { background: var(--warn-soft); color: inherit; outline: 1px solid var(--warn); border-radius: 2px; }
+.group .more { padding: 6px 12px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--pane-line); }
+.preview { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
+.preview > header { padding: 8px 12px; border-bottom: 1px solid var(--pane-line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 13px; }
+.preview > header .links { margin-left: auto; display: flex; gap: 12px; }
+.preview .score { margin: 8px; }
+.empty { padding: 24px 12px; color: var(--muted); }
+.err { color: var(--bad); }
+[hidden] { display: none !important; }
+</style>
+<style>
+{{FONT_FACES}}
+</style>
+
+<header class="bar">
+  {{BRAND}}
+  <nav class="tabs" aria-label="Pages">
+    <a href="/compare/" id="tabcompare">Compare</a>
+    <a href="/search/" id="tabsearch">Search</a>
+    <a href="/">Editor</a>
+  </nav>
+</header>
+
+<main id="comparepage" hidden>
+  <div class="controls">
+    <label>Gusheh <select id="gsel"></select></label>
+    <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
+    <label><input type="checkbox" id="pgs" checked> Pages</label>
+    <span class="status" id="cstatus"></span>
+  </div>
+  <details class="signs" id="signs" open>
+    <summary>Signs</summary>
+    <div class="tablewrap"><table class="counts" id="signtable"></table></div>
+  </details>
+  <div class="pieces" id="pieces"></div>
+</main>
+
+<main id="searchpage" hidden>
+  <form class="qrow" id="qform" role="search">
+    <input type="search" id="q" placeholder="riz koron" aria-label="Search" autocomplete="off" spellcheck="false">
+    <select id="fbook" aria-label="Book"><option value="">All books</option></select>
+    <select id="fmode" aria-label="Dastgah"><option value="">All dastgahs</option></select>
+    <button type="submit">Search</button>
+  </form>
+  <div class="vocab" id="vocab"></div>
+  <div class="status" id="sstatus"></div>
+  <details class="signs" id="bybook" hidden open>
+    <summary>By book</summary>
+    <div class="tablewrap"><table class="counts" id="booktable"></table></div>
+  </details>
+  <div class="res" id="res">
+    <div class="hits" id="hits"></div>
+    <aside class="preview" id="preview" hidden>
+      <header><b id="pvtitle"></b><span class="muted" id="pvmeta"></span><span class="links"><a id="pvopen" href="/">Open in the editor</a></span></header>
+      <div class="score" id="pvscore"></div>
+    </aside>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/verovio@{{VEROVIO_VERSION}}/dist/verovio-toolkit-wasm.js"></script>
+<script>
+{{DATA_JS}}
+</script>
+<script>
+{{CONVERTER_JS}}
+</script>
+<script>
+const FONTS = {{FONTS_JSON}};
+</script>
+<script>
+const EXAMPLES = {{EXAMPLES_JSON}};
+const EXAMPLE_ALIGN = {{EXAMPLES_ALIGN_JSON}};
+const API = "{{API_URL}}";
+const MODE = "{{MODE}}";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const hdrOf = (t, k) => (((t || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "").trim();
+const SCHOOL_NAME = (s) => (s === "consensus" ? "Consensus" : s ? s[0].toUpperCase() + s.slice(1) : "");
+const EDITIONS = (window.RADIF_DATA || {}).editions || {};
+
+// ---------------------------------------------------------------- the corpus: the site's examples, then the server's
+function item(key, rt, align, href, owner) {
+  return { key, rt, align, href, owner: owner || "", book: hdrOf(rt, "book"), mode: hdrOf(rt, "dastgah") || hdrOf(rt, "avaz"),
+    gusheh: hdrOf(rt, "gusheh") || "(whole)", page: hdrOf(rt, "page"), conv: null, notes: null };
+}
+let CORPUS = Object.keys(EXAMPLES).map((k) => item(k, EXAMPLES[k], EXAMPLE_ALIGN[k] || null, "/" + k + "/")).filter((x) => x.book && x.mode);
+async function loadServer() {
+  if (!API) return false;
+  let out;
+  try { const r = await fetch(API + "/api/corpus"); if (!r.ok) return false; out = await r.json(); } catch (e) { return false; }
+  for (const p of out.pieces || []) {
+    if (p.example) {
+      const i = CORPUS.findIndex((x) => x.key === p.example);
+      const it = item(p.example, p.rt, p.align || (i >= 0 ? CORPUS[i].align : null), "/" + p.example + "/");
+      if (!it.book || !it.mode) continue;
+      if (i >= 0) CORPUS[i] = it; else CORPUS.push(it);
+    } else {
+      const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", p.owner_name);
+      if (it.book && it.mode) CORPUS.push(it);
+    }
+  }
+  return true;
+}
+const yearOf = (it) => +((it.book.match(/(\d{4})\s*$/) || [])[1] || 9999);
+const byYear = (a, b) => yearOf(a) - yearOf(b) || a.book.localeCompare(b.book);
+function conv(it) {
+  if (!it.conv) { try { it.conv = RadifText.convert(it.rt, { align: it.align }); } catch (e) { it.conv = { errors: [{ msg: e.message }], warnings: [], mei: "", positions: {} }; } }
+  return it.conv;
+}
+const pageImages = (it) => {
+  const pg = (it.align && it.align.page) || {};
+  return [pg.image, ...(pg.images || [])].filter((x) => typeof x === "string" && x && !/^blob:/.test(x))
+    .filter((x, i, a) => a.indexOf(x) === i).map((x) => (/^(https?:|data:|\/)/.test(x) ? x : "/" + x));
+};
+
+// ---------------------------------------------------------------- every note with what is written on it
+const HEAD2NAME = {};
+for (const [name, s] of Object.entries(RadifText.SIGNS)) if (s.head && !HEAD2NAME[s.head]) HEAD2NAME[s.head] = name;
+const ARTIC = { stacc: "staccato", stacciss: "staccatissimo", acc: "accent", ten: "tenuto", marc: "marcato" };
+const ACC = { f: "flat", s: "sharp", n: "natural", koron: "koron", sori: "sori", ff: "double-flat", ss: "double-sharp", x: "double-sharp" };
+const ACC_WORDS = { flat: "flat", sharp: "sharp", natural: "natural", koron: "koron", sori: "sori", "double-flat": "double-flat", "double-sharp": "double-sharp" };
+function classWords(cls, words) {
+  const toks = (cls || "").split(/\s+/).filter(Boolean).map((x) => x.replace(/^#/, ""));
+  if (!toks.length) return;
+  const head = toks[0];
+  let name = HEAD2NAME[head];
+  if (head === "perf.fing") { const f = toks.find((x) => /^perf\.f\./.test(x)); name = f ? (f === "perf.f.thumb" ? "thumb" : "f" + f.slice(7)) : "fingering"; }
+  else if (/^rep\./.test(head)) name = "repeat";
+  else if (!name) return;
+  words.add(name);
+  const fam = head.split(".")[0];
+  for (const t of toks.slice(1)) {
+    if (head === "perf.fing" && /^perf\.f\./.test(t)) continue;
+    let rest = t.startsWith(head + ".") ? t.slice(head.length + 1) : t.startsWith(fam + ".") ? t.slice(fam.length + 1).split(".").filter((s) => s.length > 1).join("-") : "";
+    if (rest) words.add(name + ":" + rest);
+  }
+}
+function notesOf(it) {
+  if (it.notes) return it.notes;
+  const r = conv(it);
+  it.notes = [];
+  if (!r.mei || (r.errors || []).length) { it.bad = true; return it.notes; }
+  const doc = new DOMParser().parseFromString(r.mei, "application/xml");
+  const all = doc.getElementsByTagName("*"), byId = new Map(), ctrl = new Map();
+  for (const el of all) {
+    const id = el.getAttribute("xml:id"); if (id) byId.set(id, el);
+    const s = el.getAttribute("startid");
+    if (s) { const k = s.replace(/^#/, ""); if (!ctrl.has(k)) ctrl.set(k, []); ctrl.get(k).push(el); }
+  }
+  const lines = it.rt.split(/\r?\n/);
+  for (const [id, pos] of Object.entries(r.positions)) {
+    const el = byId.get(id);
+    if (!el || el.localName !== "note") continue;
+    const tok = (lines[pos.line - 1] || "").substr(pos.col - 1, pos.len);
+    const m = tok.match(/^(\^)?(~~?)?([A-Ga-g])([#bksn])?(\d)(?:\/(\d+))?(\.*)/) || [];
+    const words = new Set();
+    for (const c of el.children) {
+      if (c.getAttribute("class")) classWords(c.getAttribute("class"), words);
+      else if (c.localName === "artic" && c.getAttribute("artic")) for (const a of c.getAttribute("artic").split(/\s+/)) words.add(ARTIC[a] || a);
+    }
+    for (const c of ctrl.get(id) || []) {
+      if (c.getAttribute("class")) classWords(c.getAttribute("class"), words);
+      else if (c.localName === "hairpin") words.add(c.getAttribute("form") === "cres" || c.getAttribute("form") === "cresc" ? "cresc" : "dim");
+      else if (c.localName === "dynam") words.add((c.textContent || "").trim());
+      else if (c.localName === "gliss") words.add("glissando");
+      else if (["fermata", "breath", "turn", "trill", "mordent"].includes(c.localName)) words.add(c.localName);
+      if (c.localName === "slur") words.add("slur");
+    }
+    const tremolo = el.parentElement && /Trem$/.test(el.parentElement.localName) && el.parentElement.getAttribute("class");
+    if (tremolo) classWords(tremolo, words);
+    const grace = m[2] || (el.getAttribute("grace") ? "~" : "");
+    if (grace) { words.add("grace"); if (grace === "~~" || el.getAttribute("grace") === "unacc") words.add("slash"); }
+    const meas = el.closest ? el.closest("measure") : null;
+    it.notes.push({ id, line: pos.line, col: pos.col, len: pos.len, measure: meas ? meas.getAttribute("n") : "",
+      letter: (m[3] || el.getAttribute("pname") || "").toUpperCase(), oct: m[5] ? +m[5] : null,
+      acc: ACC[el.getAttribute("accid") || el.getAttribute("accid.ges") || ""] || "",
+      dur: +(m[6] || el.getAttribute("dur") || 0), dots: (m[7] || "").length, words });
+  }
+  return it.notes;
+}
+
+// ---------------------------------------------------------------- drawing a piece (as the editor draws it)
+let tk = null;
+const ready = new Promise((res) => {
+  if (typeof verovio === "undefined") return res(false);
+  const go = () => { if (tk) return res(true); try { tk = new verovio.toolkit(); tk.setOptions({ fontAddCustom: FONTS.map((f) => f.zip) }); res(true); } catch (e) { /* not yet */ } };
+  verovio.module.onRuntimeInitialized = go;
+  if (verovio.module.calledRun) go();
+  let n = 0; const iv = setInterval(() => { if (tk || ++n > 160) { clearInterval(iv); if (!tk) res(false); } else go(); }, 250);
+});
+async function draw(box, it, school, hits, cur) {
+  const r = conv(it);
+  if (!(await ready)) { box.innerHTML = '<div class="wait">Verovio did not load.</div>'; return; }
+  if (!r.mei || (r.errors || []).length) { box.innerHTML = `<div class="wait err">${esc((r.errors[0] || {}).msg || "This piece has errors.")}</div>`; return; }
+  school = school || r.school;
+  const font = FONTS.find((f) => f.school === school) || FONTS[0];
+  const width = Math.max(300, box.clientWidth - 12), scale = width < 560 ? 30 : 38;
+  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded",
+    header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
+  let mei; try { mei = RadifText.display(r.mei, school); } catch (e) { mei = r.mei; }
+  if (!tk.loadData(mei)) { box.innerHTML = '<div class="wait">Verovio could not draw this.</div>'; return; }
+  let svg = ""; for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
+  const couplets = (r.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
+  box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
+  for (const f of ["frameRepeats", "drawStrings", "fixPersian", "spaceRows"]) {
+    try { f === "frameRepeats" ? RadifText.frameRepeats(r.mei, box, Object.keys(r.positions)) : f === "drawStrings" ? RadifText.drawStrings(r.mei, box) : RadifText[f](box); } catch (e) { console.warn(f, e); }
+  }
+  for (const id of hits || []) { const g = box.querySelector(`g[id="${id}"]`); if (g) g.classList.add("hit"); }
+  if (cur) { const g = box.querySelector(`g[id="${cur}"]`); if (g) { g.classList.add("cur"); return g; } }
+  return null;
+}
+const editions = (it) => EDITIONS[it.book] || {};
+
+// ================================================================ Compare: one gusheh in every book
+function comparePage() {
+  $("comparepage").hidden = false; $("tabcompare").setAttribute("aria-current", "page");
+  for (const f of FONTS) $("nsel").add(new Option(SCHOOL_NAME(f.school), f.school));
+  let groups = new Map();
+  const fill = () => {
+    groups = new Map();
+    for (const it of CORPUS) { const k = it.mode + " / " + it.gusheh; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+    for (const v of groups.values()) v.sort(byYear);
+    const keep = $("gsel").value, sel = $("gsel"); sel.innerHTML = "";
+    const modes = [...new Set([...groups.keys()].map((k) => k.split(" / ")[0]))].sort();
+    for (const m of modes) {
+      const og = document.createElement("optgroup"); og.label = m;
+      for (const [k, v] of [...groups].filter(([k]) => k.split(" / ")[0] === m).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])))
+        og.appendChild(new Option(`${k.slice(m.length + 3)} · ${v.length} book${v.length > 1 ? "s" : ""}`, k));
+      sel.appendChild(og);
+    }
+    const want = decodeURIComponent(location.hash.slice(1)) || keep;
+    if (groups.has(want)) sel.value = want;
+    else sel.value = [...groups].sort((a, b) => b[1].length - a[1].length)[0][0];
+  };
+  let gen = 0;
+  const show = async () => {
+    const k = $("gsel").value, list = groups.get(k) || [], school = $("nsel").value, my = ++gen;
+    history.replaceState(null, "", "#" + encodeURIComponent(k).replace(/%20/g, " ").replace(/%2F/g, "/"));
+    document.title = `${k} | Compare | Radif Editor`;
+    signTable(list);
+    const box = $("pieces"); box.innerHTML = "";
+    const boxes = [];
+    for (const it of list) {
+      const ed = editions(it), ims = $("pgs").checked ? pageImages(it) : [];
+      const recs = ((it.align && it.align.recordings) || []).filter((r) => r && r.url);
+      const a = document.createElement("article"); a.className = "piece";
+      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
+        <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
+        <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page">${ims.map((s) => `<img src="${esc(s)}" alt="${esc(it.book)}, page ${esc(it.page)}" loading="lazy">`).join("")}</div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
+      box.appendChild(a); boxes.push([a.querySelector(".score"), it]);
+    }
+    $("cstatus").textContent = list.length ? "" : "Nothing here.";
+    for (const [b, it] of boxes) { if (my !== gen) return; await new Promise(requestAnimationFrame); await draw(b, it, school); }
+  };
+  // which signs each book writes in this gusheh
+  function signTable(list) {
+    const counts = list.map((it) => { const c = new Map(); for (const n of notesOf(it)) for (const w of n.words) if (!w.includes(":")) c.set(w, (c.get(w) || 0) + 1); return c; });
+    const notes = list.map((it) => notesOf(it).length), graces = list.map((it) => notesOf(it).filter((n) => n.words.has("grace")).length);
+    const signs = [...new Set(counts.flatMap((c) => [...c.keys()]))].filter((w) => w !== "grace" && w !== "slash")
+      .sort((a, b) => counts.reduce((s, c) => s + (c.get(b) || 0), 0) - counts.reduce((s, c) => s + (c.get(a) || 0), 0));
+    const max = Math.max(1, ...counts.flatMap((c) => [...c.values()]));
+    const cell = (v, n) => v ? `<td title="${v} of ${n} notes"><span class="bar" style="width:${Math.max(2, Math.round(v / max * 40))}px"></span>${v}</td>` : '<td class="zero">0</td>';
+    $("signtable").innerHTML = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}</th>`).join("")}</tr></thead><tbody>`
+      + `<tr class="sub"><td>notes</td>${notes.map((n) => `<td>${n}</td>`).join("")}</tr>`
+      + `<tr class="sub"><td>grace notes</td>${graces.map((g, i) => cell(g, notes[i])).join("")}</tr>`
+      + signs.map((s) => `<tr><td>${esc(s)}</td>${counts.map((c, i) => cell(c.get(s) || 0, notes[i])).join("")}</tr>`).join("") + "</tbody>";
+    $("signs").hidden = !list.length;
+  }
+  fill(); show();
+  $("gsel").addEventListener("change", show);
+  $("nsel").addEventListener("change", show);
+  $("pgs").addEventListener("change", show);
+  window.addEventListener("hashchange", () => { const k = decodeURIComponent(location.hash.slice(1)); if (groups.has(k) && k !== $("gsel").value) { $("gsel").value = k; show(); } });
+  let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
+  loadServer().then((ok) => { if (ok) { fill(); show(); } });
+}
+
+// ================================================================ Search: notes, and what is written on them
+function searchPage() {
+  $("searchpage").hidden = false; $("tabsearch").setAttribute("aria-current", "page");
+  const fillFilters = () => {
+    for (const [sel, key, all] of [[$("fbook"), "book", "All books"], [$("fmode"), "mode", "All dastgahs"]]) {
+      const keep = sel.value; sel.innerHTML = ""; sel.add(new Option(all, ""));
+      const vals = [...new Set(CORPUS.map((x) => x[key]))].sort((a, b) => key === "book" ? (+(a.match(/\d{4}/) || [0])[0] - +(b.match(/\d{4}/) || [0])[0]) || a.localeCompare(b) : a.localeCompare(b));
+      for (const v of vals) sel.add(new Option(v, v));
+      sel.value = keep;
+    }
+  };
+  // the words of the corpus, to click into the query
+  const vocab = () => {
+    const c = new Map();
+    for (const it of CORPUS) for (const n of notesOf(it)) for (const w of n.words) c.set(w, (c.get(w) || 0) + 1);
+    const plain = [...c].filter(([w]) => !w.includes(":")).sort((a, b) => b[1] - a[1]);
+    const acc = new Map(); for (const it of CORPUS) for (const n of notesOf(it)) if (n.acc) acc.set(n.acc, (acc.get(n.acc) || 0) + 1);
+    $("vocab").innerHTML = '<span class="k">Signs</span>' + plain.map(([w, k]) => `<button type="button" data-w="${esc(w)}">${esc(w)}<small>${k}</small></button>`).join("")
+      + '<span class="k">Accidentals</span>' + [...acc].sort((a, b) => b[1] - a[1]).map(([w, k]) => `<button type="button" data-w="${esc(w)}">${esc(w)}<small>${k}</small></button>`).join("");
+    return c;
+  };
+  let WORDS = new Map();
+  const wordTest = (w) => {
+    let m;
+    if ((m = w.match(/^([A-G])(\d)?$/i))) return (n) => n.letter === m[1].toUpperCase() && (!m[2] || n.oct === +m[2]);
+    if ((m = w.match(/^\/(\d+)(\.*)$/))) return (n) => n.dur === +m[1] && (!m[2] || n.dots === m[2].length);
+    const lw = w.toLowerCase();
+    if (ACC_WORDS[lw]) return (n) => n.acc === ACC_WORDS[lw];
+    if (lw === "*" || lw === "any" || lw === "note") return () => true;
+    return (n) => n.words.has(lw) || [...n.words].some((x) => x.startsWith(lw + ":"));
+  };
+  const known = (w) => /^([A-G]\d?|\/\d+\.*|\*|any|note)$/i.test(w) || ACC_WORDS[w.toLowerCase()] || [...WORDS.keys()].some((x) => x === w.toLowerCase() || x.startsWith(w.toLowerCase() + ":"));
+  function parse(q) {
+    return q.split(/\s*>\s*/).map((s) => s.trim()).filter(Boolean).map((s) => s.split(/\s+/).filter(Boolean).map((w) => {
+      const neg = /^[-!]/.test(w) && w.length > 1; const word = neg ? w.slice(1) : w; const t = wordTest(word);
+      return { word, neg, test: neg ? (n) => !t(n) : t };
+    }));
+  }
+  let RESULTS = [], CUR = null;
+  const run = async () => {
+    const q = $("q").value.trim();
+    const params = new URLSearchParams(); if (q) params.set("q", q); if ($("fbook").value) params.set("book", $("fbook").value); if ($("fmode").value) params.set("dastgah", $("fmode").value);
+    history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
+    $("hits").innerHTML = ""; $("preview").hidden = true; $("res").classList.remove("open"); $("bybook").hidden = true;
+    if (!q) { $("sstatus").textContent = ""; return; }
+    const steps = parse(q), unknown = steps.flat().filter((x) => !known(x.word)).map((x) => x.word);
+    const scope = CORPUS.filter((it) => (!$("fbook").value || it.book === $("fbook").value) && (!$("fmode").value || it.mode === $("fmode").value)).sort((a, b) => a.mode.localeCompare(b.mode) || a.gusheh.localeCompare(b.gusheh) || byYear(a, b));
+    RESULTS = [];
+    const perBook = new Map();
+    for (const it of scope) {
+      const ns = notesOf(it), found = [];
+      for (let i = 0; i + steps.length <= ns.length; i++) {
+        let ok = true;
+        for (let s = 0; s < steps.length && ok; s++) for (const t of steps[s]) if (!t.test(ns[i + s])) { ok = false; break; }
+        if (ok) found.push(ns.slice(i, i + steps.length));
+      }
+      const b = perBook.get(it.book) || { notes: 0, hits: 0, pieces: 0 }; b.notes += ns.length; b.hits += found.length; b.pieces += found.length ? 1 : 0; perBook.set(it.book, b);
+      if (found.length) RESULTS.push({ it, found });
+    }
+    const total = RESULTS.reduce((s, r) => s + r.found.length, 0);
+    $("sstatus").innerHTML = (unknown.length ? `<span class="err">Not in the corpus: ${unknown.map(esc).join(", ")}.</span> ` : "")
+      + `${total} match${total === 1 ? "" : "es"} in ${RESULTS.length} piece${RESULTS.length === 1 ? "" : "s"} (${scope.length} searched)`;
+    // by book: how often, against the notes it has
+    const rows = [...perBook].sort((a, b) => (+(a[0].match(/\d{4}/) || [0])[0]) - (+(b[0].match(/\d{4}/) || [0])[0]));
+    const mx = Math.max(1, ...rows.map(([, b]) => b.hits / Math.max(1, b.notes)));
+    $("booktable").innerHTML = `<thead><tr><th>Book</th><th>matches</th><th>notes</th><th>per 100 notes</th></tr></thead><tbody>`
+      + rows.map(([k, b]) => { const r = b.hits / Math.max(1, b.notes) * 100; return `<tr><td>${esc(k)}</td><td>${b.hits}</td><td>${b.notes}</td><td><span class="bar" style="width:${Math.round(r / 100 / mx * 60)}px"></span>${r.toFixed(1)}</td></tr>`; }).join("") + "</tbody>";
+    $("bybook").hidden = !total || rows.length < 2;
+    if (!total) { $("hits").innerHTML = '<div class="empty">No notes match.</div>'; return; }
+    const lines = (it) => it._lines || (it._lines = it.rt.split(/\r?\n/));
+    for (const res of RESULTS) {
+      const g = document.createElement("section"); g.className = "group";
+      g.innerHTML = `<header><b>${esc(res.it.book)}</b><span>${esc(res.it.mode)} / ${esc(res.it.gusheh)}</span><span class="muted">${res.found.length}</span>${res.it.owner ? `<span class="tag">${esc(res.it.owner)}</span>` : ""}</header><ol></ol>`;
+      const ol = g.querySelector("ol"), SHOW = 40;
+      res.found.slice(0, SHOW).forEach((ns, k) => {
+        const n0 = ns[0], nl = ns[ns.length - 1];
+        const li = document.createElement("li");
+        // the line as written, the matched notes marked (on one line: the first to the last; else the first)
+        const text = lines(res.it)[n0.line - 1] || "";
+        const a = n0.col - 1, b = nl.line === n0.line ? nl.col - 1 + nl.len : a + n0.len;
+        const from = Math.max(0, a - 50), to = Math.min(text.length, b + 50);
+        li.innerHTML = `<span class="where">line ${n0.line}</span><code>${from ? "… " : ""}${esc(text.slice(from, a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, to))}${to < text.length ? " …" : ""}</code>`;
+        li.title = `line ${n0.line}`;
+        li.onclick = () => preview(res, k, li);
+        ol.appendChild(li);
+      });
+      if (res.found.length > SHOW) g.insertAdjacentHTML("beforeend", `<div class="more">${res.found.length - SHOW} more in this piece: its score shows them all.</div>`);
+      $("hits").appendChild(g);
+    }
+    const first = $("hits").querySelector("li"); if (first && innerWidth >= 1000) first.click();
+  };
+  async function preview(res, k, li) {
+    for (const x of document.querySelectorAll(".group li.cur")) x.classList.remove("cur");
+    li.classList.add("cur");
+    const ids = res.found.flat().map((n) => n.id), cur = res.found[k][0].id;
+    $("preview").hidden = false; $("res").classList.add("open");
+    $("pvtitle").textContent = res.it.book; $("pvmeta").textContent = `${res.it.mode} / ${res.it.gusheh}`;
+    $("pvopen").href = res.it.href + "?note=" + encodeURIComponent(cur);
+    if (CUR !== res.it) { CUR = res.it; $("pvscore").innerHTML = '<div class="wait">Drawing…</div>'; await draw($("pvscore"), res.it, "", ids, cur); }
+    for (const g of $("pvscore").querySelectorAll("g.cur")) g.classList.remove("cur");
+    const g = $("pvscore").querySelector(`g[id="${cur}"]`);
+    if (g) { for (const id of res.found[k].map((n) => n.id)) { const e = $("pvscore").querySelector(`g[id="${id}"]`); if (e) e.classList.add("cur"); } g.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    if (innerWidth < 1000) $("preview").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  $("vocab").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-w]"); if (!b) return;
+    const q = $("q").value.trim(); $("q").value = (q ? q + " " : "") + b.dataset.w; run();
+  });
+  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; run(); });
+  $("fbook").addEventListener("change", () => { CUR = null; run(); });
+  $("fmode").addEventListener("change", () => { CUR = null; run(); });
+  const p = new URLSearchParams(location.search);
+  fillFilters(); WORDS = vocab();
+  $("q").value = p.get("q") || ""; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
+  run();
+  loadServer().then((ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; WORDS = vocab(); CUR = null; run(); } });
+}
+
+if (MODE === "compare") comparePage(); else searchPage();
+</script>

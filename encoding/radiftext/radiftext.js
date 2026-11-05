@@ -93,7 +93,7 @@
   function tokenize(line, ln) {
     const out = [];
     let i = 0;
-    const push = (kind, text, col) => out.push({ kind, text, line: ln, col: col + 1 });
+    const push = (kind, text, col) => out.push({ kind, text, line: ln, col: col + 1, len: kind === "signs" || kind === "lyric" ? text.length + 2 : text.length });
     while (i < line.length) {
       const c = line[i];
       if (c === "%") break; // comment
@@ -189,15 +189,29 @@
     }
     return { text: keep.join("\n"), align };
   }
+  // the closest known name to a mistyped one (at most two letters off), for "unknown sign" messages
+  function nearest(w, names) {
+    const d = (a, b) => {
+      const m = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) { let prev = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+      return m[b.length];
+    };
+    let best = "", bd = 3;
+    for (const n of names) { const k = d(w.toLowerCase(), n); if (k < bd) { bd = k; best = n; } }
+    return bd <= Math.min(2, Math.floor(w.length / 2)) ? best : "";
+  }
   function convert(text, opts) {
     opts = opts || {};
     const errors = [], warnings = [];
-    const err = (t, msg) => errors.push({ line: t ? t.line : 0, col: t ? t.col : 0, msg });
-    const warn = (t, msg) => warnings.push({ line: t ? t.line : 0, col: t ? t.col : 0, msg });
+    // each message keeps where it happens: the line, the column, and how many characters (the token) it is about
+    const at = (t) => ({ line: t ? t.line : 0, col: t ? t.col : 0, len: t ? (t.len != null ? t.len : t.text ? t.text.length : 0) : 0 });
+    const err = (t, msg) => errors.push(Object.assign(at(t), { msg }));
+    const warn = (t, msg) => warnings.push(Object.assign(at(t), { msg }));
 
     // header
     const H = { heading: [], couplet: [] };
     const lines = text.split(/\r?\n/);
+    const HL = {}; // where each header line is, for its messages: hdr("key") → its value; hdr("key", "Bk") → that word in it
     let first = 0;
     for (; first < lines.length; first++) {
       const l = lines[first].replace(/%.*/, "");
@@ -206,7 +220,15 @@
       if (!m || /^[A-Ga-g][#bksn]?\d/.test(l.trim())) break;
       const key = m[1].toLowerCase();
       if (key === "heading" || key === "couplet") H[key].push(m[2]); else H[key] = m[2];
+      HL[key] = { line: first + 1, text: l };
     }
+    const hdr = (k, word) => {
+      const h = HL[k];
+      if (!h) return { line: 1, col: 1, len: 0 };
+      const v = h.text.indexOf(":") + 1 + (h.text.slice(h.text.indexOf(":") + 1).match(/^\s*/)[0].length);
+      const w = word ? h.text.indexOf(word, v) : -1;
+      return w >= 0 ? { line: h.line, col: w + 1, len: word.length } : { line: h.line, col: v + 1, len: h.text.trimEnd().length - v };
+    };
     // the alignment (the page image and a recording, tied to the notes) lives in its own file, beside the music;
     // given as opts.align (the same fields, as text), it is read as if it were in the header
     const ALIGN = toAlign(opts.align);
@@ -214,15 +236,15 @@
     const RECS = ALIGN.recs && ALIGN.recs.length ? ALIGN.recs : H.youtube ? [{ label: "", url: H.youtube, sync: H.sync || "" }] : [];
     const KNOWN = ["book", "school", "instrument", "title", "number", "page", "key", "time", "poem", "poet", "form", "lyrics",
       "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves"];
-    for (const k of Object.keys(H)) if (!KNOWN.includes(k)) warn({ line: 1, col: 1 }, `unknown header "${k}:" is ignored`);
+    for (const k of Object.keys(H)) if (!KNOWN.includes(k)) warn(HL[k] ? { line: HL[k].line, col: 1, len: k.length } : null, `unknown header "${k}:" is ignored`);
 
     const ed = H.book ? DATA.editions[H.book] : null;
-    if (H.book && !ed) err({ line: 1, col: 1 }, `book "${H.book}" is not in the dataset (${Object.keys(DATA.editions).length} editions, "Vaziri 1922")`);
+    if (H.book && !ed) err(hdr("book"), `book "${H.book}" is not in the dataset (${Object.keys(DATA.editions).length} editions, "Vaziri 1922")`);
     const sid = ed ? ed.sid : "x";
     const instrument = (H.instrument || (ed && ed.instrument) || "tar").toLowerCase();
     // clef: G (treble), or G8 (treble with an 8 below: it sounds an octave lower, as many tar books print it)
     let clefDis = "", octDown = 0;
-    if (H.clef) { if (/^G8$/i.test(H.clef.trim())) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; } else if (!/^G$/i.test(H.clef.trim())) err({ line: 1, col: 1 }, `clef "${H.clef}": write G, or G8 for the treble clef with an 8 below`); }
+    if (H.clef) { if (/^G8$/i.test(H.clef.trim())) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; } else if (!/^G$/i.test(H.clef.trim())) err(hdr("clef"), `clef "${H.clef}": write G, or G8 for the treble clef with an 8 below`); }
     const na = new Set(DATA.notApplicable[instrument] || []);
     const pre = H.ids ? H.ids.trim() : "n";
     const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
@@ -231,14 +253,14 @@
     const keyAccid = {}, keyList = [];
     for (const k of (H.key || "").split(/[\s,]+/).filter(Boolean)) {
       const m = k.match(/^([A-Ga-g])([#bksn])(\d)?$/);
-      if (!m) { err({ line: 1, col: 1 }, `key "${k}": write a letter, an accidental (# b k s) and an octave: Bk4`); continue; }
+      if (!m) { err(hdr("key", k), `key "${k}": write a letter, an accidental (# b k s) and an octave: Bk4`); continue; }
       keyAccid[m[1].toLowerCase()] = ACC[m[2]];
       keyList.push({ pname: m[1].toLowerCase(), accid: ACC[m[2]], oct: m[3] || null });
     }
     let meter = null;
     if (H.time && H.time !== "none" && H.time !== "free") {
       const m = H.time.match(/^(\d+)\/(\d+)$/);
-      if (m) meter = { count: +m[1], unit: +m[2] }; else err({ line: 1, col: 1 }, `time "${H.time}": write a meter (3/4), or nothing for free meter`);
+      if (m) meter = { count: +m[1], unit: +m[2] }; else err(hdr("time"), `time "${H.time}": write a meter (3/4), or nothing for free meter`);
     }
 
     // body
@@ -288,7 +310,7 @@
         }
         const S = SIGNS[name];
         if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
-        if (!S) { err(tok, `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
+        if (!S) { const near = nearest(name, Object.keys(SIGNS)); err(tok, near ? `unknown sign "${name}": ${near}?` : `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
         if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
         if (S.type && na.has(S.type)) err(tok, `${name} (${S.type}) does not apply to ${instrument} (⊥)`);
         const facets = (S.facets || []).slice(), attrs = [];
@@ -643,10 +665,10 @@
     const modeRef = (name, kind) => {
       const s = slug(name), id = "mode." + s;
       if (DATA.modes[id]) {
-        if (DATA.modes[id].kind !== kind) err({ line: 1, col: 1 }, `${name} is a${DATA.modes[id].kind === "avaz" ? "n āvāz" : " dastgāh"}, not a${kind === "avaz" ? "n āvāz" : " dastgāh"}`);
+        if (DATA.modes[id].kind !== kind) err(hdr(kind), `${name} is a${DATA.modes[id].kind === "avaz" ? "n āvāz" : " dastgāh"}, not a${kind === "avaz" ? "n āvāz" : " dastgāh"}`);
         return id;
       }
-      warn({ line: 1, col: 1 }, `${kind} "${name}" is not in the vocabulary yet; it is declared in this file`);
+      warn(hdr(kind), `${kind} "${name}" is not in the vocabulary yet; it is declared in this file`);
       taxonomy = taxonomy.replace(/(<taxonomy xml:id="radif-modes">[\s\S]*?)(\n\s*<\/taxonomy>)/, `$1\n        <category xml:id="${id}" type="${kind}"><label>${esc(name)}</label></category>$2`);
       return id;
     };
@@ -656,7 +678,7 @@
     if (H.dastgah) { open += `<mdiv type="dastgah" class="#${modeRef(H.dastgah, "dastgah")}">\n`; close = "</mdiv>\n" + close; }
     if (H.avaz) { open += `<mdiv type="avaz" class="#${modeRef(H.avaz, "avaz")}">\n`; close = "</mdiv>\n" + close; }
     if (H.gusheh) {
-      if (!H.dastgah && !H.avaz) err({ line: 1, col: 1 }, "a gusheh belongs to a dastgāh or āvāz: add dastgah: or avaz:");
+      if (!H.dastgah && !H.avaz) err(hdr("gusheh"), "a gusheh belongs to a dastgāh or āvāz: add dastgah: or avaz:");
       open += `<mdiv type="gusheh"${num} label="${esc(H.gusheh)}"${decls}>\n`; close = "</mdiv>\n" + close;
     } else {
       open += `<mdiv type="piece"${num}${H.piece ? ` label="${esc(H.piece)}"` : ""}${decls}>\n`; close = "</mdiv>\n" + close;
@@ -675,15 +697,15 @@
     const pairs = (v) => (v || "").split(/\s+/).filter(Boolean).map((x) => x.split("=")).filter((x) => x.length === 2 && x[0] && x[1]);
     const facsAnchors = pairs(H.facs).map(([id, xy]) => [id, xy.split(",").map(Number)]).filter(([, xy]) => xy.length === 2 && xy.every(Number.isFinite));
     const syncAnchors = pairs(H.sync).map(([id, t]) => [id, +t]).filter(([, t]) => Number.isFinite(t) && t >= 0);
-    if ((H.facs || H.sync) && (facsAnchors.length + syncAnchors.length) === 0) warn({ line: 1, col: 1 }, "facs: / sync: hold no anchors (write n1=512,330 or n1=12.4)");
-    if (H.facs && !H.scan) warn({ line: 1, col: 1 }, "facs: points into a page image: add scan:");
-    if (H.sync && !H.youtube) warn({ line: 1, col: 1 }, "sync: times a recording: add youtube:");
+    if ((H.facs || H.sync) && (facsAnchors.length + syncAnchors.length) === 0) warn(hdr(H.facs ? "facs" : "sync"), "facs: / sync: hold no anchors (write n1=512,330 or n1=12.4)");
+    if (H.facs && !H.scan) warn(hdr("facs"), "facs: points into a page image: add scan:");
+    if (H.sync && !H.youtube) warn(hdr("sync"), "sync: times a recording: add youtube:");
     const zones = facsAnchors.map(([id, [x, y]]) => `<zone xml:id="z.${esc(id)}" ulx="${Math.round(x - 14)}" uly="${Math.round(y - 14)}" lrx="${Math.round(x + 14)}" lry="${Math.round(y + 14)}"/>`).join("");
     // the notation the piece prefers to be shown in (font: during, western …): a school's profile and font. It is
     // written as scoreDef @music.name (the music font) and opens the editor in that notation; the book's own school
     // is the default.
     const fontKey = (H.font || "").trim().toLowerCase();
-    if (fontKey && !(DATA.profiles || {})[fontKey]) err({ line: 1, col: 1 }, `font "${H.font}": write one of ${Object.keys(DATA.profiles || {}).join(", ")}`);
+    if (fontKey && !(DATA.profiles || {})[fontKey]) err(hdr("font"), `font "${H.font}": write one of ${Object.keys(DATA.profiles || {}).join(", ")}`);
     const prefSchool = fontKey && (DATA.profiles || {})[fontKey] ? fontKey : (H.school || (ed && ed.school) || "").toLowerCase();
     const prefFont = prefSchool && (DATA.profiles || {})[prefSchool] ? DATA.profiles[prefSchool].font : "";
     // several page images are one surface, joined top to bottom in this order (the zones' coordinates are on the whole)

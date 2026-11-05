@@ -14,6 +14,12 @@
   PATCH  /api/pieces/<id>     (any of the above)
   DELETE /api/pieces/<id>
   POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers
+  GET    /api/pieces/<id>/versions                 its saved states (owner or superuser)
+  GET    /api/pieces/<id>/versions/<n>             one state, in full
+  POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
+  GET    /api/corpus                               every public piece and example, with its book, dastgah and gusheh
+  GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
+  POST   /api/onsets          multipart: audio (a file), start?, end?, sensitivity?, url?  → {onsets, seconds}
 """
 import json
 import re
@@ -31,7 +37,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Piece, Profile, sha
+from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, sha
 
 User = get_user_model()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -59,7 +65,10 @@ def api(*methods):
                     if not tok.last_used or (timezone.now() - tok.last_used).total_seconds() > 3600:
                         ApiToken.objects.filter(pk=tok.pk).update(last_used=timezone.now())
             try:
-                request.data = json.loads(request.body or b"{}") if request.method in ("POST", "PATCH") else {}
+                if request.content_type == "multipart/form-data":
+                    request.data = request.POST.dict()
+                else:
+                    request.data = json.loads(request.body or b"{}") if request.method in ("POST", "PATCH") else {}
                 if not isinstance(request.data, dict):
                     raise Problem("Send a JSON object.")
             except ValueError:
@@ -240,7 +249,7 @@ def pieces(request):
         apply_fields(p, request.data, u, creating=True)
         if p.example and Piece.objects.filter(example=p.example).exists():
             raise Problem("This example is saved already: open it and save over it.", 409)
-        p.save()
+        p.save(by=u)
     if p.status == Piece.PENDING:
         notify(f"Waiting for approval: {p.title or p.id}", f"{owner_name(p) or u.email} asks to add “{p.title}” to the menu.\n\n"
                f"{settings.EDITOR_URL.split('#')[0]}p/{p.id}", superuser_emails())
@@ -264,7 +273,7 @@ def piece(request, pid):
     apply_fields(p, request.data, u, creating=False)
     if p.example and Piece.objects.filter(example=p.example).exclude(id=p.id).exists():
         raise Problem("Another piece replaces this example already.", 409)
-    p.save()
+    p.save(by=u, note=str(request.data.get("note") or "")[:200])
     if p.status == Piece.PENDING and was != Piece.PENDING:
         notify(f"Waiting for approval: {p.title or p.id}", f"{owner_name(p) or p.owner.email} asks to add “{p.title}” to the menu.\n\n"
                f"{settings.EDITOR_URL.split('#')[0]}p/{p.id}", superuser_emails())
@@ -288,7 +297,7 @@ def review(request, pid):
         msg = f"“{p.title}” was not added to the menu yet." + (f"\n\nThe note: {note}" if note else "") + "\n\nIt is still shared by its link."
     else:
         raise Problem("decision: approve or return.")
-    p.save()
+    p.save(by=u)
     if p.owner_id != u.pk:
         notify("Radif Editor: your piece", msg + f"\n\n{settings.EDITOR_URL.split('#')[0]}p/{p.id}", [p.owner.email])
     return piece_json(p, u)
@@ -308,6 +317,156 @@ def examples(request):
     """The site examples a superuser has edited here: the editor shows these instead of its own copies."""
     qs = Piece.objects.filter(example__isnull=False, status=Piece.PUBLIC)
     return {"examples": {p.example: {"id": p.id, "rt": p.rt, "align": p.align, "updated_at": p.updated_at.isoformat()} for p in qs}}
+
+
+# ---------------------------------------------------------------- versions
+def version_json(v, full=False):
+    who = v.saved_by
+    d = {"n": v.n, "saved_at": v.saved_at.isoformat(), "note": v.note, "status": v.status, "title": v.title,
+         "saved_by": ((getattr(who, "profile", None) and who.profile.name) or who.email) if who else "",
+         "size": len(v.rt or ""), "recordings": len((v.align or {}).get("recordings") or []) if isinstance(v.align, dict) else 0}
+    if full:
+        d.update(rt=v.rt, align=v.align, folder=v.folder)
+    return d
+
+
+def own_piece(request, pid):
+    u = need_user(request)
+    p = Piece.objects.filter(id=pid).first()
+    if not p or not p.editable_by(u):
+        raise Problem("No such piece of yours.", 404)
+    return u, p
+
+
+@api("GET")
+def versions(request, pid):
+    u, p = own_piece(request, pid)
+    qs = p.versions.select_related("saved_by__profile").order_by("-n")
+    return {"piece": p.id, "current": p.content_hash(), "versions": [dict(version_json(v), current=v.content_hash == p.content_hash()) for v in qs]}
+
+
+@api("GET")
+def version(request, pid, n):
+    u, p = own_piece(request, pid)
+    v = p.versions.filter(n=n).first()
+    if not v:
+        raise Problem("No such version.", 404)
+    return version_json(v, full=True)
+
+
+@api("POST")
+def restore(request, pid, n):
+    u, p = own_piece(request, pid)
+    v = p.versions.filter(n=n).first()
+    if not v:
+        raise Problem("No such version.", 404)
+    apply_fields(p, {"title": v.title, "folder": v.folder, "rt": v.rt, "align": v.align}, u, creating=False)
+    p.save(by=u, note=f"restored version {v.n}")
+    return piece_json(p, u)
+
+
+# ---------------------------------------------------------------- the corpus: for comparing and searching
+def corpus_json(p, with_text=True):
+    a = p.align if isinstance(p.align, dict) else {}
+    d = {"id": p.id, "example": p.example, "title": p.title, "folder": p.folder, "owner_name": owner_name(p),
+         "book": p.book.name if p.book else "", "book_key": p.book.key if p.book else "", "year": p.book.year if p.book else None,
+         "school": p.book.school if p.book else "", "instrument": p.book.instrument if p.book else "",
+         "mode": p.gusheh.mode.name if p.gusheh else "", "kind": p.gusheh.mode.kind if p.gusheh else "",
+         "gusheh": p.gusheh.name if p.gusheh else "", "number": p.number, "page": p.page,
+         "pages": [x.src for x in p.pages.all() if x.src],
+         "recordings": [{"url": r.url, "performer": r.performer, "instrument": r.instrument, "marks": r.marks} for r in p.recordings.all()],
+         "updated_at": p.updated_at.isoformat()}
+    if with_text:
+        d["rt"] = p.rt
+        # the alignment without page images added from a computer (they can be megabytes)
+        if a:
+            pg = dict(a.get("page") or {})
+            for k in ("image",):
+                if isinstance(pg.get(k), str) and pg[k].startswith(("data:", "blob:")):
+                    pg.pop(k)
+            if pg.get("images"):
+                pg["images"] = [x for x in pg["images"] if isinstance(x, str) and not x.startswith(("data:", "blob:"))]
+            d["align"] = dict(a, page=pg) if a.get("page") else a
+        else:
+            d["align"] = None
+    return d
+
+
+def public_pieces():
+    return (Piece.objects.filter(status=Piece.PUBLIC)
+            .select_related("owner__profile", "book", "gusheh__mode").prefetch_related("pages", "recordings"))
+
+
+@api("GET")
+def corpus(request):
+    return {"pieces": [corpus_json(p) for p in public_pieces()]}
+
+
+@api("GET")
+def catalog(request):
+    out = {"books": [], "modes": []}
+    for b in Book.objects.all():
+        out["books"].append({"key": b.key, "name": b.name, "author": b.author, "year": b.year, "instrument": b.instrument,
+                             "school": b.school, "pieces": b.pieces.filter(status=Piece.PUBLIC).count()})
+    for m in Mode.objects.prefetch_related("gushehs"):
+        gs = []
+        for g in m.gushehs.all():
+            ps = [corpus_json(p, with_text=False) for p in public_pieces().filter(gusheh=g)]
+            if ps:
+                gs.append({"name": g.name, "pieces": ps})
+        if gs:
+            out["modes"].append({"name": m.name, "kind": m.kind, "gushehs": gs})
+    return out
+
+
+# ---------------------------------------------------------------- onsets, found by the server in an audio file
+MAX_AUDIO = 80 * 1024 * 1024
+
+
+@api("POST")
+def onsets(request):
+    import hashlib
+    import time
+    from .onsets import AudioError, onsets_of_file
+    u = need_user(request)
+    f = request.FILES.get("audio")
+    if not f:
+        raise Problem("Send the audio file as audio.")
+    if f.size > MAX_AUDIO:
+        raise Problem("The file is over 80 MB: send a compressed one (mp3, ogg) or a shorter part.")
+    key = f"onsets:{u.pk}"
+    n = cache.get_or_set(key, 0, 3600)
+    if n >= 40 and not u.is_superuser:
+        raise Problem("Forty files an hour at most: wait a little.", 429)
+    cache.incr(key)
+    def num(k, default=None):
+        v = request.data.get(k)
+        if v in (None, ""):
+            return default
+        try:
+            return float(v)
+        except ValueError:
+            raise Problem(f"{k} is a number of seconds.")
+    start, end, sens = max(0.0, num("start", 0.0)), num("end"), min(3.0, max(0.2, num("sensitivity", 1.0)))
+    if end is not None and end <= start:
+        raise Problem("end comes after start.")
+    h = hashlib.sha256()
+    for chunk in f.chunks():
+        h.update(chunk)
+    f.seek(0)
+    digest = h.hexdigest() + (f":{sens}" if sens != 1.0 else "")
+    done = OnsetRun.objects.filter(audio_sha=digest, start=start, end=end).first()
+    if done:
+        return {"onsets": done.onsets, "seconds": done.duration, "took": 0, "cached": True}
+    t0 = time.time()
+    try:
+        found, dur = onsets_of_file(f, start, end, sens)
+    except AudioError as e:
+        raise Problem(str(e))
+    took = round(time.time() - t0, 2)
+    OnsetRun.objects.create(audio_sha=digest, start=start, end=end, duration=round(dur, 3), onsets=found,
+                            recording_url=str(request.data.get("url") or "")[:500], by=u, seconds=took)
+    return {"onsets": found, "seconds": round(dur, 3), "took": took, "cached": False}
 
 
 @api("GET")

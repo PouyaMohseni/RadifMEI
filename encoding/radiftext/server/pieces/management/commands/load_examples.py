@@ -53,6 +53,6 @@ class Command(BaseCommand):
             p.title = book or name
             p.folder = " / ".join(x for x in (dg, gu) if x)
             p.rt, p.align, p.status = text, align, Piece.PUBLIC
-            p.save()
+            p.save(by=owner, note="loaded from the site's examples")
             made += 1
         self.stdout.write(f"{made} examples loaded, {kept} kept as they were.")

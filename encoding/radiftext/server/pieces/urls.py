@@ -11,6 +11,12 @@ urlpatterns = [
     path("pieces", views.pieces),
     path("pieces/<str:pid>", views.piece),
     path("pieces/<str:pid>/review", views.review),
+    path("pieces/<str:pid>/versions", views.versions),
+    path("pieces/<str:pid>/versions/<int:n>", views.version),
+    path("pieces/<str:pid>/versions/<int:n>/restore", views.restore),
+    path("corpus", views.corpus),
+    path("catalog", views.catalog),
+    path("onsets", views.onsets),
     path("review", views.review_list),
     path("examples", views.examples),
 ]

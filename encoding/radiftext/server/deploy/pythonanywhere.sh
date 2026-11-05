@@ -24,9 +24,8 @@ CORS_ALLOWED_ORIGINS=https://radif-editor.surge.sh
 CSRF_TRUSTED_ORIGINS=https://$HOST
 EDITOR_URL=https://radif-editor.surge.sh/
 
-# Sign-in e-mails. Free PythonAnywhere accounts can only send through Gmail:
-# make an app password at https://myaccount.google.com/apppasswords and fill in the four lines below.
-# Until then the sign-in links are written to the server's log (Web tab > Log files > server log).
+# E-mail to superusers when a piece waits for approval (optional). Free PythonAnywhere accounts can only send
+# through Gmail: make an app password at https://myaccount.google.com/apppasswords and fill in the four lines below.
 #EMAIL_HOST=smtp.gmail.com
 #EMAIL_HOST_USER=youraddress@gmail.com
 #EMAIL_HOST_PASSWORD=your-app-password
@@ -40,6 +39,10 @@ fi
 .venv/bin/python manage.py collectstatic --noinput -v0
 # the site's examples, for superusers to edit (an example already loaded, maybe edited, is kept)
 .venv/bin/python manage.py load_examples || echo "Examples not loaded yet: make a superuser, then run: .venv/bin/python manage.py load_examples"
+# the corpus tables (books, gushehs, recordings, pages) and a first version of every piece
+.venv/bin/python manage.py reindex
+# a copy of the database every time this runs (the last 14 are kept in backups/)
+mkdir -p backups && .venv/bin/python manage.py dumpdata --natural-foreign --exclude contenttypes --exclude auth.permission --exclude sessions --exclude pieces.apitoken -o "backups/radif-$(date +%Y%m%d-%H%M).json.gz" && ls -1t backups/*.json.gz | tail -n +15 | xargs -r rm --
 .venv/bin/python manage.py check --deploy --fail-level ERROR | tail -3
 
 cat <<EOF
