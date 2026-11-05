@@ -1,0 +1,20 @@
+% Talai (1995), Segāh: 2. Darāmad, p. 160, the whole piece (three systems). Radif of Mirza Abdollah, setar; the
+% treble clef has an 8 below. Free meter. A first reading from the scan (OMR, then read by eye): check the pitches
+% against check/segah-daramad/talai-1995-p160-source.png.
+% Talai lines each system up under the first, so a later system starts where its phrase falls in the first one;
+% here each system is written from its first note.
+% Talai's signs (his preface, pp. 7–8): » eshāreh up (tekiyeh), « eshāreh down (payin), U payin-bala, V chap,
+% .... riz, .. dorrāb (printed under the note), a box with a number: the phrase sounds that many times.
+% The key signature is read as in his Shur: B flat, E flat, A koron, D koron.
+book: Talai 1995
+dastgah: Segah
+gusheh: Daramad 1
+page: 160
+heading: درآمد
+heading: Darâmad
+clef: G8
+key: Bb4 Eb5 Ak4 Dk5
+
+C5/2 [tekiyeh, riz] {C5/16 B4 [chap]} << {A4/8 B4} >>[repeat 2] {A4/8 B4 [payin]} << {C5/16 (B4/8 [payin]} A4/2 [riz below]) >>[repeat 2]
+C5/16 B4/2 [riz] D5/16 C5/2 [riz] {E5/16 D5 [chap] C5/8 B4} {D5/16 C5 [chap] B4/8 A4}
+{C5/16 B4 [chap]} << {A4/8 B4} >>[repeat 2] {A4/16 B4/8 [payin]} {C5/16 B4/8 [payin]} A4/4 [payin-bala, dorrab below] {F4/8 A4} {F4/16 [chap] A4/8} A4/2

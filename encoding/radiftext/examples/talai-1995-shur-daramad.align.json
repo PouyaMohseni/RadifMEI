@@ -1,0 +1,19 @@
+{
+ "format": "radif-alignment",
+ "version": 2,
+ "page": {
+  "image": "scans/talai-1995-p1.jpg",
+  "staves": [],
+  "notes": {}
+ },
+ "recordings": [
+  {
+   "url": "https://youtu.be/1cosrI-pfpo",
+   "performer": "Dariush Talai",
+   "instrument": "setar",
+   "source": "Setar Solo Music, Daramad Shur",
+   "notes": "Official upload (Dariush Talâi - Topic).",
+   "marks": {}
+  }
+ ]
+}

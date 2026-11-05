@@ -1,0 +1,22 @@
+% Pirniakan (2001), Segāh: Darāmad-e avval, p. 143, the whole piece (five systems). Radif of Mirza Hossein Qoli, tar.
+% Free meter, no barlines inside a system. A first reading from the scan (OMR, then read by eye): check it against
+% check/segah-daramad/pirniakan-2001-p143-source.png.
+% Pirniakan's signs: V chap, + shast (the thumb), a small circle under the note tekiyeh, > an accent, a Persian
+% numeral under a note the finger (۳ = 3, ۲ = 2), a wavy line under a note vibrato, small slashed notes grace notes.
+% Read but not certain: the beaming of the shaded groups in systems 3–5 (grey in this copy), so some sixteenths
+% may be thirty-seconds or eighths.
+% Not encoded: the small arc under each ۳, the dots under the last E4 of two groups in system 2, the long slur
+% from a grace note over the next group (the inner slur and the tie are encoded).
+% The dastgāh is printed in the running foot (دستگاه سه‌گاه).
+book: Pirniakan 2001
+dastgah: Segah
+gusheh: Daramad 1
+page: 143
+heading: درآمد اول
+key: Bb4 Ek5 Ak4
+
+{(G4/8. A4/16)} {G4/16 F4 E4 F4 [tekiyeh] E4 F4 [tekiyeh] E4} (F4/8 ~~E4/8) F3/8 [thumb] ~~G4/16 {(F4/8. E4/16-)} E4/8 F3/8 [thumb] {D4/16 [f3] E4 F4 G4 [chap] F4 E4}
+{F4/16 [tekiyeh] E4} {F4/8 E4} (F4/8 ~~E4/8) F3/8 [thumb] ~~G4/16 {(F4/8. E4/16-)} E4/8 F3/8 [thumb] {D4/16 [f3] E4 F4 G4 [chap] F4 E4} {D4/16 E4 F4 G4 [chap] F4 E4} {G4/16 F4 [chap] E4/8}
+{G4/16 F4 [chap] E4/8} {G4/16 F4/8 [chap]} {A4/16 G4/8 [chap]} {B4/16 A4 [chap] G4 F4 [f3]} {A4/16 G4 [chap] F4 [f3] E4/8} {G4/16 F4 [chap, f3]} {E4/16 F4 E4 F4} {D4/16 (F4 E4/8)} G4/16
+{(F4/32 E4 D4) E4/8} E4/8 r/8 {(F4/32 E4) F4 E4} D4/4 [chap, accent] E4/4 [accent] F4/4 [accent] {(G4/8. A4/16)} {G4/16 F4 [f3] E4 F4 E4 F4}
+{E4/8 (F4/16 E4)} G4/16 {(F4/32 E4 D4) E4/8} E4/8 r/8 {C4/16 C4 [chap] C4} {C4/16 Bk3 C4 B3 C4 B3} E4/8 [f2] {C4/16 [vibrato] E4/8 [f2]} {C4/16 [vibrato] E4/8} E4/8 r/8 |.

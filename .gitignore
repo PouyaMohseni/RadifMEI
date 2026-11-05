@@ -1,0 +1,22 @@
+# Python and local tools
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# the server's private files and data
+encoding/radiftext/server/.env
+encoding/radiftext/server/db.sqlite3
+encoding/radiftext/server/static/
+encoding/radiftext/server/media/
+encoding/radiftext/server/backups/
+encoding/radiftext/server/radif-server.zip
+
+# built (python build.py makes them again)
+encoding/radiftext/site/
+encoding/radiftext/out/
+
+# large third-party sample packs (downloaded again from their sources; see samples/README.md)
+encoding/radiftext/samples/berklee-bisa-persian-tar/
+encoding/radiftext/samples/persa-sf2-check/

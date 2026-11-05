@@ -1,0 +1,119 @@
+{
+ "about": "Talai 1995 (Fereydouni 2004 is of the same school). Font RadifTalai, traced from the 1995 signs. Tekiyeh with chap and eshareh be payin with dorrab are each one sign in Talai 1995 (dataset tk-up, ehs-p-db), used only when the file declares that convention.",
+ "font": "RadifTalai",
+ "compounds": [
+  {
+   "match": [
+    "aux.type1",
+    "st.chap"
+   ],
+   "scope": "note",
+   "arrangement": "juxtapose",
+   "evidence": "dataset/tk-up (Talai 1995)"
+  },
+  {
+   "match": [
+    "aux.type2",
+    "aux.m.dorrab"
+   ],
+   "arrangement": "juxtapose",
+   "order": "nested-first",
+   "evidence": "dataset/ehs-p-db (Talai 1995)"
+  }
+ ],
+ "school": "talai",
+ "glyphs": {
+  "st.rast": "U+F5A0",
+  "st.chap": "U+F5A1",
+  "cs.riz": "U+F5A2",
+  "cs.dorrab": "U+F5A3",
+  "aux.type1": "U+F5A4",
+  "aux.type2": "U+F5A5",
+  "aux.type3": "U+F5A6",
+  "aux.type4": "U+F5A7",
+  "vib.light": "U+F5A8",
+  "vib.strong": "U+F5A9",
+  "vib.unspecified": "U+F5A8",
+  "st.nostroke": "U+F5AD",
+  "perf.f.thumb": "U+F5B5"
+ },
+ "facet_glyphs": {
+  "tr.c.riz": "U+F5A2",
+  "tr.c.dorrab": "U+F5A3",
+  "aux.m.riz": "U+F5A2",
+  "aux.m.dorrab": "U+F5A3",
+  "aux.m.trill": "U+E566"
+ },
+ "stack_order": ["cs", "st", "aux", "tr", "vib", "perf"],
+ "facet_marks": {
+  "tr.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "aux.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "cs.dorrab.f2": {
+   "text": "2"
+  },
+  "cs.dorrab.f3": {
+   "text": "3"
+  }
+ },
+ "repeat": {
+  "sign": "none",
+  "phrase_mark": "box",
+  "count": "above-box",
+  "evidence": "Talai 1995, Fereydouni 2004, Hedayat 2012: phrase framed, count above"
+ },
+ "repeat_glyphs": {
+  "same": "U+F5AA",
+  "higher": "U+F5AB",
+  "lower": "U+F5AC",
+  "fallback": "U+E500"
+ },
+ "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, tekiyeh with tak riz, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
+ "variants": [
+  {
+   "tokens": [
+    "aux.type2",
+    "aux.m.dorrab"
+   ],
+   "glyph": "U+F5B4",
+   "conv": "ehs-p-db"
+  },
+  {
+   "tokens": [
+    "aux.type1",
+    "st.chap"
+   ],
+   "glyph": "U+F5B3",
+   "conv": "tk-up",
+   "scope": "note"
+  },
+  {
+   "tokens": [
+    "cs.riz",
+    "cs.riz.short"
+   ],
+   "glyph": "U+F5AE"
+  },
+  {
+   "tokens": [
+    "cs.riz",
+    "cs.riz.long"
+   ],
+   "glyph": "U+F5AF"
+  }
+ ],
+ "below": [
+  "cs.riz.long"
+ ],
+ "unplucked": "notehead",
+ "unplucked_about": "unplucked (bedun-e mezrāb, no stroke): 'notehead' draws the note with a slash head (/), as in guitar charts, and no sign; 'sign' draws the lineage's printed sign. A book with its own unplucked sign (Mehrani 2001) keeps it."
+}

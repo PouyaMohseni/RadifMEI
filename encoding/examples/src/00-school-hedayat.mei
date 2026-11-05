@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Hedayat school (1920s): symbol conventions (generated from radif_model.json)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <symbolTable xml:id="sc.hedayat" class="#school.hedayat">
+              <!-- Canonical glyphs of the Hedayat school: 14 -->
+              <symbolDef xml:id="sc.hedayat.pl.nostroke" class="#st.nostroke"><symName>pl.nostroke</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_npa.jpg" mimetype="image/jpeg"/><annot>Bedune mezrab (without plucking)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.pl.chap" class="#st.chap"><symName>pl.chap</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_up.jpg" mimetype="image/jpeg"/><annot>Mezrab-e chap (upstroke)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.cp.riz" class="#cs.riz"><symName>cp.riz</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_rz.jpg" mimetype="image/jpeg"/><annot>Riz (tremolo)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.cp.riz.short" class="#cs.riz #cs.riz.short"><symName>cp.riz.short</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_rz-tk.jpg" mimetype="image/jpeg"/><annot>Tak riz (single/short riz)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.aux.type1-cp.riz.short" class="#aux.type1 #aux.m.riz #aux.m.riz.short"><symName>aux.type1+cp.riz.short</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_tk-rz.jpg" mimetype="image/jpeg"/><annot>Tekiyeh with tak riz</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.perf.thumb" class="#perf.fing #perf.f.thumb"><symName>perf.thumb</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_sh.jpg" mimetype="image/jpeg"/><annot>Shast (thumb)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.vib.strong" class="#vib.strong"><symName>vib.strong</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_ma.jpg" mimetype="image/jpeg"/><annot>Malesh (strong vibrato)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.tr.trill" class="#tr.trill"><symName>tr.trill</symName><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_tr.jpg" mimetype="image/jpeg"/><annot>Trill</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.perf.string2" class="#perf.fing #perf.s.2"><symName>perf.string2</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_si-do.jpg" mimetype="image/jpeg"/><annot>Play on second string</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.aux.type3" class="#aux.type3"><symName>aux.type3</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_esh-bpa.jpg" mimetype="image/jpeg"/><annot>Eshare be bala o payin (mordent)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.vib.light" class="#vib.light"><symName>vib.light</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_na.jpg" mimetype="image/jpeg"/><annot>Naleh (light vibrato)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.acc.sori" class="#acc.sori"><symName>acc.sori</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_sr.jpg" mimetype="image/jpeg"/><annot>Sori (microtonal sharp)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.acc.koron" class="#acc.koron"><symName>acc.koron</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_kr.jpg" mimetype="image/jpeg"/><annot>Koron (microtonal flat)</annot></symbolDef>
+              <symbolDef xml:id="sc.hedayat.rep.repeat" class="#rep.repeat"><symName>rep.repeat</symName><symProp><propName type="local">positional_rule</propName><propValue>in_staff_after_phrase</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_tkr.jpg" mimetype="image/jpeg"/><annot>Tekrar (repeat)</annot></symbolDef>
+            </symbolTable>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="end">
+              <staff n="1"><layer n="1"><mRest/></layer></staff>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt>
+        <title>Massoudieh 1985, p. 151, 10 – Matnawi-ye-Moḫalef: the first two systems</title>
+        <respStmt><resp>Encoded from a screenshot of the page. Pitches and rhythms are to be proofread against the book.</resp><name>Claude (AI assistant), for Pouya Mohseni</name></respStmt>
+      </titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <editorialDecl>
+        <p>The lyrics under the notes are copied as printed, in the book's Latin transliteration (translit="massoudieh-1985", close to the DMG scheme). The syllables follow the singing: "māl-o ǧāh-o" is printed "mā lo ǧā ho", and "nang" is split around a melisma as "na … ang".</p>
+        <p>The whole poem is printed in Persian script at the foot of the page; it is encoded as a div of couplets after the music.</p>
+        <p>Small notes are the book's ornament notes; their meaning is unresolved in the dataset (unc.massoudieh-1985.aux), as are the small circles below the fast run (unc.massoudieh-1985.aux-2). The dastgāh is not printed on this page: Segāh is inferred from the gusheh name and the key signature (B, E and A koron).</p>
+      </editorialDecl>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+    <workList>
+      <!--WORK:Massoudieh 1985-->
+      <work xml:id="poem.saadi.bazl-e-mal" type="poem">
+        <title xml:lang="fa">بذل مال و جاه و ترک نام و ننگ</title>
+        <lyricist><persName>Saʿdi</persName></lyricist>
+        <notesStmt><annot type="form">ghazal (three couplets printed)</annot></notesStmt>
+      </work>
+    </workList>
+    <manifestationList>
+      <!--MANIFESTATION:Massoudieh 1985-->
+    </manifestationList>
+  </meiHead>
+  <music>
+    <facsimile>
+      <surface xml:id="massoudieh-1985.p151" lrx="866" lry="1190">
+        <graphic target="pages/massoudieh-1985-p151.png" mimetype="image/png"/>
+        <zone xml:id="k.sys1" ulx="150" uly="75" lrx="790" lry="160"/>
+        <zone xml:id="k.sys2" ulx="150" uly="150" lrx="790" lry="240"/>
+      </surface>
+    </facsimile>
+    <body>
+      <mdiv type="dastgah" class="#mode.segah">
+        <mdiv type="gusheh" n="10" label="Matnawi-ye-Moḫalef" decls="#poem.saadi.bazl-e-mal">
+          <score>
+            <scoreDef>
+              <symbolTable>
+                <!--CONVENTIONS:Massoudieh 1985-->
+                <symbolDef xml:id="unc.massoudieh-1985.double-stem"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>x.unknown</propValue></symProp><symProp><propName type="local">reason</propName><propValue>This note has a second, upward stem with a flag besides its stem into the beam. Not explained on this page.</propValue></symProp><graphic target="pages/massoudieh-1985-double-stem.png" mimetype="image/png"/></symbolDef>
+              </symbolTable>
+              <pgHead><rend xml:lang="fa-Latn">10 - Matnawi-ye-Moḫalef</rend><lb/><rend xml:lang="fa">۱۰ – مثنوی مخالف</rend></pgHead>
+              <staffGrp>
+                <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="voice">
+                  <keySig><keyAccid pname="b" oct="4" accid="koron"/><keyAccid pname="e" oct="4" accid="koron"/><keyAccid pname="a" oct="4" accid="koron"/></keySig>
+                </staffDef>
+              </staffGrp>
+            </scoreDef>
+            <section>
+              <pb n="151" facs="#massoudieh-1985.p151"/>
+              <measure n="1" metcon="false" right="invis" facs="#k.sys1"><staff n="1"><layer n="1"><beam><note xml:id="k1" pname="b" oct="4" dur="16" dots="1" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">baḏ</syl></verse></note><note xml:id="k2" pname="b" oct="4" dur="16" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">le</syl></verse></note></beam><note xml:id="k3" pname="a" oct="4" dur="16" grace="unknown" accid.ges="koron" altsym="#unc.massoudieh-1985.aux"/><note xml:id="k4" pname="c" oct="5" dur="2"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">mā</syl></verse></note><tuplet num="3" numbase="2"><beam><note xml:id="k5" pname="b" oct="4" dur="8" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s" con="u">lo</syl></verse></note><note xml:id="k6" pname="c" oct="5" dur="8"/><note xml:id="k7" pname="b" oct="4" dur="8" accid.ges="koron"/></beam></tuplet><note xml:id="k8" pname="b" oct="4" dur="8" accid.ges="koron"/><note xml:id="k9" pname="c" oct="5" dur="4"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">ǧā</syl></verse></note><note xml:id="k10" pname="e" oct="5" dur="16" grace="unknown" altsym="#unc.massoudieh-1985.aux"><accid accid="koron"/></note><note xml:id="k11" pname="b" oct="4" dur="8" grace="unknown" accid.ges="koron" stem.dir="down" altsym="#unc.massoudieh-1985.aux"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="i">ho</syl></verse></note><note xml:id="k12" pname="c" oct="5" dur="2"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="t">tar</syl></verse></note><tuplet num="3" numbase="2"><beam><note xml:id="k13" pname="b" oct="4" dur="8" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s" con="u">ke</syl></verse></note><note xml:id="k14" pname="c" oct="5" dur="8"/><note xml:id="k15" pname="b" oct="4" dur="8" accid.ges="koron"/></beam></tuplet><rest dur="4"/><note xml:id="k16" pname="g" oct="4" dur="16"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s" con="u">nā</syl></verse></note><note xml:id="k17" pname="c" oct="5" dur="4"/><beam><note xml:id="k18" pname="b" oct="4" dur="8" dots="1" accid.ges="koron"/><note xml:id="k19" pname="c" oct="5" dur="16"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">mo</syl></verse></note></beam></layer></staff><gliss staff="1" startid="#k3" endid="#k4" altsym="#conv.massoudieh-1985.slide"/><slur staff="1" startid="#k5" endid="#k7" curvedir="above"/><tie staff="1" startid="#k7" endid="#k8"/><slur staff="1" startid="#k9" endid="#k10" curvedir="above"/><slur staff="1" startid="#k13" endid="#k15" curvedir="above"/><slur staff="1" startid="#k17" endid="#k18" curvedir="above"/></measure>
+              <sb/>
+              <measure n="2" metcon="false" right="invis" facs="#k.sys2"><staff n="1"><layer n="1"><note xml:id="k20" pname="c" oct="5" dur="8" grace="unknown" stem.dir="down" altsym="#unc.massoudieh-1985.aux"/><note xml:id="k21" pname="d" oct="5" dur="2"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="i" con="u">na</syl></verse></note><beam><note xml:id="k22" pname="c" oct="5" dur="8"/><note xml:id="k23" pname="d" oct="5" dur="16" dots="1"/><note xml:id="k24" pname="c" oct="5" dur="16" dots="1"/><note xml:id="k25" pname="d" oct="5" dur="16"/></beam><beam><note xml:id="k26" pname="c" oct="5" dur="16"/><note xml:id="k27" pname="c" oct="5" dur="16"/><note xml:id="k28" pname="c" oct="5" dur="16"/><note xml:id="k29" pname="b" oct="4" dur="16" accid.ges="koron"/><note xml:id="k30" pname="b" oct="4" dur="16" accid.ges="koron"/><note xml:id="k31" pname="b" oct="4" dur="16" accid.ges="koron"/><note xml:id="k32" pname="a" oct="4" dur="16" accid.ges="koron"/><note xml:id="k33" pname="a" oct="4" dur="16" accid.ges="koron"/></beam><note xml:id="k34" pname="b" oct="4" dur="2" dots="1" accid.ges="koron"/><note xml:id="k35" pname="c" oct="5" dur="8" stem.dir="down"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="t">ang</syl></verse></note><rest dur="8"/><rest dur="2" dots="1"/><beam><note xml:id="k36" pname="b" oct="4" dur="16" dots="1" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="i">dar</syl></verse></note><note xml:id="k37" pname="a" oct="4" dur="32" cue="true" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="t">ṭa</syl></verse></note></beam><note xml:id="k38" pname="b" oct="4" dur="4" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">rī</syl></verse></note><beam><note xml:id="k39" pname="a" oct="4" dur="8" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s" con="u">qe</syl></verse></note><note xml:id="k40" pname="g" oct="4" dur="16" cue="true"/></beam><note xml:id="k41" pname="b" oct="4" dur="4" dots="1" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="massoudieh-1985"><syl wordpos="s">ʿešq</syl></verse></note></layer></staff><slur staff="1" startid="#k20" endid="#k21" curvedir="above"/><slur staff="1" startid="#k21" endid="#k22" curvedir="above"/><slur staff="1" startid="#k39" endid="#k40" curvedir="below"/><ornam staff="1" startid="#k26" place="below" altsym="#unc.massoudieh-1985.aux-2"/><ornam staff="1" startid="#k27" place="below" altsym="#unc.massoudieh-1985.aux-2"/><ornam staff="1" startid="#k29" place="below" altsym="#unc.massoudieh-1985.aux-2"/><ornam staff="1" startid="#k30" place="below" altsym="#unc.massoudieh-1985.aux-2"/><ornam staff="1" startid="#k32" place="below" altsym="#unc.massoudieh-1985.aux-2"/><dir staff="1" startid="#k22" place="above"><symbol altsym="#unc.massoudieh-1985.double-stem"/></dir></measure>
+            </section>
+            <div type="lyrics" xml:lang="fa">
+              <lg type="beyt"><l>بذل مال و جاه و ترک نام و ننگ</l><l>در طریق عشق اول منزل است</l></lg>
+              <lg type="beyt"><l>گر بمیرد طالبی در بند دوست</l><l>سهل باشد زندگانی مشکل است</l></lg>
+              <lg type="beyt"><l>سعدیا نزدیک رای عاشقان</l><l>خلق مجنونند و مجنون عاقل است</l></lg>
+            </div>
+          </score>
+        </mdiv>
+      </mdiv>
+    </body>
+  </music>
+</mei>

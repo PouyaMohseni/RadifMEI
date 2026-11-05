@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Hedayat 1920: edition-level record (generated from radif_model.json)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+    <workList>
+      <work xml:id="radif.mirza-abdollah">
+        <title>Radif: Mirza Abdollah</title>
+        <composer><persName>Mirza Abdollah</persName></composer>
+        <creation><date startdate="1843" enddate="1918">1843–1918</date></creation>
+        <notesStmt><annot>Mirza Abdollah tradition, transmitted most prominently through Nour Ali Boroumand.</annot></notesStmt>
+        <expressionList>
+          <expression xml:id="narration-9" type="narration">
+            <title>Oral narration by Mehdi Solhi</title>
+            <contributor role="performer"><persName>Mehdi Solhi</persName></contributor>
+            <perfMedium><perfResList><perfRes>setar</perfRes></perfResList></perfMedium>
+          </expression>
+          <expression xml:id="transcription-hedayat-1920" type="transcription">
+            <title>Transcription by Mehdi Qoli Hedayat</title>
+            <contributor role="transcriber"><persName>Mehdi Qoli Hedayat</persName></contributor>
+            <creation><date isodate="1920">1920</date></creation>
+            <perfMedium><perfResList><perfRes>setar</perfRes></perfResList></perfMedium>
+            <classification><termList class="#radif-schools"><term class="#school.hedayat">Hedayat</term></termList></classification>
+            <relationList><relation rel="isTransformationOf" target="#narration-9"/></relationList>
+          </expression>
+        </expressionList>
+      </work>
+    </workList>
+    <manifestationList>
+      <manifestation xml:id="ed.hedayat-1920">
+        <titleStmt><title>Hedayat 1920</title><contributor role="engraver"><persName>Mehdi Qoli Hedayat</persName></contributor></titleStmt>
+        <pubStmt><date isodate="1920">1920</date></pubStmt>
+        
+        <notesStmt><annot type="notation_style">handwritten</annot><annot type="staff_type">hand-drawn</annot><annot type="annotation_language">Persian</annot></notesStmt>
+        <itemList>
+          <item xml:id="item.hedayat-1920"><notesStmt><annot type="digitization_method">scanned</annot></notesStmt></item>
+        </itemList>
+        <relationList><relation rel="isEmbodimentOf" target="#transcription-hedayat-1920"/></relationList>
+      </manifestation>
+    </manifestationList>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <symbolTable>
+              <!-- Transcription conventions of Hedayat 1920: 17 glyphs, 0 unresolved -->
+              <symbolDef xml:id="conv.hedayat-1920.np-1" class="#st.nostroke"><symName>pl.nostroke</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>372</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_npa.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.np-2" class="#st.nostroke" corresp="00-school-hedayat.mei#sc.hedayat.pl.nostroke"><symName>pl.nostroke</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_npb.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.up" class="#st.chap"><symName>pl.chap</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>372</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_up.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.rz" class="#cs.riz"><symName>cp.riz</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>372</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_rz.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.rz-tk" class="#cs.riz #cs.riz.short"><symName>cp.riz.short</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>372</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_rz-tk.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.tk-rz" class="#aux.type1 #aux.m.riz #aux.m.riz.short"><symName>aux.type1+cp.riz.short</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>372</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A4</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_tk-rz.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.sh" class="#perf.fing #perf.f.thumb"><symName>perf.thumb</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>373</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_sh.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.ma" class="#vib.strong"><symName>vib.strong</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>374</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A9</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_ma.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.tr" class="#tr.trill"><symName>tr.trill</symName><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>375</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_tr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.rz-ku" class="#cs.riz #cs.riz.short" corresp="00-school-hedayat.mei#sc.hedayat.cp.riz.short"><symName>cp.riz.short</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>375</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_rz-ku.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.si-do" class="#perf.fing #perf.s.2"><symName>perf.string2</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>376</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_si-do.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.esh-bp-1" class="#aux.type3"><symName>aux.type3</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>376</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A6</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_esh-bpa.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.esh-bp-2" class="#aux.type3" corresp="00-school-hedayat.mei#sc.hedayat.aux.type3"><symName>aux.type3</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A6</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_esh-bpb.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.na" class="#vib.light"><symName>vib.light</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>375</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A8</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_na.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.sr" class="#acc.sori"><symName>acc.sori</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>375</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+E461</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_sr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.kr" class="#acc.koron"><symName>acc.koron</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>375</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+E460</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_kr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.hedayat-1920.tkr" class="#rep.repeat"><symName>rep.repeat</symName><symProp><propName type="local">positional_rule</propName><propValue>in_staff_after_phrase</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>374</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5AA</mapping><graphic target="../../osf_upload/glyphs/hedayat-1920_ds_tkr.jpg" mimetype="image/jpeg"/></symbolDef>
+            </symbolTable>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="setar"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="end">
+              <staff n="1"><layer n="1"><mRest/></layer></staff>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

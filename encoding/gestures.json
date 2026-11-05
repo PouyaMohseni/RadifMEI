@@ -1,0 +1,719 @@
+{
+ "about": "How each grammar value is played: the performance reading used by the editor's player (perform.js) and by the hidden gesture staff of a downloaded MEI. It never changes what a sign means; the meaning stays in @class. Every value has one or more named gestures; the defaults follow the Mirza Abdollah radif as Talai 1995 writes it out (preface pp. 7–8), and Figure 5 of the paper where it says the same; 'default' is played unless a book's profile or the player chooses another. Lengths are in beats (quarter notes) unless 'unit' says seconds; 'rest' takes what is left of the note; unit 'note' is a fraction of the note (min_sec / max_sec keep a part between those lengths), and a len [[max beats, value], …, [null, value]] depends on the note's length. If the fixed parts do not fit a short note they shrink in proportion. pitch: main | upper | lower (the scale neighbour, from the key signature and the sign's own accidental) | upper2 | upper3 (third, fourth). stroke: rast | chap | none (left hand only, not plucked) | note (the note's own stroke). Each gesture names its source: Talai 1995 = its preface; fig5 = Mohseni, Fujinaga & Mohammadi, Figure 5 (written on a quarter note); paper = the paper's text; assumption = our reading, to be checked.",
+ "version": "0.1",
+ "tempo": {
+  "beats_per_minute": 72,
+  "source": "assumption: a moderate default; the player has a tempo control"
+ },
+ "tuning": {
+  "default": "quarter-tone",
+  "about": "Cents added to the natural note. The paper: koron and sori are 'not spaced exactly a quarter' and their intonation is flexible, so these are settings, not facts.",
+  "presets": {
+   "quarter-tone": {
+    "label": "Quarter tones (−50 / +50)",
+    "koron": -50,
+    "sori": 50,
+    "source": "the 24-step reading of koron and sori"
+   },
+   "lilypond": {
+    "label": "LilyPond Persian (−60 / +40)",
+    "koron": -60,
+    "sori": 40,
+    "source": "LilyPond Notation Reference, Persian classical music"
+   },
+   "wide": {
+    "label": "Wide koron (−70 / +30)",
+    "koron": -70,
+    "sori": 30,
+    "source": "assumption: a lower koron, for comparison"
+   }
+  }
+ },
+ "strokes": {
+  "about": "The paper: the right stroke is generally stronger, the left weaker. A note with no stroke sign is played rast when it starts on a beat and chap otherwise; in free meter, rast on a quarter or longer and short notes alternate (assumption). A grace note is played by the left hand.",
+  "st.rast": {
+   "velocity": 1.0,
+   "source": "paper"
+  },
+  "st.chap": {
+   "velocity": 0.72,
+   "source": "paper"
+  },
+  "st.nostroke": {
+   "velocity": 0.38,
+   "pluck": false,
+   "source": "paper: played without a stroke (left hand)"
+  },
+  "unmarked": {
+   "on_beat": "st.rast",
+   "off_beat": "st.chap",
+   "free_meter": "rast on a quarter or longer, short notes alternate",
+   "source": "assumption"
+  }
+ },
+ "gestures": {
+  "cs.riz": {
+   "default": "tremolo",
+   "options": {
+    "tremolo": {
+     "label": "Riz: rast and chap in one chain",
+     "source": "rāst o chap-hā-ye peyvasteh: the first stroke a little longer, then chap and rast in one continuous chain, at the same speed whatever the written value (the user, 2026-10-29). The first stroke is three steps (0.27 s), so there is room between it and the chain (the user, 2026-10-29); the step, 0.09 s, chosen by ear (the user, 2026-10-29) on the comparison page (the user, 2026-10-29). With a stroke sign the chain starts on that stroke (riz with chap: chap, rast, chap …).",
+     "tremolo": {
+      "first": 0.27,
+      "step": 0.09,
+      "unit": "sec",
+      "cover": 1
+     }
+    },
+    "fig5": {
+     "label": "Written out (Talai · Figure 5)",
+     "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: on a quarter, a dotted sixteenth then five thirty-seconds, strokes alternating; the same as Figure 5 (e)",
+     "tremolo": {
+      "first": 0.375,
+      "step": 0.125,
+      "cover": 1
+     }
+    },
+    "even": {
+     "label": "Even tremolo",
+     "source": "assumption",
+     "tremolo": {
+      "first": 0.125,
+      "step": 0.125,
+      "cover": 1
+     }
+    },
+    "fast": {
+     "label": "Fast, by time",
+     "source": "assumption",
+     "tremolo": {
+      "first": 0.06,
+      "step": 0.06,
+      "unit": "sec",
+      "cover": 1
+     }
+    }
+   },
+   "facets": {
+    "cs.riz.short": {
+     "cover": 0.5,
+     "source": "assumption: the paper says riz may be marked shorter or longer; short = the chain for half the note, then the note rings"
+    },
+    "cs.riz.long": {
+     "cover": 1,
+     "through_ties": true,
+     "source": "During 1995, index of signs: tremolo-legato, two notes joined by the riz (a dotted arc from the note to the next). The chain goes on through tied notes and into the next note (or to the end of a slur starting on the note) without a new first stroke; perform.js carries it on"
+    }
+   }
+  },
+  "cs.dorrab": {
+   "default": "mirza",
+   "options": {
+    "mirza": {
+     "label": "Mirza Abdollah (Talai)",
+     "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: on an eighth, 32nd 32nd 16th, right left right; Figure 5 (f) shows the same on a quarter. A quarter, a quarter and a half of the note. The two quick strokes keep these proportions but stay between 0.045 and 0.088 s each, the same stroke speed as riz (assumption: a quick flick, as played; slower they fall apart, faster no hand plays them). Weight: the two quick strokes light (vel 0.5) and the third full (vel 1), heard as two light strokes leading into a strong one (user, 2026-10-29).",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.25,
+       "unit": "note",
+       "stroke": "rast",
+       "min_sec": 0.045,
+       "max_sec": 0.088,
+       "vel": 0.5
+      },
+      {
+       "pitch": "main",
+       "len": 0.25,
+       "unit": "note",
+       "stroke": "chap",
+       "min_sec": 0.045,
+       "max_sec": 0.088,
+       "vel": 0.5
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "rast",
+       "vel": 1.0
+      }
+     ]
+    },
+    "grace": {
+     "label": "Quick, before the beat's weight",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.07,
+       "unit": "sec",
+       "stroke": "rast",
+       "vel": 0.5
+      },
+      {
+       "pitch": "main",
+       "len": 0.07,
+       "unit": "sec",
+       "stroke": "chap",
+       "vel": 0.5
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "rast",
+       "vel": 1.0
+      }
+     ]
+    }
+   },
+   "facets": {
+    "cs.dorrab.inverted": {
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "rast",
+       "vel": 1.0
+      },
+      {
+       "pitch": "main",
+       "len": 0.125,
+       "stroke": "chap",
+       "min_sec": 0.045,
+       "max_sec": 0.088,
+       "vel": 0.5
+      },
+      {
+       "pitch": "main",
+       "len": 0.125,
+       "stroke": "rast",
+       "min_sec": 0.045,
+       "max_sec": 0.088,
+       "vel": 0.5
+      }
+     ],
+     "source": "assumption: the paper says inverted dorrab is close to a short riz; here the quick strokes come at the end"
+    },
+    "cs.dorrab.f2": {
+     "source": "paper: the finger of the last note; not heard"
+    },
+    "cs.dorrab.f3": {
+     "source": "paper: the finger of the last note; not heard"
+    }
+   }
+  },
+  "tr.trill": {
+   "default": "intense",
+   "options": {
+    "intense": {
+     "label": "Intense",
+     "source": "paper: 'more intensely and with greater weight than in Western music'; speed is an assumption: 0.088 s a note, the same as a riz stroke",
+     "alternate": {
+      "with": "upper",
+      "step": 0.088,
+      "unit": "sec",
+      "pluck": "first",
+      "end": "main"
+     }
+    },
+    "measured": {
+     "label": "Measured (thirty-seconds)",
+     "source": "assumption",
+     "alternate": {
+      "with": "upper",
+      "step": 0.125,
+      "pluck": "first",
+      "end": "main"
+     }
+    }
+   },
+   "facets": {
+    "tr.t.interval3": {
+     "with": "upper2",
+     "source": "paper: alternates with the third"
+    },
+    "tr.t.interval4": {
+     "with": "upper3",
+     "source": "paper: alternates with the fourth"
+    },
+    "tr.k.singlestring": {
+     "single_string": true,
+     "source": "paper: played on one string of the pair"
+    },
+    "tr.c.riz": {
+     "pluck": "all",
+     "source": "paper: the trill with riz; every note struck"
+    },
+    "tr.c.dorrab": {
+     "start": "cs.dorrab",
+     "source": "paper: the trill with dorrab; dorrab first (assumption)"
+    }
+   }
+  },
+  "aux.type1": {
+   "default": "mirza",
+   "options": {
+    "mirza": {
+     "label": "Mirza Abdollah (Talai)",
+     "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: » on a sixteenth or an eighth, the note and the neighbour half and half; on a quarter or a half, the note three quarters and the neighbour the last quarter; slurred",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": [
+        [
+         0.5,
+         0.5
+        ],
+        [
+         null,
+         0.25
+        ]
+       ],
+       "unit": "note",
+       "stroke": "none"
+      }
+     ]
+    },
+    "fig5": {
+     "label": "Figure 5 (a fixed sixteenth)",
+     "source": "fig5 (a): dotted eighth, then the upper note, slurred",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": 0.25,
+       "stroke": "none"
+      }
+     ]
+    },
+    "on-beat": {
+     "label": "On the beat",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "upper",
+       "len": 0.25,
+       "stroke": "note"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    },
+    "lean": {
+     "label": "Long lean",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.5,
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    },
+    "flick": {
+     "label": "Quick flick",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": 0.06,
+       "unit": "sec",
+       "stroke": "none"
+      }
+     ]
+    }
+   }
+  },
+  "aux.type2": {
+   "default": "mirza",
+   "options": {
+    "mirza": {
+     "label": "Mirza Abdollah (Talai)",
+     "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: « on a sixteenth or an eighth, the note and the neighbour half and half; on a quarter or a half, the note three quarters and the neighbour the last quarter; slurred",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "lower",
+       "len": [
+        [
+         0.5,
+         0.5
+        ],
+        [
+         null,
+         0.25
+        ]
+       ],
+       "unit": "note",
+       "stroke": "none"
+      }
+     ]
+    },
+    "fig5": {
+     "label": "Figure 5 (a fixed sixteenth)",
+     "source": "fig5 (b): dotted eighth, then the lower note, slurred",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "lower",
+       "len": 0.25,
+       "stroke": "none"
+      }
+     ]
+    },
+    "on-beat": {
+     "label": "On the beat",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "lower",
+       "len": 0.25,
+       "stroke": "note"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    },
+    "flick": {
+     "label": "Quick flick",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "lower",
+       "len": 0.06,
+       "unit": "sec",
+       "stroke": "none"
+      }
+     ]
+    }
+   }
+  },
+  "aux.type3": {
+   "default": "fig5",
+   "options": {
+    "fig5": {
+     "label": "Mirza Abdollah (Talai) · Figure 5",
+     "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: ∩ on an eighth, a quarter or a half: two thirty-seconds, then the note; the same as Figure 5",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.125,
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": 0.125,
+       "stroke": "none"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    },
+    "quick": {
+     "label": "Quick, by time",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.05,
+       "unit": "sec",
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": 0.05,
+       "unit": "sec",
+       "stroke": "none"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    }
+   }
+  },
+  "aux.type4": {
+   "default": "fig5",
+   "options": {
+    "fig5": {
+     "label": "Mirza Abdollah (Talai) · Figure 5",
+     "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: ∪ on an eighth, a quarter or a half: two thirty-seconds, then the note; the same as Figure 5",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.125,
+       "stroke": "note"
+      },
+      {
+       "pitch": "lower",
+       "len": 0.125,
+       "stroke": "none"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    },
+    "quick": {
+     "label": "Quick, by time",
+     "source": "assumption",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.05,
+       "unit": "sec",
+       "stroke": "note"
+      },
+      {
+       "pitch": "lower",
+       "len": 0.05,
+       "unit": "sec",
+       "stroke": "none"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "none"
+      }
+     ]
+    }
+   }
+  },
+  "aux.unspecified": {
+   "default": "flick",
+   "options": {
+    "flick": {
+     "label": "Upper flick",
+     "source": "assumption: an unnamed figure is played as a short upper neighbour",
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "note"
+      },
+      {
+       "pitch": "upper",
+       "len": 0.06,
+       "unit": "sec",
+       "stroke": "none"
+      }
+     ]
+    }
+   }
+  },
+  "aux.facets": {
+   "aux.m.trill": {
+    "main_with": "tr.trill",
+    "source": "paper: the figure combined with a trill; the trill is on the main note (assumption)"
+   },
+   "aux.m.riz": {
+    "main_with": "cs.riz",
+    "source": "paper: the figure combined with riz (assumption: on the main note)"
+   },
+   "aux.m.riz.short": {
+    "main_with": "cs.riz cs.riz.short",
+    "source": "as aux.m.riz"
+   },
+   "aux.m.riz.long": {
+    "main_with": "cs.riz cs.riz.long",
+    "source": "as aux.m.riz"
+   },
+   "aux.m.dorrab": {
+    "replace": {
+     "pattern": [
+      {
+       "pitch": "main",
+       "len": 0.5,
+       "unit": "note",
+       "stroke": "rast"
+      },
+      {
+       "pitch": "main",
+       "len": "rest",
+       "stroke": "chap"
+      }
+     ]
+    },
+    "next_stroke": "rast",
+    "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: .> an eshāreh played with the third note of dorrāb: the note is struck right, left (two thirty-seconds on a sixteenth) and the next written note is dorrāb's third stroke"
+   }
+  },
+  "vib.light": {
+   "default": "light",
+   "options": {
+    "light": {
+     "label": "Light",
+     "source": "paper: the lighter of two intensities; depth and speed are assumptions",
+     "vibrato": {
+      "depth": 18,
+      "rate": 5.5,
+      "delay": 0.12
+     }
+    }
+   }
+  },
+  "vib.strong": {
+   "default": "strong",
+   "options": {
+    "strong": {
+     "label": "Strong",
+     "source": "paper: the stronger intensity; depth and speed are assumptions",
+     "vibrato": {
+      "depth": 40,
+      "rate": 6.0,
+      "delay": 0.08
+     }
+    }
+   }
+  },
+  "vib.unspecified": {
+   "default": "medium",
+   "options": {
+    "medium": {
+     "label": "Medium",
+     "source": "assumption",
+     "vibrato": {
+      "depth": 28,
+      "rate": 5.8,
+      "delay": 0.1
+     }
+    }
+   }
+  },
+  "vib.facets": {
+   "vib.d.up": {
+    "range": [
+     0,
+     1
+    ],
+    "source": "paper: directed upward"
+   },
+   "vib.d.down": {
+    "range": [
+     -1,
+     0
+    ],
+    "source": "paper: directed downward"
+   },
+   "vib.d.both": {
+    "range": [
+     -1,
+     1
+    ],
+    "source": "paper"
+   },
+   "vib.d.onesided": {
+    "range": [
+     0,
+     1
+    ],
+    "source": "assumption: one side, taken as upward"
+   },
+   "none": {
+    "range": [
+     -0.5,
+     0.5
+    ],
+    "source": "assumption: no direction given"
+   }
+  },
+  "aux.combined": {
+   "st.chap": {
+    "for": [
+     "aux.type1",
+     "aux.type2"
+    ],
+    "main_stroke": "rast",
+    "neighbour_stroke": "chap",
+    "source": "Talai 1995 (Radif of Mirza Abdollah), preface pp. 7–8: each sign written and as performed: ». an eshāreh accompanied by a left stroke: the neighbour is struck with chap (32nd + 32nd on a sixteenth)"
+   }
+  }
+ },
+ "western": {
+  "dynam": {
+   "ppp": 0.3,
+   "pp": 0.4,
+   "p": 0.52,
+   "mp": 0.66,
+   "mf": 0.8,
+   "f": 0.95,
+   "ff": 1.1,
+   "fff": 1.25,
+   "sf": 1.2,
+   "sfz": 1.25,
+   "fp": 0.95
+  },
+  "artic": {
+   "stacc": {
+    "length": 0.5
+   },
+   "stacciss": {
+    "length": 0.3
+   },
+   "ten": {
+    "length": 1
+   },
+   "acc": {
+    "velocity": 1.25
+   },
+   "marc": {
+    "velocity": 1.35
+   }
+  },
+  "fermata": {
+   "length": 1.8
+  },
+  "gliss": {
+   "slide": 0.35
+  },
+  "grace": {
+   "len": 0.06,
+   "unit": "sec"
+  }
+ }
+}

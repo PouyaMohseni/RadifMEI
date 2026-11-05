@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Demo phrase in Shur (constructed for the font demo, not taken from an edition)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <classDecls>
+        <taxonomy xml:id="radif">
+          <category xml:id="st.rast"><label>mezrāb-e rāst</label></category>
+          <category xml:id="st.chap"><label>mezrāb-e chap</label></category>
+          <category xml:id="cs.riz"><label>riz</label></category>
+          <category xml:id="cs.dorrab"><label>dorrāb</label></category>
+          <category xml:id="aux.type1"><label>tekiyeh</label></category>
+          <category xml:id="aux.type2"><label>eshāreh be pāyin</label></category>
+          <category xml:id="aux.type3"><label>eshāreh be bālā o pāyin</label></category>
+          <category xml:id="aux.type4"><label>eshāreh be pāyin o bālā</label></category>
+          <category xml:id="vib.light"><label>nāleh</label></category>
+          <category xml:id="vib.strong"><label>mālesh</label></category>
+        </taxonomy>
+      </classDecls>
+    </encodingDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2">
+                <keySig>
+                  <keyAccid pname="b" oct="4" accid="f"/>
+                  <keyAccid pname="a" oct="4" accid="koron"/>
+                </keySig>
+              </staffDef>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="m1n1" pname="g" oct="4" dur="8">
+                      <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                    </note>
+                    <note xml:id="m1n2" pname="a" oct="4" dur="8" accid.ges="koron">
+                      <artic class="#st.chap" glyph.auth="smufl" glyph.num="U+F5A1" place="above"/>
+                    </note>
+                  </beam>
+                  <note xml:id="m1n3" pname="b" oct="4" dur="4" accid.ges="f">
+                    <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                  </note>
+                  <beam>
+                    <note xml:id="m1n4" pname="c" oct="5" dur="8">
+                      <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                    </note>
+                    <note xml:id="m1n5" pname="b" oct="4" dur="8" accid.ges="f">
+                      <artic class="#st.chap" glyph.auth="smufl" glyph.num="U+F5A1" place="above"/>
+                    </note>
+                  </beam>
+                  <note xml:id="m1n6" pname="a" oct="4" dur="2" accid.ges="koron">
+                    <artic class="#cs.riz" glyph.auth="smufl" glyph.num="U+F5A2" place="above"/>
+                  </note>
+                </layer>
+              </staff>
+              <dir staff="1" startid="#m1n1" place="above">Darāmad</dir>
+              <ornam class="#vib.light" staff="1" startid="#m1n3" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A8"/></ornam>
+            </measure>
+            <measure n="2" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="m2n1" pname="a" oct="4" dur="4" accid.ges="koron"/>
+                  <beam>
+                    <note xml:id="m2n2" pname="b" oct="4" dur="8" accid.ges="f"/>
+                    <note xml:id="m2n3" pname="a" oct="4" dur="8" accid.ges="koron"/>
+                  </beam>
+                  <note xml:id="m2n4" pname="g" oct="4" dur="4">
+                    <artic class="#cs.dorrab" glyph.auth="smufl" glyph.num="U+F5A3" place="above"/>
+                  </note>
+                  <beam>
+                    <note xml:id="m2n5" pname="c" oct="5" dur="8"/>
+                    <note xml:id="m2n6" pname="b" oct="4" dur="8" accid.ges="f"/>
+                  </beam>
+                </layer>
+              </staff>
+              <trill staff="1" startid="#m2n1" accidupper="f" place="above"/>
+              <mordent class="#aux.type3" form="upper" staff="1" startid="#m2n2" place="above" glyph.auth="smufl" glyph.num="U+F5A6"/>
+              <mordent class="#aux.type4" form="lower" staff="1" startid="#m2n3" place="above" glyph.auth="smufl" glyph.num="U+F5A7"/>
+              <ornam class="#aux.type1" staff="1" startid="#m2n5" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+              <ornam class="#aux.type2" staff="1" startid="#m2n6" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A5"/></ornam>
+            </measure>
+            <measure n="3" right="end">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="m3n1" pname="a" oct="4" dur="8" accid.ges="koron">
+                      <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                    </note>
+                    <note xml:id="m3n2" pname="f" oct="4" dur="8">
+                      <artic class="#st.chap" glyph.auth="smufl" glyph.num="U+F5A1" place="above"/>
+                    </note>
+                  </beam>
+                  <note xml:id="m3n3" pname="g" oct="4" dur="2">
+                    <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                  </note>
+                </layer>
+              </staff>
+              <ornam class="#vib.strong" staff="1" startid="#m3n3" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A9"/></ornam>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

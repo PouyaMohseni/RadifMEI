@@ -1,0 +1,145 @@
+{
+ "about": "Tar from Persa.sf2 (Musical Artifacts, https://musical-artifacts.com/artifacts/940): author unknown; the uploader lists the Free Art License; source of the recordings unverified. Prepared by tools/prepare_persa.py; cents = the sounding pitch, MIDI x 100. kind riz = a recorded riz (continuous rast and chap).",
+ "samples": [
+  {
+   "file": "pluck-A3.wav",
+   "kind": "pluck",
+   "cents": 5706.8
+  },
+  {
+   "file": "pluck-A4.wav",
+   "kind": "pluck",
+   "cents": 6916.8
+  },
+  {
+   "file": "pluck-B3.wav",
+   "kind": "pluck",
+   "cents": 5900.9
+  },
+  {
+   "file": "pluck-B4.wav",
+   "kind": "pluck",
+   "cents": 7105.4
+  },
+  {
+   "file": "pluck-C4.wav",
+   "kind": "pluck",
+   "cents": 6008.5
+  },
+  {
+   "file": "pluck-C5.wav",
+   "kind": "pluck",
+   "cents": 7204.3
+  },
+  {
+   "file": "pluck-D4.wav",
+   "kind": "pluck",
+   "cents": 6214.6
+  },
+  {
+   "file": "pluck-D5.wav",
+   "kind": "pluck",
+   "cents": 7403.3
+  },
+  {
+   "file": "pluck-E4.wav",
+   "kind": "pluck",
+   "cents": 6414.0
+  },
+  {
+   "file": "pluck-E5.wav",
+   "kind": "pluck",
+   "cents": 7605.7
+  },
+  {
+   "file": "pluck-F4.wav",
+   "kind": "pluck",
+   "cents": 6511.0
+  },
+  {
+   "file": "pluck-F5.wav",
+   "kind": "pluck",
+   "cents": 7701.4
+  },
+  {
+   "file": "pluck-G3.wav",
+   "kind": "pluck",
+   "cents": 5499.5
+  },
+  {
+   "file": "pluck-G4.wav",
+   "kind": "pluck",
+   "cents": 6702.6
+  },
+  {
+   "file": "pluck-G5.wav",
+   "kind": "pluck",
+   "cents": 7906.7
+  },
+  {
+   "file": "riz-A3.wav",
+   "kind": "riz",
+   "cents": 5703.9
+  },
+  {
+   "file": "riz-A4.wav",
+   "kind": "riz",
+   "cents": 6914.0
+  },
+  {
+   "file": "riz-B3.wav",
+   "kind": "riz",
+   "cents": 5925.2
+  },
+  {
+   "file": "riz-B4.wav",
+   "kind": "riz",
+   "cents": 7113.1
+  },
+  {
+   "file": "riz-C4.wav",
+   "kind": "riz",
+   "cents": 6006.2
+  },
+  {
+   "file": "riz-C5.wav",
+   "kind": "riz",
+   "cents": 7205.8
+  },
+  {
+   "file": "riz-D4.wav",
+   "kind": "riz",
+   "cents": 6220.2
+  },
+  {
+   "file": "riz-E4.wav",
+   "kind": "riz",
+   "cents": 6413.7
+  },
+  {
+   "file": "riz-E5.wav",
+   "kind": "riz",
+   "cents": 7612.9
+  },
+  {
+   "file": "riz-F4.wav",
+   "kind": "riz",
+   "cents": 6503.8
+  },
+  {
+   "file": "riz-F5.wav",
+   "kind": "riz",
+   "cents": 7713.2
+  },
+  {
+   "file": "riz-G4.wav",
+   "kind": "riz",
+   "cents": 6714.3
+  },
+  {
+   "file": "riz-D5.wav",
+   "kind": "riz",
+   "cents": 7425.2
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+  "fontName": "Radif Example",
+  "fontVersion": 0.1,
+  "engravingDefaults": {},
+  "glyphAdvanceWidths": {
+    "accidentalKoron": 0.828,
+    "accidentalSori": 1.12,
+    "radifMezrabRast": 1.016,
+    "radifMezrabChap": 1.016,
+    "radifRiz": 0.92,
+    "radifDorrab": 0.936,
+    "radifTekiyeh": 0.872,
+    "radifEshareBePayin": 1.176,
+    "radifEshareBeBalaOPayin": 1.016,
+    "radifEshareBePayinOBala": 1.016,
+    "radifNaleh": 1.864,
+    "radifMalesh": 1.432
+  },
+  "glyphBBoxes": {
+    "accidentalKoron": {
+      "bBoxNE": [
+        0.828,
+        0.588
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.668
+      ]
+    },
+    "accidentalSori": {
+      "bBoxNE": [
+        1.12,
+        1.028
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.028
+      ]
+    },
+    "radifMezrabRast": {
+      "bBoxNE": [
+        1.016,
+        1.136
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMezrabChap": {
+      "bBoxNE": [
+        1.016,
+        1.136
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifRiz": {
+      "bBoxNE": [
+        0.92,
+        1.108
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifDorrab": {
+      "bBoxNE": [
+        0.935,
+        1.656
+      ],
+      "bBoxSW": [
+        0.001,
+        0.0
+      ]
+    },
+    "radifTekiyeh": {
+      "bBoxNE": [
+        0.872,
+        0.872
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBePayin": {
+      "bBoxNE": [
+        1.176,
+        0.936
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBeBalaOPayin": {
+      "bBoxNE": [
+        1.016,
+        1.016
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBePayinOBala": {
+      "bBoxNE": [
+        1.016,
+        1.016
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifNaleh": {
+      "bBoxNE": [
+        1.865,
+        0.524
+      ],
+      "bBoxSW": [
+        -0.001,
+        0.001
+      ]
+    },
+    "radifMalesh": {
+      "bBoxNE": [
+        1.432,
+        1.028
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "optionalGlyphs": {
+    "radifMezrabRast": {
+      "codepoint": "U+F5A0",
+      "description": "mezrāb-e rāst, right stroke (downstroke on tar)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMezrabChap": {
+      "codepoint": "U+F5A1",
+      "description": "mezrāb-e chap, left stroke (upstroke on tar)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRiz": {
+      "codepoint": "U+F5A2",
+      "description": "riz, tremolo (rapid repeated strokes)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifDorrab": {
+      "codepoint": "U+F5A3",
+      "description": "dorrāb, right-left-right triple stroke",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekiyeh": {
+      "codepoint": "U+F5A4",
+      "description": "tekiyeh, light appoggiatura from above (auxiliary-note figure type 1)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBePayin": {
+      "codepoint": "U+F5A5",
+      "description": "eshāreh be pāyin, lower light appoggiatura (auxiliary-note figure type 2)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBeBalaOPayin": {
+      "codepoint": "U+F5A6",
+      "description": "eshāreh be bālā o pāyin, up-and-down auxiliary figure (mordent-like; type 3)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBePayinOBala": {
+      "codepoint": "U+F5A7",
+      "description": "eshāreh be pāyin o bālā, down-and-up auxiliary figure (inverted-mordent-like; type 4)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifNaleh": {
+      "codepoint": "U+F5A8",
+      "description": "nāleh, light vibrato",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMalesh": {
+      "codepoint": "U+F5A9",
+      "description": "mālesh, strong vibrato",
+      "classes": [
+        "radif"
+      ]
+    }
+  }
+}

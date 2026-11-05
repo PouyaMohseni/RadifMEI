@@ -1,0 +1,21 @@
+{
+  "family": "Radif During",
+  "id": "RadifDuring",
+  "version": "0.2",
+  "school": "During",
+  "ghost_from": "../../styles/RadifEngraved",
+  "designer": "Claude (agent) for P. Mohseni",
+  "description": "The radif signs of Jean During's 1995 transcription (and its 2006 edition): even printed strokes, dots for riz and dorrab, a ring for tekiyeh; plain koron and sori.",
+  "sources": {
+    "radifMezrabRast": "During 1995, during-1995_ds_dw.jpg, school convention",
+    "radifMezrabChap": "During 1995, during-1995_ds_up.jpg, school convention",
+    "radifRiz": "During 1995, during-1995_ds_rz.jpg, school convention",
+    "radifDorrab": "During 1995, during-1995_ds_db.jpg, school convention",
+    "radifTekiyeh": "During 1995, during-1995_ds_tk.jpg, school convention",
+    "accidentalKoron": "RadifEngraved form (During 1995 prints the ordinary koron, during-1995_ds_kr.jpg)",
+    "accidentalSori": "RadifEngraved form (During 1995 prints the ordinary sori, during-1995_ds_sr.jpg)",
+    "radifRizBoland": "During 1995, during-1995_ds_rz-le.jpg (dots on an arc), school convention",
+    "noteheadSlashVerticalEndsSmall": "During lineage: short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall, lineage form",
+    "radifNoteheadSlashWhiteSmall": "During lineage: short open slash notehead, for half and whole notes, lineage form"
+  }
+}

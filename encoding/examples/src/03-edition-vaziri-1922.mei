@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Vaziri 1922: edition-level record (generated from radif_model.json)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+    <workList>
+      <work xml:id="radif.learnings">
+        <title>Radif: Learnings</title>
+        
+        
+        <notesStmt><annot>Pedagogical method books rather than attributed lineage transmissions.</annot></notesStmt>
+        <expressionList>
+          <expression xml:id="narration-1" type="narration">
+            <title>Oral narration by Ali Naqi Vaziri</title>
+            <contributor role="performer"><persName>Ali Naqi Vaziri</persName></contributor>
+            <perfMedium><perfResList><perfRes>tar</perfRes></perfResList></perfMedium>
+          </expression>
+          <expression xml:id="transcription-vaziri-1922" type="transcription">
+            <title>Transcription by Ali Naqi Vaziri</title>
+            <contributor role="transcriber"><persName>Ali Naqi Vaziri</persName></contributor>
+            <creation><date isodate="1922">1922</date></creation>
+            <perfMedium><perfResList><perfRes>tar</perfRes></perfResList></perfMedium>
+            <classification><termList class="#radif-schools"><term class="#school.vaziri">Vaziri</term></termList></classification>
+            <relationList><relation rel="isTransformationOf" target="#narration-1"/></relationList>
+          </expression>
+        </expressionList>
+      </work>
+    </workList>
+    <manifestationList>
+      <manifestation xml:id="ed.vaziri-1922">
+        <titleStmt><title>Vaziri 1922</title><contributor role="engraver"><persName>Ali Naqi Vaziri</persName></contributor></titleStmt>
+        <pubStmt><publisher>Kaviani</publisher><date isodate="1922">1922</date></pubStmt>
+        
+        <notesStmt><annot type="notation_style">handwritten</annot><annot type="staff_type">printed</annot><annot type="annotation_language">Persian, Italian</annot></notesStmt>
+        <itemList>
+          <item xml:id="item.vaziri-1922"><notesStmt><annot type="digitization_method">scanned</annot></notesStmt></item>
+        </itemList>
+        <relationList><relation rel="isEmbodimentOf" target="#transcription-vaziri-1922"/></relationList>
+      </manifestation>
+    </manifestationList>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <symbolTable>
+              <!-- Transcription conventions of Vaziri 1922: 8 glyphs, 0 unresolved -->
+              <symbolDef xml:id="conv.vaziri-1922.tr" class="#tr.trill"><symName>tr.trill</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_tr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.rz" class="#cs.riz"><symName>cp.riz</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_rz.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.dw" class="#st.rast"><symName>pl.rast</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>70</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_dw.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.up" class="#st.chap"><symName>pl.chap</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>70</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_up.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.na" class="#vib.light"><symName>vib.light</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>121</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A8</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_na.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.sh" class="#perf.fing #perf.f.thumb"><symName>perf.thumb</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>69</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_sh.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.kr" class="#acc.koron"><symName>acc.koron</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>99</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+E460</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_kr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.sr" class="#acc.sori"><symName>acc.sori</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>99</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+E461</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_sr.jpg" mimetype="image/jpeg"/></symbolDef>
+            </symbolTable>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="tar"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="end">
+              <staff n="1"><layer n="1"><mRest/></layer></staff>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

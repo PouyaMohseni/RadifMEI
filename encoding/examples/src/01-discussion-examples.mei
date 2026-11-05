@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Examples (a) and (b) from music-encoding discussion #1794, re-encoded with MEI 5.1 and the radif taxonomy</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="tar"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <!-- (a) Two notes, repeated twice. Note 1: trill whose upper note is flat+koron.
+                 Note 2: eshāreh type 2. The proposal's @accidupper="koronflat" has no MEI value yet,
+                 so the compound accidental is a facet (tr.a.koron-flat) until data.ACCIDENTAL.persian gains one. -->
+            <measure n="1" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="a1" pname="f" oct="4" dur="8"/>
+                    <note xml:id="a2" pname="f" oct="4" dur="8"/>
+                  </beam>
+                </layer>
+              </staff>
+              <trill staff="1" startid="#a1" class="#tr.trill #tr.a.koron-flat"/>
+              <ornam staff="1" startid="#a2" class="#aux.type2"/>
+              <dir staff="1" startid="#a1" endid="#a2" class="#rep.repeat #rep.n.2" place="above">2</dir>
+            </measure>
+            <!-- (b) One note: trill with koron on the upper note, executed with a short riz, and an
+                 eshāreh type 2 combined with that trill. The trill keeps its own element (it has its own
+                 parameters and its own glyph); the eshāreh points to it with @corresp and the facet
+                 aux.m.trill, so the trill is nested in the figure: AuxNote(Type2, ∅, Trill(Koron, ∅, Riz(Short))). -->
+            <measure n="2" right="end">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="b1" pname="e" oct="4" dur="2"/>
+                </layer>
+              </staff>
+              <trill xml:id="b1tr" staff="1" startid="#b1" accidupper="koron" class="#tr.trill #tr.c.riz #tr.c.riz.short"/>
+              <ornam staff="1" startid="#b1" class="#aux.type2 #aux.m.trill" corresp="#b1tr"/>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

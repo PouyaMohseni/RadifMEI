@@ -1,0 +1,61 @@
+identifier,persian_term,persian_script,english_gloss,model_class,formal_expression,entries,editions,uncertainty_candidates,earliest_edition,editions_list
+acc.sori,sori,سری,microtonal sharp,Acc,Sori,17,17,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1933; Vaziri 1936; Maroufi 1963; Saba 1981; Massoudieh 1985; Tajvidi 1991; During 1995; Payvar 1996; Massoudieh 1997; Vohdani 1997; Pirniakan 2001; Lashgari 2003; During 2006; Salehi 2011; Hedayat 2013
+acc.koron,koron,کرن,microtonal flat,Acc,Koron,28,28,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1933; Vaziri 1936; Saba 1951; Maroufi 1963; Lotfi 1976; Saba 1981; Massoudieh 1985; Tajvidi 1991; During 1995; Talai 1995; Payvar 1996; Massoudieh 1997; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Lashgari 2003; Fereydouni 2004; Ghafouri 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011; Hedayat 2012; Hedayat 2013; Barkhordar 2018
+pl.rast,mezrāb-e rāst,مضراب راست,downstroke,Pl,Pl = Rast,12,12,0,Vaziri 1922,Vaziri 1922; Vaziri 1936; Maroufi 1963; During 1995; Talai 1995; Ebrahimi and Samadpour 1998; Pirniakan 2001; Fereydouni 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011
+pl.chap,mezrāb-e chap,مضراب چپ,upstroke,Pl,Pl = Chap,18,18,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1936; Saba 1951; Maroufi 1963; During 1995; Talai 1995; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Ghafouri 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011; Hedayat 2012; Hedayat 2013
+pl.nostroke,bedun-e mezrāb,بدون مضراب,without plucking,Pl,Pl = NoStroke,7,4,0,Hedayat 1920,Hedayat 1920; Mehrani 2001; Hedayat 2012; Hedayat 2013
+pl.chap+string5,mezrāb-e chap-e sim-e panj,مضراب چپ سیم پنج,upstroke on the fifth string,Pl,"Pl = Chap; Perf = (∅, 5)",1,1,0,Mehrani 2001,Mehrani 2001
+cp.riz,riz,ریز,tremolo,CP,"Riz(∅, ∅)",20,20,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1936; Saba 1951; Maroufi 1963; During 1995; Talai 1995; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Ghafouri 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011; Hedayat 2012; Hedayat 2013; Barkhordar 2018
+cp.riz.short,tak riz,تک ریز,short tremolo,CP,"Riz(Short, ∅)",5,3,0,Hedayat 1920,Hedayat 1920; Mehrani 2001; Hedayat 2013
+cp.riz.long,termolo legāto,ترمولو لگاتو,legato tremolo,CP,"Riz(Long, ∅)",2,2,0,During 1995,During 1995; During 2006
+cp.dorrab,dorrāb,دراب,right–left–right triple stroke,CP,"Dorrab(Standard, ∅, ∅)",13,12,0,Tajvidi 1991,Tajvidi 1991; During 1995; Talai 1995; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Ghafouri 2004; During 2006; Nariman 2008; Barkhordar 2018
+cp.dorrab.inverted,dorrāb-e maʿkus,دراب معکوس,inverted dorrab,CP,"Dorrab(Inverted, ∅, ∅)",1,1,0,Barkhordar 2018,Barkhordar 2018
+cp.dorrab.f3,dorrāb-e sevvom,دراب سوم,"dorrab, last note with the third finger",CP,"Dorrab(Standard, Finger3, ∅)",1,1,0,Vohdani 1997,Vohdani 1997
+tr.trill,teril,تریل,trill,Tr,"Trill(∅, ∅, ∅, ∅)",27,27,5,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1933; Vaziri 1936; Saba 1951; Maroufi 1963; Lotfi 1976; Saba 1981; Massoudieh 1985; Tajvidi 1991; During 1995; Payvar 1996; Massoudieh 1997; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Lashgari 2003; Fereydouni 2004; Ghafouri 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011; Hedayat 2013; Barkhordar 2018; Azadehfar 2024
+tr.trill+riz,teril-e hamrāh-e riz,تریل همراه ریز,trill with tremolo,Tr,"Trill(∅, ∅, ∅, Riz(∅, ∅))",2,2,0,During 1995,During 1995; During 2006
+tr.trill.flat.single,chārak-teri,چارک تری,trill to the next fret on one string,Tr,"Trill(Flat, SingleString, ∅, ∅)",1,1,0,Vaziri 1936,Vaziri 1936
+tr.trill.flat.single+riz,chārak-teri riz,چارک تری ریز,chārak-teri with tremolo,Tr,"Trill(Flat, SingleString, ∅, Riz(∅, ∅))",1,1,0,Vaziri 1936,Vaziri 1936
+tr.singlestring,tak sim,تک سیم,on a single string,Tr,"Trill(∅, SingleString, ∅, ∅)",1,1,0,Vohdani 1997,Vohdani 1997
+aux.type1,tekiyeh,تکیه,light appoggiatura (upper),Aux,"AuxNote(Type1, ∅, ∅)",20,17,7,Vaziri 1933,Vaziri 1933; Vaziri 1936; Saba 1951; Maroufi 1963; Lotfi 1976; During 1995; Talai 1995; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Ghafouri 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011
+aux.type2,eshāreh be pāyin,اشاره به پایین,lower light appoggiatura,Aux,"AuxNote(Type2, ∅, ∅)",2,2,2,Talai 1995,Talai 1995; Fereydouni 2004
+aux.type3,eshāreh be bālā o pāyin,اشاره به بالا و پایین,mordent,Aux,"AuxNote(Type3, ∅, ∅)",9,8,0,Hedayat 1920,Hedayat 1920; During 1995; Talai 1995; Fereydouni 2004; During 2006; Nariman 2008; Hedayat 2012; Hedayat 2013
+aux.type4,eshāreh be pāyin o bālā,اشاره به پایین و بالا,inverted mordent,Aux,"AuxNote(Type4, ∅, ∅)",8,8,0,During 1995,During 1995; Talai 1995; Ebrahimi and Samadpour 1998; Mehrani 2001; Fereydouni 2004; During 2006; Nariman 2008; Salehi 2011
+aux.type1+pl.chap,tekiyeh bā mezrāb-e chap,تکیه با مضراب چپ,appoggiatura with upstroke,Aux,"AuxNote(Type1, ∅, ∅); Pl = Chap",1,1,0,Talai 1995,Talai 1995
+aux.type1+cp.riz.short,tekiyeh bā tak riz,تکیه با تک ریز,appoggiatura with short tremolo,Aux,"AuxNote(Type1, ∅, Riz(Short, ∅))",2,2,0,Hedayat 1920,Hedayat 1920; Hedayat 2013
+aux.type1+perf.f4,tekiyeh bā angosht-e chahārom,تکیه با انگشت چهارم,appoggiatura with the fourth finger,Aux,"AuxNote(Type1, ∅, ∅); Perf = (4, ∅)",1,1,0,Tajvidi 1991,Tajvidi 1991
+aux.type2+cp.dorrab,eshāreh be sevvomin not-e dorrāb,اشاره به سومین نت دراب,lower appoggiatura on the third note of dorrab,Aux,"AuxNote(Type2, ∅, Dorrab(Standard, ∅, ∅))",1,1,0,Talai 1995,Talai 1995
+vib.light,nāleh,ناله,light vibrato,Vib,"Vibrato(∅, Light)",10,10,7,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1933; Vaziri 1936; Massoudieh 1985; Massoudieh 1997; Mehrani 2001; Lashgari 2003; Nariman 2008; Hedayat 2012
+vib.strong,mālesh,مالش,strong vibrato,Vib,"Vibrato(∅, Strong)",12,11,7,Hedayat 1920,Hedayat 1920; Vaziri 1933; Vaziri 1936; Massoudieh 1985; Massoudieh 1997; Vohdani 1997; Mehrani 2001; Pirniakan 2001; Nariman 2008; Hedayat 2012; Hedayat 2013
+vib.strong.down,mālesh be taraf-e pāyin,مالش به طرف پایین,strong vibrato toward the lower note,Vib,"Vibrato(Down, Strong)",1,1,0,Lashgari 2003,Lashgari 2003
+vib.strong.onesided,tak mālesh-e yek-tarafeh,تک مالش یک طرفه,one-sided strong vibrato,Vib,"Vibrato(OneSided, Strong)",1,1,0,Vohdani 1997,Vohdani 1997
+perf.thumb,shast,شست,thumb,Perf,"Perf = (Thumb, ∅)",12,12,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1936; Saba 1951; Maroufi 1963; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Nariman 2008; Salehi 2011; Hedayat 2012; Hedayat 2013
+perf.open,dast-e bāz,دست باز,open string,Perf,"Perf = (0, ∅)",4,4,2,Vaziri 1933,Vaziri 1933; Vaziri 1936; Maroufi 1963; Vohdani 1997
+perf.string2,ejrā ru-ye sim-e dovvom,اجرا روی سیم دوم,played on the second string,Perf,"Perf = (∅, 2)",2,2,0,Hedayat 1920,Hedayat 1920; Hedayat 2013
+rep.repeat,tekrār,تکرار,repeat,Rep,"Repeat(∅, ∅)",14,12,0,Hedayat 1920,Hedayat 1920; Vaziri 1933; Maroufi 1963; Saba 1981; Tajvidi 1991; Talai 1995; Payvar 1996; Lashgari 2003; Fereydouni 2004; Hedayat 2012; Hedayat 2013; Barkhordar 2018
+rep.repeat.higher,mokhtasar-e bishtar,مختصر بیشتر,repeat one step higher,Rep,"Repeat(∅, Higher)",2,2,0,Vaziri 1936,Vaziri 1936; Saba 1981
+rep.repeat.lower,mokhtasar-e kamtar,مختصر کمتر,repeat one step lower,Rep,"Repeat(∅, Lower)",2,2,0,Vaziri 1936,Vaziri 1936; Saba 1981
+x.shalal,shalāl,شلال,shalāl,outside the representation,not expressible,1,1,0,Talai 1995,Talai 1995
+x.zakhmeh,zakhmeh,زخمه,strum across the strings,outside the representation,not expressible,2,2,0,Mehrani 2001,Mehrani 2001; Ghafouri 2004
+x.kandan,kandan,کندن,left-hand pluck,outside the representation,not expressible,3,3,0,Mehrani 2001,Mehrani 2001; Ghafouri 2004; Salehi 2011
+x.portamento,portāmento,پرتامنتو,portamento,outside the representation,not expressible,3,3,0,Tajvidi 1991,Tajvidi 1991; During 1995; During 2006
+x.echo,eko,اکو,echo,outside the representation,not expressible,1,1,0,Vohdani 1997,Vohdani 1997
+x.echo+vib,eko vibrāsiyon,اکو ویبراسیون,echo with vibrato,outside the representation,not expressible,1,1,0,Vohdani 1997,Vohdani 1997
+x.glissando,glisāndo,گلیساندو,glissando,outside the representation,not expressible,5,5,2,Vaziri 1933,Vaziri 1933; Massoudieh 1985; Massoudieh 1997; Vohdani 1997; Mehrani 2001
+x.glissando+echo+vib,glisāndo eko vibrāsiyon,گلیساندو اکو ویبراسیون,glissando with echo and vibrato,outside the representation,not expressible,1,1,0,Vohdani 1997,Vohdani 1997
+x.tak-teri,tak-teri-ye delkhāh,تک تری دلخواه,optional single trill,outside the representation,not expressible,1,1,0,Vohdani 1997,Vohdani 1997
+x.caesura,sezur,سزور,caesura,outside the representation,not expressible,1,1,1,Tajvidi 1991,Tajvidi 1991
+x.pushideh,pushideh,پوشیده,stroke played further along the string,outside the representation,not expressible,1,1,0,Vaziri 1936,Vaziri 1936
+x.zedde-pushideh,zedd-e pushideh,ضد پوشیده,return to the normal stroke position,outside the representation,not expressible,1,1,0,Vaziri 1936,Vaziri 1936
+x.bow.down,pāyin-e ārsheh,پایین آرشه,down-bow,outside the representation,not expressible,3,3,0,Vaziri 1933,Vaziri 1933; Saba 1981; Tajvidi 1991
+x.bow.up,bālā-ye ārsheh,بالا آرشه,up-bow,outside the representation,not expressible,3,3,0,Vaziri 1933,Vaziri 1933; Saba 1981; Tajvidi 1991
+x.pizz.lefthand,pitsikāto bā dast-e chap,پیتزیکاتو با دست چپ,left-hand pizzicato,outside the representation,not expressible,2,2,0,Saba 1981,Saba 1981; Tajvidi 1991
+vib.up,vibrāsiyon be sedā-ye bālātar,ویبراسیون به صدای بالاتر,vibrato toward the higher pitch,Vib,"Vibrato(Up, ∅)",1,1,1,Tajvidi 1991,Tajvidi 1991
+pl.chap.sustained,,,upstroke sustained over a passage,Pl,"Pl = Chap, sustained over passage",1,1,0,Vohdani 1997,Vohdani 1997
+aux.unspecified,not-e zinat,نت زینت,"ornament note, type unspecified",Aux,"AuxNote(∅, ∅, ∅)",0,0,3,,
+x.detached,not-e jodā,نت جدا,detached note,outside the representation,not expressible,2,2,0,Massoudieh 1985,Massoudieh 1985; Massoudieh 1997
+x.metric-break,sedā-ye asli-ye shekasteh be metrik,صدای اصلی شکسته به متریک,main tone broken into metric pulses,outside the representation,not expressible,1,1,0,Massoudieh 1997,Massoudieh 1997
+x.dynamic,dināmik,دینامیک,dynamic marking,outside the representation,not expressible,2,2,0,Massoudieh 1985,Massoudieh 1985; Massoudieh 1997
+x.indeterminate-pitch,not-e zaʿif bā zir-o-bam-e nāmoshakhkhas,نت ضعیف با زیر و بم نامشخص,weak note of indeterminate pitch,outside the representation,not expressible,2,2,0,Massoudieh 1985,Massoudieh 1985; Massoudieh 1997
+x.glide-from-fourth,laqzesh az fāseleh-ye chahārom,لغزش از فاصله چهارم,glide onto the main tone from a fourth,outside the representation,not expressible,2,2,0,Massoudieh 1985,Massoudieh 1985; Massoudieh 1997
+x.harmonic,,,harmonic,outside the representation,not expressible,0,0,1,,
+x.fermata,,,fermata,outside the representation,not expressible,0,0,1,,

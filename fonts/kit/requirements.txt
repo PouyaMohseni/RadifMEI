@@ -1,0 +1,7 @@
+fonttools>=4.60
+brotli
+skia-pathops>=0.9
+verovio==6.2.1
+pillow
+numpy
+scikit-image

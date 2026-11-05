@@ -1,0 +1,92 @@
+{
+ "about": "During 1995 (and its 2006 edition). Font RadifDuring, traced from the 1995 signs. Trill with riz: the riz dots under the tr sign (dataset tr-rz), which is how a trill with a nested riz is stacked anyway. Bala-payin and payin-bala are printed as the ordinary mordents (esh-bp with the vertical stroke, esh-pb without), so they use SMuFL's ornamentMordent and ornamentShortTrill.",
+ "font": "RadifDuring",
+ "compounds": [
+  {
+   "match": [
+    "tr.trill",
+    "tr.c.riz"
+   ],
+   "arrangement": "stack",
+   "side": "inner",
+   "evidence": "dataset/tr-rz (During 1995, 2006): riz dots under the tr sign"
+  }
+ ],
+ "school": "during",
+ "glyphs": {
+  "st.rast": "U+F5A0",
+  "st.chap": "U+F5A1",
+  "cs.riz": "U+F5A2",
+  "cs.dorrab": "U+F5A3",
+  "aux.type1": "U+F5A4",
+  "aux.type2": "U+F5A5",
+  "aux.type3": "U+E56D",
+  "aux.type4": "U+E56C",
+  "vib.light": "U+F5A8",
+  "vib.strong": "U+F5A9",
+  "vib.unspecified": "U+F5A8",
+  "st.nostroke": "U+F5AD"
+ },
+ "facet_glyphs": {
+  "tr.c.riz": "U+F5A2",
+  "tr.c.dorrab": "U+F5A3",
+  "aux.m.riz": "U+F5A2",
+  "aux.m.dorrab": "U+F5A3",
+  "aux.m.trill": "U+E566"
+ },
+ "stack_order": ["cs", "st", "aux", "tr", "vib", "perf"],
+ "facet_marks": {
+  "tr.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "aux.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "cs.dorrab.f2": {
+   "text": "2"
+  },
+  "cs.dorrab.f3": {
+   "text": "3"
+  }
+ },
+ "repeat": {
+  "sign": "glyph",
+  "phrase_mark": "bracket-below",
+  "count": "above-sign",
+  "evidence": "no repeat convention in During; consensus form"
+ },
+ "repeat_glyphs": {
+  "same": "U+F5AA",
+  "higher": "U+F5AB",
+  "lower": "U+F5AC",
+  "fallback": "U+E500"
+ },
+ "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, tekiyeh with tak riz, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
+ "variants": [
+  {
+   "tokens": [
+    "cs.riz",
+    "cs.riz.short"
+   ],
+   "glyph": "U+F5AE"
+  },
+  {
+   "tokens": [
+    "cs.riz",
+    "cs.riz.long"
+   ],
+   "glyph": "U+F5AF"
+  }
+ ],
+ "below": [
+  "cs.riz.long"
+ ],
+ "unplucked": "notehead",
+ "unplucked_about": "unplucked (bedun-e mezrāb, no stroke): 'notehead' draws the note with a slash head (/), as in guitar charts, and no sign; 'sign' draws the lineage's printed sign. A book with its own unplucked sign (Mehrani 2001) keeps it."
+}

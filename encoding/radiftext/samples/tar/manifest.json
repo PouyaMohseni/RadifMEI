@@ -1,0 +1,50 @@
+{
+ "about": "Persian tar one-shots, Berklee Intersectional Soundbox Archive (BISA), Persian Tar Sample Pack: Erfan Hessampour (tar), Yangyang Hua (engineer), Shuyi Xiong (editor). CC BY. https://remix.berklee.edu/bisa-persian-tar/ Prepared by tools/prepare_samples.py; cents = the sounding pitch, MIDI x 100.",
+ "samples": [
+  {
+   "file": "pluck-C3.wav",
+   "kind": "pluck",
+   "cents": 4801.2
+  },
+  {
+   "file": "pluck-F3.wav",
+   "kind": "pluck",
+   "cents": 5294.2
+  },
+  {
+   "file": "pluck-G3.wav",
+   "kind": "pluck",
+   "cents": 5498.0
+  },
+  {
+   "file": "pluck-Bb3.wav",
+   "kind": "pluck",
+   "cents": 5795.1
+  },
+  {
+   "file": "pluck-C4.wav",
+   "kind": "pluck",
+   "cents": 5999.2
+  },
+  {
+   "file": "pluck-Eb4.wav",
+   "kind": "pluck",
+   "cents": 6299.1
+  },
+  {
+   "file": "pluck-Ab4.wav",
+   "kind": "pluck",
+   "cents": 6788.1
+  },
+  {
+   "file": "pluck-Db5.wav",
+   "kind": "pluck",
+   "cents": 7298.9
+  },
+  {
+   "file": "pluck-Gb5.wav",
+   "kind": "pluck",
+   "cents": 7790.3
+  }
+ ]
+}

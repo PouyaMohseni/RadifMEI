@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riz Comparison</title>
+<style>
+:root {
+  --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
+  --accent: #0d7378; --accent-soft: #dcefef; --accent-dark: #0a5c60; --btn-line: #cfd5d6; --hover: #f1f4f4;
+  --f-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+    --accent: #4fc1c3; --accent-soft: #173537; --accent-dark: #6fd3d5; --btn-line: #34404a; --hover: #1e272b; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-ui); }
+main { max-width: 760px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.lead { color: var(--muted); margin: 0 0 18px; max-width: 62ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+.bar label { display: inline-flex; gap: 6px; align-items: center; }
+select, input { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--btn-line); border-radius: 3px; padding: 4px 6px; }
+.list { display: grid; gap: 10px; }
+.card { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; }
+.card.ref { background: transparent; border-style: dashed; }
+.key { font: 600 18px/1 var(--f-mono); color: var(--accent); text-align: center; }
+.card h2 { font-size: 15px; margin: 0; }
+.card p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+button.play { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--f-ui); color: #fff; background: var(--accent); border: 0; border-radius: 3px; padding: 9px 14px; cursor: pointer; min-width: 84px; justify-content: center; }
+button.play:hover { background: var(--accent-dark); }
+button.play.on { background: var(--ink); }
+button.play svg { width: 12px; height: 12px; fill: currentColor; }
+.round { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 14px; margin: 0 0 18px; }
+.round h2 { font-size: 16px; margin: 0 0 4px; }
+.round p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; font-size: 12px; }
+.grid .h { color: var(--muted); font-weight: 600; text-align: center; }
+.grid .rh { color: var(--muted); font-weight: 600; white-space: nowrap; padding-right: 4px; }
+.grid button.play { min-width: 0; width: 100%; padding: 9px 6px; font: 600 12px/1 var(--f-mono); }
+.own { display: grid; gap: 10px; }
+.own label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 13px; color: var(--muted); }
+.own input[type=range] { width: 100%; accent-color: var(--accent); }
+.own b { color: var(--ink); font: 600 13px var(--f-mono); }
+.own button.play { justify-self: start; }
+details.earlier { margin-top: 8px; }
+details.earlier summary { cursor: pointer; font-weight: 600; margin: 0 0 10px; }
+@media (max-width: 480px) { .grid { grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 3px; } .grid button.play { font-size: 10px; padding: 9px 2px; } .grid button.play svg { display: none; } }
+.note { margin-top: 22px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; }
+.status { font: 12px var(--f-mono); color: var(--muted); min-height: 1.5em; }
+@media (max-width: 480px) {
+  .card { grid-template-columns: 30px 1fr; }
+  .card button.play { grid-column: 1 / -1; width: 100%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Riz: which one sounds right?</h1>
+  <p class="lead">The same phrase in each: riz on D5, A4, G4 and D4. Only the way riz is played changes. Play them and tell Claude the letter that sounds most like a real tar.</p>
+  <div class="bar">
+    <label>Phrase <select id="phrase"><option value="0">D5 · A4 · G4 · D4</option><option value="1">one long D5</option><option value="2">one long A4</option></select></label>
+    <span class="status" id="status">samples not loaded yet</span>
+  </div>
+  <section class="round">
+    <h2>Set it yourself</h2>
+    <p>Move the sliders, press Play, and tell Claude the numbers. Now in the editor: 90 ms a stroke, first stroke 270 ms, 45 ms in.</p>
+    <div class="own">
+      <label>Time between strokes <input type="range" id="ownStep" min="70" max="220" step="5" value="90"> <b id="ownStepV">90 ms</b></label>
+      <label>First stroke, before the chain <input type="range" id="ownFirst" min="100" max="500" step="10" value="270"> <b id="ownFirstV">270 ms</b></label>
+      <label>Start into the recording (less pluck) <input type="range" id="ownSkip" min="0" max="80" step="5" value="45"> <b id="ownSkipV">45 ms</b></label>
+      <button class="play" id="ownPlay">Play</button>
+    </div>
+  </section>
+  <section class="round">
+    <h2>Round 3: slower, and less struck</h2>
+    <p>Rows: time between strokes. Columns: how far into the recording each stroke after the first starts (later = less pluck). The last two columns are played softer. Earlier choice: 88·45. Tell Claude the cell, e.g. “88 · 35”.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <details class="earlier"><summary>Earlier rounds (A–J)</summary>
+  <div class="list" id="list"></div>
+  </details>
+  <p class="note">All versions use the same single-stroke tar recordings (Berklee BISA, CC BY) or the synthesized tar, and the same rhythm: a slightly longer first stroke, then chap and rast continuously. A–C keep 75 ms a stroke; D and E change only the speed. J is what the editor plays now.</p>
+</main>
+<script src="perform.js"></script>
+<script>
+const P = window.RadifPerform;
+const PHRASES = [
+  [[74, 1.6], [69, 1.0], [67, 0.7], [62, 1.6]],
+  [[74, 3.0]],
+  [[69, 3.0]],
+];
+const V = [
+  { k: "J", name: "H, a little faster (now in the editor)", desc: "Ringing overlap, 80 ms a stroke; each stroke after the first starts 18 ms into the recording.", s: { cut: 0.06, step: 0.08, skip: 0.018 } },
+  { k: "G", name: "B, slower, less pluck", desc: "Ringing overlap, 90 ms a stroke; each stroke after the first starts 10 ms into the recording.", s: { cut: 0.06, step: 0.09, skip: 0.01 } },
+  { k: "H", name: "G with even less pluck", desc: "As G, strokes start 18 ms into the recording.", s: { cut: 0.06, step: 0.09, skip: 0.018 } },
+  { k: "I", name: "G, slower still", desc: "As G, 105 ms a stroke.", s: { cut: 0.06, step: 0.105, skip: 0.01 } },
+  { k: "A", name: "Quick cut", desc: "Each stroke is the recording from its start; it cuts the stroke before it at once.", s: { cut: 0.008, step: 0.075 } },
+  { k: "B", name: "Ringing overlap", desc: "The stroke before rings on under the new one for a moment.", s: { cut: 0.06, step: 0.075 } },
+  { k: "C", name: "Soft re-strikes", desc: "After the first, strokes start a little into the recording (the string is already moving): softer attacks, small natural unevenness.", s: { cut: 0.02, step: 0.075, soft: true } },
+  { k: "D", name: "C, faster", desc: "As C, 55 ms a stroke.", s: { cut: 0.02, step: 0.055, soft: true } },
+  { k: "E", name: "C, slower", desc: "As C, 95 ms a stroke.", s: { cut: 0.02, step: 0.095, soft: true } },
+  { k: "F", name: "Synthesized tar", desc: "No recordings: a modelled string, struck again while it still vibrates.", s: { synth: true, step: 0.075 } },
+  { k: "–", name: "Reference: no riz", desc: "The same notes, each plucked once.", s: { plain: true }, ref: true },
+];
+let ctx = null, tar = null, list = null, playing = null;
+const $ = (id) => document.getElementById(id);
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>', STOP = '<svg viewBox="0 0 12 12"><path d="M2 2h8v8H2z"/></svg>';
+
+async function audio() {
+  if (!ctx) {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (ctx.state !== "running") await ctx.resume();
+  if (!list) {
+    $("status").textContent = "loading samples…";
+    list = await P.loadSamples("../samples/tar/", ctx);
+    $("status").textContent = list.length + " recordings loaded";
+  }
+}
+const nearest = (cents) => list.slice().sort((a, b) => Math.abs(a.cents - cents) - Math.abs(b.cents - cents))[0];
+
+// one stroke from a recording, through the editor's own tar body (same speakers for every version)
+function stroke(out, voices, cents, when, dur, o) {
+  const sm = nearest(cents);
+  for (const v of voices.splice(0)) { v.g.gain.cancelScheduledValues(when); v.g.gain.setTargetAtTime(0, when, o.cut); try { v.src.stop(when + o.cut * 8); } catch (e) {} }
+  const src = ctx.createBufferSource(); src.buffer = sm.buf;
+  src.detune.value = cents - sm.cents + (o.again ? (Math.random() - 0.5) * 6 : 0);
+  const g = ctx.createGain();
+  if (o.offset) { g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(o.level, when + 0.004); } else g.gain.setValueAtTime(o.level, when);
+  let node = src;
+  if (o.chap) { const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3800; lp.Q.value = 0.5; src.connect(lp); node = lp; }
+  node.connect(g); g.connect(out);
+  src.start(when, o.offset || 0);
+  voices.push({ src, g });
+  return src;
+}
+
+function schedule(v, t0) {
+  const ph = PHRASES[+$("phrase").value];
+  const all = [];
+  if (v.s.synth) {
+    const syn = new P.Tar(ctx, null, { recorded: false });
+    let t = 0;
+    for (const [midi, dur] of ph) {
+      let st = 0, k = 0, s = "rast";
+      while (st < dur - 1e-4) {
+        const d = Math.min(k ? v.s.step : (v.s.first || v.s.step * 1.5), dur - st);
+        syn.note({ t: t + st, dur: d, cents: midi * 100, pluck: true, stroke: s, vel: k ? 0.8 * 0.86 : 0.8, kind: "riz" }, t0 + t + st);
+        st += d; k++; s = s === "rast" ? "chap" : "rast";
+      }
+      t += dur;
+    }
+    syn.choke(t0 + t + 1.2, 0.3);
+    return { end: t0 + t + 1.6, stop: () => syn.choke(ctx.currentTime, 0.02) };
+  }
+  const out = tar.direct, voices = [];
+  let t = 0;
+  for (const [midi, dur] of ph) {
+    const cents = midi * 100;
+    if (v.s.plain) { all.push(stroke(out, voices, cents, t0 + t, dur, { cut: 0.015, level: 0.75 })); t += dur; continue; }
+    let st = 0, k = 0, s = "rast";
+    while (st < dur - 1e-4) {
+      const d = Math.min(k ? v.s.step : (v.s.first || v.s.step * 1.5), dur - st);
+      const soft = v.s.soft && k > 0;
+      const jt = soft ? (Math.random() - 0.5) * 0.008 : 0;
+      const level = (k ? 0.62 * (v.s.gentle || 1) : 0.75) * (s === "chap" ? 0.86 : 1) * (soft ? 0.88 + Math.random() * 0.24 : 1);
+      all.push(stroke(out, voices, cents, t0 + t + st + jt, d, { cut: k ? v.s.cut : 0.015, level, chap: s === "chap", again: k > 0, offset: soft ? 0.006 + Math.random() * 0.008 : v.s.skip && k > 0 ? v.s.skip + Math.random() * 0.004 : 0 }));
+      st += d; k++; s = s === "rast" ? "chap" : "rast";
+    }
+    t += dur;
+  }
+  const end = t0 + t;
+  for (const vv of voices) vv.g.gain.setTargetAtTime(0, end + 0.6, 0.3);
+  return { end: end + 1.8, stop: () => { for (const s of all) { try { s.stop(); } catch (e) {} } } };
+}
+
+function stopAll() {
+  if (!playing) return;
+  playing.run.stop(); clearTimeout(playing.timer);
+  playing.btn.classList.remove("on"); playing.btn.innerHTML = playing.label || PLAY + "Play";
+  playing = null;
+}
+async function play(v, btn, label) {
+  const was = playing && playing.btn === btn;
+  stopAll();
+  if (was) return;
+  try { await audio(); } catch (e) { $("status").textContent = "could not load the recordings"; return; }
+  if (!tar) tar = new P.Tar(ctx, null, { recorded: true });
+  const run = schedule(v, ctx.currentTime + 0.08);
+  btn.classList.add("on"); btn.innerHTML = STOP + "Stop";
+  playing = { run, btn, label, timer: setTimeout(stopAll, (run.end - ctx.currentTime) * 1000) };
+}
+
+const L = $("list");
+for (const v of V) {
+  const c = document.createElement("div"); c.className = "card" + (v.ref ? " ref" : "");
+  c.innerHTML = `<div class="key">${v.k}</div><div><h2>${v.name}</h2><p>${v.desc}</p></div><button class="play">${PLAY}Play</button>`;
+  const b = c.querySelector("button"); b.addEventListener("click", () => play(v, b));
+  L.appendChild(c);
+}
+// round 3: a grid of speed × how far in
+const GR = $("grid"), STEPS = [84, 88, 90, 92], COLS = [[25, 1, "25 ms in"], [35, 1, "35 ms in"], [45, 1, "45 ms in"], [35, 0.75, "35 in, softer"], [45, 0.75, "45 in, softer"]];
+GR.appendChild(Object.assign(document.createElement("div"), { className: "h" }));
+for (const [, , h] of COLS) GR.appendChild(Object.assign(document.createElement("div"), { className: "h", textContent: h }));
+for (const st of STEPS) {
+  GR.appendChild(Object.assign(document.createElement("div"), { className: "rh", textContent: st + " ms" }));
+  for (const [sk, gentle] of COLS) {
+    const v = { s: { cut: 0.06, step: st / 1000, skip: sk / 1000, gentle } };
+    const b = document.createElement("button"); b.className = "play";
+    b.innerHTML = PLAY + `${st}·${sk}${gentle < 1 ? "s" : ""}`;
+    const label = b.innerHTML;
+    b.addEventListener("click", () => play(v, b, label));
+    GR.appendChild(b);
+  }
+}
+// set it yourself
+const own = () => ({ s: { cut: 0.06, step: +$("ownStep").value / 1000, skip: +$("ownSkip").value / 1000, first: +$("ownFirst").value / 1000 } });
+for (const id of ["ownStep", "ownSkip", "ownFirst"]) $(id).addEventListener("input", () => { $(id + "V").textContent = $(id).value + " ms"; });
+{ const b = $("ownPlay"); b.innerHTML = PLAY + "Play"; b.addEventListener("click", () => play(own(), b, PLAY + "Play")); }
+$("phrase").addEventListener("change", stopAll);
+</script>
+</body>
+</html>

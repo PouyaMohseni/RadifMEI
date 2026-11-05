@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tar Recording Labels</title>
+<style>
+:root {
+  --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
+  --accent: #0d7378; --accent-soft: #dcefef; --accent-dark: #0a5c60; --btn-line: #cfd5d6;
+  --f-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+    --accent: #4fc1c3; --accent-soft: #173537; --accent-dark: #6fd3d5; --btn-line: #34404a; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-ui); }
+main { max-width: 780px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
+h1 { font-size: 22px; margin: 0 0 6px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 28px 0 10px; }
+.lead { color: var(--muted); margin: 0 0 8px; max-width: 64ch; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 14px; margin: 0 0 10px; display: grid; gap: 8px; }
+.card h3 { font-size: 16px; margin: 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.card h3 code { font: 600 13px var(--f-mono); color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 3px; }
+.card .q { margin: 0; font-size: 14px; }
+.card .hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+button.play { display: inline-flex; align-items: center; gap: 6px; font: 600 12.5px/1 var(--f-mono); color: #fff; background: var(--accent); border: 0; border-radius: 3px; padding: 9px 12px; cursor: pointer; }
+button.play:hover { background: var(--accent-dark); }
+button.play.on { background: var(--ink); }
+button.play svg { width: 11px; height: 11px; fill: currentColor; }
+input.ans { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--btn-line); border-radius: 3px; padding: 7px 9px; }
+.foot { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button.copy { font: 600 14px var(--f-ui); color: #fff; background: var(--accent); border: 0; border-radius: 3px; padding: 10px 16px; cursor: pointer; }
+.note { font-size: 12.5px; color: var(--muted); }
+textarea.out { width: 100%; min-height: 120px; font: 12px var(--f-mono); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What do the labels mean?</h1>
+  <p class="lead">The tar recordings come with labels but no explanation. Each card plays every recording of one label in the pack. Listen, write what you think it is (rast, chap, dorrāb, riz, a string, a dynamic…), then press “Copy my answers” and paste them to Claude.</p>
+  <p class="note">Persian Tar Sample Pack, Berklee Intersectional Soundbox Archive (Erfan Hessampour, tar), CC BY.</p>
+  <div id="list"></div>
+  <div class="foot"><button class="copy" id="copy">Copy my answers</button><span class="note" id="copied"></span></div>
+  <textarea class="out" id="out" readonly hidden></textarea>
+</main>
+<script>
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>', STOP = '<svg viewBox="0 0 12 12"><path d="M2 2h8v8H2z"/></svg>';
+const KEY = "tar-labels-answers-v2";
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} };
+let cur = null;
+function stop() { if (!cur) return; cur.audio.pause(); cur.btn.classList.remove("on"); cur.btn.innerHTML = PLAY + cur.text; cur = null; }
+function play(btn, file, text) {
+  const same = cur && cur.btn === btn; stop(); if (same) return;
+  const audio = new Audio("audio/" + file + ".wav");
+  audio.addEventListener("ended", () => { if (cur && cur.audio === audio) stop(); });
+  audio.play().catch(() => {});
+  btn.classList.add("on"); btn.innerHTML = STOP + text;
+  cur = { audio, btn, text };
+}
+const L = document.getElementById("list");
+let INDEX = [];
+fetch("audio/index.json").then((r) => r.json()).then((index) => {
+  INDEX = index;
+  for (const g of index) {
+    const d = document.createElement("div"); d.className = "card";
+    d.innerHTML = `<h3><span></span> <code>Berklee</code></h3><div class="btns"></div><input class="ans" placeholder="What is it? Your answer">`;
+    d.querySelector("h3 span").textContent = g.category;
+    const B = d.querySelector(".btns");
+    for (const f of g.files) {
+      const b = document.createElement("button"); b.className = "play"; b.innerHTML = PLAY + f.label;
+      b.title = f.sec + " s";
+      b.addEventListener("click", () => play(b, f.file.replace(/\.wav$/, ""), f.label)); B.appendChild(b);
+    }
+    const inp = d.querySelector(".ans"); inp.value = answers[g.category] || "";
+    inp.addEventListener("input", () => { answers[g.category] = inp.value; save(); });
+    L.appendChild(d);
+  }
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  const lines = INDEX.map((g) => `${g.category}: ${answers[g.category] || "—"}`);
+  const text = lines.join("\n");
+  const out = document.getElementById("out"); out.value = text;
+  try { await navigator.clipboard.writeText(text); document.getElementById("copied").textContent = "Copied. Paste it to Claude."; out.hidden = true; }
+  catch (e) { out.hidden = false; out.select(); document.getElementById("copied").textContent = "Copy the text below."; }
+});
+</script>
+</body>
+</html>

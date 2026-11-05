@@ -1,0 +1,22 @@
+% Fereydouni (2004), Segāh: Darāmad, p. 53, the first four systems (of ten). The vocal radif of Abdollah Davami,
+% set for tar; the syllables are the book's own Latin transliteration, printed apart (ā x = āx, dā d = dād,
+% yā r = yār, a mān = amān). Free meter. A first reading from the scan (OMR, then read by eye): check it against
+% check/segah-daramad/fereydouni-2004-p53-source.png.
+% Fereydouni's signs (his preface, p. 5): Λ rast, V chap, T riz (Λ over T: both), » tekiyeh and « payin (printed
+% under the note here), a small number under a note the finger, a box with a number: the phrase sounds that many times.
+% Marked as unread, as in his Shur: a 3 with an arc under it, read as finger 3 on string 1 but not certain.
+% The dastgāh is printed in the running foot (Segāh).
+book: Fereydouni 2004
+dastgah: Segah
+gusheh: Daramad 1
+page: 53
+heading: درآمد
+heading: Darāmad
+instrument: tar
+lyrics: fa-Latn
+key: Bb4 Ek5 Ak4
+
+E4/2 [rast, riz] "ā=" << D4/16 E4/4 [rast, riz] "x" >>[repeat 2] {E4/16 "dā=" D4 [chap]} {E4/16 F4 E4 [chap] D4/8} C4/4 "d"
+{Bk3/8 "ā=" C4 [?mark-1 perf.fing "A 3 with an arc under it: finger 3 on string 1?"] D4 E4} C4/8 D4/4 "x" {C4/8 "ā=" D4 E4 F4} D4/8 E4/4 "x"
+{D4/8 "dā=" E4 F4 [f1]} << G4/4 [rast, riz, tekiyeh below] "d" >>[repeat 3] {G4/16 "yā=" F4 [chap]} << {E4/8 F4 [tekiyeh below]} >>[repeat 2] E4/4 [rast, riz] F4/4 [rast, riz, tekiyeh below, f1] "r" {F4/16 "a=" G4/8 "mān"}
+{G4/8 [tekiyeh below] "ā=" G4 [payin below]} {F4 [tekiyeh below, f2] F4 [payin below]} {E4 [tekiyeh below, f2] E4 [payin below] "x"} E4/2 [rast, riz] "yā=" D4/16 E4/4 "r"

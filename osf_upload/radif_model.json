@@ -1,0 +1,4550 @@
+{
+ "radif": [
+  {
+   "name": "Learnings",
+   "master": null,
+   "period": null,
+   "description": "Pedagogical method books rather than attributed lineage transmissions."
+  },
+  {
+   "name": "Compilation",
+   "master": "Mousa Maroufi",
+   "period": "1889–1965",
+   "description": "Composite version assembled by Mousa Maroufi as an institutional synthesis."
+  },
+  {
+   "name": "Mirza Abdollah",
+   "master": "Mirza Abdollah",
+   "period": "1843–1918",
+   "description": "Mirza Abdollah tradition, transmitted most prominently through Nour Ali Boroumand."
+  },
+  {
+   "name": "Mirza Hossein Qoli",
+   "master": "Mirza Hossein Qoli",
+   "period": "1853–1916",
+   "description": "Mirza Hossein Qoli tradition, preserved through his son Ali Akbar Shahnazi."
+  },
+  {
+   "name": "Abdollah Davami",
+   "master": "Abdollah Davami",
+   "period": "1891–1980",
+   "description": "Vocal tradition of Abdollah Davami."
+  },
+  {
+   "name": "Ali Akbar Shahnazi",
+   "master": "Ali Akbar Shahnazi",
+   "period": "1897–1985",
+   "description": null
+  }
+ ],
+ "narration": [
+  {
+   "id": "narration:1",
+   "narrator": "Ali Naqi Vaziri",
+   "origin_instrument": "tar",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:2",
+   "narrator": "Mousa Maroufi",
+   "origin_instrument": "tar",
+   "radif": "Compilation"
+  },
+  {
+   "id": "narration:3",
+   "narrator": "Nour Ali Borumand",
+   "origin_instrument": "tar",
+   "radif": "Mirza Abdollah"
+  },
+  {
+   "id": "narration:4",
+   "narrator": "Ali Akbar Shahnazi",
+   "origin_instrument": "tar",
+   "radif": "Mirza Hossein Qoli"
+  },
+  {
+   "id": "narration:5",
+   "narrator": "Ali Naqi Vaziri",
+   "origin_instrument": "tar",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:6",
+   "narrator": "Morteza Neidavoud",
+   "origin_instrument": "tar",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:7",
+   "narrator": "Abdollah Davami",
+   "origin_instrument": "voice",
+   "radif": "Abdollah Davami"
+  },
+  {
+   "id": "narration:8",
+   "narrator": "Ali Akbar Shahnazi",
+   "origin_instrument": "tar",
+   "radif": "Ali Akbar Shahnazi"
+  },
+  {
+   "id": "narration:9",
+   "narrator": "Mehdi Solhi",
+   "origin_instrument": "setar",
+   "radif": "Mirza Abdollah"
+  },
+  {
+   "id": "narration:10",
+   "narrator": "Abolhassan Saba",
+   "origin_instrument": "violin",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:11",
+   "narrator": "Dariush Talai",
+   "origin_instrument": "setar",
+   "radif": "Mirza Abdollah"
+  },
+  {
+   "id": "narration:12",
+   "narrator": "Saeed Hormozi",
+   "origin_instrument": "setar",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:13",
+   "narrator": "Faramarz Payvar",
+   "origin_instrument": "santour",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:14",
+   "narrator": "Mansour Nariman",
+   "origin_instrument": "oud",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:15",
+   "narrator": "Morteza Mahjoubi",
+   "origin_instrument": "piano",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:16",
+   "narrator": "Javad Maroufi",
+   "origin_instrument": "piano",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:17",
+   "narrator": "Ali Tajvidi",
+   "origin_instrument": "violin",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:18",
+   "narrator": "Manouchehr Lashgari",
+   "origin_instrument": "violin",
+   "radif": "Learnings"
+  },
+  {
+   "id": "narration:19",
+   "narrator": "Mahmud Karimi",
+   "origin_instrument": "voice",
+   "radif": "Abdollah Davami"
+  }
+ ],
+ "transcription": [
+  {
+   "id": "transcription:Hedayat 1920",
+   "transcriber": "Mehdi Qoli Hedayat",
+   "year": 1920,
+   "instrument": "setar",
+   "narration": "narration:9",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "transcription:Vaziri 1922",
+   "transcriber": "Ali Naqi Vaziri",
+   "year": 1922,
+   "instrument": "tar",
+   "narration": "narration:1",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Vaziri 1933",
+   "transcriber": "Ali Naqi Vaziri",
+   "year": 1933,
+   "instrument": "violin",
+   "narration": "narration:1",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Vaziri 1936",
+   "transcriber": "Ali Naqi Vaziri",
+   "year": 1936,
+   "instrument": "tar",
+   "narration": "narration:1",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Saba 1951",
+   "transcriber": "Abolhassan Saba",
+   "year": 1951,
+   "instrument": "setar",
+   "narration": "narration:10",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Maroufi 1963",
+   "transcriber": "Mousa Maroufi",
+   "year": 1963,
+   "instrument": "tar",
+   "narration": "narration:2",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Lotfi 1976",
+   "transcriber": "Mohammad Reza Lotfi",
+   "year": 1976,
+   "instrument": "voice",
+   "narration": "narration:7",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Saba 1981",
+   "transcriber": "Abolhassan Saba",
+   "year": 1981,
+   "instrument": "violin",
+   "narration": "narration:10",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Massoudieh 1985",
+   "transcriber": "Mohammad Taghi Massoudieh",
+   "year": 1985,
+   "instrument": "voice",
+   "narration": "narration:19",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "transcription:Tajvidi 1991",
+   "transcriber": "Ali Tajvidi",
+   "year": 1991,
+   "instrument": "violin",
+   "narration": "narration:17",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:During 1995",
+   "transcriber": "Jean During",
+   "year": 1995,
+   "instrument": "tar",
+   "narration": "narration:3",
+   "transcription_school": "During"
+  },
+  {
+   "id": "transcription:Talai 1995",
+   "transcriber": "Dariush Talai",
+   "year": 1995,
+   "instrument": "setar",
+   "narration": "narration:11",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "transcription:Payvar 1996",
+   "transcriber": "Faramarz Payvar",
+   "year": 1996,
+   "instrument": "voice",
+   "narration": "narration:7",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Vohdani 1997",
+   "transcriber": "Reza Vohdani",
+   "year": 1997,
+   "instrument": "tar",
+   "narration": "narration:4",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Ebrahimi and Samadpour 1998",
+   "transcriber": "Mohammad Reza Ebrahimi, Ali Samadpour",
+   "year": 1998,
+   "instrument": "setar",
+   "narration": "narration:12",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Pirniakan 2001",
+   "transcriber": "Dariush Pirniakan",
+   "year": 2001,
+   "instrument": "tar",
+   "narration": "narration:4",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Mehrani 2001",
+   "transcriber": "Hossein Mehrani",
+   "year": 2001,
+   "instrument": "tar",
+   "narration": "narration:5",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Lashgari 2003",
+   "transcriber": "Manouchehr Lashgari",
+   "year": 2003,
+   "instrument": "violin",
+   "narration": "narration:18",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Ghafouri 2004",
+   "transcriber": "Ashkan Ghafouri",
+   "year": 2004,
+   "instrument": "tar",
+   "narration": "narration:6",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Fereydouni 2004",
+   "transcriber": "Nima Fereydouni",
+   "year": 2004,
+   "instrument": "tar",
+   "narration": "narration:7",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "transcription:Payvar 2007",
+   "transcriber": "Faramarz Payvar",
+   "year": 2007,
+   "instrument": "santour",
+   "narration": "narration:13",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Nariman 2008",
+   "transcriber": "Mansour Nariman",
+   "year": 2008,
+   "instrument": "oud",
+   "narration": "narration:14",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Salehi 2011",
+   "transcriber": "Habibollah Salehi",
+   "year": 2011,
+   "instrument": "tar",
+   "narration": "narration:8",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Barkhordar 2018",
+   "transcriber": "Bahar Barkhordar",
+   "year": 2018,
+   "instrument": "piano",
+   "narration": "narration:15",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "transcription:Azadehfar 2024",
+   "transcriber": "Pooyan Azadehfar",
+   "year": 2024,
+   "instrument": "piano",
+   "narration": "narration:16",
+   "transcription_school": "Vaziri"
+  }
+ ],
+ "edition": [
+  {
+   "id": "Hedayat 1920",
+   "engraver": "Mehdi Qoli Hedayat",
+   "year": 1920,
+   "publisher": null,
+   "instrument": "setar",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian"
+   ],
+   "transcription": "transcription:Hedayat 1920"
+  },
+  {
+   "id": "Vaziri 1922",
+   "engraver": "Ali Naqi Vaziri",
+   "year": 1922,
+   "publisher": "Kaviani",
+   "instrument": "tar",
+   "notation_style": "handwritten",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian",
+    "Italian"
+   ],
+   "transcription": "transcription:Vaziri 1922"
+  },
+  {
+   "id": "Vaziri 1933",
+   "engraver": "Ali Naqi Vaziri",
+   "year": 1933,
+   "publisher": "Chang Publication",
+   "instrument": "violin",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian"
+   ],
+   "transcription": "transcription:Vaziri 1933"
+  },
+  {
+   "id": "Vaziri 1936",
+   "engraver": "Ali Naqi Vaziri",
+   "year": 1936,
+   "publisher": null,
+   "instrument": "tar",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian",
+    "Italian"
+   ],
+   "transcription": "transcription:Vaziri 1936"
+  },
+  {
+   "id": "Saba 1951",
+   "engraver": "Manouchehr Haqiqi",
+   "year": 1951,
+   "publisher": "Mousiqi Aref",
+   "instrument": "setar",
+   "notation_style": "handwritten",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian"
+   ],
+   "transcription": "transcription:Saba 1951"
+  },
+  {
+   "id": "Maroufi 1963",
+   "engraver": "Manouchehr Haqiqi, Mohammad Baharlou",
+   "year": 1963,
+   "publisher": "Honarha-ye Ziba-ye Keshvar",
+   "instrument": "tar",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Maroufi 1963"
+  },
+  {
+   "id": "Lotfi 1976",
+   "engraver": "Hossein Mirkhani",
+   "year": 1976,
+   "publisher": "Gutenberg Publication",
+   "instrument": "voice",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": null,
+   "transcription": "transcription:Lotfi 1976"
+  },
+  {
+   "id": "Saba 1981",
+   "engraver": "Lotfollah Mofakhkham Payan",
+   "year": 1981,
+   "publisher": "Montakhab-e Saba",
+   "instrument": "violin",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": null,
+   "transcription": "transcription:Saba 1981"
+  },
+  {
+   "id": "Massoudieh 1985",
+   "engraver": "Mohammad Taghi Massoudieh",
+   "year": 1985,
+   "publisher": "Soroush Press",
+   "instrument": "voice",
+   "notation_style": "handwritten",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": null,
+   "transcription": "transcription:Massoudieh 1985"
+  },
+  {
+   "id": "Tajvidi 1991",
+   "engraver": "Ali Hosseini",
+   "year": 1991,
+   "publisher": "Soroush Press",
+   "instrument": "violin",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Tajvidi 1991"
+  },
+  {
+   "id": "During 1995",
+   "engraver": "Jean During",
+   "year": 1995,
+   "publisher": "Soroush Press",
+   "instrument": "tar",
+   "notation_style": "handwritten",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:During 1995"
+  },
+  {
+   "id": "Talai 1995",
+   "engraver": "Digital (Ali Samad Pour)",
+   "year": 1995,
+   "publisher": "Farhang-e Moaser",
+   "instrument": "setar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Talai 1995"
+  },
+  {
+   "id": "Payvar 1996",
+   "engraver": "Mojtaba Fatemian",
+   "year": 1996,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "voice",
+   "notation_style": "handwritten",
+   "staff_type": "hand-drawn",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": null,
+   "transcription": "transcription:Payvar 1996"
+  },
+  {
+   "id": "Vohdani 1997",
+   "engraver": "Manouchehr Behdad",
+   "year": 1997,
+   "publisher": "Iran Jam",
+   "instrument": "tar",
+   "notation_style": "handwritten",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Vohdani 1997"
+  },
+  {
+   "id": "Massoudieh 1997",
+   "engraver": "Mohammad Taghi Massoudieh",
+   "year": 1997,
+   "publisher": "Iran Music Association",
+   "instrument": "voice",
+   "notation_style": "handwritten",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": null,
+   "transcription": "transcription:Massoudieh 1985"
+  },
+  {
+   "id": "Ebrahimi and Samadpour 1998",
+   "engraver": "Digital",
+   "year": 1998,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "setar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Ebrahimi and Samadpour 1998"
+  },
+  {
+   "id": "Pirniakan 2001",
+   "engraver": "Yamin Ghaffari",
+   "year": 2001,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Pirniakan 2001"
+  },
+  {
+   "id": "Mehrani 2001",
+   "engraver": "Digital (Hossein Mehrani)",
+   "year": 2001,
+   "publisher": "Hossein Mehrani",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Mehrani 2001"
+  },
+  {
+   "id": "Lashgari 2003",
+   "engraver": "Digital",
+   "year": 2003,
+   "publisher": "Chang Publication",
+   "instrument": "violin",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Lashgari 2003"
+  },
+  {
+   "id": "Ghafouri 2004",
+   "engraver": "Digital",
+   "year": 2004,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Ghafouri 2004"
+  },
+  {
+   "id": "Fereydouni 2004",
+   "engraver": "Digital",
+   "year": 2004,
+   "publisher": "Part Publication",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "born-digital",
+   "lyric_script": null,
+   "annotation_language": [
+    "Latin-script Persian"
+   ],
+   "transcription": "transcription:Fereydouni 2004"
+  },
+  {
+   "id": "During 2006",
+   "engraver": "Digital",
+   "year": 2006,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:During 1995"
+  },
+  {
+   "id": "Payvar 2007",
+   "engraver": "Digital (Helia Fayzpour, Mahan Nohroudi)",
+   "year": 2007,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "santour",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Payvar 2007"
+  },
+  {
+   "id": "Nariman 2008",
+   "engraver": "Digital (Heila Feizpour, Yamin Ghafari)",
+   "year": 2008,
+   "publisher": "Sooreh Mehr Publications",
+   "instrument": "oud",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Nariman 2008"
+  },
+  {
+   "id": "Salehi 2011",
+   "engraver": "Digital (Rokhsareh Rostami, Mostafa Zamani)",
+   "year": 2011,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Salehi 2011"
+  },
+  {
+   "id": "Hedayat 2012",
+   "engraver": "Digital (Saman Pour Eisi)",
+   "year": 2012,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "setar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian"
+   ],
+   "transcription": "transcription:Hedayat 1920"
+  },
+  {
+   "id": "Hedayat 2013",
+   "engraver": "Digital (Amir Hossain Eslami)",
+   "year": 2013,
+   "publisher": "Honarha-ye Ziba-ye Keshvar",
+   "instrument": "setar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [
+    "Persian"
+   ],
+   "transcription": "transcription:Hedayat 1920"
+  },
+  {
+   "id": "Barkhordar 2018",
+   "engraver": "Digital (Bahar Barkhordar)",
+   "year": 2018,
+   "publisher": "Honar va Farhang Publications",
+   "instrument": "piano",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "born-digital",
+   "lyric_script": null,
+   "annotation_language": [
+    "Italian"
+   ],
+   "transcription": "transcription:Barkhordar 2018"
+  },
+  {
+   "id": "Azadehfar 2024",
+   "engraver": "Digital (Pooyan Azadehfar)",
+   "year": 2024,
+   "publisher": "Piano Publication",
+   "instrument": "piano",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "born-digital",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Azadehfar 2024"
+  }
+ ],
+ "transcription_school": [
+  {
+   "name": "Vaziri",
+   "period": "1920s"
+  },
+  {
+   "name": "Hedayat",
+   "period": "1920s"
+  },
+  {
+   "name": "During",
+   "period": "1990s"
+  },
+  {
+   "name": "Talai",
+   "period": "1990s"
+  },
+  {
+   "name": "Massoudieh",
+   "period": "1980s"
+  }
+ ],
+ "symbol_convention": [
+  {
+   "id": "vaziri:tr.trill",
+   "glyph": "glyphs/vaziri-1922_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "description": "Trill",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:cp.riz",
+   "glyph": "glyphs/vaziri-1922_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "description": "Riz (tremolo)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:pl.rast",
+   "glyph": "glyphs/vaziri-1922_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "description": "Mezrab-e rast (downstroke)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:pl.chap",
+   "glyph": "glyphs/vaziri-1922_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "description": "Mezrab-e chap (upstroke)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:vib.light",
+   "glyph": "glyphs/vaziri-1922_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "description": "Naleh (light vibrato)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:perf.thumb",
+   "glyph": "glyphs/vaziri-1922_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "description": "Shast (thumb)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:acc.koron",
+   "glyph": "glyphs/vaziri-1922_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:acc.sori",
+   "glyph": "glyphs/vaziri-1922_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "description": "Sori (microtonal sharp)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:perf.open",
+   "glyph": "glyphs/vaziri-1933_ds_dbz.jpg",
+   "semantic_id": "perf.open",
+   "positional_rule": "below",
+   "description": "Dast baz (open string)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:x.bow.up",
+   "glyph": "glyphs/vaziri-1933_A218_0.png",
+   "semantic_id": "x.bow.up",
+   "positional_rule": "above",
+   "description": "Up-bow (violin)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:x.bow.down",
+   "glyph": "glyphs/vaziri-1933_A219_0.png",
+   "semantic_id": "x.bow.down",
+   "positional_rule": "above",
+   "description": "Down-bow (violin)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:vib.strong",
+   "glyph": "glyphs/vaziri-1933_ds_maa.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "description": "Malesh (strong vibrato)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:aux.type1",
+   "glyph": "glyphs/vaziri-1933_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "description": "Tekiyeh (light appoggiatura)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:x.glissando",
+   "glyph": "glyphs/vaziri-1933_A225_0.png",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "description": "Glide between notes",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:rep.repeat",
+   "glyph": "glyphs/vaziri-1933_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "description": "Tekrar (repeat)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:tr.trill.flat.single+riz",
+   "glyph": "glyphs/vaziri-1936_ds_cht-rz.jpg",
+   "semantic_id": "tr.trill.flat.single+riz",
+   "positional_rule": "above",
+   "description": "Charak teri with riz",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:tr.trill.flat.single",
+   "glyph": "glyphs/vaziri-1936_ds_cht.jpg",
+   "semantic_id": "tr.trill.flat.single",
+   "positional_rule": "above",
+   "description": "Charak teri (trill to next fret, single string)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:rep.repeat.higher",
+   "glyph": "glyphs/vaziri-1936_ds_tkr-m.jpg",
+   "semantic_id": "rep.repeat.higher",
+   "positional_rule": "in_staff_after_phrase",
+   "description": "Mokhtasar bishtar (repeat higher)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:rep.repeat.lower",
+   "glyph": "glyphs/vaziri-1936_ds_tkr-l.jpg",
+   "semantic_id": "rep.repeat.lower",
+   "positional_rule": "in_staff_after_phrase",
+   "description": "Mokhtasar kamtar (repeat lower)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:x.pushideh",
+   "glyph": "glyphs/vaziri-1936_ds_psh.jpg",
+   "semantic_id": "x.pushideh",
+   "positional_rule": "above",
+   "description": "Pushideh (play ~4 cm further along)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "vaziri:x.zedde-pushideh",
+   "glyph": "glyphs/vaziri-1936_ds_apsh.jpg",
+   "semantic_id": "x.zedde-pushideh",
+   "positional_rule": "above",
+   "description": "Zedde pushideh (return)",
+   "transcription_school": "Vaziri"
+  },
+  {
+   "id": "hedayat:pl.nostroke",
+   "glyph": "glyphs/hedayat-1920_ds_npa.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "description": "Bedune mezrab (without plucking)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:pl.chap",
+   "glyph": "glyphs/hedayat-1920_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "description": "Mezrab-e chap (upstroke)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:cp.riz",
+   "glyph": "glyphs/hedayat-1920_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "description": "Riz (tremolo)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:cp.riz.short",
+   "glyph": "glyphs/hedayat-1920_ds_rz-tk.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "description": "Tak riz (single/short riz)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:aux.type1+cp.riz.short",
+   "glyph": "glyphs/hedayat-1920_ds_tk-rz.jpg",
+   "semantic_id": "aux.type1+cp.riz.short",
+   "positional_rule": "above",
+   "description": "Tekiyeh with tak riz",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:perf.thumb",
+   "glyph": "glyphs/hedayat-1920_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "description": "Shast (thumb)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:vib.strong",
+   "glyph": "glyphs/hedayat-1920_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "description": "Malesh (strong vibrato)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:tr.trill",
+   "glyph": "glyphs/hedayat-1920_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "on_staff",
+   "description": "Trill",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:perf.string2",
+   "glyph": "glyphs/hedayat-1920_ds_si-do.jpg",
+   "semantic_id": "perf.string2",
+   "positional_rule": "above",
+   "description": "Play on second string",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:aux.type3",
+   "glyph": "glyphs/hedayat-1920_ds_esh-bpa.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "description": "Eshare be bala o payin (mordent)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:vib.light",
+   "glyph": "glyphs/hedayat-1920_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "description": "Naleh (light vibrato)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:acc.sori",
+   "glyph": "glyphs/hedayat-1920_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "description": "Sori (microtonal sharp)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:acc.koron",
+   "glyph": "glyphs/hedayat-1920_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:rep.repeat",
+   "glyph": "glyphs/hedayat-1920_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "description": "Tekrar (repeat)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "during:aux.type1",
+   "glyph": "glyphs/during-1995_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "description": "Tekiyeh (light appoggiatura)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:aux.type3",
+   "glyph": "glyphs/during-1995_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "description": "Eshare be bala o payin (mordent)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:aux.type4",
+   "glyph": "glyphs/during-1995_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "description": "Eshare be payin o bala (inverted mordent)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:x.portamento",
+   "glyph": "glyphs/during-1995_ds_po.jpg",
+   "semantic_id": "x.portamento",
+   "positional_rule": "between_notes",
+   "description": "Portamento",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:tr.trill",
+   "glyph": "glyphs/during-1995_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "description": "Trill",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:tr.trill+riz",
+   "glyph": "glyphs/during-1995_ds_tr-rz.jpg",
+   "semantic_id": "tr.trill+riz",
+   "positional_rule": "above",
+   "description": "Trill with riz",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:cp.dorrab",
+   "glyph": "glyphs/during-1995_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "description": "Dorrab",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:cp.riz",
+   "glyph": "glyphs/during-1995_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "description": "Riz (tremolo)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:cp.riz.long",
+   "glyph": "glyphs/during-1995_ds_rz-le.jpg",
+   "semantic_id": "cp.riz.long",
+   "positional_rule": "above",
+   "description": "Tremolo legato",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:pl.rast",
+   "glyph": "glyphs/during-1995_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "description": "Mezrab-e rast (downstroke)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:pl.chap",
+   "glyph": "glyphs/during-1995_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "description": "Mezrab-e chap (upstroke)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:acc.koron",
+   "glyph": "glyphs/during-1995_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "during:acc.sori",
+   "glyph": "glyphs/during-1995_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "description": "Sori (microtonal sharp)",
+   "transcription_school": "During"
+  },
+  {
+   "id": "talai:aux.type2",
+   "glyph": "glyphs/talai-1995_ds_esh-p.jpg",
+   "semantic_id": "aux.type2",
+   "positional_rule": "above",
+   "description": "Eshare be payin (lower light appoggiatura)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:aux.type1",
+   "glyph": "glyphs/talai-1995_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "description": "Tekiyeh (light appoggiatura)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:aux.type4",
+   "glyph": "glyphs/talai-1995_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "description": "Eshare be payin o bala (inverted mordent)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:aux.type3",
+   "glyph": "glyphs/talai-1995_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "description": "Eshare be bala o payin (mordent)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:aux.type2+cp.dorrab",
+   "glyph": "glyphs/talai-1995_ds_ehs-p-db.jpg",
+   "semantic_id": "aux.type2+cp.dorrab",
+   "positional_rule": "above",
+   "description": "Eshare to third note of dorrab",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:aux.type1+pl.chap",
+   "glyph": "glyphs/talai-1995_ds_tk-up.jpg",
+   "semantic_id": "aux.type1+pl.chap",
+   "positional_rule": "above",
+   "description": "Tekiyeh with upstroke",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:pl.chap",
+   "glyph": "glyphs/talai-1995_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "description": "Mezrab-e chap (upstroke)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:pl.rast",
+   "glyph": "glyphs/talai-1995_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "description": "Mezrab-e rast (downstroke)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:cp.riz",
+   "glyph": "glyphs/talai-1995_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "description": "Riz (tremolo)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:x.shalal",
+   "glyph": "glyphs/talai-1995_ds_shl.jpg",
+   "semantic_id": "x.shalal",
+   "positional_rule": "above",
+   "description": "Shalal",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:cp.dorrab",
+   "glyph": "glyphs/talai-1995_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "description": "Dorrab",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:acc.koron",
+   "glyph": "glyphs/talai-1995_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "talai:rep.repeat",
+   "glyph": "glyphs/talai-1995_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "frame_around_phrase",
+   "description": "Tekrar (repeat)",
+   "transcription_school": "Talai"
+  },
+  {
+   "id": "massoudieh:acc.koron",
+   "glyph": "glyphs/massoudieh-1985_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:acc.sori",
+   "glyph": "glyphs/massoudieh-1985_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "description": "Sori (microtonal sharp)",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:x.detached",
+   "glyph": "glyphs/massoudieh-1985_A283_0.png",
+   "semantic_id": "x.detached",
+   "positional_rule": "on_staff",
+   "description": "Detached note",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:x.dynamic",
+   "glyph": "glyphs/massoudieh-1985_A284_0.png",
+   "semantic_id": "x.dynamic",
+   "positional_rule": "on_staff",
+   "description": "Dynamic marking",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:x.indeterminate-pitch",
+   "glyph": "glyphs/massoudieh-1985_A285_0.png",
+   "semantic_id": "x.indeterminate-pitch",
+   "positional_rule": "on_staff",
+   "description": "Weak note of indeterminate pitch",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:x.glissando",
+   "glyph": "glyphs/massoudieh-1985_A287_0.png",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "description": "Glide between notes",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:x.glide-from-fourth",
+   "glyph": "glyphs/massoudieh-1985_A288_0.png",
+   "semantic_id": "x.glide-from-fourth",
+   "positional_rule": "on_staff",
+   "description": "Main tone approached by a glide from a fourth",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:tr.trill",
+   "glyph": "glyphs/massoudieh-1985_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "on_staff",
+   "description": "Trill",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:vib.strong",
+   "glyph": "glyphs/massoudieh-1985_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "on_staff",
+   "description": "Malesh (strong vibrato)",
+   "transcription_school": "Massoudieh"
+  },
+  {
+   "id": "massoudieh:vib.light",
+   "glyph": "glyphs/massoudieh-1985_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "on_staff",
+   "description": "Naleh (light vibrato)",
+   "transcription_school": "Massoudieh"
+  }
+ ],
+ "transcription_convention": [
+  {
+   "id": "ghafouri-2004:rz",
+   "glyph": "glyphs/ghafouri-2004_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "ghafouri-2004:tr",
+   "glyph": "glyphs/ghafouri-2004_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "ghafouri-2004:zkh",
+   "glyph": "glyphs/ghafouri-2004_ds_zkh.jpg",
+   "semantic_id": "x.zakhmeh",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": null
+  },
+  {
+   "id": "ghafouri-2004:tk",
+   "glyph": "glyphs/ghafouri-2004_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "ghafouri-2004:ka",
+   "glyph": "glyphs/ghafouri-2004_ds_ka.jpg",
+   "semantic_id": "x.kandan",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": null
+  },
+  {
+   "id": "ghafouri-2004:db",
+   "glyph": "glyphs/ghafouri-2004_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": null
+  },
+  {
+   "id": "ghafouri-2004:kr",
+   "glyph": "glyphs/ghafouri-2004_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "Ghafouri 2004",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "ghafouri-2004:up",
+   "glyph": "glyphs/ghafouri-2004_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Ghafouri 2004",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "vaziri-1922:tr",
+   "glyph": "glyphs/vaziri-1922_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:rz",
+   "glyph": "glyphs/vaziri-1922_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:dw",
+   "glyph": "glyphs/vaziri-1922_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "70",
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:up",
+   "glyph": "glyphs/vaziri-1922_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "70",
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:na",
+   "glyph": "glyphs/vaziri-1922_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": "121",
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:sh",
+   "glyph": "glyphs/vaziri-1922_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "69",
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:kr",
+   "glyph": "glyphs/vaziri-1922_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "99",
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1922:sr",
+   "glyph": "glyphs/vaziri-1922_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "99",
+   "source": "expert input",
+   "edition": "Vaziri 1922",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:dw",
+   "glyph": "glyphs/vaziri-1936_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "33",
+   "source": "expert input",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "vaziri-1936:up",
+   "glyph": "glyphs/vaziri-1936_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "33",
+   "source": "expert input",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "vaziri-1936:dbz",
+   "glyph": "glyphs/vaziri-1936_ds_dbz.jpg",
+   "semantic_id": "perf.open",
+   "positional_rule": "below",
+   "preface_page": "33",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:perf.open"
+  },
+  {
+   "id": "vaziri-1936:sh",
+   "glyph": "glyphs/vaziri-1936_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "33",
+   "source": "expert input",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "vaziri-1936:rz",
+   "glyph": "glyphs/vaziri-1936_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "vaziri-1936:na",
+   "glyph": "glyphs/vaziri-1936_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": "55",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:vib.light"
+  },
+  {
+   "id": "vaziri-1936:tk",
+   "glyph": "glyphs/vaziri-1936_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "53",
+   "source": "expert input",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "vaziri-1936:tr",
+   "glyph": "glyphs/vaziri-1936_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "vaziri-1936:ma",
+   "glyph": "glyphs/vaziri-1936_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "94",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:vib.strong"
+  },
+  {
+   "id": "vaziri-1936:cht-rz",
+   "glyph": "glyphs/vaziri-1936_ds_cht-rz.jpg",
+   "semantic_id": "tr.trill.flat.single+riz",
+   "positional_rule": "above",
+   "preface_page": "91",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:cht",
+   "glyph": "glyphs/vaziri-1936_ds_cht.jpg",
+   "semantic_id": "tr.trill.flat.single",
+   "positional_rule": "above",
+   "preface_page": "91",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:tkr-m",
+   "glyph": "glyphs/vaziri-1936_ds_tkr-m.jpg",
+   "semantic_id": "rep.repeat.higher",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": "113",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:tkr-l",
+   "glyph": "glyphs/vaziri-1936_ds_tkr-l.jpg",
+   "semantic_id": "rep.repeat.lower",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": "113",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:psh",
+   "glyph": "glyphs/vaziri-1936_ds_psh.jpg",
+   "semantic_id": "x.pushideh",
+   "positional_rule": "above",
+   "preface_page": "181",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:apsh",
+   "glyph": "glyphs/vaziri-1936_ds_apsh.jpg",
+   "semantic_id": "x.zedde-pushideh",
+   "positional_rule": "above",
+   "preface_page": "181",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1936:kr",
+   "glyph": "glyphs/vaziri-1936_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "20",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "vaziri-1936:sr",
+   "glyph": "glyphs/vaziri-1936_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "21",
+   "source": "preface consultation",
+   "edition": "Vaziri 1936",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "salehi-2011:rz",
+   "glyph": "glyphs/salehi-2011_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "salehi-2011:tr",
+   "glyph": "glyphs/salehi-2011_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "salehi-2011:ka",
+   "glyph": "glyphs/salehi-2011_ds_ka.jpg",
+   "semantic_id": "x.kandan",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Salehi 2011",
+   "derived_from": null
+  },
+  {
+   "id": "salehi-2011:tk",
+   "glyph": "glyphs/salehi-2011_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "salehi-2011:esh-pb",
+   "glyph": "glyphs/salehi-2011_A38_0.png",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Salehi 2011",
+   "derived_from": null
+  },
+  {
+   "id": "salehi-2011:dw",
+   "glyph": "glyphs/salehi-2011_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "salehi-2011:up",
+   "glyph": "glyphs/salehi-2011_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "salehi-2011:kr",
+   "glyph": "glyphs/salehi-2011_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "salehi-2011:sr",
+   "glyph": "glyphs/salehi-2011_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "mehrani-2001:up",
+   "glyph": "glyphs/mehrani-2001_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "mehrani-2001:db",
+   "glyph": "glyphs/mehrani-2001_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:np",
+   "glyph": "glyphs/mehrani-2001_ds_np.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:rz-tk",
+   "glyph": "glyphs/mehrani-2001_ds_rz-tk.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:zkh",
+   "glyph": "glyphs/mehrani-2001_ds_zkh.jpg",
+   "semantic_id": "x.zakhmeh",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:gl",
+   "glyph": "glyphs/mehrani-2001_ds_gl.jpg",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:x.glissando"
+  },
+  {
+   "id": "mehrani-2001:ka",
+   "glyph": "glyphs/mehrani-2001_ds_ka.jpg",
+   "semantic_id": "x.kandan",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:tk",
+   "glyph": "glyphs/mehrani-2001_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "mehrani-2001:sh",
+   "glyph": "glyphs/mehrani-2001_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "mehrani-2001:esh-pb",
+   "glyph": "glyphs/mehrani-2001_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:rz",
+   "glyph": "glyphs/mehrani-2001_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "mehrani-2001:tr",
+   "glyph": "glyphs/mehrani-2001_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "expert input",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "mehrani-2001:up-pa",
+   "glyph": "glyphs/mehrani-2001_ds_up-pa.jpg",
+   "semantic_id": "pl.chap+string5",
+   "positional_rule": "above",
+   "preface_page": "19",
+   "source": "preface consultation",
+   "edition": "Mehrani 2001",
+   "derived_from": null
+  },
+  {
+   "id": "mehrani-2001:kr",
+   "glyph": "glyphs/mehrani-2001_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "mehrani-2001:ma",
+   "glyph": "glyphs/mehrani-2001_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:vib.strong"
+  },
+  {
+   "id": "mehrani-2001:na",
+   "glyph": "glyphs/mehrani-2001_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Mehrani 2001",
+   "derived_from": "vaziri:vib.light"
+  },
+  {
+   "id": "pirniakan-2001:db",
+   "glyph": "glyphs/pirniakan-2001_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "13",
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": null
+  },
+  {
+   "id": "pirniakan-2001:tr",
+   "glyph": "glyphs/pirniakan-2001_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "13",
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "pirniakan-2001:rz",
+   "glyph": "glyphs/pirniakan-2001_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "pirniakan-2001:sh",
+   "glyph": "glyphs/pirniakan-2001_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "pirniakan-2001:tk",
+   "glyph": "glyphs/pirniakan-2001_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "below",
+   "preface_page": "13",
+   "source": "cross-edition comparison",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "pirniakan-2001:ma",
+   "glyph": "glyphs/pirniakan-2001_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:vib.strong"
+  },
+  {
+   "id": "pirniakan-2001:dw",
+   "glyph": "glyphs/pirniakan-2001_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "pirniakan-2001:up",
+   "glyph": "glyphs/pirniakan-2001_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "pirniakan-2001:kr",
+   "glyph": "glyphs/pirniakan-2001_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "pirniakan-2001:sr",
+   "glyph": "glyphs/pirniakan-2001_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "26",
+   "source": "preface consultation",
+   "edition": "Pirniakan 2001",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "vohdani-1997:rz",
+   "glyph": "glyphs/vohdani-1997_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "26",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "vohdani-1997:tr",
+   "glyph": "glyphs/vohdani-1997_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "26",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "vohdani-1997:ma",
+   "glyph": "glyphs/vohdani-1997_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "26",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:vib.strong"
+  },
+  {
+   "id": "vohdani-1997:ma-yk",
+   "glyph": "glyphs/vohdani-1997_ds_ma-yk.jpg",
+   "semantic_id": "vib.strong.onesided",
+   "positional_rule": "above",
+   "preface_page": "26",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:tak-te",
+   "glyph": "glyphs/vohdani-1997_ds_tak-te.jpg",
+   "semantic_id": "x.tak-teri",
+   "positional_rule": "above",
+   "preface_page": "26",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:eco",
+   "glyph": "glyphs/vohdani-1997_ds_eco.jpg",
+   "semantic_id": "x.echo",
+   "positional_rule": "above",
+   "preface_page": "26",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:eco-vb",
+   "glyph": "glyphs/vohdani-1997_ds_eco-vb.jpg",
+   "semantic_id": "x.echo+vib",
+   "positional_rule": "above",
+   "preface_page": "27",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:gl",
+   "glyph": "glyphs/vohdani-1997_ds_gl.jpg",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "preface_page": "27",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:x.glissando"
+  },
+  {
+   "id": "vohdani-1997:gl-eco-vb",
+   "glyph": "glyphs/vohdani-1997_ds_gl-eco-vb.jpg",
+   "semantic_id": "x.glissando+echo+vib",
+   "positional_rule": "between_notes",
+   "preface_page": "27",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:dbz",
+   "glyph": "glyphs/vohdani-1997_ds_dbz.jpg",
+   "semantic_id": "perf.open",
+   "positional_rule": "below",
+   "preface_page": "27",
+   "source": "audio alignment",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:perf.open"
+  },
+  {
+   "id": "vohdani-1997:pl-span",
+   "glyph": "glyphs/vohdani-1997_A79_0.png",
+   "semantic_id": "pl.chap.sustained",
+   "positional_rule": "spanning_passage",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:ts",
+   "glyph": "glyphs/vohdani-1997_ds_ts.jpg",
+   "semantic_id": "tr.singlestring",
+   "positional_rule": "above",
+   "preface_page": "28",
+   "source": "preface consultation",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:db",
+   "glyph": "glyphs/vohdani-1997_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "31",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:db-se",
+   "glyph": "glyphs/vohdani-1997_ds_db-se.jpg",
+   "semantic_id": "cp.dorrab.f3",
+   "positional_rule": "above",
+   "preface_page": "32",
+   "source": "expert input",
+   "edition": "Vohdani 1997",
+   "derived_from": null
+  },
+  {
+   "id": "vohdani-1997:tk",
+   "glyph": "glyphs/vohdani-1997_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "after_note",
+   "preface_page": "29",
+   "source": "preface consultation",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "vohdani-1997:kr",
+   "glyph": "glyphs/vohdani-1997_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "vohdani-1997:sr",
+   "glyph": "glyphs/vohdani-1997_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Vohdani 1997",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "during-1995:tk",
+   "glyph": "glyphs/during-1995_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "36 (از پشت کتاب)",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:esh-bp",
+   "glyph": "glyphs/during-1995_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "36",
+   "source": "preface consultation",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:esh-pb",
+   "glyph": "glyphs/during-1995_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "36",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:po",
+   "glyph": "glyphs/during-1995_ds_po.jpg",
+   "semantic_id": "x.portamento",
+   "positional_rule": "between_notes",
+   "preface_page": "36",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:tr",
+   "glyph": "glyphs/during-1995_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "36",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:tr-rz",
+   "glyph": "glyphs/during-1995_ds_tr-rz.jpg",
+   "semantic_id": "tr.trill+riz",
+   "positional_rule": "above",
+   "preface_page": "36",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:db",
+   "glyph": "glyphs/during-1995_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "35",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:rz",
+   "glyph": "glyphs/during-1995_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "35",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:rz-le",
+   "glyph": "glyphs/during-1995_ds_rz-le.jpg",
+   "semantic_id": "cp.riz.long",
+   "positional_rule": "above",
+   "preface_page": "36",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:dw",
+   "glyph": "glyphs/during-1995_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "35",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:up",
+   "glyph": "glyphs/during-1995_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "35",
+   "source": "expert input",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:kr",
+   "glyph": "glyphs/during-1995_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "35",
+   "source": "preface consultation",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-1995:sr",
+   "glyph": "glyphs/during-1995_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "35",
+   "source": "preface consultation",
+   "edition": "During 1995",
+   "derived_from": null
+  },
+  {
+   "id": "during-2006:tk",
+   "glyph": "glyphs/during-2006_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "9",
+   "source": "preface consultation",
+   "edition": "During 2006",
+   "derived_from": "during:aux.type1"
+  },
+  {
+   "id": "during-2006:esh-bp",
+   "glyph": "glyphs/during-2006_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "9",
+   "source": "preface consultation",
+   "edition": "During 2006",
+   "derived_from": "during:aux.type3"
+  },
+  {
+   "id": "during-2006:esh-pb",
+   "glyph": "glyphs/during-2006_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "9",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:aux.type4"
+  },
+  {
+   "id": "during-2006:po",
+   "glyph": "glyphs/during-2006_ds_po.jpg",
+   "semantic_id": "x.portamento",
+   "positional_rule": "between_notes",
+   "preface_page": "9",
+   "source": "preface consultation",
+   "edition": "During 2006",
+   "derived_from": "during:x.portamento"
+  },
+  {
+   "id": "during-2006:tr",
+   "glyph": "glyphs/during-2006_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "9",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:tr.trill"
+  },
+  {
+   "id": "during-2006:tr-rz",
+   "glyph": "glyphs/during-2006_ds_tr-rz.jpg",
+   "semantic_id": "tr.trill+riz",
+   "positional_rule": "above",
+   "preface_page": "9",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:tr.trill+riz"
+  },
+  {
+   "id": "during-2006:db",
+   "glyph": "glyphs/during-2006_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:cp.dorrab"
+  },
+  {
+   "id": "during-2006:rz",
+   "glyph": "glyphs/during-2006_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:cp.riz"
+  },
+  {
+   "id": "during-2006:rz-le",
+   "glyph": "glyphs/during-2006_ds_rz-le.jpg",
+   "semantic_id": "cp.riz.long",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:cp.riz.long"
+  },
+  {
+   "id": "during-2006:dw",
+   "glyph": "glyphs/during-2006_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:pl.rast"
+  },
+  {
+   "id": "during-2006:up",
+   "glyph": "glyphs/during-2006_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "During 2006",
+   "derived_from": "during:pl.chap"
+  },
+  {
+   "id": "during-2006:kr",
+   "glyph": "glyphs/during-2006_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "During 2006",
+   "derived_from": "during:acc.koron"
+  },
+  {
+   "id": "during-2006:sr",
+   "glyph": "glyphs/during-2006_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "During 2006",
+   "derived_from": "during:acc.sori"
+  },
+  {
+   "id": "talai-1995:esh-p",
+   "glyph": "glyphs/talai-1995_ds_esh-p.jpg",
+   "semantic_id": "aux.type2",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:tk",
+   "glyph": "glyphs/talai-1995_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:esh-pb",
+   "glyph": "glyphs/talai-1995_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:esh-bp",
+   "glyph": "glyphs/talai-1995_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:ehs-p-db",
+   "glyph": "glyphs/talai-1995_ds_ehs-p-db.jpg",
+   "semantic_id": "aux.type2+cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "expert input",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:tk-up",
+   "glyph": "glyphs/talai-1995_ds_tk-up.jpg",
+   "semantic_id": "aux.type1+pl.chap",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:up",
+   "glyph": "glyphs/talai-1995_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:dw",
+   "glyph": "glyphs/talai-1995_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:rz",
+   "glyph": "glyphs/talai-1995_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:shl",
+   "glyph": "glyphs/talai-1995_ds_shl.jpg",
+   "semantic_id": "x.shalal",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:db",
+   "glyph": "glyphs/talai-1995_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "expert input",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:kr",
+   "glyph": "glyphs/talai-1995_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "talai-1995:tkr",
+   "glyph": "glyphs/talai-1995_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "frame_around_phrase",
+   "preface_page": "9",
+   "source": "preface consultation",
+   "edition": "Talai 1995",
+   "derived_from": null
+  },
+  {
+   "id": "maroufi-1963:tk-1",
+   "glyph": "glyphs/maroufi-1963_ds_tka.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "after_note",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "maroufi-1963:dbz",
+   "glyph": "glyphs/maroufi-1963_ds_dbz.jpg",
+   "semantic_id": "perf.open",
+   "positional_rule": "below",
+   "preface_page": "الف",
+   "source": "preface consultation",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:perf.open"
+  },
+  {
+   "id": "maroufi-1963:tk-2",
+   "glyph": "glyphs/maroufi-1963_ds_tkb.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "after_note",
+   "preface_page": "ب",
+   "source": "preface consultation",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "maroufi-1963:sh",
+   "glyph": "glyphs/maroufi-1963_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "الف",
+   "source": "expert input",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "maroufi-1963:rz",
+   "glyph": "glyphs/maroufi-1963_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "الف",
+   "source": "expert input",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "maroufi-1963:tr",
+   "glyph": "glyphs/maroufi-1963_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "ب",
+   "source": "expert input",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "maroufi-1963:dw",
+   "glyph": "glyphs/maroufi-1963_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "الف",
+   "source": "expert input",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "maroufi-1963:up",
+   "glyph": "glyphs/maroufi-1963_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "الف",
+   "source": "expert input",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "maroufi-1963:kr",
+   "glyph": "glyphs/maroufi-1963_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "الف",
+   "source": "preface consultation",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "maroufi-1963:sr",
+   "glyph": "glyphs/maroufi-1963_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "الف",
+   "source": "preface consultation",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "maroufi-1963:tkr",
+   "glyph": "glyphs/maroufi-1963_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "below_phrase",
+   "preface_page": "ب",
+   "source": "preface consultation",
+   "edition": "Maroufi 1963",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "fereydouni-2004:esh-p",
+   "glyph": "glyphs/fereydouni-2004_ds_esh-p.jpg",
+   "semantic_id": "aux.type2",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "preface consultation",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:aux.type2"
+  },
+  {
+   "id": "fereydouni-2004:tk",
+   "glyph": "glyphs/fereydouni-2004_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "preface consultation",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:aux.type1"
+  },
+  {
+   "id": "fereydouni-2004:esh-bp",
+   "glyph": "glyphs/fereydouni-2004_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "preface consultation",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:aux.type3"
+  },
+  {
+   "id": "fereydouni-2004:esh-pb",
+   "glyph": "glyphs/fereydouni-2004_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "preface consultation",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:aux.type4"
+  },
+  {
+   "id": "fereydouni-2004:rz",
+   "glyph": "glyphs/fereydouni-2004_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "expert input",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:cp.riz"
+  },
+  {
+   "id": "fereydouni-2004:tr",
+   "glyph": "glyphs/fereydouni-2004_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "expert input",
+   "edition": "Fereydouni 2004",
+   "derived_from": null
+  },
+  {
+   "id": "fereydouni-2004:db",
+   "glyph": "glyphs/fereydouni-2004_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "expert input",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:cp.dorrab"
+  },
+  {
+   "id": "fereydouni-2004:sh",
+   "glyph": "glyphs/fereydouni-2004_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "expert input",
+   "edition": "Fereydouni 2004",
+   "derived_from": null
+  },
+  {
+   "id": "fereydouni-2004:dw",
+   "glyph": "glyphs/fereydouni-2004_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "expert input",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:pl.rast"
+  },
+  {
+   "id": "fereydouni-2004:up",
+   "glyph": "glyphs/fereydouni-2004_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "5",
+   "source": "expert input",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:pl.chap"
+  },
+  {
+   "id": "fereydouni-2004:kr",
+   "glyph": "glyphs/fereydouni-2004_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:acc.koron"
+  },
+  {
+   "id": "fereydouni-2004:tkr",
+   "glyph": "glyphs/fereydouni-2004_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "frame_around_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Fereydouni 2004",
+   "derived_from": "talai:rep.repeat"
+  },
+  {
+   "id": "saba-1951:tk",
+   "glyph": "glyphs/saba-1951_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Saba 1951",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "saba-1951:tr",
+   "glyph": "glyphs/saba-1951_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Saba 1951",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "saba-1951:rz",
+   "glyph": "glyphs/saba-1951_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Saba 1951",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "saba-1951:sh",
+   "glyph": "glyphs/saba-1951_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "40",
+   "source": "expert input",
+   "edition": "Saba 1951",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "saba-1951:up",
+   "glyph": "glyphs/saba-1951_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Saba 1951",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "saba-1951:kr",
+   "glyph": "glyphs/saba-1951_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Saba 1951",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:tk-1",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_tka.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "کتاب 5 صفحه 66",
+   "source": "preface consultation",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:db",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "کتاب 1 صفحه 3",
+   "source": "expert input",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": null
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:rz",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:tr",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:tk-2",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_tkb.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "کتاب 4 صفحه 50",
+   "source": "preface consultation",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:tk-3",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_tkc.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "کتاب 4 صفحه 50",
+   "source": "preface consultation",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:up",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:dw",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:esh-pb",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "کتاب 5 صفحه 66",
+   "source": "preface consultation",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": null
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:kr",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "hedayat-1920:np-1",
+   "glyph": "glyphs/hedayat-1920_ds_npa.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": "372",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:np-2",
+   "glyph": "glyphs/hedayat-1920_ds_npb.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": "hedayat:pl.nostroke"
+  },
+  {
+   "id": "hedayat-1920:up",
+   "glyph": "glyphs/hedayat-1920_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "372",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:rz",
+   "glyph": "glyphs/hedayat-1920_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "372",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:rz-tk",
+   "glyph": "glyphs/hedayat-1920_ds_rz-tk.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "372",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:tk-rz",
+   "glyph": "glyphs/hedayat-1920_ds_tk-rz.jpg",
+   "semantic_id": "aux.type1+cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "372",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:sh",
+   "glyph": "glyphs/hedayat-1920_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "373",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:ma",
+   "glyph": "glyphs/hedayat-1920_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "374",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:tr",
+   "glyph": "glyphs/hedayat-1920_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "on_staff",
+   "preface_page": "375",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:rz-ku",
+   "glyph": "glyphs/hedayat-1920_ds_rz-ku.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "375",
+   "source": "expert input",
+   "edition": "Hedayat 1920",
+   "derived_from": "hedayat:cp.riz.short"
+  },
+  {
+   "id": "hedayat-1920:si-do",
+   "glyph": "glyphs/hedayat-1920_ds_si-do.jpg",
+   "semantic_id": "perf.string2",
+   "positional_rule": "above",
+   "preface_page": "376",
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:esh-bp-1",
+   "glyph": "glyphs/hedayat-1920_ds_esh-bpa.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "376",
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:esh-bp-2",
+   "glyph": "glyphs/hedayat-1920_ds_esh-bpb.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": "hedayat:aux.type3"
+  },
+  {
+   "id": "hedayat-1920:na",
+   "glyph": "glyphs/hedayat-1920_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": "375",
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:sr",
+   "glyph": "glyphs/hedayat-1920_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "375",
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:kr",
+   "glyph": "glyphs/hedayat-1920_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "375",
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-1920:tkr",
+   "glyph": "glyphs/hedayat-1920_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": "374",
+   "source": "preface consultation",
+   "edition": "Hedayat 1920",
+   "derived_from": null
+  },
+  {
+   "id": "hedayat-2013:np-1",
+   "glyph": "glyphs/hedayat-2013_ds_npa.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": "14",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:pl.nostroke"
+  },
+  {
+   "id": "hedayat-2013:np-2",
+   "glyph": "glyphs/hedayat-2013_ds_npb.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:pl.nostroke"
+  },
+  {
+   "id": "hedayat-2013:up",
+   "glyph": "glyphs/hedayat-2013_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "15",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:pl.chap"
+  },
+  {
+   "id": "hedayat-2013:rz",
+   "glyph": "glyphs/hedayat-2013_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "15",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:cp.riz"
+  },
+  {
+   "id": "hedayat-2013:rz-tk",
+   "glyph": "glyphs/hedayat-2013_ds_rz-tk.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "15",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:cp.riz.short"
+  },
+  {
+   "id": "hedayat-2013:tk-rz",
+   "glyph": "glyphs/hedayat-2013_ds_tk-rz.jpg",
+   "semantic_id": "aux.type1+cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "15",
+   "source": "preface consultation",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:aux.type1+cp.riz.short"
+  },
+  {
+   "id": "hedayat-2013:sh",
+   "glyph": "glyphs/hedayat-2013_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "17و 18",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:perf.thumb"
+  },
+  {
+   "id": "hedayat-2013:ma",
+   "glyph": "glyphs/hedayat-2013_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "18",
+   "source": "preface consultation",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:vib.strong"
+  },
+  {
+   "id": "hedayat-2013:tr",
+   "glyph": "glyphs/hedayat-2013_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "21",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:tr.trill"
+  },
+  {
+   "id": "hedayat-2013:rz-ku",
+   "glyph": "glyphs/hedayat-2013_ds_rz-ku.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "preface_page": "23",
+   "source": "expert input",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:cp.riz.short"
+  },
+  {
+   "id": "hedayat-2013:esh-bp",
+   "glyph": "glyphs/hedayat-2013_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "21",
+   "source": "preface consultation",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:aux.type3"
+  },
+  {
+   "id": "hedayat-2013:si-do",
+   "glyph": "glyphs/hedayat-2013_ds_si-do.jpg",
+   "semantic_id": "perf.string2",
+   "positional_rule": "above",
+   "preface_page": "22",
+   "source": "preface consultation",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:perf.string2"
+  },
+  {
+   "id": "hedayat-2013:kr",
+   "glyph": "glyphs/hedayat-2013_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:acc.koron"
+  },
+  {
+   "id": "hedayat-2013:sr",
+   "glyph": "glyphs/hedayat-2013_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:acc.sori"
+  },
+  {
+   "id": "hedayat-2013:tkr",
+   "glyph": "glyphs/hedayat-2013_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": "19",
+   "source": "preface consultation",
+   "edition": "Hedayat 2013",
+   "derived_from": "hedayat:rep.repeat"
+  },
+  {
+   "id": "hedayat-2012:up",
+   "glyph": "glyphs/hedayat-2012_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:pl.chap"
+  },
+  {
+   "id": "hedayat-2012:np-1",
+   "glyph": "glyphs/hedayat-2012_ds_npa.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:pl.nostroke"
+  },
+  {
+   "id": "hedayat-2012:np-2",
+   "glyph": "glyphs/hedayat-2012_ds_npb.jpg",
+   "semantic_id": "pl.nostroke",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:pl.nostroke"
+  },
+  {
+   "id": "hedayat-2012:rz",
+   "glyph": "glyphs/hedayat-2012_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:cp.riz"
+  },
+  {
+   "id": "hedayat-2012:sh",
+   "glyph": "glyphs/hedayat-2012_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:perf.thumb"
+  },
+  {
+   "id": "hedayat-2012:ma",
+   "glyph": "glyphs/hedayat-2012_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:vib.strong"
+  },
+  {
+   "id": "hedayat-2012:na",
+   "glyph": "glyphs/hedayat-2012_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:vib.light"
+  },
+  {
+   "id": "hedayat-2012:esh-bp",
+   "glyph": "glyphs/hedayat-2012_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "صفحه 156",
+   "source": "expert input",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:aux.type3"
+  },
+  {
+   "id": "hedayat-2012:kr",
+   "glyph": "glyphs/hedayat-2012_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:acc.koron"
+  },
+  {
+   "id": "hedayat-2012:tkr",
+   "glyph": "glyphs/hedayat-2012_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "frame_around_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Hedayat 2012",
+   "derived_from": "hedayat:rep.repeat"
+  },
+  {
+   "id": "azadehfar-2024:tr",
+   "glyph": "glyphs/azadehfar-2024_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "2",
+   "source": "preface consultation",
+   "edition": "Azadehfar 2024",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "barkhordar-2018:rz",
+   "glyph": "glyphs/barkhordar-2018_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Barkhordar 2018",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "barkhordar-2018:db",
+   "glyph": "glyphs/barkhordar-2018_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "Barkhordar 2018",
+   "derived_from": null
+  },
+  {
+   "id": "barkhordar-2018:db-mk",
+   "glyph": "glyphs/barkhordar-2018_ds_db-mk.jpg",
+   "semantic_id": "cp.dorrab.inverted",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "Barkhordar 2018",
+   "derived_from": null
+  },
+  {
+   "id": "barkhordar-2018:tr",
+   "glyph": "glyphs/barkhordar-2018_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "8",
+   "source": "preface consultation",
+   "edition": "Barkhordar 2018",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "barkhordar-2018:tkr",
+   "glyph": "glyphs/barkhordar-2018_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "spanning_passage",
+   "preface_page": "9",
+   "source": "preface consultation",
+   "edition": "Barkhordar 2018",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "barkhordar-2018:kr",
+   "glyph": "glyphs/barkhordar-2018_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "7",
+   "source": "preface consultation",
+   "edition": "Barkhordar 2018",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "vaziri-1933:dbz",
+   "glyph": "glyphs/vaziri-1933_ds_dbz.jpg",
+   "semantic_id": "perf.open",
+   "positional_rule": "below",
+   "preface_page": "19",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:bow-up",
+   "glyph": "glyphs/vaziri-1933_A218_0.png",
+   "semantic_id": "x.bow.up",
+   "positional_rule": "above",
+   "preface_page": "20",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:bow-dn",
+   "glyph": "glyphs/vaziri-1933_A219_0.png",
+   "semantic_id": "x.bow.down",
+   "positional_rule": "above",
+   "preface_page": "20",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:tr",
+   "glyph": "glyphs/vaziri-1933_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Vaziri 1933",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "vaziri-1933:ma-1",
+   "glyph": "glyphs/vaziri-1933_ds_maa.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "62",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:tk",
+   "glyph": "glyphs/vaziri-1933_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "63",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:na",
+   "glyph": "glyphs/vaziri-1933_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": "63",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": "vaziri:vib.light"
+  },
+  {
+   "id": "vaziri-1933:ma-2",
+   "glyph": "glyphs/vaziri-1933_ds_mab.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "64",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": "vaziri:vib.strong"
+  },
+  {
+   "id": "vaziri-1933:slide",
+   "glyph": "glyphs/vaziri-1933_A225_0.png",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "preface_page": "65",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:tkr",
+   "glyph": "glyphs/vaziri-1933_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": "22",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": null
+  },
+  {
+   "id": "vaziri-1933:kr",
+   "glyph": "glyphs/vaziri-1933_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "60",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "vaziri-1933:sr",
+   "glyph": "glyphs/vaziri-1933_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "60",
+   "source": "preface consultation",
+   "edition": "Vaziri 1933",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "lashgari-2003:na",
+   "glyph": "glyphs/lashgari-2003_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": "6",
+   "source": "preface consultation",
+   "edition": "Lashgari 2003",
+   "derived_from": "vaziri:vib.light"
+  },
+  {
+   "id": "lashgari-2003:ml-pa",
+   "glyph": "glyphs/lashgari-2003_ds_ml-pa.jpg",
+   "semantic_id": "vib.strong.down",
+   "positional_rule": "above",
+   "preface_page": "6",
+   "source": "preface consultation",
+   "edition": "Lashgari 2003",
+   "derived_from": null
+  },
+  {
+   "id": "lashgari-2003:tr",
+   "glyph": "glyphs/lashgari-2003_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Lashgari 2003",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "lashgari-2003:sr",
+   "glyph": "glyphs/lashgari-2003_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Lashgari 2003",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "lashgari-2003:kr",
+   "glyph": "glyphs/lashgari-2003_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Lashgari 2003",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "lashgari-2003:tkr",
+   "glyph": "glyphs/lashgari-2003_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "below_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Lashgari 2003",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "tajvidi-1991:kr",
+   "glyph": "glyphs/tajvidi-1991_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "tajvidi-1991:sr",
+   "glyph": "glyphs/tajvidi-1991_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "tajvidi-1991:po",
+   "glyph": "glyphs/tajvidi-1991_ds_po.jpg",
+   "semantic_id": "x.portamento",
+   "positional_rule": "above",
+   "preface_page": "64",
+   "source": "expert input",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "tajvidi-1991:sz",
+   "glyph": "glyphs/tajvidi-1991_ds_sz.jpg",
+   "semantic_id": "x.caesura",
+   "positional_rule": "after_note",
+   "preface_page": "64",
+   "source": "preface consultation",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "tajvidi-1991:vib-up",
+   "glyph": "glyphs/tajvidi-1991_A239_0.png",
+   "semantic_id": "vib.up",
+   "positional_rule": "above",
+   "preface_page": "65",
+   "source": "preface consultation",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "tajvidi-1991:pizz-l",
+   "glyph": "glyphs/tajvidi-1991_A241_0.png",
+   "semantic_id": "x.pizz.lefthand",
+   "positional_rule": "above",
+   "preface_page": "68",
+   "source": "preface consultation",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "tajvidi-1991:tr",
+   "glyph": "glyphs/tajvidi-1991_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "tajvidi-1991:bow-dn",
+   "glyph": "glyphs/tajvidi-1991_A243_0.png",
+   "semantic_id": "x.bow.down",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:x.bow.down"
+  },
+  {
+   "id": "tajvidi-1991:bow-up",
+   "glyph": "glyphs/tajvidi-1991_A244_0.png",
+   "semantic_id": "x.bow.up",
+   "positional_rule": "below",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:x.bow.up"
+  },
+  {
+   "id": "tajvidi-1991:tkr-1",
+   "glyph": "glyphs/tajvidi-1991_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": "89",
+   "source": "preface consultation",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "tajvidi-1991:db-1",
+   "glyph": "glyphs/tajvidi-1991_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "109",
+   "source": "preface consultation",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "tajvidi-1991:tk-ch",
+   "glyph": "glyphs/tajvidi-1991_ds_tk-ch.jpg",
+   "semantic_id": "aux.type1+perf.f4",
+   "positional_rule": "above",
+   "preface_page": "121",
+   "source": "preface consultation",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "saba-1981:sr",
+   "glyph": "glyphs/saba-1981_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "saba-1981:kr",
+   "glyph": "glyphs/saba-1981_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "saba-1981:tr",
+   "glyph": "glyphs/saba-1981_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "7 کتاب 1",
+   "source": "preface consultation",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "saba-1981:bow-dn",
+   "glyph": "glyphs/saba-1981_A254_0.png",
+   "semantic_id": "x.bow.down",
+   "positional_rule": "above",
+   "preface_page": "10 کتاب 2",
+   "source": "preface consultation",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:x.bow.down"
+  },
+  {
+   "id": "saba-1981:bow-up",
+   "glyph": "glyphs/saba-1981_A255_0.png",
+   "semantic_id": "x.bow.up",
+   "positional_rule": "above",
+   "preface_page": "10 کتاب 2",
+   "source": "preface consultation",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:x.bow.up"
+  },
+  {
+   "id": "saba-1981:tkr",
+   "glyph": "glyphs/saba-1981_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "below_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "saba-1981:tkr-m",
+   "glyph": "glyphs/saba-1981_ds_tkr-m.jpg",
+   "semantic_id": "rep.repeat.higher",
+   "positional_rule": "below_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:rep.repeat.higher"
+  },
+  {
+   "id": "saba-1981:tkr-l",
+   "glyph": "glyphs/saba-1981_ds_tkr-l.jpg",
+   "semantic_id": "rep.repeat.lower",
+   "positional_rule": "below_phrase",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Saba 1981",
+   "derived_from": "vaziri:rep.repeat.lower"
+  },
+  {
+   "id": "saba-1981:pizz-l",
+   "glyph": "glyphs/saba-1981_A261_0.png",
+   "semantic_id": "x.pizz.lefthand",
+   "positional_rule": "above",
+   "preface_page": "مقدمه کتاب 3",
+   "source": "preface consultation",
+   "edition": "Saba 1981",
+   "derived_from": null
+  },
+  {
+   "id": "payvar-1996:kr",
+   "glyph": "glyphs/payvar-1996_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Payvar 1996",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "payvar-1996:sr",
+   "glyph": "glyphs/payvar-1996_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Payvar 1996",
+   "derived_from": "vaziri:acc.sori"
+  },
+  {
+   "id": "payvar-1996:tr",
+   "glyph": "glyphs/payvar-1996_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Payvar 1996",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "payvar-1996:tkr",
+   "glyph": "glyphs/payvar-1996_ds_tkr.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "below_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Payvar 1996",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "massoudieh-1997:kr",
+   "glyph": "glyphs/massoudieh-1997_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:acc.koron"
+  },
+  {
+   "id": "massoudieh-1997:sr",
+   "glyph": "glyphs/massoudieh-1997_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:acc.sori"
+  },
+  {
+   "id": "massoudieh-1997:detached",
+   "glyph": "glyphs/massoudieh-1997_A271_0.png",
+   "semantic_id": "x.detached",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:x.detached"
+  },
+  {
+   "id": "massoudieh-1997:metric-break",
+   "glyph": "glyphs/massoudieh-1997_A273_0.png",
+   "semantic_id": "x.metric-break",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1997:dynamic",
+   "glyph": "glyphs/massoudieh-1997_A274_0.png",
+   "semantic_id": "x.dynamic",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:x.dynamic"
+  },
+  {
+   "id": "massoudieh-1997:ghost",
+   "glyph": "glyphs/massoudieh-1997_A275_0.png",
+   "semantic_id": "x.indeterminate-pitch",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:x.indeterminate-pitch"
+  },
+  {
+   "id": "massoudieh-1997:slide",
+   "glyph": "glyphs/massoudieh-1997_A276_0.png",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:x.glissando"
+  },
+  {
+   "id": "massoudieh-1997:slide-4th",
+   "glyph": "glyphs/massoudieh-1997_A277_0.png",
+   "semantic_id": "x.glide-from-fourth",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:x.glide-from-fourth"
+  },
+  {
+   "id": "massoudieh-1997:tr",
+   "glyph": "glyphs/massoudieh-1997_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:tr.trill"
+  },
+  {
+   "id": "massoudieh-1997:ma",
+   "glyph": "glyphs/massoudieh-1997_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:vib.strong"
+  },
+  {
+   "id": "massoudieh-1997:na",
+   "glyph": "glyphs/massoudieh-1997_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1997",
+   "derived_from": "massoudieh:vib.light"
+  },
+  {
+   "id": "massoudieh-1985:kr",
+   "glyph": "glyphs/massoudieh-1985_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:sr",
+   "glyph": "glyphs/massoudieh-1985_ds_sr.jpg",
+   "semantic_id": "acc.sori",
+   "positional_rule": "before_note",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:detached",
+   "glyph": "glyphs/massoudieh-1985_A283_0.png",
+   "semantic_id": "x.detached",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:dynamic",
+   "glyph": "glyphs/massoudieh-1985_A284_0.png",
+   "semantic_id": "x.dynamic",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:ghost",
+   "glyph": "glyphs/massoudieh-1985_A285_0.png",
+   "semantic_id": "x.indeterminate-pitch",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:slide",
+   "glyph": "glyphs/massoudieh-1985_A287_0.png",
+   "semantic_id": "x.glissando",
+   "positional_rule": "between_notes",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:slide-4th",
+   "glyph": "glyphs/massoudieh-1985_A288_0.png",
+   "semantic_id": "x.glide-from-fourth",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:tr",
+   "glyph": "glyphs/massoudieh-1985_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:ma",
+   "glyph": "glyphs/massoudieh-1985_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "massoudieh-1985:na",
+   "glyph": "glyphs/massoudieh-1985_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "on_staff",
+   "preface_page": "مقدمه",
+   "source": "preface consultation",
+   "edition": "Massoudieh 1985",
+   "derived_from": null
+  },
+  {
+   "id": "nariman-2008:kr",
+   "glyph": "glyphs/nariman-2008_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "nariman-2008:ma",
+   "glyph": "glyphs/nariman-2008_ds_ma.jpg",
+   "semantic_id": "vib.strong",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:vib.strong"
+  },
+  {
+   "id": "nariman-2008:rz",
+   "glyph": "glyphs/nariman-2008_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "nariman-2008:tk",
+   "glyph": "glyphs/nariman-2008_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "nariman-2008:db",
+   "glyph": "glyphs/nariman-2008_ds_db.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": null
+  },
+  {
+   "id": "nariman-2008:na",
+   "glyph": "glyphs/nariman-2008_ds_na.jpg",
+   "semantic_id": "vib.light",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:vib.light"
+  },
+  {
+   "id": "nariman-2008:esh-pb",
+   "glyph": "glyphs/nariman-2008_ds_esh-pb.jpg",
+   "semantic_id": "aux.type4",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": null
+  },
+  {
+   "id": "nariman-2008:tr",
+   "glyph": "glyphs/nariman-2008_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "nariman-2008:esh-bp",
+   "glyph": "glyphs/nariman-2008_ds_esh-bp.jpg",
+   "semantic_id": "aux.type3",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": null
+  },
+  {
+   "id": "nariman-2008:dw",
+   "glyph": "glyphs/nariman-2008_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "nariman-2008:up",
+   "glyph": "glyphs/nariman-2008_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "nariman-2008:sh",
+   "glyph": "glyphs/nariman-2008_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": "335",
+   "source": "preface consultation",
+   "edition": "Nariman 2008",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "payvar-2007:kr",
+   "glyph": "glyphs/payvar-2007_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Payvar 2007",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "payvar-2007:rz",
+   "glyph": "glyphs/payvar-2007_ds_rz.jpg",
+   "semantic_id": "cp.riz",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Payvar 2007",
+   "derived_from": "vaziri:cp.riz"
+  },
+  {
+   "id": "payvar-2007:tk",
+   "glyph": "glyphs/payvar-2007_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Payvar 2007",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "payvar-2007:tr",
+   "glyph": "glyphs/payvar-2007_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Payvar 2007",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "payvar-2007:up",
+   "glyph": "glyphs/payvar-2007_ds_up.jpg",
+   "semantic_id": "pl.chap",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Payvar 2007",
+   "derived_from": "vaziri:pl.chap"
+  },
+  {
+   "id": "payvar-2007:dw",
+   "glyph": "glyphs/payvar-2007_ds_dw.jpg",
+   "semantic_id": "pl.rast",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Payvar 2007",
+   "derived_from": "vaziri:pl.rast"
+  },
+  {
+   "id": "lotfi-1976:kr",
+   "glyph": "glyphs/lotfi-1976_ds_kr.jpg",
+   "semantic_id": "acc.koron",
+   "positional_rule": "before_note",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Lotfi 1976",
+   "derived_from": "vaziri:acc.koron"
+  },
+  {
+   "id": "lotfi-1976:tk",
+   "glyph": "glyphs/lotfi-1976_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Lotfi 1976",
+   "derived_from": "vaziri:aux.type1"
+  },
+  {
+   "id": "lotfi-1976:tr",
+   "glyph": "glyphs/lotfi-1976_ds_tr.jpg",
+   "semantic_id": "tr.trill",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "preface consultation",
+   "edition": "Lotfi 1976",
+   "derived_from": "vaziri:tr.trill"
+  },
+  {
+   "id": "tajvidi-1991:db-2",
+   "glyph": "glyphs/tajvidi-1991_ds_db_02.jpg",
+   "semantic_id": "cp.dorrab",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": null
+  },
+  {
+   "id": "salehi-2011:sh",
+   "glyph": "glyphs/salehi-2011_ds_sh.jpg",
+   "semantic_id": "perf.thumb",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Salehi 2011",
+   "derived_from": "vaziri:perf.thumb"
+  },
+  {
+   "id": "tajvidi-1991:tkr-2",
+   "glyph": "glyphs/tajvidi-1991_ds_tkr_02.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:rep.repeat"
+  },
+  {
+   "id": "tajvidi-1991:tkr-3",
+   "glyph": "glyphs/tajvidi-1991_ds_tkr_03.jpg",
+   "semantic_id": "rep.repeat",
+   "positional_rule": "in_staff_after_phrase",
+   "preface_page": null,
+   "source": "cross-edition comparison",
+   "edition": "Tajvidi 1991",
+   "derived_from": "vaziri:rep.repeat"
+  }
+ ],
+ "uncertainty": [
+  {
+   "id": "ebrahimi-and-samadpour-1998:unk",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_A157_0.png",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "candidate_readings": [
+    "vib.light",
+    "tr.trill",
+    "x.glissando"
+   ],
+   "reason": "Wavy line used without explanation (book 3, p. 42). In one occurrence a koron and a flat are written beneath it, a combination that elsewhere specifies the auxiliary pitch of a trill, so the sign may denote a trill rather than a vibrato or glissando."
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:unk-2",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_A158_0.png",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "candidate_readings": [
+    "vib.strong",
+    "tr.trill"
+   ],
+   "reason": "Longer wavy line used without explanation (book 3, p. 47), in one occurrence with a koron and a flat beneath it. It appears too rarely in the edition to establish whether a strong vibrato or a trill is intended."
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:unk-3",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_A159_0.png",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "candidate_readings": [
+    "vib.light",
+    "vib.strong",
+    "tr.trill"
+   ],
+   "reason": "Extended wavy line used without explanation (book 3, p. 44). Neither its length nor its context distinguishes between light vibrato, strong vibrato and trill."
+  },
+  {
+   "id": "ebrahimi-and-samadpour-1998:unk-4",
+   "glyph": "glyphs/ebrahimi-and-samadpour-1998_A160_0.jpeg",
+   "edition": "Ebrahimi and Samadpour 1998",
+   "candidate_readings": [
+    "vib.strong",
+    "vib.light"
+   ],
+   "reason": "Thick wavy line used without explanation (book 4, p. 55). The edition declares no vibrato sign, so it cannot be determined whether naleh or malesh is intended."
+  },
+  {
+   "id": "tajvidi-1991:vib-up-2",
+   "glyph": "glyphs/tajvidi-1991_A240_0.png",
+   "edition": "Tajvidi 1991",
+   "candidate_readings": [
+    "vib.up",
+    "vib.light"
+   ],
+   "reason": "Declared on p. 67 as vibrato toward the bridge. It is unclear whether this is a distinct gesture or a variant drawing of the upward vibrato declared on p. 65."
+  },
+  {
+   "id": "tajvidi-1991:unk",
+   "glyph": "glyphs/tajvidi-1991_A245_0.png",
+   "edition": "Tajvidi 1991",
+   "candidate_readings": [
+    "vib.strong",
+    "tr.trill",
+    "x.glissando"
+   ],
+   "reason": "Zig-zag line drawn across the staff on p. 69, without explanation. It may denote a strong vibrato, a trill or a glissando."
+  },
+  {
+   "id": "tajvidi-1991:unk-2",
+   "glyph": "glyphs/tajvidi-1991_A248_0.png",
+   "edition": "Tajvidi 1991",
+   "candidate_readings": [
+    "perf.open",
+    "aux.type1",
+    "x.harmonic"
+   ],
+   "reason": "Open circle on p. 112, without explanation. In violin notation it may mark an open string or a harmonic; in other radif editions the same form marks tekiyeh."
+  },
+  {
+   "id": "saba-1981:unk",
+   "glyph": "glyphs/saba-1981_A252_0.png",
+   "edition": "Saba 1981",
+   "candidate_readings": [
+    "perf.open",
+    "aux.type1"
+   ],
+   "reason": "Open circle (book 1, p. 7), without explanation. It may mark an open string or tekiyeh."
+  },
+  {
+   "id": "saba-1981:unk-2",
+   "glyph": "glyphs/saba-1981_A256_0.png",
+   "edition": "Saba 1981",
+   "candidate_readings": [
+    "vib.strong",
+    "vib.light",
+    "tr.trill"
+   ],
+   "reason": "Wavy line within the staff (book 1, p. 27), without explanation. It may denote a strong or light vibrato or a trill."
+  },
+  {
+   "id": "saba-1981:unk-3",
+   "glyph": "glyphs/saba-1981_A260_0.png",
+   "edition": "Saba 1981",
+   "candidate_readings": [
+    "vib.strong",
+    "aux.type1"
+   ],
+   "reason": "Sign of irregular shape (book 2, p. 11), without explanation and without a parallel elsewhere in the corpus."
+  },
+  {
+   "id": "payvar-1996:unk",
+   "glyph": "glyphs/payvar-1996_A264_0.png",
+   "edition": "Payvar 1996",
+   "candidate_readings": [
+    "aux.type1",
+    "vib.light"
+   ],
+   "reason": "Circle above the staff (p. 40), without explanation. It may denote tekiyeh or a light vibrato."
+  },
+  {
+   "id": "payvar-1996:unk-2",
+   "glyph": "glyphs/payvar-1996_A266_0.png",
+   "edition": "Payvar 1996",
+   "candidate_readings": [
+    "vib.strong",
+    "x.caesura"
+   ],
+   "reason": "Triangular sign in the final pages, without explanation. It may denote a strong vibrato or a caesura."
+  },
+  {
+   "id": "payvar-1996:unk-3",
+   "glyph": "glyphs/payvar-1996_A267_0.png",
+   "edition": "Payvar 1996",
+   "candidate_readings": [
+    "x.fermata",
+    "vib.light"
+   ],
+   "reason": "Sign beneath an arc (p. 100), without explanation. It may denote a fermata or a light vibrato."
+  },
+  {
+   "id": "massoudieh-1997:aux",
+   "glyph": "glyphs/massoudieh-1997_A272_0.png",
+   "edition": "Massoudieh 1997",
+   "candidate_readings": [
+    "aux.type1",
+    "aux.type2",
+    "aux.unspecified"
+   ],
+   "reason": "Declared in the preface as an ornament note and written out as small notes on the staff, as in the 1985 edition. The preface does not say whether it approaches the main note from above or below, so it cannot be assigned to an auxiliary-note type."
+  },
+  {
+   "id": "massoudieh-1985:aux",
+   "glyph": "glyphs/massoudieh-1985_A286_0.png",
+   "edition": "Massoudieh 1985",
+   "candidate_readings": [
+    "aux.type1",
+    "aux.type2",
+    "aux.unspecified"
+   ],
+   "reason": "Declared in the preface as an ornament note and written out as small notes on the staff. The preface does not say whether it approaches the main note from above or below, so it cannot be assigned to an auxiliary-note type."
+  },
+  {
+   "id": "massoudieh-1985:aux-2",
+   "glyph": "glyphs/massoudieh-1985_A289_0.png",
+   "edition": "Massoudieh 1985",
+   "candidate_readings": [
+    "aux.type1",
+    "aux.unspecified"
+   ],
+   "reason": "Small circle declared in the preface as an ornament note whose interval depends on its placement. The same form marks tekiyeh in other editions, but the preface does not confirm that reading."
+  }
+ ],
+ "modes": [],
+ "dastgah": [],
+ "avaz": [],
+ "gusheh": []
+}
