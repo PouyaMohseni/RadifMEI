@@ -1,0 +1,10 @@
+{
+ "family": "Radif Western",
+ "id": "RadifWestern",
+ "version": "0.1",
+ "school": "Western",
+ "ghost_from": "../../styles/RadifEngraved",
+ "designer": "Generated: no glyph of its own",
+ "description": "For the Western display: the signs Western notation has (bow marks, stem tremolo, mordents, quarter-tone accidentals) come from the standard SMuFL font; every radif sign Western notation has no sign for is a hollow ghost of RadifEngraved.",
+ "sources": {}
+}

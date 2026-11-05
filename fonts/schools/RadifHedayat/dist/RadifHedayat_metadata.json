@@ -1,0 +1,844 @@
+{
+  "fontName": "Radif Hedayat",
+  "fontVersion": 0.2,
+  "engravingDefaults": {},
+  "glyphAdvanceWidths": {
+    "accidentalKoron": 1.004,
+    "accidentalSori": 1.94,
+    "radifMezrabRast": 0.988,
+    "radifMezrabChap": 0.976,
+    "radifRiz": 1.604,
+    "radifDorrab": 1.104,
+    "radifTekiyeh": 0.92,
+    "radifEshareBePayin": 0.96,
+    "radifEshareBeBalaOPayin": 2.288,
+    "radifEshareBePayinOBala": 0.928,
+    "radifNaleh": 2.224,
+    "radifMalesh": 1.016,
+    "radifTekrar": 1.472,
+    "radifTekrarBishtar": 1.464,
+    "radifTekrarKamtar": 1.464,
+    "radifBedunMezrab": 1.128,
+    "radifRizKutah": 1.272,
+    "radifRizBoland": 2.0,
+    "radifCharakTeri": 0.688,
+    "noteheadSlashVerticalEndsSmall": 1.12,
+    "radifNoteheadSlashWhiteSmall": 1.12,
+    "radifShastMosallas": 0.924,
+    "radifShastDayereh": 0.952,
+    "radifShastQatreh": 0.732,
+    "radifSimDo": 0.756,
+    "radifTerilHedayat": 1.3,
+    "accidentalKoronSadeh": 1.144,
+    "accidentalSoriSadeh": 1.472,
+    "radifRizMoj": 1.6,
+    "radifTekiyehRizKutahV": 0.956,
+    "radifEshareBeBalaOPayinS": 1.1,
+    "radifBedunMezrabV": 0.936,
+    "radifNalehKaj": 0.696,
+    "radifMaleshKhat": 1.6,
+    "radifTekiyehRizKutah": 1.056,
+    "radifCharakTeriRiz": 2.572,
+    "radifTekiyehChap": 2.176,
+    "radifEshareBePayinDorrab": 2.344
+  },
+  "glyphBBoxes": {
+    "accidentalKoron": {
+      "bBoxNE": [
+        1.005,
+        1.861
+      ],
+      "bBoxSW": [
+        -0.001,
+        -0.704
+      ]
+    },
+    "accidentalSori": {
+      "bBoxNE": [
+        1.94,
+        1.723
+      ],
+      "bBoxSW": [
+        -0.001,
+        -1.788
+      ]
+    },
+    "radifMezrabRast": {
+      "bBoxNE": [
+        0.988,
+        1.04
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMezrabChap": {
+      "bBoxNE": [
+        0.977,
+        0.613
+      ],
+      "bBoxSW": [
+        0.001,
+        0.001
+      ]
+    },
+    "radifRiz": {
+      "bBoxNE": [
+        1.605,
+        0.563
+      ],
+      "bBoxSW": [
+        -0.001,
+        -0.0
+      ]
+    },
+    "radifDorrab": {
+      "bBoxNE": [
+        1.104,
+        1.58
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekiyeh": {
+      "bBoxNE": [
+        0.92,
+        0.92
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBePayin": {
+      "bBoxNE": [
+        0.96,
+        0.892
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBeBalaOPayin": {
+      "bBoxNE": [
+        2.289,
+        1.021
+      ],
+      "bBoxSW": [
+        -0.001,
+        0.0
+      ]
+    },
+    "radifEshareBePayinOBala": {
+      "bBoxNE": [
+        0.928,
+        1.008
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifNaleh": {
+      "bBoxNE": [
+        2.226,
+        1.086
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMalesh": {
+      "bBoxNE": [
+        1.016,
+        0.775
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekrar": {
+      "bBoxNE": [
+        1.472,
+        0.116
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.22
+      ]
+    },
+    "radifTekrarBishtar": {
+      "bBoxNE": [
+        1.464,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.76
+      ]
+    },
+    "radifTekrarKamtar": {
+      "bBoxNE": [
+        1.464,
+        0.6
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.264
+      ]
+    },
+    "radifBedunMezrab": {
+      "bBoxNE": [
+        1.127,
+        0.935
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifRizKutah": {
+      "bBoxNE": [
+        1.272,
+        0.355
+      ],
+      "bBoxSW": [
+        0.0,
+        0.001
+      ]
+    },
+    "radifRizBoland": {
+      "bBoxNE": [
+        2.0,
+        0.696
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifCharakTeri": {
+      "bBoxNE": [
+        0.688,
+        1.32
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "noteheadSlashVerticalEndsSmall": {
+      "bBoxNE": [
+        1.12,
+        0.6
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.6
+      ]
+    },
+    "radifNoteheadSlashWhiteSmall": {
+      "bBoxNE": [
+        1.12,
+        0.6
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.6
+      ]
+    },
+    "radifShastMosallas": {
+      "bBoxNE": [
+        0.924,
+        0.9
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifShastDayereh": {
+      "bBoxNE": [
+        0.952,
+        0.9
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifShastQatreh": {
+      "bBoxNE": [
+        0.732,
+        1.0
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifSimDo": {
+      "bBoxNE": [
+        0.756,
+        0.9
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTerilHedayat": {
+      "bBoxNE": [
+        1.3,
+        0.584
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "accidentalKoronSadeh": {
+      "bBoxNE": [
+        1.144,
+        0.632
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.608
+      ]
+    },
+    "accidentalSoriSadeh": {
+      "bBoxNE": [
+        1.472,
+        1.008
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.008
+      ]
+    },
+    "radifRizMoj": {
+      "bBoxNE": [
+        1.6,
+        0.348
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekiyehRizKutahV": {
+      "bBoxNE": [
+        0.956,
+        1.1
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBeBalaOPayinS": {
+      "bBoxNE": [
+        1.1,
+        0.484
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifBedunMezrabV": {
+      "bBoxNE": [
+        0.936,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifNalehKaj": {
+      "bBoxNE": [
+        0.696,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMaleshKhat": {
+      "bBoxNE": [
+        1.6,
+        0.468
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekiyehRizKutah": {
+      "bBoxNE": [
+        1.055,
+        0.681
+      ],
+      "bBoxSW": [
+        0.001,
+        0.0
+      ]
+    },
+    "radifCharakTeriRiz": {
+      "bBoxNE": [
+        2.573,
+        1.32
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekiyehChap": {
+      "bBoxNE": [
+        2.177,
+        0.92
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBePayinDorrab": {
+      "bBoxNE": [
+        2.344,
+        1.58
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "optionalGlyphs": {
+    "radifMezrabRast": {
+      "codepoint": "U+F5A0",
+      "description": "mezrāb-e rāst, right stroke (downstroke on tar)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMezrabChap": {
+      "codepoint": "U+F5A1",
+      "description": "mezrāb-e chap, left stroke (upstroke on tar)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRiz": {
+      "codepoint": "U+F5A2",
+      "description": "riz, tremolo (rapid repeated strokes)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifDorrab": {
+      "codepoint": "U+F5A3",
+      "description": "dorrāb, right-left-right triple stroke",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekiyeh": {
+      "codepoint": "U+F5A4",
+      "description": "tekiyeh, light appoggiatura from above (auxiliary-note figure type 1)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBePayin": {
+      "codepoint": "U+F5A5",
+      "description": "eshāreh be pāyin, lower light appoggiatura (auxiliary-note figure type 2)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBeBalaOPayin": {
+      "codepoint": "U+F5A6",
+      "description": "eshāreh be bālā o pāyin, up-and-down auxiliary figure (mordent-like; type 3)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBePayinOBala": {
+      "codepoint": "U+F5A7",
+      "description": "eshāreh be pāyin o bālā, down-and-up auxiliary figure (inverted-mordent-like; type 4)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifNaleh": {
+      "codepoint": "U+F5A8",
+      "description": "nāleh, light vibrato",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMalesh": {
+      "codepoint": "U+F5A9",
+      "description": "mālesh, strong vibrato",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekrar": {
+      "codepoint": "U+F5AA",
+      "description": "tekrār, repeat the preceding phrase (sign written in the staff after it)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekrarBishtar": {
+      "codepoint": "U+F5AB",
+      "description": "mokhtasar-e bishtar, repeat the phrase one scale step higher",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekrarKamtar": {
+      "codepoint": "U+F5AC",
+      "description": "mokhtasar-e kamtar, repeat the phrase one scale step lower",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifBedunMezrab": {
+      "codepoint": "U+F5AD",
+      "description": "bedun-e mezrab, play without a stroke",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizKutah": {
+      "codepoint": "U+F5AE",
+      "description": "tak riz, short riz",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizBoland": {
+      "codepoint": "U+F5AF",
+      "description": "long riz, sustained tremolo",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifCharakTeri": {
+      "codepoint": "U+F5B0",
+      "description": "charak-teri, trill to the next fret on a single string",
+      "classes": [
+        "radif"
+      ]
+    },
+    "noteheadSlashVerticalEndsSmall": {
+      "codepoint": "U+E105",
+      "description": "st.nostroke: the Consensus lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifNoteheadSlashWhiteSmall": {
+      "codepoint": "U+F5EA",
+      "description": "st.nostroke: the Consensus lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifShastMosallas": {
+      "codepoint": "U+F5B7",
+      "description": "perf.fing perf.f.thumb: the Hedayat lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifShastDayereh": {
+      "codepoint": "U+F5B8",
+      "description": "perf.fing perf.f.thumb: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifShastQatreh": {
+      "codepoint": "U+F5B9",
+      "description": "perf.fing perf.f.thumb: the form of hedayat-2012",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifSimDo": {
+      "codepoint": "U+F5BA",
+      "description": "perf.fing perf.s.2: the Hedayat lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTerilHedayat": {
+      "codepoint": "U+F5CA",
+      "description": "tr.trill: the Hedayat lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "accidentalKoronSadeh": {
+      "codepoint": "U+F5DF",
+      "description": "acc.koron: the form of hedayat-2012, hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "accidentalSoriSadeh": {
+      "codepoint": "U+F5E0",
+      "description": "acc.sori: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizMoj": {
+      "codepoint": "U+F5E1",
+      "description": "cs.riz: the form of hedayat-2012, hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekiyehRizKutahV": {
+      "codepoint": "U+F5E2",
+      "description": "aux.type1 aux.m.riz aux.m.riz.short: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBeBalaOPayinS": {
+      "codepoint": "U+F5E3",
+      "description": "aux.type3: the form of hedayat-2012, hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifBedunMezrabV": {
+      "codepoint": "U+F5E4",
+      "description": "st.nostroke: the form of hedayat-2012, hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifNalehKaj": {
+      "codepoint": "U+F5E5",
+      "description": "vib.light: the form of hedayat-2012",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMaleshKhat": {
+      "codepoint": "U+F5E6",
+      "description": "vib.strong: the form of hedayat-2012",
+      "classes": [
+        "radif"
+      ]
+    }
+  },
+  "ligatures": {
+    "radifTekiyehRizKutah": {
+      "codepoint": "U+F5B1",
+      "componentGlyphs": [
+        "radifRizKutah",
+        "radifTekiyeh"
+      ],
+      "description": "tekiyeh played with tak riz"
+    },
+    "radifCharakTeriRiz": {
+      "codepoint": "U+F5B2",
+      "componentGlyphs": [
+        "radifCharakTeri",
+        "radifRiz"
+      ],
+      "description": "charak-teri played with riz"
+    },
+    "radifTekiyehChap": {
+      "codepoint": "U+F5B3",
+      "componentGlyphs": [
+        "radifTekiyeh",
+        "radifMezrabChap"
+      ],
+      "description": "tekiyeh with the left stroke (chap)"
+    },
+    "radifEshareBePayinDorrab": {
+      "codepoint": "U+F5B4",
+      "componentGlyphs": [
+        "radifDorrab",
+        "radifEshareBePayin"
+      ],
+      "description": "eshareh be payin with dorrab (to the third note of the dorrab)"
+    }
+  },
+  "radif": {
+    "school": "Hedayat",
+    "glyphs": {
+      "accidentalKoron": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_kr.jpg, school convention"
+      },
+      "accidentalSori": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_sr.jpg, school convention"
+      },
+      "radifMezrabRast": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifMezrabChap": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_up.jpg, school convention"
+      },
+      "radifRiz": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_rz.jpg, school convention"
+      },
+      "radifDorrab": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifTekiyeh": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifEshareBePayin": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifEshareBeBalaOPayin": {
+        "status": "drawn",
+        "source": "Hedayat 1920a, hedayat-1920_ds_esh-bpa.jpg, school convention"
+      },
+      "radifEshareBePayinOBala": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifNaleh": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_na.jpg, school convention"
+      },
+      "radifMalesh": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_ma.jpg, school convention"
+      },
+      "radifTekrar": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_tkr.jpg, school convention"
+      },
+      "radifTekrarBishtar": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifTekrarKamtar": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifBedunMezrab": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_npa.jpg, school convention"
+      },
+      "radifRizKutah": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_rz-tk.jpg, school convention"
+      },
+      "radifRizBoland": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "radifCharakTeri": {
+        "status": "ghost",
+        "source": "ghost: not attested in this school"
+      },
+      "noteheadSlashVerticalEndsSmall": {
+        "status": "drawn",
+        "source": "Hedayat lineage: short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall, lineage form"
+      },
+      "radifNoteheadSlashWhiteSmall": {
+        "status": "drawn",
+        "source": "Hedayat lineage: short open slash notehead, for half and whole notes, lineage form"
+      },
+      "radifShastMosallas": {
+        "status": "drawn",
+        "source": "Hedayat lineage: traced from hedayat-1920_ds_sh.jpg, lineage form"
+      },
+      "radifShastDayereh": {
+        "status": "drawn",
+        "source": "hedayat-2013: traced from hedayat-2013_ds_sh.jpg"
+      },
+      "radifShastQatreh": {
+        "status": "drawn",
+        "source": "hedayat-2012: traced from hedayat-2012_ds_sh.jpg"
+      },
+      "radifSimDo": {
+        "status": "drawn",
+        "source": "Hedayat lineage: traced from hedayat-1920_ds_si-do.jpg, lineage form"
+      },
+      "radifTerilHedayat": {
+        "status": "drawn",
+        "source": "Hedayat lineage: traced from hedayat-1920_ds_tr.jpg, lineage form"
+      },
+      "accidentalKoronSadeh": {
+        "status": "drawn",
+        "source": "hedayat-2012, hedayat-2013: copied from styles/RadifEngraved/glyphs/accidentalKoron.svg"
+      },
+      "accidentalSoriSadeh": {
+        "status": "drawn",
+        "source": "hedayat-2013: copied from styles/RadifEngraved/glyphs/accidentalSori.svg"
+      },
+      "radifRizMoj": {
+        "status": "drawn",
+        "source": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_rz.jpg"
+      },
+      "radifTekiyehRizKutahV": {
+        "status": "drawn",
+        "source": "hedayat-2013: traced from hedayat-2013_ds_tk-rz.jpg"
+      },
+      "radifEshareBeBalaOPayinS": {
+        "status": "drawn",
+        "source": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_esh-bp.jpg"
+      },
+      "radifBedunMezrabV": {
+        "status": "drawn",
+        "source": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_npa.jpg"
+      },
+      "radifNalehKaj": {
+        "status": "drawn",
+        "source": "hedayat-2012: traced from hedayat-2012_ds_na.jpg"
+      },
+      "radifMaleshKhat": {
+        "status": "drawn",
+        "source": "hedayat-2012: traced from hedayat-2012_ds_ma.jpg"
+      },
+      "radifTekiyehRizKutah": {
+        "status": "drawn",
+        "source": "Hedayat 1920, hedayat-1920_ds_tk-rz.jpg, school convention (one stroke)"
+      },
+      "radifCharakTeriRiz": {
+        "status": "assembled",
+        "source": "assembled (after) from radifCharakTeri + radifRiz; ghost parts: ['radifCharakTeri']"
+      },
+      "radifTekiyehChap": {
+        "status": "assembled",
+        "source": "assembled (after) from radifTekiyeh + radifMezrabChap; ghost parts: ['radifTekiyeh']"
+      },
+      "radifEshareBePayinDorrab": {
+        "status": "assembled",
+        "source": "assembled (after) from radifDorrab + radifEshareBePayin; ghost parts: ['radifDorrab', 'radifEshareBePayin']"
+      }
+    }
+  }
+}

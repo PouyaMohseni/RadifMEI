@@ -1,0 +1,19 @@
+{
+ "format": "radif-alignment",
+ "version": 2,
+ "page": {
+  "image": "scans/fereydouni-2004-p53.jpg",
+  "staves": [],
+  "notes": {}
+ },
+ "recordings": [
+  {
+   "url": "https://soundcloud.com/hesaminanlou/daramad-1",
+   "performer": "Hesam Inanlou",
+   "instrument": "voice",
+   "source": "The Vocal Radif of Abdollah khan Davami, Dastgah-e Segah (SoundCloud)",
+   "notes": "Davami's vocal radif sung by Hesam Inanlou, not Davami's own recording. This track does not play inside other sites (its uploader's setting); use Open on SoundCloud to listen.",
+   "marks": {}
+  }
+ ]
+}

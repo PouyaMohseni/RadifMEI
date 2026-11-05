@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Ebrahimi and Samadpour 1998: edition-level record (generated from radif_model.json)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+    <workList>
+      <work xml:id="radif.learnings">
+        <title>Radif: Learnings</title>
+        
+        
+        <notesStmt><annot>Pedagogical method books rather than attributed lineage transmissions.</annot></notesStmt>
+        <expressionList>
+          <expression xml:id="narration-12" type="narration">
+            <title>Oral narration by Saeed Hormozi</title>
+            <contributor role="performer"><persName>Saeed Hormozi</persName></contributor>
+            <perfMedium><perfResList><perfRes>setar</perfRes></perfResList></perfMedium>
+          </expression>
+          <expression xml:id="transcription-ebrahimi-and-samadpour-1998" type="transcription">
+            <title>Transcription by Mohammad Reza Ebrahimi, Ali Samadpour</title>
+            <contributor role="transcriber"><persName>Mohammad Reza Ebrahimi</persName></contributor><contributor role="transcriber"><persName>Ali Samadpour</persName></contributor>
+            <creation><date isodate="1998">1998</date></creation>
+            <perfMedium><perfResList><perfRes>setar</perfRes></perfResList></perfMedium>
+            <classification><termList class="#radif-schools"><term class="#school.vaziri">Vaziri</term></termList></classification>
+            <relationList><relation rel="isTransformationOf" target="#narration-12"/></relationList>
+          </expression>
+        </expressionList>
+      </work>
+    </workList>
+    <manifestationList>
+      <manifestation xml:id="ed.ebrahimi-and-samadpour-1998">
+        <titleStmt><title>Ebrahimi and Samadpour 1998</title></titleStmt>
+        <pubStmt><publisher>Mahoor Institute of Culture and Arts</publisher><date isodate="1998">1998</date></pubStmt>
+        
+        <notesStmt><annot type="notation_style">computerized</annot><annot type="staff_type">printed</annot><annot type="annotation_language">Italian</annot></notesStmt>
+        <itemList>
+          <item xml:id="item.ebrahimi-and-samadpour-1998"><notesStmt><annot type="digitization_method">scanned</annot></notesStmt></item>
+        </itemList>
+        <relationList><relation rel="isEmbodimentOf" target="#transcription-ebrahimi-and-samadpour-1998"/></relationList>
+      </manifestation>
+    </manifestationList>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <symbolTable>
+              <!-- Transcription conventions of Ebrahimi and Samadpour 1998: 10 glyphs, 4 unresolved -->
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.tk-1" class="#aux.type1" corresp="00-school-vaziri.mei#sc.vaziri.aux.type1"><symName>aux.type1</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>کتاب 5 صفحه 66</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A4</mapping><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tka.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.db" class="#cs.dorrab"><symName>cp.dorrab</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>کتاب 1 صفحه 3</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_db.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.rz" class="#cs.riz" corresp="00-school-vaziri.mei#sc.vaziri.cp.riz"><symName>cp.riz</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>cross-edition comparison</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_rz.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.tr" class="#tr.trill" corresp="00-school-vaziri.mei#sc.vaziri.tr.trill"><symName>tr.trill</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>cross-edition comparison</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.tk-2" class="#aux.type1" corresp="00-school-vaziri.mei#sc.vaziri.aux.type1"><symName>aux.type1</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>کتاب 4 صفحه 50</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A4</mapping><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tkb.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.tk-3" class="#aux.type1" corresp="00-school-vaziri.mei#sc.vaziri.aux.type1"><symName>aux.type1</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>کتاب 4 صفحه 50</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A4</mapping><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tkc.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.up" class="#st.chap" corresp="00-school-vaziri.mei#sc.vaziri.pl.chap"><symName>pl.chap</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>cross-edition comparison</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_up.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.dw" class="#st.rast" corresp="00-school-vaziri.mei#sc.vaziri.pl.rast"><symName>pl.rast</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>cross-edition comparison</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_dw.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.esh-pb" class="#aux.type4"><symName>aux.type4</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>کتاب 5 صفحه 66</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A7</mapping><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_esh-pb.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.ebrahimi-and-samadpour-1998.kr" class="#acc.koron" corresp="00-school-vaziri.mei#sc.vaziri.acc.koron"><symName>acc.koron</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+E460</mapping><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_kr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="unc.ebrahimi-and-samadpour-1998.unk"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>vib.light</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>tr.trill</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>x.glissando</propValue></symProp><symProp><propName type="local">reason</propName><propValue>Wavy line used without explanation (book 3, p. 42). In one occurrence a koron and a flat are written beneath it, a combination that elsewhere specifies the auxiliary pitch of a trill, so the sign may denote a trill rather than a vibrato or glissando.</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_A157_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="unc.ebrahimi-and-samadpour-1998.unk-2"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>vib.strong</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>tr.trill</propValue></symProp><symProp><propName type="local">reason</propName><propValue>Longer wavy line used without explanation (book 3, p. 47), in one occurrence with a koron and a flat beneath it. It appears too rarely in the edition to establish whether a strong vibrato or a trill is intended.</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_A158_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="unc.ebrahimi-and-samadpour-1998.unk-3"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>vib.light</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>vib.strong</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>tr.trill</propValue></symProp><symProp><propName type="local">reason</propName><propValue>Extended wavy line used without explanation (book 3, p. 44). Neither its length nor its context distinguishes between light vibrato, strong vibrato and trill.</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_A159_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="unc.ebrahimi-and-samadpour-1998.unk-4"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>vib.strong</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>vib.light</propValue></symProp><symProp><propName type="local">reason</propName><propValue>Thick wavy line used without explanation (book 4, p. 55). The edition declares no vibrato sign, so it cannot be determined whether naleh or malesh is intended.</propValue></symProp><graphic target="../../osf_upload/glyphs/ebrahimi-and-samadpour-1998_A160_0.jpeg" mimetype="image/jpeg"/></symbolDef>
+            </symbolTable>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="setar"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="end">
+              <staff n="1"><layer n="1"><mRest/></layer></staff>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

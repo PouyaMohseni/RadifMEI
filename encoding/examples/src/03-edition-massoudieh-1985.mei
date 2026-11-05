@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Massoudieh 1985: edition-level record (generated from radif_model.json)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+    <workList>
+      <work xml:id="radif.abdollah-davami">
+        <title>Radif: Abdollah Davami</title>
+        <composer><persName>Abdollah Davami</persName></composer>
+        <creation><date startdate="1891" enddate="1980">1891–1980</date></creation>
+        <notesStmt><annot>Vocal tradition of Abdollah Davami.</annot></notesStmt>
+        <expressionList>
+          <expression xml:id="narration-19" type="narration">
+            <title>Oral narration by Mahmud Karimi</title>
+            <contributor role="performer"><persName>Mahmud Karimi</persName></contributor>
+            <perfMedium><perfResList><perfRes>voice</perfRes></perfResList></perfMedium>
+          </expression>
+          <expression xml:id="transcription-massoudieh-1985" type="transcription">
+            <title>Transcription by Mohammad Taghi Massoudieh</title>
+            <contributor role="transcriber"><persName>Mohammad Taghi Massoudieh</persName></contributor>
+            <creation><date isodate="1985">1985</date></creation>
+            <perfMedium><perfResList><perfRes>voice</perfRes></perfResList></perfMedium>
+            <classification><termList class="#radif-schools"><term class="#school.massoudieh">Massoudieh</term></termList></classification>
+            <relationList><relation rel="isTransformationOf" target="#narration-19"/></relationList>
+          </expression>
+        </expressionList>
+      </work>
+    </workList>
+    <manifestationList>
+      <manifestation xml:id="ed.massoudieh-1985">
+        <titleStmt><title>Massoudieh 1985</title><contributor role="engraver"><persName>Mohammad Taghi Massoudieh</persName></contributor></titleStmt>
+        <pubStmt><publisher>Soroush Press</publisher><date isodate="1985">1985</date></pubStmt>
+        
+        <notesStmt><annot type="notation_style">handwritten</annot><annot type="staff_type">printed</annot></notesStmt>
+        <itemList>
+          <item xml:id="item.massoudieh-1985"><notesStmt><annot type="digitization_method">scanned</annot></notesStmt></item>
+        </itemList>
+        <relationList><relation rel="isEmbodimentOf" target="#transcription-massoudieh-1985"/></relationList>
+      </manifestation>
+    </manifestationList>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <symbolTable>
+              <!-- Transcription conventions of Massoudieh 1985: 10 glyphs, 2 unresolved -->
+              <symbolDef xml:id="conv.massoudieh-1985.kr" class="#acc.koron"><symName>acc.koron</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+E460</mapping><graphic target="../../osf_upload/glyphs/massoudieh-1985_ds_kr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.sr" class="#acc.sori"><symName>acc.sori</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+E461</mapping><graphic target="../../osf_upload/glyphs/massoudieh-1985_ds_sr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.detached"><symName>x.detached</symName><symProp><propName type="local">status</propName><propValue>outside-grammar</propValue></symProp><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A283_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.dynamic"><symName>x.dynamic</symName><symProp><propName type="local">status</propName><propValue>outside-grammar</propValue></symProp><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A284_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.ghost"><symName>x.indeterminate-pitch</symName><symProp><propName type="local">status</propName><propValue>outside-grammar</propValue></symProp><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A285_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.slide"><symName>x.glissando</symName><symProp><propName type="local">status</propName><propValue>outside-grammar</propValue></symProp><symProp><propName type="local">positional_rule</propName><propValue>between_notes</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A287_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.slide-4th"><symName>x.glide-from-fourth</symName><symProp><propName type="local">status</propName><propValue>outside-grammar</propValue></symProp><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A288_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.tr" class="#tr.trill"><symName>tr.trill</symName><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_ds_tr.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.ma" class="#vib.strong"><symName>vib.strong</symName><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A9</mapping><graphic target="../../osf_upload/glyphs/massoudieh-1985_ds_ma.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.massoudieh-1985.na" class="#vib.light"><symName>vib.light</symName><symProp><propName type="local">positional_rule</propName><propValue>on_staff</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>مقدمه</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>preface consultation</propValue></symProp><mapping type="smufl">U+F5A8</mapping><graphic target="../../osf_upload/glyphs/massoudieh-1985_ds_na.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="unc.massoudieh-1985.aux"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>aux.type1</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>aux.type2</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>aux.unspecified</propValue></symProp><symProp><propName type="local">reason</propName><propValue>Declared in the preface as an ornament note and written out as small notes on the staff. The preface does not say whether it approaches the main note from above or below, so it cannot be assigned to an auxiliary-note type.</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A286_0.png" mimetype="image/png"/></symbolDef>
+              <symbolDef xml:id="unc.massoudieh-1985.aux-2"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>aux.type1</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>aux.unspecified</propValue></symProp><symProp><propName type="local">reason</propName><propValue>Small circle declared in the preface as an ornament note whose interval depends on its placement. The same form marks tekiyeh in other editions, but the preface does not confirm that reading.</propValue></symProp><graphic target="../../osf_upload/glyphs/massoudieh-1985_A289_0.png" mimetype="image/png"/></symbolDef>
+            </symbolTable>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="voice"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="end">
+              <staff n="1"><layer n="1"><mRest/></layer></staff>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

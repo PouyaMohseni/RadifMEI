@@ -1,0 +1,142 @@
+{
+ "about": "Vaziri 1922/1933/1936. A trill played with riz is written as the trill sign followed by the riz sign on one line (dataset cht-rz, Vaziri 1936).",
+ "font": "RadifVaziri",
+ "compounds": [
+  {
+   "match": [
+    "tr.trill",
+    "tr.c.riz"
+   ],
+   "arrangement": "juxtapose",
+   "evidence": "dataset/cht-rz (Vaziri 1936)"
+  }
+ ],
+ "school": "vaziri",
+ "glyphs": {
+  "st.rast": "U+F5A0",
+  "st.chap": "U+F5A1",
+  "cs.riz": "U+F5A2",
+  "cs.dorrab": "U+F5A3",
+  "aux.type1": "U+F5A4",
+  "aux.type2": "U+F5A5",
+  "aux.type3": "U+F5A6",
+  "aux.type4": "U+F5A7",
+  "vib.light": "U+F5A8",
+  "vib.strong": "U+F5A9",
+  "vib.unspecified": "U+F5A8",
+  "st.nostroke": "U+F5AD",
+  "perf.f.thumb": "U+F5B5"
+ },
+ "facet_glyphs": {
+  "tr.c.riz": "U+F5A2",
+  "tr.c.dorrab": "U+F5A3",
+  "aux.m.riz": "U+F5A2",
+  "aux.m.dorrab": "U+F5A3",
+  "aux.m.trill": "U+E566"
+ },
+ "stack_order": ["cs", "st", "aux", "tr", "vib", "perf"],
+ "facet_marks": {
+  "tr.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "aux.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "cs.dorrab.f2": {
+   "text": "2"
+  },
+  "cs.dorrab.f3": {
+   "text": "3"
+  }
+ },
+ "repeat": {
+  "sign": "glyph",
+  "phrase_mark": "bracket-below",
+  "count": "above-sign",
+  "evidence": "sign in the staff after the phrase (Vaziri 1933, 1936); bracket under the phrase in the school's editions (Maroufi 1963, Saba 1981, Payvar 1996, Lashgari 2003)"
+ },
+ "repeat_glyphs": {
+  "same": "U+F5AA",
+  "higher": "U+F5AB",
+  "lower": "U+F5AC",
+  "fallback": "U+E500"
+ },
+ "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, tekiyeh with tak riz, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
+ "variants": [
+  {
+   "tokens": [
+    "cs.dorrab",
+    "cs.dorrab.inverted"
+   ],
+   "glyph": "U+E56D"
+  },
+  {
+   "tokens": [
+    "vib.strong",
+    "vib.d.down"
+   ],
+   "glyph": "U+F5C6"
+  },
+  {
+   "tokens": [
+    "vib.strong",
+    "vib.d.onesided"
+   ],
+   "glyph": "U+F5C7"
+  },
+  {
+   "tokens": [
+    "vib.unspecified",
+    "vib.d.up"
+   ],
+   "glyph": "U+F5C8"
+  },
+  {
+   "tokens": [
+    "tr.trill",
+    "tr.k.singlestring",
+    "tr.c.riz"
+   ],
+   "glyph": "U+F5B2",
+   "accidupper": "f",
+   "conv": "cht-rz"
+  },
+  {
+   "tokens": [
+    "tr.trill",
+    "tr.k.singlestring"
+   ],
+   "glyph": "U+F5B0",
+   "accidupper": "f",
+   "conv": "cht"
+  },
+  {
+   "tokens": [
+    "cs.riz",
+    "cs.riz.short"
+   ],
+   "glyph": "U+F5DB"
+  },
+  {
+   "tokens": [
+    "cs.riz",
+    "cs.riz.long"
+   ],
+   "glyph": "U+F5AF"
+  }
+ ],
+ "below": [
+  "cs.riz.long"
+ ],
+ "part_glyphs": {
+  "tr.k.singlestring": "U+F5CC"
+ },
+ "unplucked": "notehead",
+ "unplucked_about": "unplucked (bedun-e mezrāb, no stroke): 'notehead' draws the note with a slash head (/), as in guitar charts, and no sign; 'sign' draws the lineage's printed sign. A book with its own unplucked sign (Mehrani 2001) keeps it."
+}

@@ -1,0 +1,1569 @@
+{
+ "about": "Shared glyph specification for the Radif SMuFL font styles. Every style MUST provide these glyphs, with these names and code points, so that one MEI encoding can be rendered in any style. Sizes are in staff spaces (1 staff space = 250 font units; 1 em = 1000 units = 4 staff spaces, per SMuFL).",
+ "unitsPerEm": 1000,
+ "staffSpace": 250,
+ "glyphs": [
+  {
+   "name": "accidentalKoron",
+   "codepoint": "U+E460",
+   "semantic_id": "acc.koron",
+   "persian": "کرن",
+   "gloss": "koron, microtonal flat",
+   "category": "accidental",
+   "existing_smufl": true,
+   "size_sp": {
+    "w": [
+     0.9,
+     1.3
+    ],
+    "h": [
+     2.0,
+     2.5
+    ]
+   },
+   "form": "A vertical stem with a small closed triangular flag (pennant) attached to the right of the stem. The flag is centred on the pitch line (y=0); the stem rises about 0.5 sp above the flag and descends about 1.5 sp below it. Used in 28/28 editions with the same basic form (During 2006, Vaziri 1922 ... Barkhordar 2018). Compare Leipzig: stem from y=+138 to y=-394 font units, triangle from (34,-94) to (220,0) to (34,94).",
+   "reference_sheet": "reference/acc.koron.png"
+  },
+  {
+   "name": "accidentalSori",
+   "codepoint": "U+E461",
+   "semantic_id": "acc.sori",
+   "persian": "سری",
+   "gloss": "sori, microtonal sharp",
+   "category": "accidental",
+   "existing_smufl": true,
+   "size_sp": {
+    "w": [
+     1.2,
+     1.6
+    ],
+    "h": [
+     1.8,
+     2.3
+    ]
+   },
+   "form": "Like a sharp with two vertical stems and slanted cross-bars, but with a right-pointing triangle (pennant) placed between/over the stems, centred on the pitch line (y=0). Majority form in 17 editions (During 1995/2006, Vaziri, Pirniakan, Vohdani...).",
+   "reference_sheet": "reference/acc.sori.png"
+  },
+  {
+   "name": "radifMezrabRast",
+   "codepoint": "U+F5A0",
+   "semantic_id": "st.rast",
+   "persian": "مضراب راست",
+   "gloss": "mezrāb-e rāst, right stroke (downstroke on tar)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.1
+    ],
+    "h": [
+     0.9,
+     1.3
+    ]
+   },
+   "form": "An inverted V (∧), apex at top. 12/12 editions use this shape (During 2006, Vaziri 1922, Maroufi 1963, Talai 1995, Payvar 2007, Salehi 2011...).",
+   "reference_sheet": "reference/pl.rast.png"
+  },
+  {
+   "name": "radifMezrabChap",
+   "codepoint": "U+F5A1",
+   "semantic_id": "st.chap",
+   "persian": "مضراب چپ",
+   "gloss": "mezrāb-e chap, left stroke (upstroke on tar)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.1
+    ],
+    "h": [
+     0.9,
+     1.3
+    ]
+   },
+   "form": "A V shape (∨), apex at bottom; the mirror image of radifMezrabRast and with identical weight and proportions. 15/18 editions (Hedayat uses a single slanted dash instead).",
+   "reference_sheet": "reference/pl.chap.png"
+  },
+  {
+   "name": "radifRiz",
+   "codepoint": "U+F5A2",
+   "semantic_id": "cs.riz",
+   "persian": "ریز",
+   "gloss": "riz, tremolo (rapid repeated strokes)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.2
+    ],
+    "h": [
+     0.9,
+     1.3
+    ]
+   },
+   "form": "A capital-T shape: horizontal bar on top of a vertical stem. 12/20 editions (Vaziri 1922/1936, Saba 1951, Maroufi 1963, Vohdani 1997, Pirniakan 2001, Mehrani 2001, Fereydouni 2004, Ghafouri 2004, Nariman 2008, Salehi 2011...). Minority forms: a row of four dots (During, Talai), a wavy line (Hedayat).",
+   "reference_sheet": "reference/cp.riz.png"
+  },
+  {
+   "name": "radifDorrab",
+   "codepoint": "U+F5A3",
+   "semantic_id": "cs.dorrab",
+   "persian": "دراب",
+   "gloss": "dorrāb, right-left-right triple stroke",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.4
+    ],
+    "h": [
+     1.0,
+     1.6
+    ]
+   },
+   "form": "Most common form (5/13: Ebrahimi & Samadpour 1998, Mehrani 2001, Ghafouri 2004, Fereydouni 2004, Barkhordar 2018): a vertical stem topped by two stacked chevrons (∧ over ∧), i.e. two rast strokes on one stem — read it as 'rast-rast' bound together. Second form (4/13: During 1995/2006, Talai 1995, Nariman 2008): two dots side by side. Other: 'M' (Vohdani), double-∧ 'ʌʌ' (Pirniakan). Must be clearly distinct from radifMezrabRast and radifRiz at small size.",
+   "reference_sheet": "reference/cp.dorrab.png"
+  },
+  {
+   "name": "radifTekiyeh",
+   "codepoint": "U+F5A4",
+   "semantic_id": "aux.type1",
+   "persian": "تکیه",
+   "gloss": "tekiyeh, light appoggiatura from above (auxiliary-note figure type 1)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.7,
+     1.0
+    ],
+    "h": [
+     0.7,
+     1.0
+    ]
+   },
+   "form": "A bold small ring (thick-walled circle), 12 editions (During 1995/2006, Saba 1951, Maroufi 1963, Lotfi 1976, Pirniakan 2001, Mehrani 2001, Ghafouri 2004, Payvar 2007, Nariman 2008, Salehi 2011...). Because a thin small circle elsewhere means open string (dast-e bāz) and harmonic, the tekiyeh ring should be visibly heavier / slightly larger than a harmonic circle (SMuFL stringsHarmonic is ~0.6 sp, thin).",
+   "reference_sheet": "reference/aux.type1.png"
+  },
+  {
+   "name": "radifEshareBePayin",
+   "codepoint": "U+F5A5",
+   "semantic_id": "aux.type2",
+   "persian": "اشاره به پایین",
+   "gloss": "eshāreh be pāyin, lower light appoggiatura (auxiliary-note figure type 2)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.9,
+     1.3
+    ],
+    "h": [
+     0.7,
+     1.0
+    ]
+   },
+   "form": "A double left-pointing chevron («), as in Talai 1995 and Fereydouni 2004 (the only two editions that notate it).",
+   "reference_sheet": "reference/aux.type2.png"
+  },
+  {
+   "name": "radifEshareBeBalaOPayin",
+   "codepoint": "U+F5A6",
+   "semantic_id": "aux.type3",
+   "persian": "اشاره به بالا و پایین",
+   "gloss": "eshāreh be bālā o pāyin, up-and-down auxiliary figure (mordent-like; type 3)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.6
+    ],
+    "h": [
+     0.7,
+     1.1
+    ]
+   },
+   "form": "Corpus is split: an arch ∩ (Talai 1995, Fereydouni 2004), an S-curve lying on its side (Hedayat 1920a/2012/2013), a Western mordent with vertical stroke (During 1995/2006). RECOMMENDED: the arch ∩ so that it forms a pair with radifEshareBePayinOBala (∪); a style may instead use the Hedayat S-curve if it does the same for the pair. Must not look like a Western mordent (ornamentMordent) because the meaning differs.",
+   "reference_sheet": "reference/aux.type3.png"
+  },
+  {
+   "name": "radifEshareBePayinOBala",
+   "codepoint": "U+F5A7",
+   "semantic_id": "aux.type4",
+   "persian": "اشاره به پایین و بالا",
+   "gloss": "eshāreh be pāyin o bālā, down-and-up auxiliary figure (inverted-mordent-like; type 4)",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.6
+    ],
+    "h": [
+     0.7,
+     1.1
+    ]
+   },
+   "form": "A cup ∪ (5/8: Ebrahimi & Samadpour 1998, Talai 1995, Mehrani 2001, Fereydouni 2004, Nariman 2008). Must be the vertical mirror of radifEshareBeBalaOPayin.",
+   "reference_sheet": "reference/aux.type4.png"
+  },
+  {
+   "name": "radifNaleh",
+   "codepoint": "U+F5A8",
+   "semantic_id": "vib.light",
+   "persian": "ناله",
+   "gloss": "nāleh, light vibrato",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     2.2
+    ],
+    "h": [
+     0.5,
+     1.2
+    ]
+   },
+   "form": "No consensus (22% agreement for vibrato). Attested forms: a long thin hook / swash stroke (Hedayat 1920); a small looped letter-like form derived from Persian 'ه' (h, from nāleh) (Vaziri 1922, Vaziri 1936, Nariman 2008); a short wavy line (Lashgari 2003, Massoudieh). Each style chooses ONE attested form and documents which edition it follows. It must read as the LIGHTER member of a pair with radifMalesh.",
+   "reference_sheet": "reference/vib.light.png"
+  },
+  {
+   "name": "radifMalesh",
+   "codepoint": "U+F5A9",
+   "semantic_id": "vib.strong",
+   "persian": "مالش",
+   "gloss": "mālesh, strong vibrato",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     2.2
+    ],
+    "h": [
+     0.5,
+     1.2
+    ]
+   },
+   "form": "No consensus. Attested forms: an angular hook like '∠' / 'L' (Hedayat 1920, Hedayat 2013); a horizontal swash arrow (Hedayat 2012); letter-like forms (Vaziri 1933/1936 'B'/'φ', Vohdani/Pirniakan blob); a curved double-headed arrow (Nariman 2008). Each style chooses ONE attested form and documents which edition it follows. It must read as the STRONGER member of the pair with radifNaleh (heavier, more angular, or doubled), and the two must never be confusable.",
+   "reference_sheet": "reference/vib.strong.png"
+  },
+  {
+   "name": "radifTekrar",
+   "codepoint": "U+F5AA",
+   "semantic_id": "rep.repeat",
+   "persian": "تکرار",
+   "gloss": "tekrār, repeat the preceding phrase (sign written in the staff after it)",
+   "category": "instaff",
+   "size_sp": {
+    "w": [
+     1.0,
+     1.8
+    ],
+    "h": [
+     1.4,
+     2.4
+    ]
+   },
+   "form": "Written IN the staff after the phrase, centred on the middle line (y=0 = middle staff line). Vaziri-school majority: a slash with two dots, like SMuFL repeat1Bar U+E500 (Vaziri 1933, Saba 1981, Maroufi 1963, Payvar 1996, Lashgari 2003, Barkhordar 2018). Hedayat 1920 writes a short slanted dash after the figure, repeated.",
+   "reference_sheet": "reference/rep.repeat.png"
+  },
+  {
+   "name": "radifTekrarBishtar",
+   "codepoint": "U+F5AB",
+   "semantic_id": "rep.repeat.higher",
+   "persian": "مختصر بیشتر",
+   "gloss": "mokhtasar-e bishtar, repeat the phrase one scale step higher",
+   "category": "instaff",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.8
+    ],
+    "h": [
+     1.2,
+     2.4
+    ]
+   },
+   "form": "In the staff after the phrase. Vaziri 1936: a bold Latin 'B' (for bishtar). Saba 1981: the repeat sign with a rising stroke. Must pair with radifTekrarKamtar.",
+   "reference_sheet": "reference/rep.repeat.higher.png"
+  },
+  {
+   "name": "radifTekrarKamtar",
+   "codepoint": "U+F5AC",
+   "semantic_id": "rep.repeat.lower",
+   "persian": "مختصر کمتر",
+   "gloss": "mokhtasar-e kamtar, repeat the phrase one scale step lower",
+   "category": "instaff",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.8
+    ],
+    "h": [
+     1.2,
+     2.4
+    ]
+   },
+   "form": "In the staff after the phrase. Vaziri 1936: an italic Latin 'K' (for kamtar). Saba 1981: the repeat sign with a falling stroke. Must pair with radifTekrarBishtar.",
+   "reference_sheet": "reference/rep.repeat.lower.png"
+  },
+  {
+   "name": "radifBedunMezrab",
+   "codepoint": "U+F5AD",
+   "semantic_id": "st.nostroke",
+   "persian": "بدون مضراب",
+   "gloss": "bedun-e mezrab, play without a stroke",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.8,
+     1.4
+    ],
+    "h": [
+     0.7,
+     1.3
+    ]
+   },
+   "form": "A check mark: a short arm down to a point at the lower left, a long arm rising to the right (Hedayat 1920, 2012, 2013). Kept asymmetric so it is never read as mezrab-e chap.",
+   "reference_sheet": "dataset/np"
+  },
+  {
+   "name": "radifRizKutah",
+   "codepoint": "U+F5AE",
+   "semantic_id": "cs.riz.short",
+   "persian": "تک ریز",
+   "gloss": "tak riz, short riz",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.9,
+     1.8
+    ],
+    "h": [
+     0.15,
+     0.6
+    ]
+   },
+   "form": "Three short strokes or dots in a row (Hedayat 1920; four dots in Hedayat 2013).",
+   "reference_sheet": "dataset/rz-tk"
+  },
+  {
+   "name": "radifRizBoland",
+   "codepoint": "U+F5AF",
+   "semantic_id": "cs.riz.long",
+   "persian": "ریز بلند",
+   "gloss": "long riz, sustained tremolo",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     1.4,
+     2.6
+    ],
+    "h": [
+     0.3,
+     0.9
+    ]
+   },
+   "form": "A row of dots along a shallow downward arc (During 1995, 2006).",
+   "reference_sheet": "dataset/rz-le"
+  },
+  {
+   "name": "radifCharakTeri",
+   "codepoint": "U+F5B0",
+   "semantic_id": "tr.trill tr.k.singlestring",
+   "persian": "چارک تری",
+   "gloss": "charak-teri, trill to the next fret on a single string",
+   "category": "sign",
+   "size_sp": {
+    "w": [
+     0.7,
+     1.3
+    ],
+    "h": [
+     0.9,
+     1.6
+    ]
+   },
+   "form": "Vaziri 1936: a closed bowl crossed by a bar, with a stem on its left, like a θ on a stem.",
+   "reference_sheet": "dataset/cht",
+   "combined": true,
+   "books": [
+    "vaziri-1936"
+   ],
+   "school": "Vaziri",
+   "combines": "trill + flat + single string (chārak-teri), cht"
+  }
+ ],
+ "composites_about": "Combined signs: one printed sign for two or three real signs written together (chārak-teri = trill + flat + single string). Each is marked 'combined', with the lineage ('school') and the 'books' that print it. It is never a real sign: it is used only in its own lineage's profile, and there only when the file declares that book's convention; everywhere else the real signs are drawn. A font draws it only when its style.json 'sources' names it (the lineage prints it); otherwise build_font assembles it from the font's own parts.",
+ "composites": [
+  {
+   "name": "radifTekiyehRizKutah",
+   "codepoint": "U+F5B1",
+   "semantic_id": "aux.type1 aux.m.riz aux.m.riz.short",
+   "persian": "تکیه با تک ریز",
+   "gloss": "tekiyeh played with tak riz",
+   "components": [
+    "radifRizKutah",
+    "radifTekiyeh"
+   ],
+   "arrangement": "above",
+   "gap": 70,
+   "evidence": "Hedayat 1920 writes it as one stroke (hedayat-1920_ds_tk-rz.jpg)",
+   "combined": true,
+   "books": [
+    "hedayat-1920"
+   ],
+   "school": "Hedayat",
+   "combines": "tekiyeh + tak riz, tk-rz"
+  },
+  {
+   "name": "radifCharakTeriRiz",
+   "codepoint": "U+F5B2",
+   "semantic_id": "tr.trill tr.k.singlestring tr.c.riz",
+   "persian": "چارک تری با ریز",
+   "gloss": "charak-teri played with riz",
+   "components": [
+    "radifCharakTeri",
+    "radifRiz"
+   ],
+   "arrangement": "after",
+   "gap": 70,
+   "evidence": "Vaziri 1936 writes the charak-teri sign followed by the riz sign (vaziri-1936_ds_cht-rz.jpg)",
+   "combined": true,
+   "books": [
+    "vaziri-1936"
+   ],
+   "school": "Vaziri",
+   "combines": "chārak-teri + riz, cht-rz"
+  },
+  {
+   "name": "radifTekiyehChap",
+   "codepoint": "U+F5B3",
+   "semantic_id": "aux.type1 st.chap",
+   "persian": "تکیه با مضراب چپ",
+   "gloss": "tekiyeh with the left stroke (chap)",
+   "components": [
+    "radifTekiyeh",
+    "radifMezrabChap"
+   ],
+   "arrangement": "after",
+   "gap": 70,
+   "evidence": "Talai 1995 writes it as one sign (talai-1995_ds_tk-up.jpg)",
+   "combined": true,
+   "books": [
+    "talai-1995"
+   ],
+   "school": "Talai",
+   "combines": "tekiyeh + chap, tk-up"
+  },
+  {
+   "name": "radifEshareBePayinDorrab",
+   "codepoint": "U+F5B4",
+   "semantic_id": "aux.type2 aux.m.dorrab",
+   "persian": "اشاره به پایین با درّاب",
+   "gloss": "eshareh be payin with dorrab (to the third note of the dorrab)",
+   "components": [
+    "radifDorrab",
+    "radifEshareBePayin"
+   ],
+   "arrangement": "after",
+   "gap": 70,
+   "evidence": "Talai 1995 writes it as one sign (talai-1995_ds_ehs-p-db.jpg)",
+   "combined": true,
+   "books": [
+    "talai-1995"
+   ],
+   "school": "Talai",
+   "combines": "eshāreh be pāyin + dorrab, ehs-p-db"
+  }
+ ],
+ "optional_about": "Signs beyond the shared set: grammar values that had no glyph, and the forms single books print instead of their school's. Every one is in the consensus font (RadifEngraved); a school font has only the ones printed in its own lineage ('fonts'), and is never filled with a ghost of the others. A glyph with 'books' is used only for those books; one without is its lineage's form. Written by make_book_glyphs.py.",
+ "optional": [
+  {
+   "name": "noteheadSlashVerticalEndsSmall",
+   "codepoint": "U+E105",
+   "semantic_id": "st.nostroke",
+   "category": "notehead",
+   "optional": true,
+   "school": "Consensus",
+   "fonts": [
+    "During",
+    "Engraved",
+    "Hedayat",
+    "Talai",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall",
+   "gloss": "st.nostroke: the Consensus lineage's form"
+  },
+  {
+   "name": "radifNoteheadSlashWhiteSmall",
+   "codepoint": "U+F5EA",
+   "semantic_id": "st.nostroke",
+   "category": "notehead",
+   "optional": true,
+   "school": "Consensus",
+   "fonts": [
+    "During",
+    "Engraved",
+    "Hedayat",
+    "Talai",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "short open slash notehead, for half and whole notes",
+   "gloss": "st.nostroke: the Consensus lineage's form"
+  },
+  {
+   "name": "radifShast",
+   "codepoint": "U+F5B5",
+   "semantic_id": "perf.fing perf.f.thumb",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Talai",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vaziri-1922_ds_sh.jpg",
+   "gloss": "perf.fing perf.f.thumb: the Vaziri lineage's form"
+  },
+  {
+   "name": "radifShastShin",
+   "codepoint": "U+F5B6",
+   "semantic_id": "perf.fing perf.f.thumb",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from saba-1951_ds_sh.jpg",
+   "gloss": "perf.fing perf.f.thumb: the form of saba-1951",
+   "books": [
+    "saba-1951"
+   ]
+  },
+  {
+   "name": "radifShastMosallas",
+   "codepoint": "U+F5B7",
+   "semantic_id": "perf.fing perf.f.thumb",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-1920_ds_sh.jpg",
+   "gloss": "perf.fing perf.f.thumb: the Hedayat lineage's form"
+  },
+  {
+   "name": "radifShastDayereh",
+   "codepoint": "U+F5B8",
+   "semantic_id": "perf.fing perf.f.thumb",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_sh.jpg",
+   "gloss": "perf.fing perf.f.thumb: the form of hedayat-2013",
+   "books": [
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifShastQatreh",
+   "codepoint": "U+F5B9",
+   "semantic_id": "perf.fing perf.f.thumb",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2012_ds_sh.jpg",
+   "gloss": "perf.fing perf.f.thumb: the form of hedayat-2012",
+   "books": [
+    "hedayat-2012"
+   ]
+  },
+  {
+   "name": "radifSimDo",
+   "codepoint": "U+F5BA",
+   "semantic_id": "perf.fing perf.s.2",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-1920_ds_si-do.jpg",
+   "gloss": "perf.fing perf.s.2: the Hedayat lineage's form"
+  },
+  {
+   "name": "radifMaleshPayin",
+   "codepoint": "U+F5C6",
+   "semantic_id": "vib.strong vib.d.down",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from lashgari-2003_ds_ml-pa.jpg",
+   "gloss": "vib.strong vib.d.down: the Vaziri lineage's form"
+  },
+  {
+   "name": "radifMaleshYekTarafeh",
+   "codepoint": "U+F5C7",
+   "semantic_id": "vib.strong vib.d.onesided",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_ma-yk.jpg",
+   "gloss": "vib.strong vib.d.onesided: the Vaziri lineage's form"
+  },
+  {
+   "name": "radifVibratoBala",
+   "codepoint": "U+F5C8",
+   "semantic_id": "vib.unspecified vib.d.up",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from tajvidi-1991_A239_0.png",
+   "gloss": "vib.unspecified vib.d.up: the Vaziri lineage's form"
+  },
+  {
+   "name": "radifTerilHedayat",
+   "codepoint": "U+F5CA",
+   "semantic_id": "tr.trill",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-1920_ds_tr.jpg",
+   "gloss": "tr.trill: the Hedayat lineage's form"
+  },
+  {
+   "name": "radifTakSim",
+   "codepoint": "U+F5CC",
+   "semantic_id": "tr.k.singlestring",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_ts.jpg",
+   "gloss": "tr.k.singlestring: the Vaziri lineage's form"
+  },
+  {
+   "name": "radifTekiyehDayereh",
+   "codepoint": "U+F5CD",
+   "semantic_id": "aux.type1",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from payvar-2007_ds_tk.jpg",
+   "gloss": "aux.type1: the form of saba-1951, lotfi-1976, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001",
+   "books": [
+    "saba-1951",
+    "lotfi-1976",
+    "payvar-2007",
+    "nariman-2008",
+    "ghafouri-2004",
+    "salehi-2011",
+    "mehrani-2001",
+    "pirniakan-2001"
+   ]
+  },
+  {
+   "name": "radifTekiyehGerehdar",
+   "codepoint": "U+F5CE",
+   "semantic_id": "aux.type1",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from ebrahimi-and-samadpour-1998_ds_tka.jpg",
+   "gloss": "aux.type1: the form of ebrahimi-and-samadpour-1998",
+   "books": [
+    "ebrahimi-and-samadpour-1998"
+   ]
+  },
+  {
+   "name": "radifTekiyehShakhdar",
+   "codepoint": "U+F5CF",
+   "semantic_id": "aux.type1",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_tk.jpg",
+   "gloss": "aux.type1: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifNalehVaziri1936",
+   "codepoint": "U+F5D0",
+   "semantic_id": "vib.light",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vaziri-1936_ds_na.jpg",
+   "gloss": "vib.light: the form of vaziri-1936, nariman-2008",
+   "books": [
+    "vaziri-1936",
+    "nariman-2008"
+   ]
+  },
+  {
+   "name": "radifNalehVaziri1933",
+   "codepoint": "U+F5E9",
+   "semantic_id": "vib.light",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "Vaziri 1933, vaziri-1933_ds_na.jpg (ring and tail, measured)",
+   "gloss": "vib.light: the form of vaziri-1933",
+   "books": [
+    "vaziri-1933"
+   ]
+  },
+  {
+   "name": "radifNalehMoj",
+   "codepoint": "U+F5D1",
+   "semantic_id": "vib.light",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from lashgari-2003_ds_na.jpg",
+   "gloss": "vib.light: the form of lashgari-2003",
+   "books": [
+    "lashgari-2003"
+   ]
+  },
+  {
+   "name": "radifNalehVib",
+   "codepoint": "U+F5D2",
+   "semantic_id": "vib.light",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from mehrani-2001_ds_na.jpg",
+   "gloss": "vib.light: the form of mehrani-2001",
+   "books": [
+    "mehrani-2001"
+   ]
+  },
+  {
+   "name": "radifMaleshVib",
+   "codepoint": "U+F5D3",
+   "semantic_id": "vib.strong",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from mehrani-2001_ds_ma.jpg",
+   "gloss": "vib.strong: the form of mehrani-2001",
+   "books": [
+    "mehrani-2001"
+   ]
+  },
+  {
+   "name": "radifMaleshSeGush",
+   "codepoint": "U+F5D4",
+   "semantic_id": "vib.strong",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_ma.jpg",
+   "gloss": "vib.strong: the form of pirniakan-2001, vohdani-1997",
+   "books": [
+    "pirniakan-2001",
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifMaleshKaseh",
+   "codepoint": "U+F5D5",
+   "semantic_id": "vib.strong",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from nariman-2008_ds_ma.jpg",
+   "gloss": "vib.strong: the form of nariman-2008",
+   "books": [
+    "nariman-2008"
+   ]
+  },
+  {
+   "name": "radifDorrabDoKuh",
+   "codepoint": "U+F5D6",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from pirniakan-2001_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of pirniakan-2001",
+   "books": [
+    "pirniakan-2001"
+   ]
+  },
+  {
+   "name": "radifDorrabMim",
+   "codepoint": "U+F5D7",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifDorrabMoj",
+   "codepoint": "U+F5D8",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from barkhordar-2018_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of barkhordar-2018",
+   "books": [
+    "barkhordar-2018"
+   ]
+  },
+  {
+   "name": "radifDorrabQolab",
+   "codepoint": "U+F5D9",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from tajvidi-1991_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of tajvidi-1991",
+   "books": [
+    "tajvidi-1991"
+   ]
+  },
+  {
+   "name": "radifDorrabNoqteh",
+   "codepoint": "U+F5DA",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from nariman-2008_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of nariman-2008",
+   "books": [
+    "nariman-2008"
+   ]
+  },
+  {
+   "name": "radifRizKutahPeykan",
+   "codepoint": "U+F5DB",
+   "semantic_id": "cs.riz cs.riz.short",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from mehrani-2001_ds_rz-tk.jpg",
+   "gloss": "cs.riz cs.riz.short: the Vaziri lineage's form"
+  },
+  {
+   "name": "radifBedunMezrabQolab",
+   "codepoint": "U+F5DC",
+   "semantic_id": "st.nostroke",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from mehrani-2001_ds_np.jpg",
+   "gloss": "st.nostroke: the form of mehrani-2001",
+   "books": [
+    "mehrani-2001"
+   ]
+  },
+  {
+   "name": "radifRizT",
+   "codepoint": "U+F5DD",
+   "semantic_id": "cs.riz",
+   "category": "sign",
+   "optional": true,
+   "school": "Talai",
+   "fonts": [
+    "Engraved",
+    "Talai"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from fereydouni-2004_ds_rz.jpg",
+   "gloss": "cs.riz: the form of fereydouni-2004",
+   "books": [
+    "fereydouni-2004"
+   ]
+  },
+  {
+   "name": "radifDorrabHat",
+   "codepoint": "U+F5DE",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Talai",
+   "fonts": [
+    "Engraved",
+    "Talai"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from fereydouni-2004_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of fereydouni-2004",
+   "books": [
+    "fereydouni-2004"
+   ]
+  },
+  {
+   "name": "accidentalKoronSadeh",
+   "codepoint": "U+F5DF",
+   "semantic_id": "acc.koron",
+   "category": "accidental",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "copied from styles/RadifEngraved/glyphs/accidentalKoron.svg",
+   "gloss": "acc.koron: the form of hedayat-2012, hedayat-2013",
+   "books": [
+    "hedayat-2012",
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "accidentalSoriSadeh",
+   "codepoint": "U+F5E0",
+   "semantic_id": "acc.sori",
+   "category": "accidental",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "copied from styles/RadifEngraved/glyphs/accidentalSori.svg",
+   "gloss": "acc.sori: the form of hedayat-2013",
+   "books": [
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifRizMoj",
+   "codepoint": "U+F5E1",
+   "semantic_id": "cs.riz",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_rz.jpg",
+   "gloss": "cs.riz: the form of hedayat-2012, hedayat-2013",
+   "books": [
+    "hedayat-2012",
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifTekiyehRizKutahV",
+   "codepoint": "U+F5E2",
+   "semantic_id": "aux.type1 aux.m.riz aux.m.riz.short",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_tk-rz.jpg",
+   "gloss": "aux.type1 aux.m.riz aux.m.riz.short: the form of hedayat-2013",
+   "books": [
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifEshareBeBalaOPayinS",
+   "codepoint": "U+F5E3",
+   "semantic_id": "aux.type3",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_esh-bp.jpg",
+   "gloss": "aux.type3: the form of hedayat-2012, hedayat-2013",
+   "books": [
+    "hedayat-2012",
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifBedunMezrabV",
+   "codepoint": "U+F5E4",
+   "semantic_id": "st.nostroke",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_npa.jpg",
+   "gloss": "st.nostroke: the form of hedayat-2012, hedayat-2013",
+   "books": [
+    "hedayat-2012",
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifNalehKaj",
+   "codepoint": "U+F5E5",
+   "semantic_id": "vib.light",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2012_ds_na.jpg",
+   "gloss": "vib.light: the form of hedayat-2012",
+   "books": [
+    "hedayat-2012"
+   ]
+  },
+  {
+   "name": "radifMaleshKhat",
+   "codepoint": "U+F5E6",
+   "semantic_id": "vib.strong",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2012_ds_ma.jpg",
+   "gloss": "vib.strong: the form of hedayat-2012",
+   "books": [
+    "hedayat-2012"
+   ]
+  }
+ ],
+ "book_forms_smufl_about": "Books whose own form of a sign is a plain SMuFL glyph (in every Verovio font), used only for those books, in their own school's profile.",
+ "book_forms_smufl": [
+  {
+   "semantic_id": "tr.trill",
+   "codepoint": "U+E566",
+   "school": "Hedayat",
+   "books": [
+    "hedayat-2013"
+   ],
+   "form": "ornamentTrill (tr)"
+  },
+  {
+   "semantic_id": "cs.dorrab cs.dorrab.inverted",
+   "codepoint": "U+E56D",
+   "school": "Vaziri",
+   "books": [
+    "barkhordar-2018"
+   ],
+   "form": "ornamentMordent: Barkhordar 2018 writes the inverted dorrab as the mordent sign"
+  }
+ ]
+}

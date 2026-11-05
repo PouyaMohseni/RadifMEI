@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Every repetition variant in the corpus, in authoring form (tools/expand_repeats.py writes the expansions)</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="tar">
+                <keySig>
+                  <keyAccid pname="b" oct="4" accid="f"/>
+                  <keyAccid pname="a" oct="4" accid="koron"/>
+                </keySig>
+              </staffDef>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <!-- (a) In-staff sign after the phrase, no number (Vaziri 1933, Maroufi, Saba, Payvar,
+                 Lashgari, Barkhordar): n = ∅, read as one repetition. -->
+            <measure n="1" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="a1" pname="g" oct="4" dur="8"/>
+                    <note xml:id="a2" pname="a" oct="4" dur="8" accid.ges="koron"/>
+                  </beam>
+                  <space type="radif-repeat-sign" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="ra" staff="1" startid="#a1" endid="#a2" class="#rep.repeat"/>
+            </measure>
+            <!-- (b) Phrase framed in a box with the count above (Talai 1995, Fereydouni 2004,
+                 Hedayat 2012): no sign in the staff. -->
+            <measure n="2" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="b1" pname="b" oct="4" dur="8" accid.ges="f"/>
+                    <note xml:id="b2" pname="c" oct="5" dur="8"/>
+                  </beam>
+                </layer>
+              </staff>
+              <dir xml:id="rb" staff="1" startid="#b1" endid="#b2" class="#rep.repeat #rep.n.3">3</dir>
+            </measure>
+            <!-- (c) Repeat one step higher, three times in all (mokhtasar-e bishtar; Vaziri 1936,
+                 Saba 1981): each repetition one scale step above the last. -->
+            <measure n="3" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="c1" pname="g" oct="4" dur="8"/>
+                    <note xml:id="c2" pname="a" oct="4" dur="8" accid.ges="koron"/>
+                  </beam>
+                  <space type="radif-repeat-sign" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="rc" staff="1" startid="#c1" endid="#c2" class="#rep.repeat #rep.n.3 #rep.p.higher #rep.d.1"/>
+            </measure>
+            <!-- (d) Repeat one step lower (mokhtasar-e kamtar). -->
+            <measure n="4" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="d1" pname="d" oct="5" dur="8"/>
+                    <note xml:id="d2" pname="c" oct="5" dur="8"/>
+                  </beam>
+                  <space type="radif-repeat-sign" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="rd" staff="1" startid="#d1" endid="#d2" class="#rep.repeat #rep.p.lower #rep.d.1"/>
+            </measure>
+            <!-- (e) A figure followed by repeat strokes, here six times in all (Hedayat 1920:
+                 a row of dashes, or dots and a number such as 10). -->
+            <measure n="5" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="e1" pname="a" oct="4" dur="16" accid.ges="koron"/>
+                    <note xml:id="e2" pname="b" oct="4" dur="16" accid.ges="f"/>
+                  </beam>
+                  <space type="radif-repeat-sign" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="re" staff="1" startid="#e1" endid="#e2" class="#rep.repeat #rep.n.6"/>
+            </measure>
+            <!-- (f) A phrase that crosses a barline (Barkhordar 2018, spanning passage). -->
+            <measure n="6" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="f0" pname="g" oct="4" dur="4"/>
+                  <beam>
+                    <note xml:id="f1" pname="a" oct="4" dur="8" accid.ges="koron"/>
+                    <note xml:id="f2" pname="b" oct="4" dur="8" accid.ges="f"/>
+                  </beam>
+                </layer>
+              </staff>
+            </measure>
+            <measure n="7" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="f3" pname="c" oct="5" dur="4"/>
+                  <space type="radif-repeat-sign" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="rf" staff="1" startid="#f1" endid="#f3" class="#rep.repeat"/>
+            </measure>
+            <!-- (g) A sign that points back to a passage written earlier (Tajvidi 1991, circled
+                 letters A and B in the staff). The printed letter is the dir's text. -->
+            <measure n="8" right="invis" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="g1" pname="d" oct="5" dur="8"/>
+                    <note xml:id="g2" pname="c" oct="5" dur="8"/>
+                  </beam>
+                  <note xml:id="g3" pname="b" oct="4" dur="4" accid.ges="f"/>
+                  <note xml:id="g4" pname="a" oct="4" dur="4" accid.ges="koron"/>
+                  <space type="radif-repeat-sign" corresp="#rg" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="rg" staff="1" startid="#g1" endid="#g2" class="#rep.repeat">A</dir>
+            </measure>
+            <!-- (h) Nested: an inner figure repeated, and the whole phrase (with its repeat)
+                 repeated again. -->
+            <measure n="9" right="end" metcon="false">
+              <staff n="1">
+                <layer n="1">
+                  <beam>
+                    <note xml:id="h1" pname="g" oct="4" dur="8"/>
+                    <note xml:id="h2" pname="a" oct="4" dur="8" accid.ges="koron"/>
+                  </beam>
+                  <space type="radif-repeat-sign" dur="4"/>
+                  <note xml:id="h3" pname="g" oct="4" dur="4"/>
+                  <space type="radif-repeat-sign" dur="4"/>
+                </layer>
+              </staff>
+              <dir xml:id="rh-in" staff="1" startid="#h1" endid="#h2" class="#rep.repeat"/>
+              <dir xml:id="rh-out" staff="1" startid="#h1" endid="#h3" class="#rep.repeat"/>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

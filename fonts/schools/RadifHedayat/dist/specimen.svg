@@ -1,0 +1,347 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2370" viewBox="0 0 1440 2370">
+<rect width="1440" height="2370" fill="white"/>
+<text x="16" y="34" font-family="Helvetica" font-size="22" font-weight="bold">Radif Hedayat</text>
+<text x="16" y="58" font-family="Helvetica" font-size="13" fill="#555">The radif signs of Mehdi Qoli Hedayat's 1920 setar manuscript, traced from the pen hand and cleaned into smooth modulated strokes.</text>
+<rect x="6" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(79.8,236.3) scale(0.32,-0.32)" d="M65 454C66 459 62 464 57 465C51 466 46 463 45 457C41 433 33 410 30 386C24 354 20 322 18 289C15 231 19 173 26 115C29 93 32 70 34 48Q40 -16.5 34 -81C32 -96 31 -113 24 -127C20 -137 10 -143 3 -151C-2 -158 -1 -167 5 -172C12 -178 21 -177 26 -171C35 -160 46 -152 52 -140Q58 -126.5 61 -110C74 -103 88 -97 100 -88C114 -78 126 -67 139 -56C178 -20 214 19 237 67C250 93 261 131 237 154C231 159 224 164 216 164C197.7 165 175.7 144.6 162.5 132.4C162 131.9 161.5 131.4 161 131C143 113 125 94 107 76C97 65 88 54 77 45C73 41 69 37 65 34L59 82C59 89 58 96 57 102C47 196 48 290 57 383C60 406 61 430 65 454ZM67 9C75 16 84 22 91 29C119 55 143 84 170 110C177 117 204 143 214 142C218 141 221 138 222 136C235 118 213 84 202 69C172 26 116 -32 73 -64C71 -65 69 -67 67 -68C69 -42.3 68 -17.6 67 8Z"/>
+<text x="10" y="322" font-family="Helvetica" font-size="12">accidentalKoron</text>
+<text x="10" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_kr.jpg, </text>
+<text x="10" y="337" font-family="Helvetica" font-size="11" fill="#777">U+E460  acc.koron  1.01×2.56 sp</text>
+<rect x="246" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(282.4,187.4) scale(0.32,-0.32)" d="M203 301C205 308 201 314 194 316C188 317 181 313 180 306C171 271 161 236 154 201C147 170 142 140 137 110C128 54 120 -2 115 -58C111 -110 112 -162 113 -213C75 -261 39 -310 4 -359C-3 -368 -1 -380 8 -386C17 -392 28 -390 35 -381C51 -357 66 -332 84 -309L114 -270C114 -282 115 -293 115 -304V-393C115 -403 123 -411 133 -410C143 -410 151 -402 151 -392C151 -369 149 -347 148 -324C147 -293 147 -261 147 -229L148 -228C183 -185 217 -143 251 -100C255 -94 260 -89 264 -83C266 -122 269 -162 271 -201C274 -234 276 -267 277 -299C279 -320 280 -342 280 -363V-390C280 -404 280 -417 281 -431C281 -440 289 -448 298 -447C307 -447 315 -439 314 -430C313 -372 311 -315 307 -257C302 -187 296 -117 293 -47C315 -19 336 8 357 36C383 69 407 102 432 135C449 156 465 177 482 198C487 205 486 214 479 219C473 224 463 223 458 216C403 145 349 74 292 4V6C291 60 295 115 300 169C306 178 313 186 319 195C356 244 391 294 428 342L476 402C482 410 481 421 473 427C465 433 454 432 448 424C433 405 418 386 403 368C384 345 365 323 347 299C333 281 320 263 307 245C307 249 307 252 308 256C312 308 314 360 318 412C319 419 314 425 307 426C299 427 293 421 292 414C288 362 280 311 274 259C272 236 269 214 268 191C248 164 229 137 210 110C195 87 179 64 164 40C166 62 169 83 171 105C177 149 181 194 189 239C193 260 198 280 203 301ZM263 120C262 102 262 84 261 66C261 33 261 1 262 -32C224 -78 186 -123 148 -170Q149.5 -98 157 -26C191 23 227 71 263 120Z"/>
+<text x="250" y="322" font-family="Helvetica" font-size="12">accidentalSori</text>
+<text x="250" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_sr.jpg, </text>
+<text x="250" y="337" font-family="Helvetica" font-size="11" fill="#777">U+E461  acc.sori  1.94×3.51 sp</text>
+<rect x="486" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(560.5,231.6) scale(0.32,-0.32)" d="M0 0H36L124 177L212 0H247L128 260H119ZM17 11 124 243 230 11H219L124 202L29 11Z"/>
+<text x="490" y="322" font-family="Helvetica" font-size="12">radifMezrabRast</text>
+<text x="490" y="92" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="490" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A0  st.rast  0.99×1.04 sp</text>
+<rect x="726" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(800.9,214.5) scale(0.32,-0.32)" d="M12 43C1 37 -3 24 3 12C9 1 22 -3 34 3C78 26 122 49 167 71C187 82 209 90 229 101C243 108 248 125 241 138C233 152 216 157 203 150C183 139 164 126 144 114C101 89 56 67 12 43Z"/>
+<text x="730" y="322" font-family="Helvetica" font-size="12">radifMezrabChap</text>
+<text x="730" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_up.jpg, </text>
+<text x="730" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A1  st.chap  0.98×0.61 sp</text>
+<rect x="966" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1015.9,212.5) scale(0.32,-0.32)" d="M45 123C43 135 31 143 18 140C6 138 -2 125 0 113C3 100 6 86 10 73C20 42 42 12 74 3C93 -3 110 0 127 10C140 17 153 27 163 38C171 47 179 56 188 63C194 67 199 72 205 75C207 75 209 76 210 76C213 75 216 73 218 71C235 58 251 51 274 53C284 54 294 56 303 61C309 65 315 70 321 75C321 75 322 75 322 76C324 76 325 77 322 77H327C329 76 332 75 334 74C344 68 349 60 353 50C356 43 359 35 363 27C368 17 380 13 390 18C400 23 404 35 399 45C393 57 390 71 383 83C370 106 339 126 312 119C303 117 297 112 291 108C284 102 277 96 263 98C255 99 251 102 245 107C227 120 211 125 190 116C178 111 166 103 157 94C152 89 146 81 140 73L139.9 72.9C125 50.9 108 26 82 37C72 40 65 47 60 55C56 62 53 70 52 77C48 92 49 108 45 123Z"/>
+<text x="970" y="322" font-family="Helvetica" font-size="12">radifRiz</text>
+<text x="970" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_rz.jpg, </text>
+<text x="970" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A2  cs.riz  1.61×0.56 sp</text>
+<rect x="1206" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1275.8,253.2) scale(0.32,-0.32)" d="M0 191H36L79 251L119 192L30 0H61L138 151L215 0H246L157 192L197 251L240 191H276L142 395H133ZM20 202 138 382 256 202H246L197 270L144 193L229 11H222L138 175L54 11H47L132 193L79 270L30 202ZM191 277 138 353 84 277 134 202 137 207 139 201 187 271ZM178 277 142 224 138 234 133 224 97 277 138 334Z"/>
+<text x="1210" y="322" font-family="Helvetica" font-size="12">radifDorrab</text>
+<text x="1210" y="92" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="1210" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A3  cs.dorrab  1.10×1.58 sp</text>
+<rect x="6" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(83.2,506.8) scale(0.32,-0.32)" d="M0 115C0 51 51 0 115 0C179 0 230 51 230 115C230 179 179 230 115 230C51 230 0 179 0 115ZM11 115Q11 136 19 156Q27 174 41.5 188.5Q56 203 74 211Q94 219 115 219Q136 219 156 211Q174 203 188.5 188.5Q203 174 211 156Q219 136 219 115Q219 94 211 74Q203 56 188.5 41.5Q174 27 156 19Q136 11 115 11Q94 11 74 19Q56 27 41.5 41.5Q27 56 19 74Q11 94 11 115ZM43 115Q43 81 63 56Q73 45 86 38Q100 31 115 31Q130 31 144 38Q157 45 167 56Q187 81 187 115Q187 149 167 174Q157 185 144 192Q130 199 115 199Q100 199 86 192Q73 185 63 174Q43 149 43 115ZM54 115C54 155 81 188 115 188C149 188 176 155 176 115C176 75 149 42 115 42C81 42 54 75 54 115Z"/>
+<text x="10" y="602" font-family="Helvetica" font-size="12">radifTekiyeh</text>
+<text x="10" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="10" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A4  aux.type1  0.92×0.92 sp</text>
+<rect x="246" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(321.6,505.7) scale(0.32,-0.32)" d="M128 223 0 116V107L128 0V40L52 112L128 183ZM240 223 112 116V107L240 0V40L164 112L240 183ZM117 199V188L36 112L117 35V24L12 112ZM229 199V188L148 112L229 35V24L124 112Z"/>
+<text x="250" y="602" font-family="Helvetica" font-size="12">radifEshareBePayin</text>
+<text x="250" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="250" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A5  aux.type2  0.96×0.89 sp</text>
+<rect x="486" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(508.5,510.8) scale(0.32,-0.32)" d="M72 141C72 134 77 128 83 128C90 127 96 132 96 139C98 158 101 177 102 196C103 223 95 258 60 255C48 255 36 249 27 240C-3 209 -4 101 4 59C9 37 17 13 39 4C47 0 57 -1 65 1C86 3 125 27 147 36C239 76 329 120 423 152C451 162 484 169 511 157C520 154 526 149 531 142C545 120 531 98 514 83C507 77 498 74 489 70C481 66 478 56 482 48C486 40 496 37 503 41C510 44 516 46 522 50C540 60 556 76 565 94C586 136 559 181 517 195C470 212 421 192 377 174C300 143 224 108 147 77C136 73 124 68 113 63C111 62 107 60 102 58C87 50 65 39 59 40C45 41 42 73 41 84C38 120 39 158 47 194C49 203 51 213 59 218L65 221C65 221 64 221 64 222C65 222 65 222 65 221C70 218 72 212 73 207C74 197 74 186 74 176C74 165 73 153 72 141Z"/>
+<text x="490" y="602" font-family="Helvetica" font-size="12">radifEshareBeBalaOPayin</text>
+<text x="490" y="372" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920a, hedayat-1920_ds_esh-bpa</text>
+<text x="490" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A6  aux.type3  2.29×1.02 sp</text>
+<rect x="726" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(802.9,510.3) scale(0.32,-0.32)" d="M0 252V116C0 52 52 0 116 0C180 0 232 52 232 116V252H198L194 116C194 68 159 29 116 29C73 29 38 68 38 116L34 252ZM11 241H23L27 116Q27 96 34 78Q41 61 53 47Q65 33 81 26Q98 18 116 18Q134 18 151 26Q167 33 179 47Q191 61 198 78Q205 96 205 116L209 241H221V116Q221 95 213 75Q205 56 190.5 41.5Q176 27 157 19Q137 11 116 11Q95 11 75 19Q56 27 41.5 41.5Q27 56 19 75Q11 95 11 116Z"/>
+<text x="730" y="602" font-family="Helvetica" font-size="12">radifEshareBePayinOBala</text>
+<text x="730" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="730" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A7  aux.type4  0.93×1.01 sp</text>
+<rect x="966" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(991.0,513.4) scale(0.32,-0.32)" d="M121 252C124 258 122 266 116 270C110 273 102 271 98 265C82 238 59 215 44 187C28 157 20 123 13 90C8 69 4 47 0 25V20C1 14 4 9 8 5Q11 2 14 2C15 1 17 0 19 0H24C30 1 35 4 39 8C48 19 55 31 65 41C90 66 137 93 170 106C181 110 192 113 203 117C233 127 261 141 291 148C361 163 430 154 494 123C507 116 519 109 531 101C539 96 549 99 554 107C559 115 556 125 548 130C535 138 523 147 509 154C495 160 481 166 466 171C448 178 430 184 410 188C370 196 323 194 283 186C251 179 221 165 190 154C178 150 166 148 155 143C125 132 88 112 58 90C60 100 63 109 65 119C70 135 74 151 80 166C85 178 91 189 96 200C104 218 111 235 121 252Z"/>
+<text x="970" y="602" font-family="Helvetica" font-size="12">radifNaleh</text>
+<text x="970" y="372" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_na.jpg, </text>
+<text x="970" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A8  vib.light  2.23×1.09 sp</text>
+<rect x="1206" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1279.4,501.0) scale(0.32,-0.32)" d="M114 178C117 184 114 190 109 193C103 195 97 193 94 187C84 165 67 148 53 128C35 99 19 67 3 37C3 36 2 35 2 34C1 31 0 28 0 24C0 20 1 17 3 14C5 10 7 7 10 5C14 2 17 1 21 0H63C72 0 81 0 91 1C124 1 157 3 190 3C204 3 217 6 231 6C243 6 254 16 254 29C254 42 243 52 231 52C220 52 209 54 198 54C177 56 155 56 133 56C112 56 90 54 68 52C78 70 87 89 93 108C102 131 104 156 114 178Z"/>
+<text x="1210" y="602" font-family="Helvetica" font-size="12">radifMalesh</text>
+<text x="1210" y="372" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_ma.jpg, </text>
+<text x="1210" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A9  vib.strong  1.02×0.78 sp</text>
+<rect x="6" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(61.1,745.8) scale(0.32,-0.32)" d="M5 -29Q0 -33 0 -39Q0 -45 4 -50Q8 -55 14 -55Q20 -55 25 -51L87 3Q92 7 92 13Q92 19 88 24Q84 29 78 29Q72 29 67 25ZM97 -29Q92 -33 92 -39Q92 -45 96 -50Q100 -55 106 -55Q112 -55 117 -51L179 3Q184 7 184 13Q184 19 180 24Q176 29 170 29Q164 29 159 25ZM189 -29Q184 -33 184 -39Q184 -45 188 -50Q192 -55 198 -55Q204 -55 209 -51L271 3Q276 7 276 13Q276 19 272 24Q268 29 262 29Q256 29 251 25ZM281 -29Q276 -33 276 -39Q276 -45 280 -50Q284 -55 290 -55Q296 -55 301 -51L363 3Q368 7 368 13Q368 19 364 24Q360 29 354 29Q348 29 343 25Z"/>
+<text x="10" y="882" font-family="Helvetica" font-size="12">radifTekrar</text>
+<text x="10" y="652" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_tkr.jpg,</text>
+<text x="10" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AA  rep.repeat  1.47×0.34 sp</text>
+<rect x="246" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(301.4,770.2) scale(0.32,-0.32)" d="M0 -190H71L311 150H240ZM21 -179 246 139H290L65 -179ZM224 200H255L296 260L336 200H366L300 316H291ZM210 -96C210 -116 226 -132 246 -132C265 -132 282 -116 282 -96C282 -76 265 -60 246 -60C226 -60 210 -76 210 -96ZM32 84C32 64 48 48 68 48C87 48 104 64 104 84C104 104 87 120 68 120C48 120 32 104 32 84ZM221 -96Q221 -86 228.5 -78.5Q236 -71 246 -71Q256 -71 263 -78Q271 -86 271 -96Q271 -106 263 -114Q256 -121 246 -121Q236 -121 228.5 -113.5Q221 -106 221 -96ZM43 84Q43 94 50.5 101.5Q58 109 68 109Q78 109 85 102Q93 94 93 84Q93 74 85 66Q78 59 68 59Q58 59 50.5 66.5Q43 74 43 84ZM243 211 295 302 347 211H342L296 280L249 211Z"/>
+<text x="250" y="882" font-family="Helvetica" font-size="12">radifTekrarBishtar</text>
+<text x="250" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="250" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AB  rep.repeat.higher  1.46×2.02 sp</text>
+<rect x="486" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(541.4,723.4) scale(0.32,-0.32)" d="M56 -190H126L366 150H296ZM120 -179H77L302 139H345ZM142 -200H111L71 -260L31 -200H0L66 -316H76ZM265 -96C265 -116 281 -132 301 -132C321 -132 337 -116 337 -96C337 -76 321 -60 301 -60C281 -60 265 -76 265 -96ZM87 84C87 64 103 48 123 48C143 48 159 64 159 84C159 104 143 120 123 120C103 120 87 104 87 84ZM276 -96Q276 -86 283.5 -78.5Q291 -71 301 -71Q311 -71 318.5 -78.5Q326 -86 326 -96Q326 -106 318.5 -113.5Q311 -121 301 -121Q291 -121 283.5 -113.5Q276 -106 276 -96ZM98 84Q98 94 105.5 101.5Q113 109 123 109Q133 109 140.5 101.5Q148 94 148 84Q148 74 140.5 66.5Q133 59 123 59Q113 59 105.5 66.5Q98 74 98 84ZM123 -211 71 -303 19 -211H25L71 -280L117 -211Z"/>
+<text x="490" y="882" font-family="Helvetica" font-size="12">radifTekrarKamtar</text>
+<text x="490" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="490" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AC  rep.repeat.lower  1.46×1.86 sp</text>
+<rect x="726" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(794.9,787.4) scale(0.32,-0.32)" d="M45 148Q44 152 41 155.5Q38 159 34 161.5Q30 164 25 164Q20 164 16 163Q12 162 8.5 159Q5 156 2.5 152Q0 148 0 143Q0 138 1 134Q31 41 65 7Q68 4 72 2Q76 0 81 0Q86 0 90 2Q94 4 97 7Q99 9 101 12Q134 70 174 114Q220 164 270 191Q274 193 277 196.5Q280 200 281 204.5Q282 209 281.5 213.5Q281 218 279 222Q277 226 273.5 229Q270 232 265.5 233Q261 234 256.5 233.5Q252 233 248 231Q191 201 140 145Q107 109 79 64Q62 94 45 148Z"/>
+<text x="730" y="882" font-family="Helvetica" font-size="12">radifBedunMezrab</text>
+<text x="730" y="652" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_npa.jpg,</text>
+<text x="730" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AD  st.nostroke  1.13×0.93 sp</text>
+<rect x="966" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1029.1,764.2) scale(0.32,-0.32)" d="M73 51C66 66 43 69 24 59C4 49 -5 28 3 14C10 -1 33 -4 52 6C72 16 81 37 73 51ZM193 61C186 76 163 79 144 69C124 59 115 38 123 24C130 9 153 6 172 16C192 26 201 47 193 61ZM315 75C308 90 285 93 266 83C246 73 237 52 245 38C252 23 275 20 294 30C314 40 323 61 315 75Z"/>
+<text x="970" y="882" font-family="Helvetica" font-size="12">radifRizKutah</text>
+<text x="970" y="652" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_rz-tk.jp</text>
+<text x="970" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AE  cs.riz.short  1.27×0.35 sp</text>
+<rect x="1206" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1240.0,777.8) scale(0.32,-0.32)" d="M176 30C176 13 189 0 206 0C223 0 236 13 236 30C236 47 223 60 206 60C189 60 176 47 176 30ZM264 30C264 13 277 0 294 0C311 0 324 13 324 30C324 47 311 60 294 60C277 60 264 47 264 30ZM88 74C88 57 101 44 118 44C135 44 148 57 148 74C148 90 135 104 118 104C101 104 88 90 88 74ZM352 74C352 57 365 44 382 44C399 44 412 57 412 74C412 90 399 104 382 104C365 104 352 90 352 74ZM0 144C0 128 13 114 30 114C47 114 60 128 60 144C60 161 47 174 30 174C13 174 0 161 0 144ZM440 144C440 128 453 114 470 114C487 114 500 128 500 144C500 161 487 174 470 174C453 174 440 161 440 144ZM187 30Q187 38 192.5 43.5Q198 49 206 49Q214 49 219.5 43.5Q225 38 225 30Q225 22 219.5 16.5Q214 11 206 11Q198 11 192.5 16.5Q187 22 187 30ZM275 30Q275 38 280.5 43.5Q286 49 294 49Q302 49 307.5 43.5Q313 38 313 30Q313 22 307.5 16.5Q302 11 294 11Q286 11 280.5 16.5Q275 22 275 30ZM99 74Q99 82 104 87Q110 93 118 93Q126 93 132 87Q137 82 137 74Q137 66 131.5 60.5Q126 55 118 55Q110 55 104.5 60.5Q99 66 99 74ZM363 74Q363 82 368 87Q374 93 382 93Q390 93 396 87Q401 82 401 74Q401 66 395.5 60.5Q390 55 382 55Q374 55 368.5 60.5Q363 66 363 74ZM11 144Q11 152 16.5 157.5Q22 163 30 163Q38 163 43.5 157.5Q49 152 49 144Q49 136 44 131Q38 125 30 125Q22 125 16 131Q11 136 11 144ZM451 144Q451 152 456.5 157.5Q462 163 470 163Q478 163 483.5 157.5Q489 152 489 144Q489 136 484 131Q478 125 470 125Q462 125 456 131Q451 136 451 144Z"/>
+<text x="1210" y="882" font-family="Helvetica" font-size="12">radifRizBoland</text>
+<text x="1210" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="1210" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AF  cs.riz.long  2.00×0.70 sp</text>
+<rect x="6" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(92.5,1082.8) scale(0.32,-0.32)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
+<text x="10" y="1162" font-family="Helvetica" font-size="12">radifCharakTeri</text>
+<text x="10" y="932" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="10" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B0  tr.trill tr.k.singlestring  0.69×1.32 sp</text>
+<rect x="246" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(315.2,1030.0) scale(0.32,-0.32)" d="M0 -35V-150L280 35V150L0 -35Z"/>
+<text x="250" y="1162" font-family="Helvetica" font-size="12">noteheadSlashVerticalEndsSmall</text>
+<text x="250" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat lineage: short slash notehead </text>
+<text x="250" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+E105  st.nostroke  1.12×1.20 sp</text>
+<rect x="486" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(555.2,1030.0) scale(0.32,-0.32)" d="M0 -35V-150L280 35V150ZM34 -92 246 50V27L34 -115Z"/>
+<text x="490" y="1162" font-family="Helvetica" font-size="12">radifNoteheadSlashWhiteSmall</text>
+<text x="490" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat lineage: short open slash note</text>
+<text x="490" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5EA  st.nostroke  1.12×1.20 sp</text>
+<rect x="726" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(803.0,1066.0) scale(0.32,-0.32)" d="M39 0 130 28 156 43 196 42 231 66 222 125 179 182 165 214 151 225 130 222 78 181 13 86 0 44 1 21 17 2ZM61 36 40 38 35 47 38 58 90 142 123 174 132 175 185 108 192 83Z"/>
+<text x="730" y="1162" font-family="Helvetica" font-size="12">radifShastMosallas</text>
+<text x="730" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat lineage: traced from hedayat-1</text>
+<text x="730" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B7  perf.fing perf.f.thumb  0.92×0.90 sp</text>
+<rect x="966" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1041.9,1066.0) scale(0.32,-0.32)" d="M148 0 182 16 223 57 227 85 238 103V123L227 140L223 168L181 210L148 225H88L29 195L1 167L0 76L17 42L45 15L78 0ZM123 27 103 26 70 43 41 72 38 98 29 112 46 160 72 184 96 186 113 196 182 169 199 130V90L183 57L168 42L141 39Z"/>
+<text x="970" y="1162" font-family="Helvetica" font-size="12">radifShastDayereh</text>
+<text x="970" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2013: traced from hedayat-2013</text>
+<text x="970" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B8  perf.fing perf.f.thumb  0.95×0.90 sp</text>
+<rect x="1206" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1290.7,1070.0) scale(0.32,-0.32)" d="M140 0 157 13 164 31 183 42V118L163 131L159 156L146 180L128 189L123 215L74 232L62 250L53 234L35 224L33 192L23 175L22 134L0 118V42L19 30L25 15L40 1ZM118 69 97 71 90 87 81 91 72 88 66 74H59L60 123H111L126 92L125 75Z"/>
+<text x="1210" y="1162" font-family="Helvetica" font-size="12">radifShastQatreh</text>
+<text x="1210" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012: traced from hedayat-2012</text>
+<text x="1210" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B9  perf.fing perf.f.thumb  0.73×1.00 sp</text>
+<rect x="6" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(89.8,1346.0) scale(0.32,-0.32)" d="M37 0 72 24 100 55 160 90 189 123 188 159 173 183 95 225 56 221 48 214 50 173 83 139 84 130 37 81 9 61 0 44V29L10 5Z"/>
+<text x="10" y="1442" font-family="Helvetica" font-size="12">radifSimDo</text>
+<text x="10" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat lineage: traced from hedayat-1</text>
+<text x="10" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5BA  perf.fing perf.s.2  0.76×0.90 sp</text>
+<rect x="246" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(308.0,1333.4) scale(0.32,-0.32)" d="M146 0 254 24 270 31 274 41 262 46 193 28 148 23 137 28 125 44 100 52 82 66 55 41 24 28 21 35 27 59 68 134V143L61 146L8 52L0 31L1 18L12 10L24 9L73 33L84 35L108 27L130 2ZM86 109 107 118 158 122 314 121 323 125 325 132 315 139 249 144H140L93 130L80 117L81 110Z"/>
+<text x="250" y="1442" font-family="Helvetica" font-size="12">radifTerilHedayat</text>
+<text x="250" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat lineage: traced from hedayat-1</text>
+<text x="250" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5CA  tr.trill  1.30×0.58 sp</text>
+<rect x="486" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(554.2,1271.0) scale(0.32,-0.32)" d="M0 158V-402H32L36 -138L286 -4V4L19 147ZM38 99 222 0 37 -99 38 0Z"/>
+<text x="490" y="1442" font-family="Helvetica" font-size="12">accidentalKoronSadeh</text>
+<text x="490" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012, hedayat-2013: copied fro</text>
+<text x="490" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5DF  acc.koron  1.14×2.24 sp</text>
+<rect x="726" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(781.1,1310.0) scale(0.32,-0.32)" d="M46 -252H78V-155L152 -117V-222H184V-100L368 -4V4L184 100V252H152V117L78 155V222H46V171L0 195V155L46 131V-131L0 -155V-195L46 -171ZM152 76V-76L78 -114V114ZM184 -59V59L299 0Z"/>
+<text x="730" y="1442" font-family="Helvetica" font-size="12">accidentalSoriSadeh</text>
+<text x="730" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2013: copied from styles/Radif</text>
+<text x="730" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5E0  acc.sori  1.47×2.02 sp</text>
+<rect x="966" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1016.0,1323.9) scale(0.32,-0.32)" d="M347 0 380 31 398 54 400 61 399 74 383 66 378 59 368 55 358 59 353 66 334 78 330 85 318 87 312 78 304 75 301 68 285 58H276L272 59L264 70L247 78L243 86L226 87L216 80L202 61L189 58L170 68L156 86L141 87L136 85L133 78L115 60L102 55L83 69L70 86L53 87L2 38L0 33L2 21L13 20L21 25L28 37L35 39L54 21L83 2L113 30L118 38L124 39L151 18L155 11L165 8L171 1L212 39L221 26L238 18L242 10L258 2L272 11L285 28L301 38L312 33L341 3Z"/>
+<text x="970" y="1442" font-family="Helvetica" font-size="12">radifRizMoj</text>
+<text x="970" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012, hedayat-2013: traced fro</text>
+<text x="970" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5E1  cs.riz  1.60×0.35 sp</text>
+<rect x="1206" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1281.8,1354.0) scale(0.32,-0.32)" d="M62 0 65 14 71 21V32L77 40L84 84L97 112V127L104 139V154L110 164L112 177L126 191L237 245L239 264L237 274L223 275L145 236L133 225L119 222L107 211L97 194V178L91 168L90 152L84 140L83 125L77 115V99L60 56L52 61V77L40 105L39 122L33 131V147L26 158V173L20 183L19 194L10 209L1 208L0 190L6 181V165L20 134V118L26 110V99L32 90L33 75L45 44L46 27L52 20L53 7Z"/>
+<text x="1210" y="1442" font-family="Helvetica" font-size="12">radifTekiyehRizKutahV</text>
+<text x="1210" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2013: traced from hedayat-2013</text>
+<text x="1210" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5E2  aux.type1 aux.m.riz aux.m.riz.short  0.96×1.10 sp</text>
+<rect x="6" y="1476" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="1688" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(76.0,1609.4) scale(0.32,-0.32)" d="M227 0 250 9 265 24 275 54 274 70 266 93 255 97 248 107 228 121 190 120 180 112 152 101 133 83 119 78 101 62 64 41 42 38 27 46 22 56V76L38 88L57 81L86 82L91 92L88 109L62 120L44 121L22 107L1 79L0 46L4 34L13 21L30 8L68 0L103 9L123 28L140 31L148 41L184 67L209 80L219 83L242 80L253 59L243 31L236 30L215 40H190L183 32V13L188 6L206 0Z"/>
+<text x="10" y="1722" font-family="Helvetica" font-size="12">radifEshareBeBalaOPayinS</text>
+<text x="10" y="1492" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012, hedayat-2013: traced fro</text>
+<text x="10" y="1737" font-family="Helvetica" font-size="11" fill="#777">U+F5E3  aux.type3  1.10×0.48 sp</text>
+<rect x="246" y="1476" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="1688" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(322.6,1622.0) scale(0.32,-0.32)" d="M127 0 136 14 149 20 153 39 166 46 175 64 177 80 191 88 200 106 202 122 217 131 220 148 234 155V190L224 194L178 192L166 155L153 149L149 130L135 122L126 105L124 88L111 84L100 90L98 131L67 139L64 191L37 200L19 192L13 179L0 173V155L13 149L18 137L40 122L41 90L56 81L65 63L68 36L97 31L104 1Z"/>
+<text x="250" y="1722" font-family="Helvetica" font-size="12">radifBedunMezrabV</text>
+<text x="250" y="1492" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012, hedayat-2013: traced fro</text>
+<text x="250" y="1737" font-family="Helvetica" font-size="11" fill="#777">U+F5E4  st.nostroke  0.94×0.80 sp</text>
+<rect x="486" y="1476" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="1688" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(572.2,1622.0) scale(0.32,-0.32)" d="M60 0 72 17 94 22 101 37 120 39 142 50 149 67 172 81 174 106 148 127 141 143 122 145 101 156 94 171 79 177 74 190 43 200 32 194 3 190 0 163 4 156 36 142 43 126 65 112 76 91 74 79 51 75 36 51 20 40 22 2Z"/>
+<text x="490" y="1722" font-family="Helvetica" font-size="12">radifNalehKaj</text>
+<text x="490" y="1492" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012: traced from hedayat-2012</text>
+<text x="490" y="1737" font-family="Helvetica" font-size="11" fill="#777">U+F5E5  vib.light  0.70×0.80 sp</text>
+<rect x="726" y="1476" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="1688" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(776.0,1608.7) scale(0.32,-0.32)" d="M167 0 182 8H312L326 16L338 10L348 18L376 19L386 27L398 29L400 34L389 46L380 49L360 48L345 39L323 38L300 49L285 39L275 38L257 46L241 38L228 39L216 46L203 38H182L163 48L132 49L114 38L107 39L100 45L101 54L117 60L150 95L149 105L136 117L117 100L105 97L95 89L67 88L34 69L14 67L0 42L1 32L12 20L34 18L47 8H150Z"/>
+<text x="730" y="1722" font-family="Helvetica" font-size="12">radifMaleshKhat</text>
+<text x="730" y="1492" font-family="Helvetica" font-size="11" fill="#0a6a3a">hedayat-2012: traced from hedayat-2012</text>
+<text x="730" y="1737" font-family="Helvetica" font-size="11" fill="#777">U+F5E6  vib.strong  1.60×0.47 sp</text>
+<rect x="966" y="1476" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="1688" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1037.7,1617.2) scale(0.32,-0.32)" d="M41 151Q40 155 37.5 158Q35 161 31 163Q27 165 23 165.5Q19 166 15 165Q11 164 8 161.5Q5 159 3 155Q1 151 0.5 147Q0 143 1 139Q31 36 57 7Q60 4 64 2Q68 0 72 0Q76 0 80 1.5Q84 3 87 5Q90 8 92 13Q118 74 137 101Q158 130 173 128Q183 127 190 117Q196 109 206 84Q217 55 226 43Q228 40 231.5 37.5Q235 35 239 34.5Q243 34 247 34.5Q251 35 254.5 37.5Q258 40 260.5 43.5Q263 47 263.5 51Q264 55 263.5 59Q263 63 260 67Q255 75 245 99Q233 129 224 142Q205 167 177 170Q138 174 103 125Q88 104 70 67Q57 97 41 151Z"/>
+<text x="970" y="1722" font-family="Helvetica" font-size="12">radifTekiyehRizKutah</text>
+<text x="970" y="1492" font-family="Helvetica" font-size="11" fill="#0a6a3a">Hedayat 1920, hedayat-1920_ds_tk-rz.jp</text>
+<text x="970" y="1737" font-family="Helvetica" font-size="11" fill="#777">U+F5B1  aux.type1 aux.m.riz aux.m.riz.short  1.05×0.68 sp</text>
+<rect x="1206" y="1476" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="1688" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1217.1,1642.8) scale(0.32,-0.32)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM287 218C285 230 273 238 260 235C248 233 240 220 242 208C245 195 248 181 252 168C262 137 284 107 316 98C335 92 352 95 369 105C382 112 395 122 405 133C413 142 421 151 430 158C436 162 441 167 447 170C449 170 451 171 452 171C455 170 458 168 460 166C477 153 493 146 516 148C526 149 536 151 545 156C551 160 557 165 563 170C563 170 564 170 564 171C566 171 567 172 564 172H569C571 171 574 170 576 169C586 163 591 155 595 145C598 138 601 130 605 122C610 112 622 108 632 113C642 118 646 130 641 140C635 152 632 166 625 178C612 201 581 221 554 214C545 212 539 207 533 203C526 197 519 191 505 193C497 194 493 197 487 202C469 215 453 220 432 211C420 206 408 198 399 189C394 184 388 176 382 168L381.9 167.9C367 145.9 350 121 324 132C314 135 307 142 302 150C298 157 295 165 294 172C290 187 291 203 287 218ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
+<text x="1210" y="1722" font-family="Helvetica" font-size="12">radifCharakTeriRiz</text>
+<text x="1210" y="1492" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (after) from radifCharakTeri</text>
+<text x="1210" y="1737" font-family="Helvetica" font-size="11" fill="#777">U+F5B2  tr.trill tr.k.singlestring tr.c.riz  2.57×1.32 sp</text>
+<rect x="6" y="1756" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="1968" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(32.9,1906.8) scale(0.32,-0.32)" d="M0 115C0 51 51 0 115 0C179 0 230 51 230 115C230 179 179 230 115 230C51 230 0 179 0 115ZM11 115Q11 136 19 156Q27 174 41.5 188.5Q56 203 74 211Q94 219 115 219Q136 219 156 211Q174 203 188.5 188.5Q203 174 211 156Q219 136 219 115Q219 94 211 74Q203 56 188.5 41.5Q174 27 156 19Q136 11 115 11Q94 11 74 19Q56 27 41.5 41.5Q27 56 19 74Q11 94 11 115ZM43 115Q43 81 63 56Q73 45 86 38Q100 31 115 31Q130 31 144 38Q157 45 167 56Q187 81 187 115Q187 149 167 174Q157 185 144 192Q130 199 115 199Q100 199 86 192Q73 185 63 174Q43 149 43 115ZM54 115C54 155 81 188 115 188C149 188 176 155 176 115C176 75 149 42 115 42C81 42 54 75 54 115ZM312 81C301 75 297 62 303 50C309 39 322 35 334 41C378 64 422 87 467 109C487 120 509 128 529 139C543 146 548 163 541 176C533 190 516 195 503 188C483 177 464 164 444 152C401 127 356 105 312 81Z"/>
+<text x="10" y="2002" font-family="Helvetica" font-size="12">radifTekiyehChap</text>
+<text x="10" y="1772" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (after) from radifTekiyeh + </text>
+<text x="10" y="2017" font-family="Helvetica" font-size="11" fill="#777">U+F5B3  aux.type1 st.chap  2.18×0.92 sp</text>
+<rect x="246" y="1756" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="1968" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(266.2,1933.2) scale(0.32,-0.32)" d="M0 191H36L79 251L119 192L30 0H61L138 151L215 0H246L157 192L197 251L240 191H276L142 395H133ZM20 202 138 382 256 202H246L197 270L144 193L229 11H222L138 175L54 11H47L132 193L79 270L30 202ZM474 309 346 202V193L474 86V126L398 198L474 269ZM586 309 458 202V193L586 86V126L510 198L586 269ZM191 277 138 353 84 277 134 202 137 207 139 201 187 271ZM178 277 142 224 138 234 133 224 97 277 138 334ZM463 285V274L382 198L463 121V110L358 198ZM575 285V274L494 198L575 121V110L470 198Z"/>
+<text x="250" y="2002" font-family="Helvetica" font-size="12">radifEshareBePayinDorrab</text>
+<text x="250" y="1772" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (after) from radifDorrab + r</text>
+<text x="250" y="2017" font-family="Helvetica" font-size="11" fill="#777">U+F5B4  aux.type2 aux.m.dorrab  2.34×1.58 sp</text>
+<text x="16" y="2055" font-family="Helvetica" font-size="13" fill="#555">In context at real proportions (staff space = 35px): accidentals before the note, signs above the staff</text>
+<line x1="10" x2="1430" y1="2160.0" y2="2160.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="2195.0" y2="2195.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="2230.0" y2="2230.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="2265.0" y2="2265.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="2300.0" y2="2300.0" stroke="black" stroke-width="1.2"/>
+<ellipse cx="67.3" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 67.3 2230.0)"/>
+<line x1="47.4" x2="47.4" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(4.4,2230.0) scale(0.14,-0.14)" d="M65 454C66 459 62 464 57 465C51 466 46 463 45 457C41 433 33 410 30 386C24 354 20 322 18 289C15 231 19 173 26 115C29 93 32 70 34 48Q40 -16.5 34 -81C32 -96 31 -113 24 -127C20 -137 10 -143 3 -151C-2 -158 -1 -167 5 -172C12 -178 21 -177 26 -171C35 -160 46 -152 52 -140Q58 -126.5 61 -110C74 -103 88 -97 100 -88C114 -78 126 -67 139 -56C178 -20 214 19 237 67C250 93 261 131 237 154C231 159 224 164 216 164C197.7 165 175.7 144.6 162.5 132.4C162 131.9 161.5 131.4 161 131C143 113 125 94 107 76C97 65 88 54 77 45C73 41 69 37 65 34L59 82C59 89 58 96 57 102C47 196 48 290 57 383C60 406 61 430 65 454ZM67 9C75 16 84 22 91 29C119 55 143 84 170 110C177 117 204 143 214 142C218 141 221 138 222 136C235 118 213 84 202 69C172 26 116 -32 73 -64C71 -65 69 -67 67 -68C69 -42.3 68 -17.6 67 8Z"/>
+<ellipse cx="104.1" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 104.1 2230.0)"/>
+<line x1="84.2" x2="84.2" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(8.5,2230.0) scale(0.14,-0.14)" d="M203 301C205 308 201 314 194 316C188 317 181 313 180 306C171 271 161 236 154 201C147 170 142 140 137 110C128 54 120 -2 115 -58C111 -110 112 -162 113 -213C75 -261 39 -310 4 -359C-3 -368 -1 -380 8 -386C17 -392 28 -390 35 -381C51 -357 66 -332 84 -309L114 -270C114 -282 115 -293 115 -304V-393C115 -403 123 -411 133 -410C143 -410 151 -402 151 -392C151 -369 149 -347 148 -324C147 -293 147 -261 147 -229L148 -228C183 -185 217 -143 251 -100C255 -94 260 -89 264 -83C266 -122 269 -162 271 -201C274 -234 276 -267 277 -299C279 -320 280 -342 280 -363V-390C280 -404 280 -417 281 -431C281 -440 289 -448 298 -447C307 -447 315 -439 314 -430C313 -372 311 -315 307 -257C302 -187 296 -117 293 -47C315 -19 336 8 357 36C383 69 407 102 432 135C449 156 465 177 482 198C487 205 486 214 479 219C473 224 463 223 458 216C403 145 349 74 292 4V6C291 60 295 115 300 169C306 178 313 186 319 195C356 244 391 294 428 342L476 402C482 410 481 421 473 427C465 433 454 432 448 424C433 405 418 386 403 368C384 345 365 323 347 299C333 281 320 263 307 245C307 249 307 252 308 256C312 308 314 360 318 412C319 419 314 425 307 426C299 427 293 421 292 414C288 362 280 311 274 259C272 236 269 214 268 191C248 164 229 137 210 110C195 87 179 64 164 40C166 62 169 83 171 105C177 149 181 194 189 239C193 260 198 280 203 301ZM263 120C262 102 262 84 261 66C261 33 261 1 262 -32C224 -78 186 -123 148 -170Q149.5 -98 157 -26C191 23 227 71 263 120Z"/>
+<ellipse cx="141.0" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 141.0 2230.0)"/>
+<line x1="121.1" x2="121.1" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(123.7,2139.0) scale(0.14,-0.14)" d="M0 0H36L124 177L212 0H247L128 260H119ZM17 11 124 243 230 11H219L124 202L29 11Z"/>
+<ellipse cx="177.8" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 177.8 2230.0)"/>
+<line x1="157.9" x2="157.9" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(160.7,2139.0) scale(0.14,-0.14)" d="M12 43C1 37 -3 24 3 12C9 1 22 -3 34 3C78 26 122 49 167 71C187 82 209 90 229 101C243 108 248 125 241 138C233 152 216 157 203 150C183 139 164 126 144 114C101 89 56 67 12 43Z"/>
+<ellipse cx="214.7" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 214.7 2230.0)"/>
+<line x1="194.7" x2="194.7" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(186.6,2139.0) scale(0.14,-0.14)" d="M45 123C43 135 31 143 18 140C6 138 -2 125 0 113C3 100 6 86 10 73C20 42 42 12 74 3C93 -3 110 0 127 10C140 17 153 27 163 38C171 47 179 56 188 63C194 67 199 72 205 75C207 75 209 76 210 76C213 75 216 73 218 71C235 58 251 51 274 53C284 54 294 56 303 61C309 65 315 70 321 75C321 75 322 75 322 76C324 76 325 77 322 77H327C329 76 332 75 334 74C344 68 349 60 353 50C356 43 359 35 363 27C368 17 380 13 390 18C400 23 404 35 399 45C393 57 390 71 383 83C370 106 339 126 312 119C303 117 297 112 291 108C284 102 277 96 263 98C255 99 251 102 245 107C227 120 211 125 190 116C178 111 166 103 157 94C152 89 146 81 140 73L139.9 72.9C125 50.9 108 26 82 37C72 40 65 47 60 55C56 62 53 70 52 77C48 92 49 108 45 123Z"/>
+<ellipse cx="251.5" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 251.5 2230.0)"/>
+<line x1="231.6" x2="231.6" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(232.2,2139.0) scale(0.14,-0.14)" d="M0 191H36L79 251L119 192L30 0H61L138 151L215 0H246L157 192L197 251L240 191H276L142 395H133ZM20 202 138 382 256 202H246L197 270L144 193L229 11H222L138 175L54 11H47L132 193L79 270L30 202ZM191 277 138 353 84 277 134 202 137 207 139 201 187 271ZM178 277 142 224 138 234 133 224 97 277 138 334Z"/>
+<ellipse cx="288.4" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 288.4 2230.0)"/>
+<line x1="268.4" x2="268.4" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(272.3,2139.0) scale(0.14,-0.14)" d="M0 115C0 51 51 0 115 0C179 0 230 51 230 115C230 179 179 230 115 230C51 230 0 179 0 115ZM11 115Q11 136 19 156Q27 174 41.5 188.5Q56 203 74 211Q94 219 115 219Q136 219 156 211Q174 203 188.5 188.5Q203 174 211 156Q219 136 219 115Q219 94 211 74Q203 56 188.5 41.5Q174 27 156 19Q136 11 115 11Q94 11 74 19Q56 27 41.5 41.5Q27 56 19 74Q11 94 11 115ZM43 115Q43 81 63 56Q73 45 86 38Q100 31 115 31Q130 31 144 38Q157 45 167 56Q187 81 187 115Q187 149 167 174Q157 185 144 192Q130 199 115 199Q100 199 86 192Q73 185 63 174Q43 149 43 115ZM54 115C54 155 81 188 115 188C149 188 176 155 176 115C176 75 149 42 115 42C81 42 54 75 54 115Z"/>
+<ellipse cx="325.2" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 325.2 2230.0)"/>
+<line x1="305.3" x2="305.3" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(308.4,2139.0) scale(0.14,-0.14)" d="M128 223 0 116V107L128 0V40L52 112L128 183ZM240 223 112 116V107L240 0V40L164 112L240 183ZM117 199V188L36 112L117 35V24L12 112ZM229 199V188L148 112L229 35V24L124 112Z"/>
+<ellipse cx="362.0" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 362.0 2230.0)"/>
+<line x1="342.1" x2="342.1" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(322.0,2139.0) scale(0.14,-0.14)" d="M72 141C72 134 77 128 83 128C90 127 96 132 96 139C98 158 101 177 102 196C103 223 95 258 60 255C48 255 36 249 27 240C-3 209 -4 101 4 59C9 37 17 13 39 4C47 0 57 -1 65 1C86 3 125 27 147 36C239 76 329 120 423 152C451 162 484 169 511 157C520 154 526 149 531 142C545 120 531 98 514 83C507 77 498 74 489 70C481 66 478 56 482 48C486 40 496 37 503 41C510 44 516 46 522 50C540 60 556 76 565 94C586 136 559 181 517 195C470 212 421 192 377 174C300 143 224 108 147 77C136 73 124 68 113 63C111 62 107 60 102 58C87 50 65 39 59 40C45 41 42 73 41 84C38 120 39 158 47 194C49 203 51 213 59 218L65 221C65 221 64 221 64 222C65 222 65 222 65 221C70 218 72 212 73 207C74 197 74 186 74 176C74 165 73 153 72 141Z"/>
+<ellipse cx="398.9" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 398.9 2230.0)"/>
+<line x1="379.0" x2="379.0" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(382.6,2139.0) scale(0.14,-0.14)" d="M0 252V116C0 52 52 0 116 0C180 0 232 52 232 116V252H198L194 116C194 68 159 29 116 29C73 29 38 68 38 116L34 252ZM11 241H23L27 116Q27 96 34 78Q41 61 53 47Q65 33 81 26Q98 18 116 18Q134 18 151 26Q167 33 179 47Q191 61 198 78Q205 96 205 116L209 241H221V116Q221 95 213 75Q205 56 190.5 41.5Q176 27 157 19Q137 11 116 11Q95 11 75 19Q56 27 41.5 41.5Q27 56 19 75Q11 95 11 116Z"/>
+<ellipse cx="435.7" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 435.7 2230.0)"/>
+<line x1="415.8" x2="415.8" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(396.8,2139.0) scale(0.14,-0.14)" d="M121 252C124 258 122 266 116 270C110 273 102 271 98 265C82 238 59 215 44 187C28 157 20 123 13 90C8 69 4 47 0 25V20C1 14 4 9 8 5Q11 2 14 2C15 1 17 0 19 0H24C30 1 35 4 39 8C48 19 55 31 65 41C90 66 137 93 170 106C181 110 192 113 203 117C233 127 261 141 291 148C361 163 430 154 494 123C507 116 519 109 531 101C539 96 549 99 554 107C559 115 556 125 548 130C535 138 523 147 509 154C495 160 481 166 466 171C448 178 430 184 410 188C370 196 323 194 283 186C251 179 221 165 190 154C178 150 166 148 155 143C125 132 88 112 58 90C60 100 63 109 65 119C70 135 74 151 80 166C85 178 91 189 96 200C104 218 111 235 121 252Z"/>
+<ellipse cx="472.6" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 472.6 2230.0)"/>
+<line x1="452.6" x2="452.6" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(454.8,2139.0) scale(0.14,-0.14)" d="M114 178C117 184 114 190 109 193C103 195 97 193 94 187C84 165 67 148 53 128C35 99 19 67 3 37C3 36 2 35 2 34C1 31 0 28 0 24C0 20 1 17 3 14C5 10 7 7 10 5C14 2 17 1 21 0H63C72 0 81 0 91 1C124 1 157 3 190 3C204 3 217 6 231 6C243 6 254 16 254 29C254 42 243 52 231 52C220 52 209 54 198 54C177 56 155 56 133 56C112 56 90 54 68 52C78 70 87 89 93 108C102 131 104 156 114 178Z"/>
+<path transform="translate(488.7,2230.0) scale(0.14,-0.14)" d="M5 -29Q0 -33 0 -39Q0 -45 4 -50Q8 -55 14 -55Q20 -55 25 -51L87 3Q92 7 92 13Q92 19 88 24Q84 29 78 29Q72 29 67 25ZM97 -29Q92 -33 92 -39Q92 -45 96 -50Q100 -55 106 -55Q112 -55 117 -51L179 3Q184 7 184 13Q184 19 180 24Q176 29 170 29Q164 29 159 25ZM189 -29Q184 -33 184 -39Q184 -45 188 -50Q192 -55 198 -55Q204 -55 209 -51L271 3Q276 7 276 13Q276 19 272 24Q268 29 262 29Q256 29 251 25ZM281 -29Q276 -33 276 -39Q276 -45 280 -50Q284 -55 290 -55Q296 -55 301 -51L363 3Q368 7 368 13Q368 19 364 24Q360 29 354 29Q348 29 343 25Z"/>
+<path transform="translate(525.5,2230.0) scale(0.14,-0.14)" d="M0 -190H71L311 150H240ZM21 -179 246 139H290L65 -179ZM224 200H255L296 260L336 200H366L300 316H291ZM210 -96C210 -116 226 -132 246 -132C265 -132 282 -116 282 -96C282 -76 265 -60 246 -60C226 -60 210 -76 210 -96ZM32 84C32 64 48 48 68 48C87 48 104 64 104 84C104 104 87 120 68 120C48 120 32 104 32 84ZM221 -96Q221 -86 228.5 -78.5Q236 -71 246 -71Q256 -71 263 -78Q271 -86 271 -96Q271 -106 263 -114Q256 -121 246 -121Q236 -121 228.5 -113.5Q221 -106 221 -96ZM43 84Q43 94 50.5 101.5Q58 109 68 109Q78 109 85 102Q93 94 93 84Q93 74 85 66Q78 59 68 59Q58 59 50.5 66.5Q43 74 43 84ZM243 211 295 302 347 211H342L296 280L249 211Z"/>
+<path transform="translate(562.4,2230.0) scale(0.14,-0.14)" d="M56 -190H126L366 150H296ZM120 -179H77L302 139H345ZM142 -200H111L71 -260L31 -200H0L66 -316H76ZM265 -96C265 -116 281 -132 301 -132C321 -132 337 -116 337 -96C337 -76 321 -60 301 -60C281 -60 265 -76 265 -96ZM87 84C87 64 103 48 123 48C143 48 159 64 159 84C159 104 143 120 123 120C103 120 87 104 87 84ZM276 -96Q276 -86 283.5 -78.5Q291 -71 301 -71Q311 -71 318.5 -78.5Q326 -86 326 -96Q326 -106 318.5 -113.5Q311 -121 301 -121Q291 -121 283.5 -113.5Q276 -106 276 -96ZM98 84Q98 94 105.5 101.5Q113 109 123 109Q133 109 140.5 101.5Q148 94 148 84Q148 74 140.5 66.5Q133 59 123 59Q113 59 105.5 66.5Q98 74 98 84ZM123 -211 71 -303 19 -211H25L71 -280L117 -211Z"/>
+<ellipse cx="619.9" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 619.9 2230.0)"/>
+<line x1="600.0" x2="600.0" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(600.2,2139.0) scale(0.14,-0.14)" d="M45 148Q44 152 41 155.5Q38 159 34 161.5Q30 164 25 164Q20 164 16 163Q12 162 8.5 159Q5 156 2.5 152Q0 148 0 143Q0 138 1 134Q31 41 65 7Q68 4 72 2Q76 0 81 0Q86 0 90 2Q94 4 97 7Q99 9 101 12Q134 70 174 114Q220 164 270 191Q274 193 277 196.5Q280 200 281 204.5Q282 209 281.5 213.5Q281 218 279 222Q277 226 273.5 229Q270 232 265.5 233Q261 234 256.5 233.5Q252 233 248 231Q191 201 140 145Q107 109 79 64Q62 94 45 148Z"/>
+<ellipse cx="656.8" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 656.8 2230.0)"/>
+<line x1="636.9" x2="636.9" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(634.5,2139.0) scale(0.14,-0.14)" d="M73 51C66 66 43 69 24 59C4 49 -5 28 3 14C10 -1 33 -4 52 6C72 16 81 37 73 51ZM193 61C186 76 163 79 144 69C124 59 115 38 123 24C130 9 153 6 172 16C192 26 201 47 193 61ZM315 75C308 90 285 93 266 83C246 73 237 52 245 38C252 23 275 20 294 30C314 40 323 61 315 75Z"/>
+<ellipse cx="693.6" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 693.6 2230.0)"/>
+<line x1="673.7" x2="673.7" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(658.6,2139.0) scale(0.14,-0.14)" d="M176 30C176 13 189 0 206 0C223 0 236 13 236 30C236 47 223 60 206 60C189 60 176 47 176 30ZM264 30C264 13 277 0 294 0C311 0 324 13 324 30C324 47 311 60 294 60C277 60 264 47 264 30ZM88 74C88 57 101 44 118 44C135 44 148 57 148 74C148 90 135 104 118 104C101 104 88 90 88 74ZM352 74C352 57 365 44 382 44C399 44 412 57 412 74C412 90 399 104 382 104C365 104 352 90 352 74ZM0 144C0 128 13 114 30 114C47 114 60 128 60 144C60 161 47 174 30 174C13 174 0 161 0 144ZM440 144C440 128 453 114 470 114C487 114 500 128 500 144C500 161 487 174 470 174C453 174 440 161 440 144ZM187 30Q187 38 192.5 43.5Q198 49 206 49Q214 49 219.5 43.5Q225 38 225 30Q225 22 219.5 16.5Q214 11 206 11Q198 11 192.5 16.5Q187 22 187 30ZM275 30Q275 38 280.5 43.5Q286 49 294 49Q302 49 307.5 43.5Q313 38 313 30Q313 22 307.5 16.5Q302 11 294 11Q286 11 280.5 16.5Q275 22 275 30ZM99 74Q99 82 104 87Q110 93 118 93Q126 93 132 87Q137 82 137 74Q137 66 131.5 60.5Q126 55 118 55Q110 55 104.5 60.5Q99 66 99 74ZM363 74Q363 82 368 87Q374 93 382 93Q390 93 396 87Q401 82 401 74Q401 66 395.5 60.5Q390 55 382 55Q374 55 368.5 60.5Q363 66 363 74ZM11 144Q11 152 16.5 157.5Q22 163 30 163Q38 163 43.5 157.5Q49 152 49 144Q49 136 44 131Q38 125 30 125Q22 125 16 131Q11 136 11 144ZM451 144Q451 152 456.5 157.5Q462 163 470 163Q478 163 483.5 157.5Q489 152 489 144Q489 136 484 131Q478 125 470 125Q462 125 456 131Q451 136 451 144Z"/>
+<ellipse cx="730.5" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 730.5 2230.0)"/>
+<line x1="710.5" x2="710.5" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(718.4,2139.0) scale(0.14,-0.14)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
+<ellipse cx="767.3" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 767.3 2230.0)"/>
+<line x1="747.4" x2="747.4" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(747.7,2139.0) scale(0.14,-0.14)" d="M0 -35V-150L280 35V150L0 -35Z"/>
+<ellipse cx="804.1" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 804.1 2230.0)"/>
+<line x1="784.2" x2="784.2" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(784.5,2139.0) scale(0.14,-0.14)" d="M0 -35V-150L280 35V150ZM34 -92 246 50V27L34 -115Z"/>
+<ellipse cx="841.0" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 841.0 2230.0)"/>
+<line x1="821.1" x2="821.1" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(824.8,2139.0) scale(0.14,-0.14)" d="M39 0 130 28 156 43 196 42 231 66 222 125 179 182 165 214 151 225 130 222 78 181 13 86 0 44 1 21 17 2ZM61 36 40 38 35 47 38 58 90 142 123 174 132 175 185 108 192 83Z"/>
+<ellipse cx="877.8" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 877.8 2230.0)"/>
+<line x1="857.9" x2="857.9" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(861.2,2139.0) scale(0.14,-0.14)" d="M148 0 182 16 223 57 227 85 238 103V123L227 140L223 168L181 210L148 225H88L29 195L1 167L0 76L17 42L45 15L78 0ZM123 27 103 26 70 43 41 72 38 98 29 112 46 160 72 184 96 186 113 196 182 169 199 130V90L183 57L168 42L141 39Z"/>
+<ellipse cx="914.7" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 914.7 2230.0)"/>
+<line x1="894.7" x2="894.7" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(901.9,2139.0) scale(0.14,-0.14)" d="M140 0 157 13 164 31 183 42V118L163 131L159 156L146 180L128 189L123 215L74 232L62 250L53 234L35 224L33 192L23 175L22 134L0 118V42L19 30L25 15L40 1ZM118 69 97 71 90 87 81 91 72 88 66 74H59L60 123H111L126 92L125 75Z"/>
+<ellipse cx="951.5" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 951.5 2230.0)"/>
+<line x1="931.6" x2="931.6" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(938.3,2139.0) scale(0.14,-0.14)" d="M37 0 72 24 100 55 160 90 189 123 188 159 173 183 95 225 56 221 48 214 50 173 83 139 84 130 37 81 9 61 0 44V29L10 5Z"/>
+<ellipse cx="988.4" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 988.4 2230.0)"/>
+<line x1="968.4" x2="968.4" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(965.6,2139.0) scale(0.14,-0.14)" d="M146 0 254 24 270 31 274 41 262 46 193 28 148 23 137 28 125 44 100 52 82 66 55 41 24 28 21 35 27 59 68 134V143L61 146L8 52L0 31L1 18L12 10L24 9L73 33L84 35L108 27L130 2ZM86 109 107 118 158 122 314 121 323 125 325 132 315 139 249 144H140L93 130L80 117L81 110Z"/>
+<ellipse cx="1025.2" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1025.2 2230.0)"/>
+<line x1="1005.3" x2="1005.3" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(957.4,2230.0) scale(0.14,-0.14)" d="M0 158V-402H32L36 -138L286 -4V4L19 147ZM38 99 222 0 37 -99 38 0Z"/>
+<ellipse cx="1062.0" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1062.0 2230.0)"/>
+<line x1="1042.1" x2="1042.1" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(982.8,2230.0) scale(0.14,-0.14)" d="M46 -252H78V-155L152 -117V-222H184V-100L368 -4V4L184 100V252H152V117L78 155V222H46V171L0 195V155L46 131V-131L0 -155V-195L46 -171ZM152 76V-76L78 -114V114ZM184 -59V59L299 0Z"/>
+<ellipse cx="1098.9" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1098.9 2230.0)"/>
+<line x1="1079.0" x2="1079.0" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1070.9,2139.0) scale(0.14,-0.14)" d="M347 0 380 31 398 54 400 61 399 74 383 66 378 59 368 55 358 59 353 66 334 78 330 85 318 87 312 78 304 75 301 68 285 58H276L272 59L264 70L247 78L243 86L226 87L216 80L202 61L189 58L170 68L156 86L141 87L136 85L133 78L115 60L102 55L83 69L70 86L53 87L2 38L0 33L2 21L13 20L21 25L28 37L35 39L54 21L83 2L113 30L118 38L124 39L151 18L155 11L165 8L171 1L212 39L221 26L238 18L242 10L258 2L272 11L285 28L301 38L312 33L341 3Z"/>
+<ellipse cx="1135.7" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1135.7 2230.0)"/>
+<line x1="1115.8" x2="1115.8" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1119.0,2139.0) scale(0.14,-0.14)" d="M62 0 65 14 71 21V32L77 40L84 84L97 112V127L104 139V154L110 164L112 177L126 191L237 245L239 264L237 274L223 275L145 236L133 225L119 222L107 211L97 194V178L91 168L90 152L84 140L83 125L77 115V99L60 56L52 61V77L40 105L39 122L33 131V147L26 158V173L20 183L19 194L10 209L1 208L0 190L6 181V165L20 134V118L26 110V99L32 90L33 75L45 44L46 27L52 20L53 7Z"/>
+<ellipse cx="1172.6" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1172.6 2230.0)"/>
+<line x1="1152.6" x2="1152.6" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1153.3,2139.0) scale(0.14,-0.14)" d="M227 0 250 9 265 24 275 54 274 70 266 93 255 97 248 107 228 121 190 120 180 112 152 101 133 83 119 78 101 62 64 41 42 38 27 46 22 56V76L38 88L57 81L86 82L91 92L88 109L62 120L44 121L22 107L1 79L0 46L4 34L13 21L30 8L68 0L103 9L123 28L140 31L148 41L184 67L209 80L219 83L242 80L253 59L243 31L236 30L215 40H190L183 32V13L188 6L206 0Z"/>
+<ellipse cx="1209.4" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1209.4 2230.0)"/>
+<line x1="1189.5" x2="1189.5" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1193.0,2139.0) scale(0.14,-0.14)" d="M127 0 136 14 149 20 153 39 166 46 175 64 177 80 191 88 200 106 202 122 217 131 220 148 234 155V190L224 194L178 192L166 155L153 149L149 130L135 122L126 105L124 88L111 84L100 90L98 131L67 139L64 191L37 200L19 192L13 179L0 173V155L13 149L18 137L40 122L41 90L56 81L65 63L68 36L97 31L104 1Z"/>
+<ellipse cx="1246.2" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1246.2 2230.0)"/>
+<line x1="1226.3" x2="1226.3" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1234.1,2139.0) scale(0.14,-0.14)" d="M60 0 72 17 94 22 101 37 120 39 142 50 149 67 172 81 174 106 148 127 141 143 122 145 101 156 94 171 79 177 74 190 43 200 32 194 3 190 0 163 4 156 36 142 43 126 65 112 76 91 74 79 51 75 36 51 20 40 22 2Z"/>
+<ellipse cx="1283.1" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1283.1 2230.0)"/>
+<line x1="1263.2" x2="1263.2" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1255.1,2139.0) scale(0.14,-0.14)" d="M167 0 182 8H312L326 16L338 10L348 18L376 19L386 27L398 29L400 34L389 46L380 49L360 48L345 39L323 38L300 49L285 39L275 38L257 46L241 38L228 39L216 46L203 38H182L163 48L132 49L114 38L107 39L100 45L101 54L117 60L150 95L149 105L136 117L117 100L105 97L95 89L67 88L34 69L14 67L0 42L1 32L12 20L34 18L47 8H150Z"/>
+<ellipse cx="1319.9" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1319.9 2230.0)"/>
+<line x1="1300.0" x2="1300.0" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1301.4,2139.0) scale(0.14,-0.14)" d="M41 151Q40 155 37.5 158Q35 161 31 163Q27 165 23 165.5Q19 166 15 165Q11 164 8 161.5Q5 159 3 155Q1 151 0.5 147Q0 143 1 139Q31 36 57 7Q60 4 64 2Q68 0 72 0Q76 0 80 1.5Q84 3 87 5Q90 8 92 13Q118 74 137 101Q158 130 173 128Q183 127 190 117Q196 109 206 84Q217 55 226 43Q228 40 231.5 37.5Q235 35 239 34.5Q243 34 247 34.5Q251 35 254.5 37.5Q258 40 260.5 43.5Q263 47 263.5 51Q264 55 263.5 59Q263 63 260 67Q255 75 245 99Q233 129 224 142Q205 167 177 170Q138 174 103 125Q88 104 70 67Q57 97 41 151Z"/>
+<ellipse cx="1356.8" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1356.8 2230.0)"/>
+<line x1="1336.9" x2="1336.9" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1311.8,2139.0) scale(0.14,-0.14)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM287 218C285 230 273 238 260 235C248 233 240 220 242 208C245 195 248 181 252 168C262 137 284 107 316 98C335 92 352 95 369 105C382 112 395 122 405 133C413 142 421 151 430 158C436 162 441 167 447 170C449 170 451 171 452 171C455 170 458 168 460 166C477 153 493 146 516 148C526 149 536 151 545 156C551 160 557 165 563 170C563 170 564 170 564 171C566 171 567 172 564 172H569C571 171 574 170 576 169C586 163 591 155 595 145C598 138 601 130 605 122C610 112 622 108 632 113C642 118 646 130 641 140C635 152 632 166 625 178C612 201 581 221 554 214C545 212 539 207 533 203C526 197 519 191 505 193C497 194 493 197 487 202C469 215 453 220 432 211C420 206 408 198 399 189C394 184 388 176 382 168L381.9 167.9C367 145.9 350 121 324 132C314 135 307 142 302 150C298 157 295 165 294 172C290 187 291 203 287 218ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
+<ellipse cx="1393.6" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1393.6 2230.0)"/>
+<line x1="1373.7" x2="1373.7" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1355.5,2139.0) scale(0.14,-0.14)" d="M0 115C0 51 51 0 115 0C179 0 230 51 230 115C230 179 179 230 115 230C51 230 0 179 0 115ZM11 115Q11 136 19 156Q27 174 41.5 188.5Q56 203 74 211Q94 219 115 219Q136 219 156 211Q174 203 188.5 188.5Q203 174 211 156Q219 136 219 115Q219 94 211 74Q203 56 188.5 41.5Q174 27 156 19Q136 11 115 11Q94 11 74 19Q56 27 41.5 41.5Q27 56 19 74Q11 94 11 115ZM43 115Q43 81 63 56Q73 45 86 38Q100 31 115 31Q130 31 144 38Q157 45 167 56Q187 81 187 115Q187 149 167 174Q157 185 144 192Q130 199 115 199Q100 199 86 192Q73 185 63 174Q43 149 43 115ZM54 115C54 155 81 188 115 188C149 188 176 155 176 115C176 75 149 42 115 42C81 42 54 75 54 115ZM312 81C301 75 297 62 303 50C309 39 322 35 334 41C378 64 422 87 467 109C487 120 509 128 529 139C543 146 548 163 541 176C533 190 516 195 503 188C483 177 464 164 444 152C401 127 356 105 312 81Z"/>
+<ellipse cx="1430.5" cy="2230.0" rx="20.7" ry="14.7" transform="rotate(-20 1430.5 2230.0)"/>
+<line x1="1410.5" x2="1410.5" y1="2232.0" y2="2352.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1389.4,2139.0) scale(0.14,-0.14)" d="M0 191H36L79 251L119 192L30 0H61L138 151L215 0H246L157 192L197 251L240 191H276L142 395H133ZM20 202 138 382 256 202H246L197 270L144 193L229 11H222L138 175L54 11H47L132 193L79 270L30 202ZM474 309 346 202V193L474 86V126L398 198L474 269ZM586 309 458 202V193L586 86V126L510 198L586 269ZM191 277 138 353 84 277 134 202 137 207 139 201 187 271ZM178 277 142 224 138 234 133 224 97 277 138 334ZM463 285V274L382 198L463 121V110L358 198ZM575 285V274L494 198L575 121V110L470 198Z"/>
+</svg>

@@ -1,0 +1,33 @@
+% Every sign of the grammar and every setting, in a made-up phrase (not from a book). No book is given, so it is
+% drawn in the consensus form; a book's own forms and combined signs appear when a file names that book (book: …).
+time: 4/4
+
+% St, strokes: rast, chap, unplucked (no stroke: a slash notehead); a stroke held over a passage (under the staff: dots, then the sign)
+G4/4 [rast] A4 [chap] Bk4 [unplucked] C5 | << D5/8 C5 Bk4 A4 >>[chap] << G4/8 A4 Bk4 C5 >>[rast] |
+
+% CS, compound strokes: riz (short, long), dorrab (inverted, the finger of the last note 2 or 3), two values on one note
+G4/4 [riz] A4 [riz short] Bk4 [riz long] C5 [riz+rast] | D5 [dorrab] C5 [dorrab inverted] Bk4 [dorrab 2] A4 [dorrab 3] |
+
+% Tr, trills: an accidental, the interval, single string, played with riz or dorrab
+G4/4 [trill] A4 [trill koron] Bk4 [trill sori] C5 [trill flat] | D5 [trill koron-flat] C5 [trill third] Bk4 [trill fourth] A4 [trill single-string] |
+G4/4 [trill flat single-string] A4 [trill riz] Bk4 [trill riz-short] C5 [trill riz-long] | D5 [trill dorrab] C5 [trill dorrab-inverted] Bk4 [trill koron riz] A4 [trill flat single-string riz] |
+
+% Aux, eshāreh: tekiyeh, payin, bala-payin, payin-bala, zinat; with an accidental, with trill / riz / dorrab; two in a row
+G4/4 [tekiyeh] A4 [payin] Bk4 [bala-payin] C5 [payin-bala] | D5 [zinat] C5 [tekiyeh koron] Bk4 [payin sori] A4 [bala-payin flat] |
+G4/4 [tekiyeh koron-flat] A4 [tekiyeh trill] Bk4 [tekiyeh riz] C5 [tekiyeh riz-short] | D5 [tekiyeh riz-long] C5 [payin dorrab] Bk4 [tekiyeh, payin] A4 [tekiyeh, chap] |
+
+% Vib, vibrato: naleh, malesh, vibrato; up, down, both, one-sided
+G4/4 [naleh] A4 [malesh] Bk4 [vibrato] C5 [naleh up] | D5 [malesh down] C5 [malesh one-sided] Bk4 [vibrato up] A4 [naleh both] |
+
+% Perf, fingers and strings, in English: [f2] a finger; [f2 s3] finger 2 on string 3; [thumb]; [f0] the open string
+G4/8 [f0] A4 [f1 s1] Bk4 [f2 s2] C5 [f3 s3] D5/4 [f4] C5 [thumb] | Bk4/4 [f2 s1] A4 [f1] G4/2 |
+
+% repeats as the books write them
+% a / after a figure: the phrase is not marked, so its extent is the encoder's reading
+{G4/16 [rast] A4 [chap]} / / / / / / / | << Bk4/8 C5 >>[repeat bracket] / D5/2 |
+% a count, higher or lower by a step; ./. (Vaziri), the phrase marked; a circled A under it, (A) where it returns (Tajvidi)
+<< G4/8 A4 >>[repeat 3 higher] << Bk4/8 A4 >>[repeat 2 lower] D5/2 | << D5/8 C5 Bk4 A4 G4 A4 >> C5/4 | ./. |
+<< G4/8 [rast] A4 >>[repeat A] (A) D5/2 ||
+
+% some Western signs: dynamics, articulation, fermata, hairpins, tempo
+G4/4 [p, tempo "آهسته"] A4 [staccato] Bk4 [accent] C5 [tenuto] | << C5/4 D5 Ek5 >>[cresc] D5 [marcato] | D5/2 [glissando] G4/2 | D5/2 [fermata, f] r/4 |.

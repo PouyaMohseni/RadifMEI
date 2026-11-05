@@ -1,0 +1,27 @@
+{
+  "family": "Radif Talai",
+  "id": "RadifTalai",
+  "version": "0.2",
+  "school": "Talai",
+  "ghost_from": "../../styles/RadifEngraved",
+  "designer": "Claude (agent) for P. Mohseni",
+  "description": "The radif signs of Dariush Talai's 1995 transcription: thin even strokes, chevrons for tekiyeh and eshareh, an arch and a U for the two-way eshareh, dots for riz and dorrab.",
+  "sources": {
+    "radifMezrabRast": "Talai 1995, talai-1995_ds_dw.jpg, school convention",
+    "radifMezrabChap": "Talai 1995, talai-1995_ds_up.jpg, school convention",
+    "radifRiz": "Talai 1995, talai-1995_ds_rz.jpg, school convention",
+    "radifDorrab": "Talai 1995, talai-1995_ds_db.jpg, school convention",
+    "radifTekiyeh": "Talai 1995, talai-1995_ds_tk.jpg, school convention",
+    "radifEshareBePayin": "Talai 1995, talai-1995_ds_esh-p.jpg, school convention",
+    "radifEshareBeBalaOPayin": "Talai 1995, talai-1995_ds_esh-bp.jpg, school convention",
+    "radifEshareBePayinOBala": "Talai 1995, talai-1995_ds_esh-pb.jpg, school convention",
+    "accidentalKoron": "RadifEngraved form (Talai 1995 prints the ordinary koron, talai-1995_ds_kr.jpg)",
+    "radifTekiyehChap": "Talai 1995, talai-1995_ds_tk-up.jpg (tekiyeh with chap, one sign)",
+    "radifEshareBePayinDorrab": "Talai 1995, talai-1995_ds_ehs-p-db.jpg (eshareh be payin with dorrab, one sign)",
+    "radifShast": "Talai lineage: traced from fereydouni-2004_ds_sh.jpg, lineage form",
+    "radifRizT": "fereydouni-2004: traced from fereydouni-2004_ds_rz.jpg",
+    "radifDorrabHat": "fereydouni-2004: traced from fereydouni-2004_ds_db.jpg",
+    "noteheadSlashVerticalEndsSmall": "Talai lineage: short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall, lineage form",
+    "radifNoteheadSlashWhiteSmall": "Talai lineage: short open slash notehead, for half and whole notes, lineage form"
+  }
+}

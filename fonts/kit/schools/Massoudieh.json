@@ -1,0 +1,146 @@
+{
+ "school": "Massoudieh",
+ "founding_editions": [
+  "Massoudieh 1985"
+ ],
+ "editions": [
+  {
+   "id": "Massoudieh 1985",
+   "year": 1985,
+   "instrument": "voice",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Massoudieh 1997",
+   "year": 1997,
+   "instrument": "voice",
+   "notation_style": "handwritten"
+  }
+ ],
+ "glyphs": {
+  "acc.koron": {
+   "name": "accidentalKoron",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/massoudieh-1985_ds_kr.jpg",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "edition_glyphs": [
+    {
+     "edition": "Massoudieh 1997",
+     "glyph": "osf_upload/glyphs/massoudieh-1997_ds_kr.jpg",
+     "derived_from": "massoudieh:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Massoudieh 1985",
+     "glyph": "osf_upload/glyphs/massoudieh-1985_ds_kr.jpg",
+     "derived_from": null,
+     "positional_rule": "before_note"
+    }
+   ]
+  },
+  "acc.sori": {
+   "name": "accidentalSori",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/massoudieh-1985_ds_sr.jpg",
+   "positional_rule": "before_note",
+   "description": "Sori (microtonal sharp)",
+   "edition_glyphs": [
+    {
+     "edition": "Massoudieh 1997",
+     "glyph": "osf_upload/glyphs/massoudieh-1997_ds_sr.jpg",
+     "derived_from": "massoudieh:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Massoudieh 1985",
+     "glyph": "osf_upload/glyphs/massoudieh-1985_ds_sr.jpg",
+     "derived_from": null,
+     "positional_rule": "before_note"
+    }
+   ]
+  },
+  "pl.rast": {
+   "name": "radifMezrabRast",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "pl.chap": {
+   "name": "radifMezrabChap",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "cp.riz": {
+   "name": "radifRiz",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "cp.dorrab": {
+   "name": "radifDorrab",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "aux.type1": {
+   "name": "radifTekiyeh",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "aux.type2": {
+   "name": "radifEshareBePayin",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "aux.type3": {
+   "name": "radifEshareBeBalaOPayin",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "aux.type4": {
+   "name": "radifEshareBePayinOBala",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "vib.light": {
+   "name": "radifNaleh",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/massoudieh-1985_ds_na.jpg",
+   "positional_rule": "on_staff",
+   "description": "Naleh (light vibrato)",
+   "edition_glyphs": [
+    {
+     "edition": "Massoudieh 1997",
+     "glyph": "osf_upload/glyphs/massoudieh-1997_ds_na.jpg",
+     "derived_from": "massoudieh:vib.light",
+     "positional_rule": "on_staff"
+    },
+    {
+     "edition": "Massoudieh 1985",
+     "glyph": "osf_upload/glyphs/massoudieh-1985_ds_na.jpg",
+     "derived_from": null,
+     "positional_rule": "on_staff"
+    }
+   ]
+  },
+  "vib.strong": {
+   "name": "radifMalesh",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/massoudieh-1985_ds_ma.jpg",
+   "positional_rule": "on_staff",
+   "description": "Malesh (strong vibrato)",
+   "edition_glyphs": [
+    {
+     "edition": "Massoudieh 1997",
+     "glyph": "osf_upload/glyphs/massoudieh-1997_ds_ma.jpg",
+     "derived_from": "massoudieh:vib.strong",
+     "positional_rule": "on_staff"
+    },
+    {
+     "edition": "Massoudieh 1985",
+     "glyph": "osf_upload/glyphs/massoudieh-1985_ds_ma.jpg",
+     "derived_from": null,
+     "positional_rule": "on_staff"
+    }
+   ]
+  }
+ }
+}

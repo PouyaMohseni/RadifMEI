@@ -1,0 +1,29 @@
+% During (1995), Segāh: 2. Darāmad, p. 166, the whole piece (three systems). Radif of Mirza Abdollah after
+% Nour Ali Borumand, tar. Free meter. A first reading from the scan (OMR, then read by eye): check the pitches
+% against check/segah-daramad/during-1995-p166-source.png.
+% During's signs here: ^ rast, v chap, a row of dots under a note riz, a dotted arc from one note to the next
+% riz long (his "tremolo-legato"), hairpins diminuendo, > an accent, small notes grace notes (the slashed one
+% as printed, the two small thirty-seconds without a slash).
+% The treble clef has no 8 on this page, so the notes are written as printed.
+% Read but not certain: the sign after the first pair of grace notes, an eighth rest with a stroke through it,
+% is read as an eighth rest.
+% Not encoded: the single dot under some notes (B3, A3 at the end of system 2, the last C4) and the grey shading
+% over two beams (a mark in this copy of the book).
+% The key signature is read as in his Shur: B flat, E flat, A koron, D koron.
+% Recording: Nur-Ali Borumand, The Mirza Abdollah Radif for Tar and Setar, Vol. 4 (Mahoor, 2006), track 2 "Segah:
+% Daramad" (0:23), on his official YouTube channel; During's transcription is of this recording. The two sync
+% points (first and last note) are approximate: in the editor, Sync, play, and click a few notes as they sound.
+book: During 1995
+dastgah: Segah
+gusheh: Daramad 1
+page: 166
+number: 2
+heading: Segâh
+heading: ۲. درآمد
+heading: 2. Darâmad
+clef: G
+key: Bb4 Eb5 Ak4 Dk5
+
+C4/4. [riz long] D4/16 {C4/16 [rast] B3 [rast] A3 [rast] B3 [rast]} {A3/16 [rast] B3 A3 B3} {A3/16 (B3/8.} {~A3/32 ~G3/32}) r/8 {C4/16 << (B3/8} A3/2 [riz below]) >>[dim] {C4/16 << (B3/8} A3/4. [riz below]) >>[dim]
+{C4/16 B3/8. [riz below]} {D4/16 C4/8. [riz below]} {E4/16 [rast] D4 [chap] C4 [rast]} B3/4 {D4/16 C4 B3} A3/4 {C4/16 B3 [chap] A3 B3 [rast]} {A3/16 [rast] B3 A3 B3 A3 B3} {A3/16 (B3/8} {~A3/32 ~G3/32}) {C4/16 (B3/8} ~~A3/8) A3/4 [accent]
+{A3/8 C4} {A3/16 C4/8.} C4/2 ||

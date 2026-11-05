@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-all.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Radif font test: every glyph in context</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <classDecls>
+        <taxonomy xml:id="radif">
+          <category xml:id="acc.koron"><label>koron</label></category>
+          <category xml:id="acc.sori"><label>sori</label></category>
+          <category xml:id="st.rast"><label>mezrāb-e rāst</label></category>
+          <category xml:id="st.chap"><label>mezrāb-e chap</label></category>
+          <category xml:id="cs.riz"><label>riz</label></category>
+          <category xml:id="cs.dorrab"><label>dorrāb</label></category>
+          <category xml:id="aux.type1"><label>tekiyeh</label></category>
+          <category xml:id="aux.type2"><label>eshāreh be pāyin</label></category>
+          <category xml:id="aux.type3"><label>eshāreh be bālā o pāyin</label></category>
+          <category xml:id="aux.type4"><label>eshāreh be pāyin o bālā</label></category>
+          <category xml:id="vib.light"><label>nāleh</label></category>
+          <category xml:id="vib.strong"><label>mālesh</label></category>
+        </taxonomy>
+      </classDecls>
+    </encodingDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="n1" pname="e" oct="5" dur="4" accid="koron"/>
+                  <note xml:id="n2" pname="f" oct="5" dur="4" accid="sori"/>
+                  <note xml:id="n3" pname="a" oct="4" dur="4">
+                    <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                  </note>
+                  <note xml:id="n4" pname="a" oct="4" dur="4">
+                    <artic class="#st.chap" glyph.auth="smufl" glyph.num="U+F5A1" place="above"/>
+                  </note>
+                  <note xml:id="n5" pname="a" oct="4" dur="4">
+                    <artic class="#cs.riz" glyph.auth="smufl" glyph.num="U+F5A2" place="above"/>
+                  </note>
+                  <note xml:id="n6" pname="a" oct="4" dur="4">
+                    <artic class="#cs.dorrab" glyph.auth="smufl" glyph.num="U+F5A3" place="above"/>
+                  </note>
+                </layer>
+              </staff>
+            </measure>
+            <measure n="2" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="n7" pname="d" oct="5" dur="4"/>
+                  <note xml:id="n8" pname="d" oct="5" dur="4"/>
+                  <note xml:id="n9" pname="d" oct="5" dur="4"/>
+                  <note xml:id="n10" pname="d" oct="5" dur="4"/>
+                  <note xml:id="n11" pname="g" oct="4" dur="2"/>
+                  <note xml:id="n12" pname="g" oct="4" dur="2"/>
+                </layer>
+              </staff>
+              <ornam class="#aux.type1" staff="1" startid="#n7" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+              <ornam class="#aux.type2" staff="1" startid="#n8" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A5"/></ornam>
+              <mordent class="#aux.type3" form="upper" staff="1" startid="#n9" place="above" glyph.auth="smufl" glyph.num="U+F5A6"/>
+              <mordent class="#aux.type4" form="lower" staff="1" startid="#n10" place="above" glyph.auth="smufl" glyph.num="U+F5A7"/>
+              <ornam class="#vib.light" staff="1" startid="#n11" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A8"/></ornam>
+              <ornam class="#vib.strong" staff="1" startid="#n12" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A9"/></ornam>
+            </measure>
+            <measure n="3" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="n13" pname="b" oct="4" dur="2" accid="koron">
+                    <artic class="#st.chap" glyph.auth="smufl" glyph.num="U+F5A1" place="above"/>
+                  </note>
+                  <note xml:id="n14" pname="c" oct="5" dur="2">
+                    <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                  </note>
+                </layer>
+              </staff>
+              <trill staff="1" startid="#n13" accidupper="koron" place="above"/>
+              <ornam class="#aux.type1" staff="1" startid="#n14" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+              <ornam class="#vib.strong" staff="1" startid="#n14" place="above"><symbol glyph.auth="smufl" glyph.num="U+F5A9"/></ornam>
+            </measure>
+            <measure n="4" right="end">
+              <staff n="1">
+                <layer n="1">
+                  <beam><note xml:id="r1" pname="g" oct="4" dur="8"/><note xml:id="r2" pname="a" oct="4" dur="8"/></beam>
+                  <space xml:id="rs1" dur="4"/>
+                  <beam><note xml:id="r3" pname="b" oct="4" dur="8"/><note xml:id="r4" pname="c" oct="5" dur="8"/></beam>
+                  <space xml:id="rs2" dur="4"/>
+                  <beam><note xml:id="r5" pname="d" oct="5" dur="8"/><note xml:id="r6" pname="c" oct="5" dur="8"/></beam>
+                  <space xml:id="rs3" dur="4"/>
+                </layer>
+              </staff>
+              <dir staff="1" startid="#rs1" place="within"><symbol glyph.auth="smufl" glyph.num="U+F5AA"/></dir>
+              <dir staff="1" startid="#rs2" place="within"><symbol glyph.auth="smufl" glyph.num="U+F5AB"/></dir>
+              <dir staff="1" startid="#rs3" place="within"><symbol glyph.auth="smufl" glyph.num="U+F5AC"/></dir>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

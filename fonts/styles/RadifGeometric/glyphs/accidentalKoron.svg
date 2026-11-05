@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -700 1200 1200">
+<!-- koron: stem + open triangular pennant centred on y=0 -->
+<path d="M0,-187.5 L0,375" fill="none" stroke="black" stroke-width="37.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0,-93.75 L250,0 L0,93.75 Z" fill="none" stroke="black" stroke-width="37.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

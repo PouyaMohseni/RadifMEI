@@ -1,0 +1,183 @@
+<title>Radif MEI Primer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2343cdd2'/%3E%3Cstop offset='.5' stop-color='%23109097'/%3E%3Cstop offset='1' stop-color='%23075256'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='url(%23a)'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Trebuchet MS,Verdana,sans-serif' font-weight='bold' font-size='22' fill='%23fff'%3Er%3C/text%3E%3Cpath d='M2 15 Q2 2 15 2 H17 Q30 2 30 15 Q16 10 2 15z' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
+<style>
+/* Layout: chapter list fixed on the left, one reading column of lessons on the right; each lesson = rule, annotated MEI, what the checker reads, a mistake, an exercise. */
+:root {
+  --paper: #f3f5f4;
+  --sheet: #ffffff;
+  --ink: #18212a;
+  --muted: #5a6670;
+  --rule: #d5dcdc;
+  --accent: #0d7378;
+  --accent-soft: #dcefef;
+  --code-bg: #f7f9f8;
+  --hl: #fff1b8;
+  --hl-ink: #6b4e00;
+  --bad: #9a3b12;
+  --bad-soft: #fbece5;
+  --c-tag: #0d5f7a;
+  --c-att: #7a3f8f;
+  --c-val: #2f6b2f;
+  --c-com: #8a949b;
+  --f-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --line: #d9dfe0; --hover: #f1f4f4;
+  --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101517; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+    --accent: #4fc1c3; --accent-soft: #173537; --code-bg: #12191c; --hl: #4a3d10; --hl-ink: #ffe08a;
+    --bad: #f0a07a; --bad-soft: #2c1c15; --c-tag: #6cc4dd; --c-att: #d5a3e6; --c-val: #9fd49a; --c-com: #6d7a80;
+    --line: #2a3438; --hover: #1e272b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101517; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+  --accent: #4fc1c3; --accent-soft: #173537; --code-bg: #12191c; --hl: #4a3d10; --hl-ink: #ffe08a;
+  --bad: #f0a07a; --bad-soft: #2c1c15; --c-tag: #6cc4dd; --c-att: #d5a3e6; --c-val: #9fd49a; --c-com: #6d7a80;
+  --line: #2a3438; --hover: #1e272b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 15.5px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; margin: 0;
+}
+/* the editor's bar, flat (c. 2018), so the primer and the editor read as one site */
+.topbar { max-width: 1180px; margin: 10px auto 26px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--sheet);
+  border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / .06); padding: 8px 10px; }
+.topbar .brand { font: 700 15px/1 var(--f-body); letter-spacing: -.01em; margin-right: auto; color: var(--ink); text-decoration: none; }
+.topbar .brand b { color: var(--accent); }
+.topbar .brand { display: inline-flex; align-items: center; gap: 8px; }
+.logo05 { height: 34px; width: auto; display: block; margin: -4px 0 -6px; }
+.topbar a.btn { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; background: var(--sheet); border: 1px solid #cfd5d6; border-radius: 3px; padding: 6px 11px; }
+.topbar a.btn:hover { background: var(--hover); }
+.topbar a.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }
+.intro { grid-column: 1 / -1; display: grid; gap: 10px; max-width: 76ch; }
+.eyebrow { font: 500 11.5px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(28px, 4vw, 40px)/1.1 var(--f-display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h3 { font: 700 21px/1.25 var(--f-display); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 16.5px; }
+.lede code, .rule code { font-family: var(--f-mono); font-size: .88em; }
+.fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; font-weight: 400; font-size: .8em; color: var(--muted); margin-left: 12px; display: inline-block; }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 6px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc > ol > li { margin-bottom: 12px; }
+nav.toc .tc { display: block; font: 600 12px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+nav.toc a { display: block; color: var(--ink); text-decoration: none; font-size: 13.5px; line-height: 1.35; padding: 3px 8px; border-left: 2px solid transparent; }
+nav.toc a:hover { color: var(--accent); }
+nav.toc a.on { border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+nav.toc a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+main { display: grid; gap: 22px; min-width: 0; }
+.lesson { background: var(--sheet); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / .05); padding: 22px 24px; display: grid; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+.lh { display: grid; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chips-l { font: 11px/1 var(--f-mono); color: var(--muted); margin-right: 2px; }
+.chip { font: 500 11.5px/1 var(--f-mono); padding: 4px 7px; border-radius: 2px; background: var(--accent-soft); color: var(--accent); }
+.formal { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.formal span { font: 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.formal code { font: 500 15px/1.4 var(--f-mono); color: var(--ink); }
+.rule { max-width: 72ch; }
+
+.codewrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+pre.code { margin: 0; padding: 14px 16px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 3px; overflow-x: auto; font: 13px/1.6 var(--f-mono); color: var(--ink); white-space: pre; tab-size: 2; }
+.c-tag { color: var(--c-tag); } .c-att { color: var(--c-att); } .c-val { color: var(--c-val); } .c-com { color: var(--c-com); font-style: italic; }
+mark.hl { background: var(--hl); color: inherit; border-radius: 2px; padding: 1px 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--hl-ink) 30%, transparent); }
+mark.hl .b, .callouts .b { display: inline-grid; place-items: center; min-width: 17px; height: 17px; border-radius: 2px; background: var(--hl-ink); color: var(--sheet); font: 600 10.5px/1 var(--f-sans, var(--f-body)); margin-right: 4px; vertical-align: 1px; font-style: normal; }
+.callouts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.callouts li { font-size: 14px; display: flex; gap: 6px; align-items: baseline; }
+.callouts .b { flex: none; }
+
+.reads { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; display: grid; gap: 4px; }
+.lbl { font: 600 11.5px/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.reads pre { margin: 0; font: 13.5px/1.55 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.warnline { font: 12.5px/1.4 var(--f-mono); color: var(--muted); }
+
+.mistake { background: var(--bad-soft); border-radius: 3px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.mistake .lbl { color: var(--bad); }
+.mistake pre.code { background: var(--sheet); }
+.err { font: 13px/1.5 var(--f-mono); color: var(--bad); overflow-wrap: anywhere; }
+.err span { font-weight: 600; margin-right: 8px; }
+.why { font-size: 14px; }
+
+details.try { border: 1px solid var(--accent); border-radius: 3px; padding: 10px 14px; }
+details.try summary { cursor: pointer; font-size: 14.5px; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.try summary::-webkit-details-marker { display: none; }
+details.try summary span { font: 600 11.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+details.try summary::after { content: "Show answer"; margin-left: auto; font: 12px/1 var(--f-mono); color: var(--accent); white-space: nowrap; }
+details.try[open] summary::after { content: "Hide"; }
+details.try pre { margin-top: 10px; }
+.tread { font-size: 13.5px; margin-top: 8px; }
+.tread code { font-family: var(--f-mono); font-size: 13px; }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13.5px; }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+thead th { font: 600 12px/1.3 var(--f-body); color: var(--muted); }
+tbody th { font: 700 14px/1.2 var(--f-display); }
+td code { font: 12px/1.6 var(--f-mono); white-space: nowrap; }
+table.map td:last-child { font: 12px/1.6 var(--f-mono); }
+table.map td:nth-child(2) { color: var(--muted); }
+.foot { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; max-width: 76ch; }
+
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  nav.toc { position: static; max-height: none; border: 1px solid var(--line); border-radius: 3px; padding: 12px 14px; background: var(--sheet); }
+  nav.toc > ol { columns: 2; column-gap: 20px; }
+  nav.toc > ol > li { break-inside: avoid; }
+  .lesson { padding: 18px 16px; }
+}
+@media (max-width: 520px) { nav.toc > ol { columns: 1; } }
+</style>
+
+<nav class="topbar" aria-label="Site">
+  <a class="brand" href="../" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="l05f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient><linearGradient id="l05g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="l05r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7378" stop-opacity="0"/><stop offset="1" stop-color="#0d7378" stop-opacity=".35"/></linearGradient><filter id="l05s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#04393c" flood-opacity=".45"/></filter></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#l05r)" transform="matrix(1 0 0 -.42 0 31.3)">radif</text><text x="1" y="22" fill="url(#l05f)" filter="url(#l05s)">radif</text><text x="1" y="22" fill="url(#l05g)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
+  <a class="btn" href="../">Open the editor</a>
+  <a class="btn primary" href="./">Primer</a>
+</nav>
+<div class="wrap">
+  <header class="intro">
+    <div class="eyebrow">Encoding guide · MEI 5.1</div>
+    <h1>Radif MEI Primer</h1>
+    <p class="lede">How radif notation is encoded in MEI, one construct at a time. The first chapters cover the note-level grammar (Section 5.2 of the paper): the signs on each note. Then come the edition model (Section 5.1, Figure 6): whose repertoire a book records, who performed and transcribed it, which school it follows, what each of its glyphs means, its modes and its pages; lyrics, from two real pages; and how to add to the vocabulary. Each lesson gives the grammar value or model entity, the rule, the MEI with the parts to notice highlighted, what the checker reads from it, a common mistake with the checker's own message, and an exercise. All {{COUNT}} lessons were checked when this page was built: every example is valid MEI 5.1 and passes <code>radif_check.py</code>, and every mistake is caught by it.</p>
+    <p class="lede">To check your own file: <code>python encoding/tools/radif_check.py my-file.mei</code></p>
+  </header>
+  <nav class="toc" aria-label="Lessons"><ol>
+{{TOC}}
+  </ol></nav>
+  <main>
+{{LESSONS}}
+  </main>
+  <p class="foot">Built from encoding/tutorial/lessons.py with build_tutorial.py. The grammar follows Section 5.2 and the edition model Section 5.1 of Formalizing radif notation for digital representation; the vocabulary is radif-taxonomy.xml; the full guide is encoding/ENCODING.md.</p>
+</div>
+
+<script>
+(function () {
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('on'));
+        const a = byId.get(e.target.id);
+        if (a) a.classList.add('on');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('section.lesson').forEach(s => io.observe(s));
+})();
+</script>

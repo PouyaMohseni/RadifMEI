@@ -1,0 +1,302 @@
+[
+ {
+  "category": "Forte",
+  "files": [
+   {
+    "label": "C3",
+    "file": "PersianTar-OneShot-Forte-C3.wav",
+    "sec": 4.0
+   },
+   {
+    "label": "F3",
+    "file": "PersianTar-OneShot-Forte-F3.wav",
+    "sec": 3.4
+   },
+   {
+    "label": "Bb3",
+    "file": "PersianTar-OneShot-Forte-Bb3.wav",
+    "sec": 3.0
+   },
+   {
+    "label": "C4",
+    "file": "PersianTar-OneShot-OpenString-Forte-C4.wav",
+    "sec": 4.5
+   },
+   {
+    "label": "Eb4",
+    "file": "PersianTar-OneShot-Forte-Eb4.wav",
+    "sec": 2.8
+   },
+   {
+    "label": "Ab4",
+    "file": "PersianTar-OneShot-Forte-Ab4.wav",
+    "sec": 3.3
+   },
+   {
+    "label": "Db5",
+    "file": "PersianTar-OneShot-Forte-Db5.wav",
+    "sec": 4.4
+   },
+   {
+    "label": "Gb5",
+    "file": "PersianTar-OneShot-Forte-Gb5.wav",
+    "sec": 2.9
+   }
+  ]
+ },
+ {
+  "category": "Down Motion",
+  "files": [
+   {
+    "label": "Bb3",
+    "file": "BISA-PersianTar-DownMotion-Bb3.wav",
+    "sec": 3.8
+   },
+   {
+    "label": "Eb4",
+    "file": "BISA-PersianTar-DownMotion-Eb4.wav",
+    "sec": 2.7
+   },
+   {
+    "label": "Ab4",
+    "file": "BISA-PersianTar-DownMotion-Ab4.wav",
+    "sec": 2.2
+   },
+   {
+    "label": "Db5",
+    "file": "BISA-PersianTar-DownMotion-Db5.wav",
+    "sec": 2.1
+   },
+   {
+    "label": "Gb5",
+    "file": "BISA-PersianTar-DownMotion-Gb5.wav",
+    "sec": 2.1
+   }
+  ]
+ },
+ {
+  "category": "Down Motion · Octave",
+  "files": [
+   {
+    "label": "Ab3",
+    "file": "BISA-PersianTar-DownMotion-Ab3-Octave.wav",
+    "sec": 1.8
+   },
+   {
+    "label": "Bb3",
+    "file": "BISA-PersianTar-DownMotion-Bb3-Octave.wav",
+    "sec": 2.6
+   },
+   {
+    "label": "Eb4",
+    "file": "BISA-PersianTar-DownMotion-Eb4-Octave.wav",
+    "sec": 2.0
+   }
+  ]
+ },
+ {
+  "category": "Down Motion · Piano",
+  "files": [
+   {
+    "label": "C3",
+    "file": "BISA-PersianTar-DownMotion-C3-Piano.wav",
+    "sec": 19.2
+   },
+   {
+    "label": "F3",
+    "file": "BISA-PersianTar-DownMotion-F3-Piano.wav",
+    "sec": 3.5
+   }
+  ]
+ },
+ {
+  "category": "Dor",
+  "files": [
+   {
+    "label": "C3",
+    "file": "PersianTar-OneShot-Dor-C3.wav",
+    "sec": 3.5
+   },
+   {
+    "label": "F3",
+    "file": "PersianTar-OneShot-Dor-F3.wav",
+    "sec": 2.9
+   },
+   {
+    "label": "Bb3",
+    "file": "PersianTar-OneShot-Dor-Bb3.wav",
+    "sec": 2.9
+   },
+   {
+    "label": "Eb4",
+    "file": "PersianTar-OneShot-Dor-Eb4.wav",
+    "sec": 2.8
+   },
+   {
+    "label": "Ab4",
+    "file": "PersianTar-OneShot-Dor-Ab4.wav",
+    "sec": 2.8
+   },
+   {
+    "label": "Db5",
+    "file": "PersianTar-OneShot-Dor-Db5.wav",
+    "sec": 2.9
+   },
+   {
+    "label": "Gb5",
+    "file": "PersianTar-OneShot-Dor-Gb5.wav",
+    "sec": 3.0
+   }
+  ]
+ },
+ {
+  "category": "Dor · String #03",
+  "files": [
+   {
+    "label": "Bb3",
+    "file": "BISA-PersianTar-Dor-Bb3-String03.wav",
+    "sec": 3.2
+   },
+   {
+    "label": "Eb4",
+    "file": "BISA-PersianTar-Dor-Eb4-String03.wav",
+    "sec": 2.4
+   },
+   {
+    "label": "Ab4",
+    "file": "BISA-PersianTar-Dor-Ab4-String03.wav",
+    "sec": 2.2
+   }
+  ]
+ },
+ {
+  "category": "Forte · String",
+  "files": [
+   {
+    "label": "Bb3, String #03",
+    "file": "BISA-PersianTar-Forte-Bb3-String03.wav",
+    "sec": 3.3
+   },
+   {
+    "label": "Eb4, String #03",
+    "file": "BISA-PersianTar-Forte-Eb4-String03.wav",
+    "sec": 2.5
+   },
+   {
+    "label": "G4, String #02",
+    "file": "PersianTar-OneShot-G4-String-2302.wav",
+    "sec": 2.3
+   },
+   {
+    "label": "Ab4, String",
+    "file": "PersianTar-OneShot-Forte-Ab4-String-2303.wav",
+    "sec": 7.2
+   }
+  ]
+ },
+ {
+  "category": "String",
+  "files": [
+   {
+    "label": "#01 (C5)",
+    "file": "BISA-PersianTar-String01-C5.wav",
+    "sec": 3.0
+   },
+   {
+    "label": "#02",
+    "file": "BISA-PersianTar-String02.wav",
+    "sec": 2.3
+   },
+   {
+    "label": "#03 (C4)",
+    "file": "BISA-PersianTar-String03-C4.wav",
+    "sec": 4.1
+   }
+  ]
+ },
+ {
+  "category": "Fill",
+  "files": [
+   {
+    "label": "Chahargah 1",
+    "file": "BISA-PersianTar-Fill-Chahargah-1.wav",
+    "sec": 5.8
+   },
+   {
+    "label": "Chahargah 2",
+    "file": "BISA-PersianTar-Fill-Chahargah-2.wav",
+    "sec": 4.2
+   },
+   {
+    "label": "Mahur 1",
+    "file": "BISA-PersianTar-Fill-Mahur-1.wav",
+    "sec": 5.9
+   },
+   {
+    "label": "Mahur 2",
+    "file": "BISA-PersianTar-Fill-Mahur-2.wav",
+    "sec": 6.1
+   },
+   {
+    "label": "Nava 1",
+    "file": "BISA-PersianTar-Fill-Nava-1.wav",
+    "sec": 5.1
+   },
+   {
+    "label": "Nava 2",
+    "file": "BISA-PersianTar-Fill-Nava-2.wav",
+    "sec": 3.5
+   },
+   {
+    "label": "Shur 1",
+    "file": "BISA-PersianTar-Fill-Shur-1.wav",
+    "sec": 6.0
+   },
+   {
+    "label": "Shur 2",
+    "file": "BISA-PersianTar-Fill-Shur-2.wav",
+    "sec": 5.2
+   },
+   {
+    "label": "Tork 1",
+    "file": "BISA-PersianTar-Fill-Tork-1.wav",
+    "sec": 5.3
+   },
+   {
+    "label": "Tork 2",
+    "file": "BISA-PersianTar-Fill-Tork-2.wav",
+    "sec": 5.6
+   }
+  ]
+ },
+ {
+  "category": "Loops",
+  "files": [
+   {
+    "label": "Mahur 14/8, 126 BPM",
+    "file": "BISA-PersianTar-Loop-Mahur-14-8-126.wav",
+    "sec": 28.2
+   },
+   {
+    "label": "Mahur 3/4, 159 BPM",
+    "file": "BISA-PersianTar-Loop-Mahur-3-4-159.wav",
+    "sec": 11.0
+   },
+   {
+    "label": "Mahur 4/4, 136 BPM",
+    "file": "BISA-PersianTar-Loop-Mahur-4-4-136.wav",
+    "sec": 47.8
+   },
+   {
+    "label": "Segah 7/8, 195 BPM",
+    "file": "BISA-PersianTar-Loop-Segah-7-8-195.wav",
+    "sec": 21.1
+   },
+   {
+    "label": "Tork 10/8, 117 BPM",
+    "file": "BISA-PersianTar-Loop-Tork-10-8-117.wav",
+    "sec": 43.9
+   }
+  ]
+ }
+]

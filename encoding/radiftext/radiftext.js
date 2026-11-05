@@ -1,0 +1,1384 @@
+/* RadifText: a short text notation for one-line radif music, converted to MEI 5.1.
+
+   The same file runs in the browser (window.RadifText) and in node:
+       node radiftext.js page.rt > page.mei
+   Data (grammar, taxonomy, edition records) comes from radiftext-data.js, written by build.py.
+   The notation itself is described in README.md and on the editor page.
+*/
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./radiftext-data.js"));
+  else root.RadifText = factory(root.RADIF_DATA);
+})(typeof self !== "undefined" ? self : this, function (DATA) {
+  "use strict";
+
+  // ------------------------------------------------------------------ sign names
+  // Three rules, so every name can be guessed:
+  //  1. One name per grammar value, never per combination. A sign is [value setting setting …].
+  //  2. The value's name is the dataset's Persian term (osf_upload/vocabulary.csv) in plain ASCII:
+  //     no diacritics, ezafe and "be"/"o" dropped, words joined by "-", and the family word left out
+  //     where the type already says it (mezrāb-e rāst → rast, eshāreh be pāyin → payin). Where the
+  //     Persian term is itself a Western word (teril, vibrāsiyon), the Western word is the name: trill, vibrato, repeat.
+  //     Bedun-e mezrāb (no stroke) is named in English: unplucked.
+  //     Fingers and strings are written in English, as fingerings are: f2, f2 s3, thumb.
+  //  3. Settings are the grammar's own parameter values in English (short, inverted, koron, third, up …).
+  //     A compound value used as a setting joins value and setting with "-" (riz-short, dorrab-inverted).
+  //  Signs with no radif meaning use MEI's own English names (staccato, fermata, p, cresc).
+  const SIGNS = {
+    // St, stroke (mezrāb): an <artic> on the note, or a <dir> over a passage << … >>
+    rast: { type: "St", head: "st.rast", fa: "مضراب راست", set: "" },
+    chap: { type: "St", head: "st.chap", fa: "مضراب چپ", set: "" },
+    unplucked: { type: "St", head: "st.nostroke", fa: "بدون مضراب", set: "" },
+    // CS, compound stroke: an <artic>
+    riz: { type: "CS", head: "cs.riz", fa: "ریز", set: "short | long" },
+    dorrab: { type: "CS", head: "cs.dorrab", fa: "دراب", set: "inverted, 2 | 3 (finger of the last note)" },
+    // Tr, trill: a <trill>
+    trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "koron | sori | flat | koron-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
+    // Aux, eshāreh figures: <ornam>, or <mordent> for the two-neighbour figures
+    tekiyeh: { type: "Aux", head: "aux.type1", el: "ornam", accid: "accidupper", fa: "تکیه", set: "koron | sori | flat | koron-flat, trill | riz | riz-short | riz-long | dorrab" },
+    payin: { type: "Aux", head: "aux.type2", el: "ornam", accid: "accidlower", fa: "اشاره به پایین", set: "as tekiyeh" },
+    "bala-payin": { type: "Aux", head: "aux.type3", el: "mordent", form: "upper", accid: "accidupper", fa: "اشاره به بالا و پایین", set: "as tekiyeh" },
+    "payin-bala": { type: "Aux", head: "aux.type4", el: "mordent", form: "lower", accid: "accidlower", fa: "اشاره به پایین و بالا", set: "as tekiyeh" },
+    zinat: { type: "Aux", head: "aux.unspecified", el: "ornam", accid: "accidupper", fa: "نت زینت", set: "as tekiyeh" },
+    // Vib, vibrato: an <ornam>
+    naleh: { type: "Vib", head: "vib.light", fa: "ناله", set: "up | down | both | one-sided" },
+    malesh: { type: "Vib", head: "vib.strong", fa: "مالش", set: "up | down | both | one-sided" },
+    vibrato: { type: "Vib", head: "vib.unspecified", fa: "ویبراسیون", set: "up | down | both | one-sided" },
+    // Perf, finger and string: a <fing>. In English, as fingerings are written: f1 … f4, f0 the open string,
+    // thumb; the string as a setting, s1 … s6 ([f2 s3]); a string is never written without its finger
+    f0: { type: "Perf", head: "perf.fing", facets: ["perf.f.0"], fa: "دست باز", set: "s1 … s6" },
+    f1: { type: "Perf", head: "perf.fing", facets: ["perf.f.1"], fa: "انگشت ۱", set: "s1 … s6" },
+    f2: { type: "Perf", head: "perf.fing", facets: ["perf.f.2"], fa: "انگشت ۲", set: "s1 … s6" },
+    f3: { type: "Perf", head: "perf.fing", facets: ["perf.f.3"], fa: "انگشت ۳", set: "s1 … s6" },
+    f4: { type: "Perf", head: "perf.fing", facets: ["perf.f.4"], fa: "انگشت ۴", set: "s1 … s6" },
+    thumb: { type: "Perf", head: "perf.fing", facets: ["perf.f.thumb"], fa: "شست", set: "s1 … s6" },
+    // Rep, repetition, after a phrase << … >>
+    repeat: { type: "Rep", fa: "تکرار", set: "2–12 (times it sounds), higher | lower | same, a step 1–3, bracket | A–Z, \"printed\"" },
+    // signs without a grammar value
+    mark: { type: null, el: "ornam", set: "@glyph of the book" },
+    glissando: { type: null, el: "gliss", set: "" },
+    // Western signs: plain MEI, no radif meaning
+    staccato: { type: null, el: "artic", artic: "stacc", west: true },
+    staccatissimo: { type: null, el: "artic", artic: "stacciss", west: true },
+    accent: { type: null, el: "artic", artic: "acc", west: true },
+    tenuto: { type: null, el: "artic", artic: "ten", west: true },
+    marcato: { type: null, el: "artic", artic: "marc", west: true },
+    fermata: { type: null, el: "fermata", west: true },
+    breath: { type: null, el: "breath", west: true },
+    turn: { type: null, el: "turn", west: true },
+    tempo: { type: null, el: "tempo", west: true },
+    cresc: { type: null, el: "hairpin", form: "cres", west: true },
+    dim: { type: null, el: "hairpin", form: "dim", west: true },
+  };
+  for (const d of ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "sf", "sfz", "fp"]) SIGNS[d] = { type: null, el: "dynam", text: d, west: true };
+
+  const ACC = { k: "koron", s: "sori", b: "f", "#": "s", n: "n" };            // in note names: Bk4, F#4
+  const ACC_WORD = { koron: "koron", sori: "sori", flat: "f" };               // as a setting of a sign
+  const NESTED_CS = { riz: ["c.riz"], "riz-short": ["c.riz", "c.riz.short"], "riz-long": ["c.riz", "c.riz.long"],
+    dorrab: ["c.dorrab"], "dorrab-inverted": ["c.dorrab", "c.dorrab.inverted"] };
+  const PARAMS = {
+    CS: { inverted: "cs.dorrab.inverted", 2: "cs.dorrab.f2", 3: "cs.dorrab.f3", short: "cs.riz.short", long: "cs.riz.long" },
+    Tr: { "koron-flat": "tr.a.koron-flat", third: "tr.t.interval3", fourth: "tr.t.interval4", "single-string": "tr.k.singlestring" },
+    Aux: { "koron-flat": "aux.a.koron-flat", trill: "aux.m.trill" },
+    Vib: { up: "vib.d.up", down: "vib.d.down", both: "vib.d.both", "one-sided": "vib.d.onesided" },
+    Perf: {},
+  };
+  for (const n of [1, 2, 3, 4, 5, 6]) PARAMS.Perf["s" + n] = "perf.s." + n;
+
+  const DUR = { 1: 1, 2: 2, 4: 4, 8: 8, 16: 16, 32: 32, 64: 64 };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const isPersian = (s) => /[؀-ۿ]/.test(s);
+
+  // ------------------------------------------------------------------ tokenizer
+  function tokenize(line, ln) {
+    const out = [];
+    let i = 0;
+    const push = (kind, text, col) => out.push({ kind, text, line: ln, col: col + 1 });
+    while (i < line.length) {
+      const c = line[i];
+      if (c === "%") break; // comment
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '"') {
+        const j = line.indexOf('"', i + 1);
+        if (j < 0) { push("error", "a lyric is opened with \" but never closed", i); break; }
+        push("lyric", line.slice(i + 1, j), i); i = j + 1; continue;
+      }
+      if (c === "[") {
+        let j = i + 1, inq = false;
+        while (j < line.length && (line[j] !== "]" || inq)) { if (line[j] === '"') inq = !inq; j++; }
+        if (j >= line.length) { push("error", "a sign is opened with [ but never closed", i); break; }
+        push("signs", line.slice(i + 1, j), i); i = j + 1; continue;
+      }
+      if (line.startsWith("<<", i)) { push("spanopen", "<<", i); i += 2; continue; }
+      if (line.startsWith(">>", i)) { push("spanclose", ">>", i); i += 2; continue; }
+      if (line.startsWith("||", i)) { push("bar", "||", i); i += 2; continue; }
+      if (line.startsWith("|:", i)) { push("bar", "|:", i); i += 2; continue; }
+      if (line.startsWith(":|", i)) { push("bar", ":|", i); i += 2; continue; }
+      if (line.startsWith("|.", i)) { push("bar", "|.", i); i += 2; continue; }
+      if (c === "|") { push("bar", "|", i); i++; continue; }
+      const L = line.slice(i).match(/^\(([A-Z])\)/);
+      if (L) { push("rptletter", L[1], i); i += 3; continue; }
+      if (line.startsWith("./.", i)) { push("rptsimile", "./.", i); i += 3; continue; }
+      if (c === "/" && (i + 1 >= line.length || /[\s|]/.test(line[i + 1]))) { push("rptslash", "/", i); i++; continue; }
+      if (c === "(" || c === ")" || c === "{" || c === "}") { push(c, c, i); i++; continue; }
+      let j = i;
+      while (j < line.length && !/[\s"\[\](){}|%]/.test(line[j]) && !line.startsWith("<<", j) && !line.startsWith(">>", j)) j++;
+      if (j === i) { push("error", `"${c}" does not belong here${c === "]" ? " (a sign is written once in brackets: [riz+rast])" : ""}`, i); i++; continue; }
+      const word = line.slice(i, j);
+      if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
+      push("word", word, i); i = j;
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ converter
+  // The alignment file (.align.json): the page image and its staves, each note's place on it, a recording and
+  // each marked note's time in it. Notes are named by their ids (n1, n2 …: their order in the music file).
+  //   { "format": "radif-alignment", "version": 1,
+  //     "page": { "image": "scans/x.jpg", "images": ["scans/x.jpg", "scans/y.jpg"] (several pages, joined top to bottom), "staves": [[top, bottom, left, right, slope], …], "notes": { "n1": [x, y], … } },
+  //     "recordings": [ { "url": "https://youtu.be/…", "performer": "Nur-Ali Borumand", "instrument": "tar", "date": "1960s",
+  //                       "source": "The Mirza Abdollah Radif for Tar and Setar, Vol. 4 (Mahoor, 2006)", "notes": "…",
+  //                       "marks": { "n1": 1.81, … } }, … ] }
+  // performer, instrument, date, source and notes are optional (an older "label" is read as the performer).
+  // A recording can also keep "range": [start, end] (seconds; at most 10 minutes) and "onsets": the times found in the
+  // audio of that range by the editor's onset finder (more than the notes: ornaments are strokes too).
+  // A recording is a YouTube or SoundCloud link; each has its own marks. Version 1 had one "recording" (youtube, marks).
+  const ALIGN_KEYS = ["scan", "facs", "staves", "youtube", "sync"];
+  // the file's JSON as the header fields the converter and the editor use (and back)
+  function toAlign(a) {
+    if (!a) return {};
+    if (a.format !== "radif-alignment") { const o = {}; for (const k of ALIGN_KEYS) if (typeof a[k] === "string") o[k] = a[k]; if (Array.isArray(a.recs)) o.recs = a.recs; if (o.youtube && !o.recs) o.recs = [{ label: "", url: o.youtube, sync: o.sync || "" }]; return o; }
+    const pg = a.page || {}, num = (v, d) => (+v).toFixed(d).replace(/\.?0+$/, "");
+    const list = Array.isArray(a.recordings) ? a.recordings : a.recording ? [{ label: "", url: a.recording.youtube, marks: a.recording.marks }] : [];
+    const recs = list.filter((r) => r && r.url).map((r) => ({ url: r.url, label: r.label || "",
+      performer: r.performer || "", instrument: r.instrument || "", date: r.date || "", source: r.source || "", notes: r.notes || "",
+      range: Array.isArray(r.range) && r.range.length === 2 ? r.range.map(Number) : null, onsets: Array.isArray(r.onsets) ? r.onsets.map(Number) : [],
+      sync: Object.entries(r.marks || {}).sort((p, q) => p[1] - q[1]).map(([id, t]) => `${id}=${num(t, 2)}`).join(" ") }));
+    return {
+      scan: (Array.isArray(pg.images) && pg.images.length ? pg.images : [pg.image]).filter(Boolean).join(" "),
+      staves: (pg.staves || []).map((v) => v.map((x, i) => (i < 4 ? Math.round(x) : (+x).toFixed(4))).join(",")).join(" "),
+      facs: Object.entries(pg.notes || {}).map(([id, [x, y]]) => `${id}=${Math.round(x)},${Math.round(y)}`).join(" "),
+      recs, youtube: recs[0] ? recs[0].url : "", sync: recs[0] ? recs[0].sync : "",
+    };
+  }
+  function fromAlign(h) {
+    const pairs = (v) => String(v || "").split(/\s+/).filter(Boolean).map((x) => x.split("=")).filter((x) => x.length === 2);
+    const out = { format: "radif-alignment", version: 2 };
+    if (h.scan || h.staves || h.facs) out.page = {
+      image: String(h.scan || "").split(/\s+/).filter(Boolean)[0] || "",
+      ...(String(h.scan || "").split(/\s+/).filter(Boolean).length > 1 ? { images: String(h.scan).split(/\s+/).filter(Boolean) } : {}),
+      staves: String(h.staves || "").split(/\s+/).filter(Boolean).map((v) => v.split(",").map(Number)),
+      notes: Object.fromEntries(pairs(h.facs).map(([id, xy]) => [id, xy.split(",").map(Number)])),
+    };
+    const recs = h.recs && h.recs.length ? h.recs : h.youtube ? [{ label: "", url: h.youtube, sync: h.sync }] : [];
+    const opt = (r) => Object.fromEntries(["performer", "instrument", "date", "source", "notes"].filter((k) => r[k]).map((k) => [k, r[k]]));
+    if (recs.length) out.recordings = recs.map((r) => Object.assign({ url: r.url }, r.label && !r.performer ? { performer: r.label } : {}, opt(r),
+      { marks: Object.fromEntries(pairs(r.sync).map(([id, t]) => [id, +t])) },
+      r.range ? { range: r.range.map((x) => +(+x).toFixed(2)) } : {}, r.onsets && r.onsets.length ? { onsets: r.onsets.map((x) => +(+x).toFixed(3)) } : {}));
+    return out;
+  }
+  // a music file that still holds alignment lines: the lines, taken out (for files written before the split)
+  function splitAlign(text) {
+    const align = {}, keep = [];
+    let inHeader = true;
+    for (const l of text.split("\n")) {
+      const m = inHeader && l.match(/^\s*(scan|facs|staves|youtube|sync)\s*:\s*(.*?)\s*$/i);
+      if (m) { align[m[1].toLowerCase()] = m[2]; continue; }
+      if (inHeader && l.trim() && !/^\s*%/.test(l) && !/^\s*[a-z][a-z-]*\s*:/i.test(l)) inHeader = false;
+      keep.push(l);
+    }
+    return { text: keep.join("\n"), align };
+  }
+  function convert(text, opts) {
+    opts = opts || {};
+    const errors = [], warnings = [];
+    const err = (t, msg) => errors.push({ line: t ? t.line : 0, col: t ? t.col : 0, msg });
+    const warn = (t, msg) => warnings.push({ line: t ? t.line : 0, col: t ? t.col : 0, msg });
+
+    // header
+    const H = { heading: [], couplet: [] };
+    const lines = text.split(/\r?\n/);
+    let first = 0;
+    for (; first < lines.length; first++) {
+      const l = lines[first].replace(/%.*/, "");
+      if (!l.trim()) continue;
+      const m = l.match(/^\s*([a-z][a-z-]*)\s*:\s*(.*?)\s*$/i);
+      if (!m || /^[A-Ga-g][#bksn]?\d/.test(l.trim())) break;
+      const key = m[1].toLowerCase();
+      if (key === "heading" || key === "couplet") H[key].push(m[2]); else H[key] = m[2];
+    }
+    // the alignment (the page image and a recording, tied to the notes) lives in its own file, beside the music;
+    // given as opts.align (the same fields, as text), it is read as if it were in the header
+    const ALIGN = toAlign(opts.align);
+    for (const k of ALIGN_KEYS) if (ALIGN[k]) H[k] = ALIGN[k];
+    const RECS = ALIGN.recs && ALIGN.recs.length ? ALIGN.recs : H.youtube ? [{ label: "", url: H.youtube, sync: H.sync || "" }] : [];
+    const KNOWN = ["book", "school", "instrument", "title", "number", "page", "key", "time", "poem", "poet", "form", "lyrics",
+      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves"];
+    for (const k of Object.keys(H)) if (!KNOWN.includes(k)) warn({ line: 1, col: 1 }, `unknown header "${k}:" is ignored`);
+
+    const ed = H.book ? DATA.editions[H.book] : null;
+    if (H.book && !ed) err({ line: 1, col: 1 }, `book "${H.book}" is not in the dataset (${Object.keys(DATA.editions).length} editions, "Vaziri 1922")`);
+    const sid = ed ? ed.sid : "x";
+    const instrument = (H.instrument || (ed && ed.instrument) || "tar").toLowerCase();
+    // clef: G (treble), or G8 (treble with an 8 below: it sounds an octave lower, as many tar books print it)
+    let clefDis = "", octDown = 0;
+    if (H.clef) { if (/^G8$/i.test(H.clef.trim())) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; } else if (!/^G$/i.test(H.clef.trim())) err({ line: 1, col: 1 }, `clef "${H.clef}": write G, or G8 for the treble clef with an 8 below`); }
+    const na = new Set(DATA.notApplicable[instrument] || []);
+    const pre = H.ids ? H.ids.trim() : "n";
+    const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
+
+    // key signature
+    const keyAccid = {}, keyList = [];
+    for (const k of (H.key || "").split(/[\s,]+/).filter(Boolean)) {
+      const m = k.match(/^([A-Ga-g])([#bksn])(\d)?$/);
+      if (!m) { err({ line: 1, col: 1 }, `key "${k}": write a letter, an accidental (# b k s) and an octave: Bk4`); continue; }
+      keyAccid[m[1].toLowerCase()] = ACC[m[2]];
+      keyList.push({ pname: m[1].toLowerCase(), accid: ACC[m[2]], oct: m[3] || null });
+    }
+    let meter = null;
+    if (H.time && H.time !== "none" && H.time !== "free") {
+      const m = H.time.match(/^(\d+)\/(\d+)$/);
+      if (m) meter = { count: +m[1], unit: +m[2] }; else err({ line: 1, col: 1 }, `time "${H.time}": write a meter (3/4), or nothing for free meter`);
+    }
+
+    // body
+    const measures = [];
+    let cur = null, nid = 0, rid = 0, lastDur = 4, lastNote = null, prevNote = null;
+    const stack = []; // containers: {kind: beam|tuplet, items}
+    const spans = []; // open << … >> spans
+    let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
+    const notesById = {};
+    const symbolDefs = []; // extra unresolved glyphs declared by [?id]
+    let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
+    const declaredUnc = new Set(ed ? ed.unc : []);
+    const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false }; cur.items = cur.events; pendingLeft = null; measures.push(cur); };
+    const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
+    const closeMeasure = (right, sb) => {
+      if (!cur) return;
+      if (stack.length) { err(null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
+      if (right) { cur.right = right; cur.explicit = true; }
+      cur.sb = sb;
+      cur = null;
+    };
+
+    function addSign(note, tok, isSpan) {
+      for (const part of splitSigns(tok.text)) {
+        if (!part) continue;
+        if (part.startsWith('"')) { // free text direction
+          (cur || newMeasure(), cur).controls.push(`<dir staff="1" startid="#${note.id}" place="above">${esc(part.replace(/^"|"$/g, ""))}</dir>`);
+          continue;
+        }
+        if (part.startsWith("?")) { unresolvedMark(note, part.slice(1), tok); continue; }
+        let words = part.match(/"[^"]*"|\S+/g) || [];
+        let name = words.shift(), glyph = null;
+        if (name.includes("@")) [name, glyph] = name.split("@");
+        if (/^s[1-6]$/.test(name)) { err(tok, `a string is written with its finger: [f2 ${name}]`); continue; }
+        let altsym = "";
+        if (glyph) {
+          const ref = ed && ed.conv.includes(glyph) ? `#conv.${sid}.${glyph}` : declaredUnc.has(glyph) ? `#unc.${sid}.${glyph}` : null;
+          if (!ref) err(tok, `@${glyph}: this book has no glyph "${glyph}" (its glyphs: ${ed ? ed.conv.concat(ed.unc).join(", ") : "no book given"})`);
+          else altsym = ` altsym="${ref}"`;
+        }
+        if (!name) { if (altsym) note.attrs += altsym; continue; } // [@glyph]: the note itself
+        if (name === "repeat") {
+          if (!isSpan) { err(tok, `a repetition belongs after a phrase: << … >>[${part}]`); continue; }
+          let n = "";
+          if (words.length && /^\d+$/.test(words[0])) n = words.shift();
+          repeatSign(isSpan, n, words, tok); keepRep = true; continue;
+        }
+        const S = SIGNS[name];
+        if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
+        if (!S) { err(tok, `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
+        if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
+        if (S.type && na.has(S.type)) err(tok, `${name} (${S.type}) does not apply to ${instrument} (⊥)`);
+        const facets = (S.facets || []).slice(), attrs = [];
+        let text = S.text, place = "";
+        for (let w of words) {
+          if (w.startsWith('"')) { text = w.slice(1, -1); continue; }
+          if (w === "below" || w === "above") { place = ` place="${w}"`; continue; }
+          if (S.type === "Tr" || S.type === "Aux") {
+            if (ACC_WORD[w]) { attrs.push(`${S.type === "Tr" ? "accidupper" : S.accid}="${ACC_WORD[w]}"`); continue; }
+            if (NESTED_CS[w]) { facets.push(...NESTED_CS[w].map((f) => (S.type === "Tr" ? "tr." : "aux.m.") + f.replace(/^c\./, S.type === "Tr" ? "c." : ""))); continue; }
+          }
+          const f = (PARAMS[S.type] || {})[w];
+          if (f) { facets.push(f); continue; }
+          err(tok, `"${w}" is not a setting of ${name}`);
+        }
+        for (const f of facets) if (!DATA.tokens.includes(f)) err(tok, `${name} cannot take that setting (#${f} is not in the grammar)`);
+        const exclusive = [["cs.riz.short", "cs.riz.long"], ["cs.dorrab.f2", "cs.dorrab.f3"], ["vib.d.up", "vib.d.down", "vib.d.both", "vib.d.onesided"],
+          ["perf.f.thumb", "perf.f.0", "perf.f.1", "perf.f.2", "perf.f.3", "perf.f.4"], ["perf.s.1", "perf.s.2", "perf.s.3", "perf.s.4", "perf.s.5", "perf.s.6"]];
+        for (const g of exclusive) if (g.filter((x) => facets.includes(x)).length > 1) err(tok, `${g.filter((x) => facets.includes(x)).join(" and ")} exclude each other`);
+        if (S.type === "Perf") {
+          // the finger is printed as its number; a string is shown only with a finger, by a mark around it:
+          // string 1 a half circle below, string 2 a whole circle, string 3 a half circle above (drawn by drawStrings)
+          const fi = facets.find((f) => f.startsWith("perf.f.")), st = facets.find((f) => f.startsWith("perf.s."));
+          if (st && !fi) err(tok, `a string is written with its finger: [f2 s${st.slice(7)}]`);
+          if (st && +st.slice(7) > 3) warn(tok, `string ${st.slice(7)} has no mark in this notation (only 1–3: half circle below, circle, half circle above)`);
+          if (!words.some((w) => w.startsWith('"'))) text = fi ? (fi === "perf.f.thumb" ? "+" : fi.slice(7)) : ""; // the thumb as 9 of 12 books print it; the display draws each school's own
+        }
+        const cls = S.type ? ` class="${[S.head, ...facets].map((t) => "#" + t).join(" ")}"` : "";
+        const a = attrs.length ? " " + attrs.join(" ") : "";
+        if (S.type && S.type !== "Aux") {
+          if (note.types.has(S.type)) err(tok, `this note already has a ${S.type} value: at most one per type`);
+          note.types.add(S.type);
+        }
+        if (isSpan) {
+          if (S.type === "Tr") { cur.controls.push(`<trill staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" extender="true"${cls}${a}${altsym}${place}/>`); continue; }
+          if (S.el === "hairpin") { cur.controls.push(`<hairpin staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" form="${S.form}"${place}/>`); continue; }
+          if (S.type !== "St") { err(tok, `only a stroke, a trill, a repeat or cresc/dim can span a passage << … >>`); continue; }
+          cur.controls.push(`<dir staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}"${cls}${altsym} extender="true">${esc(text || "")}</dir>`);
+          continue;
+        }
+        if (S.type === "St" || S.type === "CS") note.artics.push(`<artic${cls}${altsym}${place}/>`);
+        else if (S.type === "Tr") cur.controls.push(`<trill staff="1" startid="#${note.id}"${cls}${a}${altsym}${place}/>`);
+        else if (S.type === "Aux") cur.controls.push(`<${S.el} staff="1" startid="#${note.id}"${S.form ? ` form="${S.form}"` : ""}${cls}${a}${altsym}${place}/>`);
+        else if (S.type === "Vib") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${cls}${altsym}${place}/>`);
+        else if (S.type === "Perf") cur.controls.push(`<fing xml:id="${note.id}-fing" staff="1" startid="#${note.id}"${cls}${altsym}${place}>${esc(text || "")}</fing>`);
+        else if (S.el === "ornam") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${altsym}${place || ' place="below"'}/>`);
+        else if (S.el === "gliss") glissFrom = { id: note.id, altsym, measure: cur };
+        else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
+        else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
+        else if (S.el === "tempo") cur.controls.push(`<tempo staff="1" startid="#${note.id}">${esc(text || "")}</tempo>`);
+        else if (S.el === "hairpin") err(tok, `${name} spans a passage: << … >>[${name}]`);
+        else if (S.el) cur.controls.push(`<${S.el} staff="1" startid="#${note.id}"${place}/>`);
+      }
+    }
+    // [a, b] or [a+b]: several signs on one note (riz+rast: two values, drawn together)
+    function splitSigns(s) { return (s.match(/(?:"[^"]*"|[^,;+])+/g) || []).map((x) => x.trim()); }
+
+    function unresolvedMark(note, spec, tok) {
+      const words = spec.match(/"[^"]*"|\S+/g) || [];
+      let id = words.shift() || `mark-${symbolDefs.length + 1}`, place = "below";
+      const cands = [], reason = [];
+      for (const w of words) {
+        if (w.startsWith('"')) reason.push(w.slice(1, -1));
+        else if (w === "above" || w === "below") place = w;
+        else cands.push(w);
+      }
+      if (!declaredUnc.has(id)) {
+        declaredUnc.add(id);
+        symbolDefs.push(`<symbolDef xml:id="unc.${sid}.${esc(id)}"><symName>unresolved glyph</symName>` +
+          `<symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp>` +
+          (cands.length ? cands : ["x.unknown"]).map((c) => `<symProp><propName type="local">candidate_reading</propName><propValue>${esc(c)}</propValue></symProp>`).join("") +
+          (reason.length ? `<symProp><propName type="local">reason</propName><propValue>${esc(reason.join(" "))}</propValue></symProp>` : "") + `</symbolDef>`);
+      }
+      cur.controls.push(`<dir staff="1" startid="#${note.id}" place="${place}"><symbol altsym="#unc.${sid}.${esc(id)}"/></dir>`);
+    }
+
+    // A repetition: one <dir> over the phrase (its meaning) + the marks the edition prints.
+    //   box     << … >>[x3]          frame, count beside it (default)
+    //   slash   << … >> / /           a / per repetition (a <beatRpt>); without << >> the phrase is a reading
+    //   simile  << … >> ./.           Vaziri's ./. (an <mRpt>)
+    //   bracket << … >>[bracket] /    |-| under the phrase and under the /
+    //   letter  << … >>[A] … (A)      A under the phrase, (A) where it comes back, no sign
+    const reps = [], labels = {};
+    let openRep = null;
+    function repeatSign(span, n, words, tok, mark) {
+      const facets = ["rep.repeat"];
+      if (n) { if (+n < 2 || +n > 12) err(tok, `x${n}: a repeat sounds 2 to 12 times`); else facets.push("rep.n." + n); }
+      let printed = n || "", label = null;
+      for (const w of words) {
+        if (["higher", "lower", "same"].includes(w)) facets.push("rep.p." + w);
+        else if (/^[123]$/.test(w)) facets.push("rep.d." + w);
+        else if (w === "bracket") mark = "bracket";
+        else if (/^[A-Z]$/.test(w)) { label = w; mark = "letter"; }
+        else if (w.startsWith('"')) printed = w.slice(1, -1);
+        else err(tok, `"${w}" is not a setting of repeat (a count 2–12 first, then higher, lower, same, a step 1–3, bracket, a letter A–Z, or the printed "text")`);
+      }
+      if ((facets.includes("rep.p.higher") || facets.includes("rep.p.lower")) && !facets.some((f) => f.startsWith("rep.d."))) facets.push("rep.d.1");
+      rid++;
+      const r = { id: "r" + rid, span, facets, printed, mark: mark || "box", label, signs: 0, n: n ? +n : null, cert: "", tok };
+      r.toString = () => {
+        const fs = r.facets.slice();
+        const nn = r.n || (r.signs ? Math.min(12, r.signs + 1) : null);
+        if (nn && !fs.some((f) => f.startsWith("rep.n."))) fs.push("rep.n." + nn);
+        fs.push("rep.mark." + r.mark);
+        const text = r.mark === "letter" ? (r.first ? r.label : "") : r.mark === "box" ? r.printed : "";
+        return `<dir xml:id="${r.id}" staff="1" startid="#${r.span.start}" endid="#${r.span.end}" class="${fs.map((t) => "#" + t).join(" ")}"${r.mark === "letter" ? ` place="below" label="${r.label}"` : ""}>${esc(text)}</dir>`;
+      };
+      cur.controls.push(r);
+      reps.push(r);
+      if (label) { if (labels[label]) err(tok, `phrase ${label} is already marked`); labels[label] = r; r.first = true; }
+      openRep = r;
+      return r;
+    }
+    function spanTime(span) {
+      let t = 0, on = false;
+      for (const id in notesById) { if (id === span.start) on = true; if (on) t += notesById[id].t || 0; if (id === span.end) break; }
+      return t;
+    }
+    // a / or ./. after a phrase
+    function repeatMark(tok, kind) {
+      if (!cur) newMeasure();
+      let r = openRep;
+      if (r && r.mark === "letter") { err(tok, `phrase ${r.label} comes back as (${r.label}), not with a sign`); return; }
+      if (!r) {
+        let span = recentSpan; // << … >> just before, perhaps across a barline
+        if (!span) {
+          // nothing marks the phrase: the last beam group, else the last measure (./.), else the last note
+          const prevBar = measures.length > 1 && !cur.events.length ? measures[measures.length - 2] : null;
+          span = lastGroup && prevTok && prevTok.kind === "}" ? lastGroup
+            : kind === "simile" && prevBar && prevBar.first ? { start: prevBar.first, end: prevBar.last }
+            : lastNote ? { start: lastNote.id, end: lastNote.id } : null;
+          if (!span) { err(tok, `${tok.text} repeats the phrase before it, but there is none`); return; }
+          warn(tok, `${tok.text}: the source does not mark which notes repeat; read as ${span.start}–${span.end}. Mark it with << … >> if you know.`);
+          r = repeatSign(span, "", [], tok, kind);
+        } else r = repeatSign(span, "", [], tok, kind);
+      }
+      if (r.mark === "box") r.mark = kind;
+      if (r.mark === "bracket" && kind === "simile") warn(tok, "a bracket is written with /, not ./.");
+      r.signs++;
+      if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
+      // ./. is an <mRpt>; a / is a <space label="/"> (MEI 5.1's <beatRpt> does not validate), drawn as a slash
+      container().push(kind === "simile" ? `<mRpt xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`
+        : `<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}" label="/"/>`);
+      cur.time = (cur.time || 0) + spanTime(r.span);
+      keepRep = true;
+    }
+    // (A): phrase A comes back here
+    function repeatLetter(tok, L) {
+      if (!cur) newMeasure();
+      let r = labels[L];
+      if (!r) { err(tok, `(${L}): no phrase is marked ${L}; write << … >>[${L}] first`); return; }
+      if (r.signs) { r = repeatSign(r.span, "", [], tok, "letter"); r.label = L; }
+      r.signs = 1; r.n = 2;
+      container().push(`<space xml:id="${r.id}s1" dur="4" type="radif-repeat-sign" corresp="#${r.id}"/>`);
+      cur.time = (cur.time || 0) + spanTime(r.span);
+    }
+
+    function lyric(note, tok) {
+      if (!note) { err(tok, "a lyric must follow a note"); return; }
+      const verses = tok.text.split("|");
+      verses.forEach((raw, vi) => {
+        if (!raw) return;
+        let t = raw, cls = "";
+        if (t.startsWith("+")) { cls = ' class="#lyric.inserted"'; t = t.slice(1); }
+        else if (t.startsWith("*")) { cls = ' class="#lyric.repeated"'; t = t.slice(1); }
+        let cont = false, con = "";
+        while (/[-=_]$/.test(t)) {
+          const c = t.slice(-1); t = t.slice(0, -1);
+          if (c === "-") { cont = true; con = con || "d"; }
+          if (c === "=") cont = true;
+          if (c === "_") con = "u";
+        }
+        const key = vi;
+        const started = openWord && openWord[key];
+        const wp = started ? (cont ? "m" : "t") : (cont ? "i" : "s");
+        openWord = openWord || {};
+        openWord[key] = cont ? { tok } : null;
+        const lang = isPersian(t) ? "fa" : lyrLang;
+        const tr = lang.endsWith("-Latn") && lyrTranslit ? ` translit="${esc(lyrTranslit)}"` : "";
+        note.verses.push(`<verse n="${vi + 1}" xml:lang="${lang}"${tr}><syl wordpos="${wp}"${con ? ` con="${con}"` : ""}${cls}>${esc(t)}</syl></verse>`);
+      });
+    }
+
+    for (let li = first; li < lines.length; li++) {
+      const toks = tokenize(lines[li], li + 1);
+      if (!toks.length) continue;
+      for (const tok of toks) {
+        if (tok.kind === "error") { err(tok, tok.text); continue; }
+        if (!cur && !["bar"].includes(tok.kind)) newMeasure();
+        switch (tok.kind) {
+          case "bar": {
+            if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
+            if (!cur) break;
+            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
+            break;
+          }
+          case "(":
+            if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok });
+            else pendingSlur++;
+            break;
+          case ")": closeSlur(tok); break;
+          case "{": case "tuplet": {
+            const c = { kind: tok.kind === "{" ? "beam" : "tuplet", items: [], tok };
+            if (tok.kind === "tuplet") { const [a, b] = tok.text.split(":"); c.num = +a; c.numbase = b ? +b : (+a === 3 ? 2 : +a === 6 ? 4 : +a === 5 ? 4 : 2); }
+            container().push(c); stack.push(c); break;
+          }
+          case "}": {
+            if (!stack.length) { err(tok, "} closes nothing"); break; }
+            const c = stack.pop(), ids = [];
+            const walk = (items) => items.forEach((it) => (it.items ? walk(it.items) : it.id && ids.push(it.id)));
+            walk(c.items);
+            if (ids.length) lastGroup = { start: ids[0], end: ids[ids.length - 1] };
+            break;
+          }
+          case "rptslash": repeatMark(tok, "slash"); break;
+          case "rptsimile": repeatMark(tok, "simile"); break;
+          case "rptletter": repeatLetter(tok, tok.text); recentSpan = null; break;
+          case "spanopen": spans.push({ startIndex: nid + 1, tok }); break;
+          case "spanclose": {
+            const sp = spans.pop();
+            if (!sp) { err(tok, ">> closes no << phrase"); break; }
+            sp.start = pre + sp.startIndex; sp.end = lastNote ? lastNote.id : null;
+            lastSpan = sp; lastSpanTok = true; recentSpan = sp; continue;
+          }
+          case "signs": {
+            if (lastSpanTok && lastSpan) { addSign(notesById[lastSpan.end], tok, lastSpan); lastSpanTok = false; if (keepRep) { keepRep = false; prevTok = tok; continue; } openRep = null; continue; }
+            if (!lastNote) { err(tok, "a sign must follow a note"); break; }
+            addSign(lastNote, tok, null); break;
+          }
+          case "lyric": lyric(lastNote, tok); break;
+          case "word": noteOrRest(tok); recentSpan = null; break;
+        }
+        if (!keepRep && tok.kind !== "bar") openRep = null;
+        keepRep = false;
+        lastSpanTok = false;
+        prevTok = tok;
+      }
+      if (cur) closeMeasure(null, true); else if (measures.length) measures[measures.length - 1].sb = true;
+    }
+    if (spans.length) err(spans[0].tok, "a << phrase is never closed with >>");
+    for (const L in labels) if (!labels[L].signs) warn(labels[L].tok, `phrase ${L} is marked but never comes back as (${L})`);
+    if (openSlurs.length) err(openSlurs[0].tok, "a slur ( is never closed");
+    if (openWord) for (const k in openWord) if (openWord[k]) err(openWord[k].tok, "this word is not finished: its last syllable must not end with - or =");
+
+    // ---------------------------------------------------------------- notes
+    function noteOrRest(tok) {
+      let w = tok.text;
+      let m = w.match(/^r(\d+)?(?:\/(\d+))?(\.*)$/);
+      if (m) {
+        const d = +(m[2] || m[1] || lastDur);
+        if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
+        lastDur = d;
+        container().push(`<rest dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
+        addTime(d, m[3].length, false);
+        return;
+      }
+      // a chord: its notes joined by +, from the lowest (D3+A3/4); signs go on the chord
+      const cm = w.match(/^([\^~]*)((?:[A-Ga-g][#bksn]?\d\+)+)([A-Ga-g][#bksn]?\d.*)$/);
+      let chordPitches = null;
+      if (cm) { chordPitches = cm[2].split("+").filter(Boolean); w = cm[1] + cm[3]; }
+      m = w.match(/^(\^)?(~~?)?([A-Ga-g])([#bksn])?(\d)(?:\/(\d+))?(\.*)(-)?$/);
+      if (!m || (chordPitches && chordPitches.some((q) => !/^[A-Ga-g][#bksn]?\d$/.test(q)))) { err(tok, `"${tok.text}" is not a note. Notes are written G4, Bk4/8, ~G4/8, ~~G4/8, F#4/16., a chord D3+A3/4, a rest r/4`); return; }
+      const [, cue, grace, letter, acc, oct, dur, dots, tie] = m;
+      const d = +(dur || lastDur);
+      if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
+      if (!grace) lastDur = d;
+      nid++;
+      const pname = letter.toLowerCase();
+      const id = pre + nid;
+      // with an 8 below the clef the notes are written as printed and encoded at the octave they sound (MEI, Verovio)
+      let attrs = ` pname="${pname}" oct="${+oct - octDown}" dur="${d}"`;
+      if (dots) attrs += ` dots="${dots.length}"`;
+      // ~ a grace note as printed without a slash; ~~ with a slash through its stem (Western: an acciaccatura)
+      if (grace) attrs += grace === "~~" ? ` grace="unacc"` : ` grace="unknown"`;
+      if (cue) attrs += ` cue="true"`;
+      const note = { id, attrs, artics: [], verses: [], types: new Set(), accid: null, tok };
+      if (acc) note.accid = ACC[acc];
+      else if (keyAccid[pname]) note.attrs += ` accid.ges="${keyAccid[pname]}"`;
+      if (chordPitches) note.chord = chordPitches.map((q) => { const [, L, A, O] = q.match(/^([A-Ga-g])([#bksn])?(\d)$/); const pn = L.toLowerCase();
+        return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
+      container().push(note);
+      notesById[id] = note;
+      prevNote = lastNote; lastNote = note;
+      if (glissFrom) { glissFrom.measure.controls.push(`<gliss staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
+      while (pendingSlur > 0) { openSlurs.push({ start: id, tok }); pendingSlur--; }
+      if (pendingTie) { cur.controls.push(`<tie staff="1" startid="#${pendingTie}" endid="#${id}"/>`); pendingTie = null; }
+      if (tie) pendingTie = id;
+      if (!grace) note.t = addTime(d, dots ? dots.length : 0, true);
+      cur.first = cur.first || id; cur.last = id;
+    }
+    function closeSlur(tok) {
+      const s = openSlurs.pop();
+      if (!s) { err(tok, "a slur ) closes without a ( before it"); return; }
+      cur.controls.push(`<slur staff="1" startid="#${s.start}" endid="#${lastNote.id}"/>`);
+    }
+    function addTime(d, dots, isNote) {
+      let v = 1 / d, add = v;
+      for (let i = 0; i < dots; i++) { add /= 2; v += add; }
+      for (const c of stack) if (c.kind === "tuplet") v *= c.numbase / c.num;
+      cur.time = (cur.time || 0) + v;
+      return v;
+    }
+
+    // ---------------------------------------------------------------- measure checks
+    measures.forEach((m, i) => {
+      if (meter && m.time && Math.abs(m.time - meter.count / meter.unit) > 1e-6 && i > 0 && i < measures.length - 1)
+        warn(null, `measure ${i + 1} holds ${+(m.time * meter.unit).toFixed(3)} beats, not ${meter.count}`);
+    });
+
+    // ---------------------------------------------------------------- write MEI
+    function writeItems(items, ind) {
+      return items.map((it) => {
+        if (typeof it === "string") return ind + it;
+        if (it.kind === "beam" || it.kind === "tuplet") {
+          const inner = writeItems(it.items, ind + "  ");
+          if (it.kind === "beam") return `${ind}<beam>\n${inner}\n${ind}</beam>`;
+          return `${ind}<tuplet num="${it.num}" numbase="${it.numbase}">\n${ind}  <beam>\n${writeItems(it.items, ind + "    ")}\n${ind}  </beam>\n${ind}</tuplet>`;
+        }
+        const n = it;
+        if (n.chord) { // <chord> with the written notes, lowest first, and the signs on the chord
+          const nt = (q, k) => `<note xml:id="${n.id}-${k}" pname="${q.pname}" oct="${q.oct}"${q.ges ? ` accid.ges="${q.ges}"` : ""}${q.accid ? `><accid accid="${q.accid}"/></note>` : "/>"}`;
+          const top = { pname: (n.attrs.match(/pname="(\w)"/) || [])[1], oct: (n.attrs.match(/ oct="(\d)"/) || [])[1], accid: n.accid, ges: (n.attrs.match(/accid.ges="(\w+)"/) || [])[1] };
+          const cattrs = n.attrs.replace(/ pname="\w"/, "").replace(/ oct="\d"/, "").replace(/ accid.ges="\w+"/, "");
+          const notes = [...n.chord, top].map(nt).join("");
+          return `${ind}<chord xml:id="${n.id}"${cattrs}>${notes}${[...n.artics, ...n.verses].join("")}</chord>`;
+        }
+        let attrs = n.attrs;
+        const kids = [];
+        if (n.accid) kids.push(`<accid accid="${n.accid}"/>`);
+        kids.push(...n.artics, ...n.verses);
+        return kids.length ? `${ind}<note xml:id="${n.id}"${attrs}>${kids.join("")}</note>` : `${ind}<note xml:id="${n.id}"${attrs}/>`;
+      }).join("\n");
+    }
+    const mParts = measures.map((m, i) => {
+      const a = [`n="${i + 1}"`];
+      if (!meter) a.push('metcon="false"');
+      if (m.left) a.push(`left="${m.left}"`);
+      if (m.right && m.right !== "single") a.push(`right="${m.right}"`);
+      else if (!m.explicit && !meter) a.push('right="invis"');
+      const body = `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
+      return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
+    });
+
+    const ps = slug(H.poem || "").split("-").slice(0, 3).join("-");
+    const poemId = H.poem ? `poem.${slug(H.poet || "anon") || "anon"}${ps ? "." + ps : ""}` : null;
+    const poemWork = H.poem ? `<work xml:id="${poemId}" type="poem"><title xml:lang="${isPersian(H.poem) ? "fa" : lyrLang}">${esc(H.poem)}</title>` +
+      (H.poet ? `<lyricist><persName>${esc(H.poet)}</persName></lyricist>` : "") +
+      (H.form ? `<notesStmt><annot type="form">${esc(H.form)}</annot></notesStmt>` : "") + `</work>` : "";
+
+    // modes: declare an unknown dastgāh or āvāz in the file's own vocabulary
+    let taxonomy = DATA.taxonomy;
+    const modeRef = (name, kind) => {
+      const s = slug(name), id = "mode." + s;
+      if (DATA.modes[id]) {
+        if (DATA.modes[id].kind !== kind) err({ line: 1, col: 1 }, `${name} is a${DATA.modes[id].kind === "avaz" ? "n āvāz" : " dastgāh"}, not a${kind === "avaz" ? "n āvāz" : " dastgāh"}`);
+        return id;
+      }
+      warn({ line: 1, col: 1 }, `${kind} "${name}" is not in the vocabulary yet; it is declared in this file`);
+      taxonomy = taxonomy.replace(/(<taxonomy xml:id="radif-modes">[\s\S]*?)(\n\s*<\/taxonomy>)/, `$1\n        <category xml:id="${id}" type="${kind}"><label>${esc(name)}</label></category>$2`);
+      return id;
+    };
+    let open = "", close = "";
+    const decls = poemId ? ` decls="#${poemId}"` : "";
+    const num = H.number ? ` n="${esc(H.number.replace(/[۰-۹]/g, (c) => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)))}"` : "";
+    if (H.dastgah) { open += `<mdiv type="dastgah" class="#${modeRef(H.dastgah, "dastgah")}">\n`; close = "</mdiv>\n" + close; }
+    if (H.avaz) { open += `<mdiv type="avaz" class="#${modeRef(H.avaz, "avaz")}">\n`; close = "</mdiv>\n" + close; }
+    if (H.gusheh) {
+      if (!H.dastgah && !H.avaz) err({ line: 1, col: 1 }, "a gusheh belongs to a dastgāh or āvāz: add dastgah: or avaz:");
+      open += `<mdiv type="gusheh"${num} label="${esc(H.gusheh)}"${decls}>\n`; close = "</mdiv>\n" + close;
+    } else {
+      open += `<mdiv type="piece"${num}${H.piece ? ` label="${esc(H.piece)}"` : ""}${decls}>\n`; close = "</mdiv>\n" + close;
+    }
+
+    // Latin-script headings at the left, Persian at the right, as the books print them
+    const side = (fa) => H.heading.filter((h) => isPersian(h) === fa);
+    const headings = [[side(false), "left", lyrLang], [side(true), "right", "fa"]].filter(([l]) => l.length)
+      .map(([l, al, lang]) => `<rend halign="${al}" valign="top" xml:lang="${lang}">${l.map(esc).join("<lb/>")}</rend>`).join("");
+    const keySig = keyList.length ? `<keySig>${keyList.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
+    const meterSig = meter ? `<meterSig count="${meter.count}" unit="${meter.unit}"/>` : "";
+    const title = H.title || [H.book, H.number ? "no. " + H.number : "", H.gusheh || H.piece || ""].filter(Boolean).join(", ") || "RadifText";
+    // the page image and a recording, linked note by note: facs: n1=512,330 … (a notehead on the image, in its
+    // pixels) and sync: n1=12.4 … (the note's time in the recording, in seconds). Only these anchors are stored; the
+    // editor draws the notes between them by interpolation. They become MEI <zone>s (note @facs) and <when>s (note @when).
+    const pairs = (v) => (v || "").split(/\s+/).filter(Boolean).map((x) => x.split("=")).filter((x) => x.length === 2 && x[0] && x[1]);
+    const facsAnchors = pairs(H.facs).map(([id, xy]) => [id, xy.split(",").map(Number)]).filter(([, xy]) => xy.length === 2 && xy.every(Number.isFinite));
+    const syncAnchors = pairs(H.sync).map(([id, t]) => [id, +t]).filter(([, t]) => Number.isFinite(t) && t >= 0);
+    if ((H.facs || H.sync) && (facsAnchors.length + syncAnchors.length) === 0) warn({ line: 1, col: 1 }, "facs: / sync: hold no anchors (write n1=512,330 or n1=12.4)");
+    if (H.facs && !H.scan) warn({ line: 1, col: 1 }, "facs: points into a page image: add scan:");
+    if (H.sync && !H.youtube) warn({ line: 1, col: 1 }, "sync: times a recording: add youtube:");
+    const zones = facsAnchors.map(([id, [x, y]]) => `<zone xml:id="z.${esc(id)}" ulx="${Math.round(x - 14)}" uly="${Math.round(y - 14)}" lrx="${Math.round(x + 14)}" lry="${Math.round(y + 14)}"/>`).join("");
+    // the notation the piece prefers to be shown in (font: during, western …): a school's profile and font. It is
+    // written as scoreDef @music.name (the music font) and opens the editor in that notation; the book's own school
+    // is the default.
+    const fontKey = (H.font || "").trim().toLowerCase();
+    if (fontKey && !(DATA.profiles || {})[fontKey]) err({ line: 1, col: 1 }, `font "${H.font}": write one of ${Object.keys(DATA.profiles || {}).join(", ")}`);
+    const prefSchool = fontKey && (DATA.profiles || {})[fontKey] ? fontKey : (H.school || (ed && ed.school) || "").toLowerCase();
+    const prefFont = prefSchool && (DATA.profiles || {})[prefSchool] ? DATA.profiles[prefSchool].font : "";
+    // several page images are one surface, joined top to bottom in this order (the zones' coordinates are on the whole)
+    const facs = H.scan ? `<facsimile><surface xml:id="scan.1">${String(H.scan).split(/\s+/).filter(Boolean).map((u) => `<graphic target="${esc(/^data:/.test(u) ? "embedded image" : u)}"/>`).join("")}${zones}</surface></facsimile>\n` : "";
+    const hms = (t) => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = (t % 60).toFixed(2).padStart(5, "0"); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${sec}`; };
+    // one <recording> for each performance; the notes point to the times in the first
+    const recSync = (r) => pairs(r.sync).map(([id, t]) => [id, +t]).filter(([, t]) => Number.isFinite(t) && t >= 0);
+    const srcType = (u) => (/soundcloud\.com/i.test(u) ? "soundcloud" : /youtu\.?be/i.test(u) ? "youtube" : "audio");
+    const recLabel = (r) => [r.performer || r.label, r.instrument, r.date, r.source].filter(Boolean).join(", ");
+    const perf = RECS.length ? `<performance>${RECS.map((r, i) => `<recording${recLabel(r) ? ` label="${esc(recLabel(r))}"` : ""}><avFile target="${esc(r.url)}" type="${srcType(r.url)}"/>${recSync(r).map(([id, t]) => `<when xml:id="w${i ? i + 1 : ""}.${esc(id)}" absolute="${hms(t)}"/>`).join("")}</recording>`).join("")}</performance>\n` : "";
+    const syncFirst = RECS.length ? recSync(RECS[0]) : [];
+    const pb = H.page || H.scan ? `<pb${H.page ? ` n="${esc(H.page)}"` : ""}${H.scan ? ' facs="#scan.1"' : ""}/>\n` : "";
+
+    const mei = `<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+<meiHead>
+  <fileDesc>
+    <titleStmt><title>${esc(title)}</title><respStmt><resp>Written in RadifText and converted to MEI by radiftext.js</resp><name>RadifText</name></respStmt></titleStmt>
+    <pubStmt><unpub/></pubStmt>
+  </fileDesc>
+  <encodingDesc>
+    ${taxonomy}
+  </encodingDesc>
+  ${ed || poemWork ? `<workList>\n    ${ed ? ed.work : ""}\n    ${poemWork}\n  </workList>` : ""}
+  ${ed ? `<manifestationList>\n    ${ed.manifestation}\n  </manifestationList>` : ""}
+</meiHead>
+<music>
+${facs}${perf}<body>
+${open}<score>
+<scoreDef${prefFont ? ` music.name="${esc(prefFont)}"` : ""}>
+${ed || symbolDefs.length ? `<symbolTable>\n${ed ? ed.conventions : ""}\n${symbolDefs.join("\n")}\n</symbolTable>` : ""}
+${headings ? `<pgHead func="first">${headings}</pgHead>` : ""}
+<staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"${clefDis} label="${esc(instrument)}">${keySig}${meterSig}</staffDef></staffGrp>
+</scoreDef>
+<section>
+${pb}${mParts.join("\n")}
+</section>
+${H.couplet.length ? `<div type="lyrics" xml:lang="${isPersian(H.couplet[0]) ? "fa" : lyrLang}">\n${H.couplet.map((c) => `  <lg type="beyt">${c.split(/\s+\/\s+/).map((l) => `<l>${esc(l)}</l>`).join("")}</lg>`).join("\n")}\n</div>` : ""}
+</score>
+${close}</body>
+</music>
+</mei>
+`;
+    const positions = {};
+    for (const id in notesById) positions[id] = { line: notesById[id].tok.line, col: notesById[id].tok.col, len: notesById[id].tok.text.length };
+    // each anchored note points to its zone and its time
+    let meiOut = mei;
+    const link = (id, attr) => { const at = `<note xml:id="${id}"`; if (meiOut.includes(at)) meiOut = meiOut.replace(at, at + attr); else warn({ line: 1, col: 1 }, `${id} in facs:/sync: is not a note of this piece`); };
+    if (H.scan) for (const [id] of facsAnchors) link(id, ` facs="#z.${id}"`);
+    for (const [id] of syncFirst) link(id, ` when="#w.${id}"`);
+    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H };
+  }
+
+  // ------------------------------------------------------------------ display copy for Verovio
+  // A light version of render/prepare.py: draw each sign with the school's glyph. The meaning file is untouched.
+  function display(mei, school) {
+    const P = DATA.profiles[school] || DATA.profiles.consensus;
+    const doc = new DOMParser().parseFromString(mei, "application/xml");
+    const NS = "http://www.music-encoding.org/ns/mei";
+    const toks = (el) => (el.getAttribute("class") || "").split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean);
+    // A combined sign belongs to the lineage that prints it: only that school's profile has it, and there it is
+    // drawn as one glyph only when the file declares the book's convention (conv.<edition>.<conv>);
+    // otherwise, and in every other profile, the real signs it combines are drawn.
+    const convIds = Array.from(doc.getElementsByTagNameNS(NS, "*")).map((e) => e.getAttribute("xml:id") || "").filter((i) => i.startsWith("conv."));
+    const declared = new Set(convIds.map((i) => i.split(".").pop()));
+    // The book's own forms (fonts/kit/spec.json "optional" and "book_forms_smufl", with "books"): used only
+    // in its own lineage's profile, never in consensus or another school's
+    const sid = convIds.length ? convIds[0].split(".")[1] : null;
+    const edSchool = sid ? (Object.values(DATA.editions).find((e) => e.sid === sid) || {}).school : null;
+    const own = sid && P.school === edSchool ? (DATA.bookForms || []).filter((b) => b.books.includes(sid)) : [];
+    // where the book prints a sign: under the note when its table says so (Pirniakan's tekiyeh circle)
+    const bookBelow = sid && P.school === edSchool ? ((Object.values(DATA.editions).find((e) => e.sid === sid) || {}).below || []) : [];
+    if (bookBelow.length) for (const el of Array.from(doc.getElementsByTagNameNS(NS, "*")))
+      if (el.getAttribute("class") && !el.getAttribute("place") && toks(el).some((t) => bookBelow.includes(t))) el.setAttribute("place", "below");
+    // numbers go under the staff: fingers and strings (and dorrāb's finger, below), unless written [… above]
+    for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) if (!f.getAttribute("place")) f.setAttribute("place", "below");
+    const VARIANTS = [...own, ...(P.variants || []).filter((v) => (!v.conv || declared.has(v.conv)) && v.scope !== "note")]
+      .sort((a, b) => b.tokens.length - a.tokens.length); // most specific first; the book's own before the school's
+    const fits = (v, t, el) => v.tokens.every((x) => t.has(x)) && (!v.accidupper || !el || el.getAttribute("accidupper") === v.accidupper);
+    const head = (el) => toks(el).find((t) => DATA.heads.includes(t));
+    const variant = (el) => { const t = new Set(toks(el)); const v = VARIANTS.find((v) => fits(v, t, el)); return v && v.glyph; };
+    // an accidental in the book's own form (Massoudieh 1997's dash koron), else the font's own
+    const accG = (a) => { const t = { koron: "acc.koron", sori: "acc.sori" }[a]; const v = t && VARIANTS.find((v) => v.tokens.length === 1 && v.tokens[0] === t); return (v && v.glyph) || DATA.accidGlyph[a]; };
+    const sym = (code, small) => { const s = doc.createElementNS(NS, "symbol"); s.setAttribute("glyph.auth", "smufl"); s.setAttribute("glyph.num", code); if (small) s.setAttribute("fontsize", "70%"); return s; };
+    // a combined sign over two signs of one note (Talai's tekiyeh with chap): the one element takes
+    // the combined glyph and the other is dropped
+    for (const v of (P.variants || []).filter((v) => v.scope === "note" && declared.has(v.conv))) {
+      for (const o of Array.from(doc.getElementsByTagNameNS(NS, "ornam"))) {
+        const ot = toks(o);
+        const id = (o.getAttribute("startid") || "").replace(/^#/, "");
+        const n = Array.from(doc.getElementsByTagNameNS(NS, "note")).find((e) => e.getAttribute("xml:id") === id);
+        if (!n) continue;
+        const partner = Array.from(n.getElementsByTagNameNS(NS, "artic")).find((a) => v.tokens.every((t) => ot.includes(t) || toks(a).includes(t)));
+        if (!partner || !v.tokens.some((t) => ot.includes(t))) continue;
+        o.setAttribute("class", [o.getAttribute("class"), partner.getAttribute("class")].join(" "));
+        while (o.firstChild) o.removeChild(o.firstChild);
+        o.appendChild(sym(v.glyph));
+        partner.parentNode.removeChild(partner);
+      }
+    }
+    // unplucked (bedun-e mezrāb, no stroke) is the note's own head, a slash as in guitar charts, not a sign over it; a lineage or a
+    // book that prints its own unplucked sign (Hedayat, Mehrani 2001) keeps that sign
+    // a short slash, one staff space tall (our fonts: SMuFL noteheadSlashVerticalEndsSmall, and an open one for half and whole notes)
+    const slashHead = (n) => {
+      const dur = n.getAttribute("dur") || (n.parentNode && n.parentNode.getAttribute && n.parentNode.getAttribute("dur")) || "4";
+      n.setAttribute("head.auth", "smufl"); n.setAttribute("head.shape", ["1", "2", "breve", "long"].includes(dur) ? "#xF5EA" : "#xE105");
+    };
+    const unpluckedHead = P.unplucked === "notehead" && !own.some((b) => b.tokens.includes("st.nostroke"));
+    if (unpluckedHead) {
+      for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
+        if (head(a) !== "st.nostroke") continue;
+        slashHead(a.parentNode); a.parentNode.removeChild(a);
+      }
+      const notes = Array.from(doc.getElementsByTagNameNS(NS, "note"));
+      for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
+        if (head(d) !== "st.nostroke" || !d.getAttribute("endid")) continue;
+        const i = notes.findIndex((n) => "#" + n.getAttribute("xml:id") === d.getAttribute("startid"));
+        const j = notes.findIndex((n) => "#" + n.getAttribute("xml:id") === d.getAttribute("endid"));
+        if (i < 0 || j < i) continue;
+        for (const n of notes.slice(i, j + 1)) slashHead(n);
+        d.parentNode.removeChild(d);
+      }
+    }
+    // a stroke always stands outside a compound stroke: Λ over T, whatever the order written. Verovio stacks a
+    // note's <artic>s from the note outwards in document order, so riz and dorrāb go first.
+    for (const n of Array.from(doc.getElementsByTagNameNS(NS, "note")).concat(Array.from(doc.getElementsByTagNameNS(NS, "chord")))) {
+      const arts = Array.from(n.children).filter((c) => c.localName === "artic");
+      if (arts.length < 2) continue;
+      const rank = (a) => (toks(a).some((t) => t.startsWith("cs.")) ? 0 : toks(a).some((t) => t.startsWith("st.")) ? 1 : 2);
+      const sorted = arts.slice().sort((x, y) => rank(x) - rank(y));
+      if (sorted.some((x, i) => x !== arts[i])) { const after = arts[arts.length - 1].nextSibling; for (const x of sorted) n.insertBefore(x, after); }
+    }
+    // riz long is tremolo-legato (During 1995, sign index): the riz goes on into the next note, drawn as a dotted
+    // arc from the note to the next one (or to the end of a slur that starts there), above or below as a slur goes
+    // with the stems. Only the display draws the arc: the meaning stays cs.riz.long on the first note.
+    {
+      const seqNotes = Array.from(doc.getElementsByTagNameNS(NS, "note")).filter((n) => !n.getAttribute("grace") && !(n.parentNode && n.parentNode.localName === "chord"));
+      const slurs = Array.from(doc.getElementsByTagNameNS(NS, "slur"));
+      // a profile drawing riz as a Western stem tremolo (Western): slashes on the stem, three (riz short: two);
+      // riz long puts them on every note it reaches, under a plain slur
+      if (P.riz_as === "stem-tremolo") {
+        for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
+          const T = toks(a), note = a.parentNode;
+          if (!T.includes("cs.riz") || a.getAttribute("glyph.num") || !note || note.localName !== "note") continue;
+          const mod = T.includes("cs.riz.short") ? "2slash" : "3slash", id = note.getAttribute("xml:id");
+          const targets = [note];
+          if (T.includes("cs.riz.long")) {
+            const own = slurs.find((s) => s.getAttribute("startid") === "#" + id);
+            const i = seqNotes.indexOf(note);
+            const end = own ? seqNotes.findIndex((n) => "#" + n.getAttribute("xml:id") === own.getAttribute("endid")) : i + 1;
+            if (end > i && seqNotes[end]) {
+              targets.push(...seqNotes.slice(i + 1, end + 1));
+              if (!own) {
+                const s = doc.createElementNS(NS, "slur");
+                s.setAttribute("staff", "1"); s.setAttribute("startid", "#" + id); s.setAttribute("endid", "#" + seqNotes[end].getAttribute("xml:id"));
+                s.setAttribute("type", "riz-long");
+                note.closest("measure").appendChild(s);
+              }
+            }
+          }
+          for (const n of targets) n.setAttribute("stem.mod", mod);
+          note.removeChild(a);
+        }
+      }
+      for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
+        const T = toks(a);
+        if (!T.includes("cs.riz.long") || a.getAttribute("glyph.num")) continue;
+        const note = a.parentNode, id = note.getAttribute("xml:id");
+        const i = seqNotes.indexOf(note);
+        const own = slurs.find((s) => s.getAttribute("startid") === "#" + id);
+        const next = own ? null : seqNotes[i + 1];
+        if (!own && !next) continue; // the last note: the sign is drawn as a glyph
+        if (own) own.setAttribute("lform", "dotted");
+        else {
+          const s = doc.createElementNS(NS, "slur");
+          s.setAttribute("staff", "1"); s.setAttribute("startid", "#" + id); s.setAttribute("endid", "#" + next.getAttribute("xml:id"));
+          s.setAttribute("lform", "dotted"); s.setAttribute("type", "riz-long");
+          note.closest("measure").appendChild(s);
+        }
+        note.removeChild(a);
+      }
+    }
+    // a profile's own glyphs for koron and sori (Western: the quarter-tone flat and sharp)
+    if (P.accid_glyphs) for (const tag of ["accid", "keyAccid"]) for (const el of Array.from(doc.getElementsByTagNameNS(NS, tag))) {
+      const code = P.accid_glyphs[el.getAttribute("accid")];
+      if (code && !el.getAttribute("glyph.num")) { el.setAttribute("glyph.auth", "smufl"); el.setAttribute("glyph.num", code); }
+    }
+    for (const a of doc.getElementsByTagNameNS(NS, "artic")) {
+      const code = variant(a) || P.glyphs[head(a)];
+      if (code && !a.getAttribute("glyph.num")) { a.setAttribute("glyph.auth", "smufl"); a.setAttribute("glyph.num", code); }
+      if (!a.getAttribute("place")) a.setAttribute("place", toks(a).some((t) => (P.below || []).includes(t)) ? "below" : "above");
+      // a setting printed as a numeral by its sign (dorrab 2 / 3: the finger of the last note), like a fingering
+      for (const t of toks(a)) {
+        const fm = (P.facet_marks || {})[t];
+        if (!fm || !fm.text) continue;
+        const note = a.parentNode, m = note && note.closest ? note.closest("measure") : null;
+        if (!m) continue;
+        const f = doc.createElementNS(NS, "fing");
+        f.setAttribute("staff", "1"); f.setAttribute("startid", "#" + note.getAttribute("xml:id")); f.setAttribute("place", "below");
+        f.textContent = fm.text;
+        m.appendChild(f);
+      }
+    }
+    const ACC_OF = { "U+E460": "koron", "U+E461": "sori" };
+    const marksOf = (el) => toks(el).flatMap((t) => ((P.facet_marks || {})[t] || {}).glyphs || []).map((c) => ACC_OF[c] ? accG(ACC_OF[c]) : c);
+    // A combination the font has no single glyph for is drawn as its parts, stacked one above the other
+    // (Verovio stacks control events on a note in document order): the sign, then the technique it is
+    // played with (riz, dorrab, trill), then each accidental of a koron-flat.
+    const variantOf = (el) => { const t = new Set(toks(el)); return VARIANTS.find((v) => fits(v, t, el)); };
+    const NESTED = { "tr.c.": "cs.", "aux.m.": "cs." };
+    const partGlyph = (tokens) => {
+      const t = new Set(tokens);
+      const v = VARIANTS.find((v) => v.tokens.every((x) => t.has(x)) && v.tokens.length === tokens.length);
+      return (v && v.glyph) || P.glyphs[tokens[0]] || (tokens[0] === "tr.trill" ? "U+E566" : null);
+    };
+    for (let el of Array.from([...doc.getElementsByTagNameNS(NS, "trill"), ...doc.getElementsByTagNameNS(NS, "ornam"), ...doc.getElementsByTagNameNS(NS, "mordent")])) {
+      const tk = toks(el), v = variantOf(el), covered = new Set(v ? v.tokens : []);
+      const stack = [];
+      // the nested technique, unless the sign's own glyph already shows it
+      const isCovered = (t) => covered.has(t) || [...covered].some((c) => c.startsWith(t + ".")); // riz.short covers riz
+      const nested = tk.filter((t) => !isCovered(t) && /^(tr\.c|aux\.m)\./.test(t)).map((t) => t === "aux.m.trill" ? "tr.trill" : t.replace(/^tr\.c\.|^aux\.m\./, "cs."));
+      if (nested.length) {
+        const head = nested.find((t) => DATA.heads.includes(t)) || nested[0];
+        const g = partGlyph([head, ...nested.filter((t) => t !== head)]);
+        if (g) stack.push(g); else nested.length = 0;
+      }
+      // a real sign written with this one, when no combined sign shows it (the single-string dash with a trill)
+      let nParts = 0;
+      for (const [t, g] of Object.entries(P.part_glyphs || {})) if (tk.includes(t) && !isCovered(t)) { stack.push(g); nParts++; }
+      if (marksOf(el).length) stack.push(marksOf(el)); // the accidentals of a koron-flat: one row, side by side
+      // the riz / dorrab goes under its sign, next to the note (the T is always lowest); the accidentals above
+      const under = nested.length ? [stack.shift()] : [];
+      // a trill with riz under it, or with a real sign over it (the single-string dash, directly on the tr and
+      // under its accidental): redrawn as an ornam so its parts stack in order
+      if ((under.length || nParts) && el.localName === "trill") {
+        // Verovio always sets a <trill> nearest the note; as an <ornam> it stacks in order, above its riz
+        const o = doc.createElementNS(NS, "ornam");
+        for (const at of ["staff", "startid", "class", "place"]) if (el.getAttribute(at)) o.setAttribute(at, el.getAttribute(at));
+        o.appendChild(sym((v && v.glyph) || P.glyphs[head(el)] || "U+E566"));
+        // charak-teri is written as a letter: its riz / dorrab follows it on the same line (D, then the riz)
+        if (v && v.tokens.includes("tr.k.singlestring") && !nested.includes("cs.riz.long")) { o.appendChild(sym(under.pop())); o.setAttribute("xml:id", "auxrow-" + Math.random().toString(36).slice(2, 9) + "_" + (el.getAttribute("startid") || "").replace(/^#/, "")); }
+        const acc = el.getAttribute("accidupper");
+        if (acc && DATA.accidGlyph[acc] && !(v && v.accidupper === acc)) stack.splice(nParts, 0, [accG(acc)]); // above the tr (and above the single-string dash), as Verovio puts it
+        if (!o.getAttribute("xml:id")) o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+        el.parentNode.replaceChild(o, el);
+        el = o;
+      }
+      for (const g of under) {
+        const o = doc.createElementNS(NS, "ornam");
+        if (el.localName === "ornam" && /^ctr-/.test(el.getAttribute("xml:id") || "")) o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+        o.setAttribute("staff", el.getAttribute("staff") || "1"); o.setAttribute("startid", el.getAttribute("startid"));
+        // a long riz is always written under the note, whatever sign it belongs to
+        o.setAttribute("place", nested.includes("cs.riz.long") ? "below" : el.getAttribute("place") || "above");
+        o.appendChild(sym(g));
+        el.parentNode.insertBefore(o, el);
+      }
+      let at = el;
+      stack.forEach((g) => {
+        const o = doc.createElementNS(NS, "ornam");
+        o.setAttribute("staff", el.getAttribute("staff") || "1"); o.setAttribute("startid", el.getAttribute("startid"));
+        o.setAttribute("place", el.getAttribute("place") || "above");
+        // over a school's own trill sign (not tr) the accidental keeps its height ("hi")
+        const low = /^ctr-/.test(el.getAttribute("xml:id") || "") && el.firstChild && el.firstChild.getAttribute && el.firstChild.getAttribute("glyph.num") !== "U+E566";
+        if (Array.isArray(g)) { o.setAttribute("xml:id", "kb-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + (low || nParts ? "hi" : "") + Math.random().toString(36).slice(2, 9)); for (const c of g) o.appendChild(sym(c, true)); }
+        else {
+          o.appendChild(sym(g));
+          // a real sign stacked on a trill (the single-string dash) is centred on the note like the tr
+          if (/^ctr-/.test(el.getAttribute("xml:id") || "")) o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+        }
+        at.parentNode.insertBefore(o, at.nextSibling); at = o;
+      });
+    }
+    // a value drawn with one glyph (variant or combined sign): a trill or mordent becomes an ornam
+    for (const el of Array.from(doc.querySelectorAll ? [...doc.getElementsByTagNameNS(NS, "trill"), ...doc.getElementsByTagNameNS(NS, "mordent")] : [])) {
+      const v = variant(el);
+      // the school's own trill sign (Hedayat 1920's stroke, Massoudieh's wave) instead of tr; a trill over a passage keeps its line
+      if (!v && !(el.localName === "trill" && P.glyphs["tr.trill"] && !el.getAttribute("endid"))) continue;
+      const o = doc.createElementNS(NS, "ornam");
+      for (const at of ["staff", "startid", "class", "accidupper", "accidlower", "place"]) if (el.getAttribute(at)) o.setAttribute(at, el.getAttribute(at));
+      // a trill drawn with the school's own sign is centred on its note like Verovio's tr (spaceRows)
+      if (el.localName === "trill") o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+      el.parentNode.replaceChild(o, el);
+    }
+    for (const o of Array.from(doc.getElementsByTagNameNS(NS, "ornam"))) {
+      const code = variant(o) || P.glyphs[head(o)];
+      if (code && !o.childNodes.length) o.appendChild(sym(code));
+      const vo = variantOf(o);
+      for (const at of ["accidupper", "accidlower"]) {
+        const v = o.getAttribute(at);
+        if (v && vo && vo[at] === v) continue; // the sign's own glyph already shows it (chārak-teri: flat)
+        if (!v || !DATA.accidGlyph[v]) continue;
+        if (/^ctr-/.test(o.getAttribute("xml:id") || "") || /^aux\./.test(head(o) || "")) {
+          // over a trill or an eshāreh the accidental is small and centred above the sign, as Verovio sets it over its tr
+          const k = doc.createElementNS(NS, "ornam");
+          k.setAttribute("staff", o.getAttribute("staff") || "1"); k.setAttribute("startid", o.getAttribute("startid"));
+          k.setAttribute("place", o.getAttribute("place") || "above");
+          k.setAttribute("xml:id", "kb-" + (o.getAttribute("startid") || "").replace(/^#/, "") + "--hi" + Math.random().toString(36).slice(2, 9)); // "hi": over a low sign, not lowered
+          k.appendChild(sym(accG(v), true));
+          o.parentNode.insertBefore(k, o.nextSibling);
+        } else o.appendChild(sym(accG(v), true));
+      }
+    }
+    for (const m of doc.getElementsByTagNameNS(NS, "mordent")) {
+      const h = head(m);
+      if (h && P.glyphs[h] && !m.getAttribute("glyph.num")) { m.setAttribute("glyph.auth", "smufl"); m.setAttribute("glyph.num", P.glyphs[h]); }
+      // its accidental goes on top of it, small and centred (Verovio puts a lower one between the sign and the note)
+      for (const at of ["accidupper", "accidlower"]) {
+        const a = m.getAttribute(at);
+        if (!a || !DATA.accidGlyph[a]) continue;
+        m.removeAttribute(at);
+        const k = doc.createElementNS(NS, "ornam");
+        k.setAttribute("staff", m.getAttribute("staff") || "1"); k.setAttribute("startid", m.getAttribute("startid")); k.setAttribute("place", m.getAttribute("place") || "above");
+        k.setAttribute("xml:id", "kb-" + (m.getAttribute("startid") || "").replace(/^#/, "") + "--hi" + Math.random().toString(36).slice(2, 9));
+        k.appendChild(sym(accG(a), true));
+        m.parentNode.insertBefore(k, m.nextSibling);
+      }
+    }
+    // accidentals in the book's own form (the key signature too)
+    for (const el of [...doc.getElementsByTagNameNS(NS, "accid"), ...doc.getElementsByTagNameNS(NS, "keyAccid")]) {
+      const a = el.getAttribute("accid"), g = a && accG(a);
+      if (g && g !== DATA.accidGlyph[a]) { el.setAttribute("glyph.auth", "smufl"); el.setAttribute("glyph.num", g); }
+    }
+    // the thumb and the strings as the school (or the book) writes them: + , △ , ش … and Hedayat's > for string 2.
+    // A sign that replaces the printed finger is an <ornam> over the note; the <fing> is then dropped
+    for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) {
+      const t = toks(f);
+      if (!t.includes("perf.fing")) continue;
+      const str = t.find((x) => /^perf\.s\./.test(x));
+      const add = (code) => {
+        const o = doc.createElementNS(NS, "ornam");
+        for (const at of ["staff", "startid"]) o.setAttribute(at, f.getAttribute(at));
+        o.setAttribute("place", f.getAttribute("place") || "above");
+        o.appendChild(sym(code)); f.parentNode.insertBefore(o, f.nextSibling);
+      };
+      const thumb = t.includes("perf.f.thumb") && (variant(f) || P.glyphs["perf.f.thumb"]);
+      const sg = str && (P.glyphs[str] || (VARIANTS.find((v) => v.tokens.length === 2 && v.tokens[1] === str) || {}).glyph);
+      if (sg) { add(sg); f.setAttribute("xml:id", f.getAttribute("xml:id") + "-own"); } // its own sign, not drawStrings' circle
+      if (thumb && !str) { add(thumb); f.parentNode.removeChild(f); }
+    }
+    // a stroke held over a passage (Vohdani 1997): under the staff, a dotted line along the passage, then the stroke under its last note
+    for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
+      const h = head(d);
+      if (!h || !/^st\./.test(h) || !d.getAttribute("endid") || d.textContent.trim()) continue;
+      const code = variant(d) || P.glyphs[h];
+      if (!code) continue;
+      d.appendChild(sym(code));
+      d.removeAttribute("extender"); // the dots are drawn by spaceRows
+      d.setAttribute("place", "below");
+      const id = (x) => (d.getAttribute(x) || "").replace(/^#/, "");
+      d.setAttribute("xml:id", "sus-" + id("startid") + "--" + id("endid") + "--" + Math.random().toString(36).slice(2, 9));
+    }
+    // Several eshāreh on one note are a sequence (written order): drawn side by side, left to right, as one row
+    const seqs = new Map();
+    for (const el of Array.from(doc.querySelectorAll ? [...doc.getElementsByTagNameNS(NS, "ornam"), ...doc.getElementsByTagNameNS(NS, "mordent")] : [])) {
+      if (!/^aux\./.test(head(el) || "")) continue;
+      const k = el.getAttribute("startid");
+      if (!seqs.has(k)) seqs.set(k, []);
+      seqs.get(k).push(el);
+    }
+    for (const els of seqs.values()) {
+      if (els.length < 2) continue;
+      els.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+      const row = doc.createElementNS(NS, "ornam");
+      row.setAttribute("staff", els[0].getAttribute("staff") || "1"); row.setAttribute("startid", els[0].getAttribute("startid"));
+      row.setAttribute("place", els[0].getAttribute("place") || "above");
+      row.setAttribute("xml:id", "auxrow-" + Math.random().toString(36).slice(2, 9) + "_" + (row.getAttribute("startid") || "").replace(/^#/, ""));
+      for (const el of els) {
+        const code = el.getAttribute("glyph.num") || (variantOf(el) || {}).glyph || P.glyphs[head(el)];
+        if (code) row.appendChild(sym(code));
+        // an ornam's accidental is already a row above it; a mordent's is put above the sequence
+        if (el.localName === "mordent") for (const at of ["accidupper", "accidlower"]) if (el.getAttribute(at) && DATA.accidGlyph[el.getAttribute(at)]) {
+          const k = doc.createElementNS(NS, "ornam");
+          k.setAttribute("staff", row.getAttribute("staff")); k.setAttribute("startid", row.getAttribute("startid")); k.setAttribute("place", row.getAttribute("place"));
+          k.setAttribute("xml:id", "kb-" + (row.getAttribute("startid") || "").replace(/^#/, "") + "--hi" + Math.random().toString(36).slice(2, 9));
+          k.appendChild(sym(accG(el.getAttribute(at)), true));
+          els[els.length - 1].parentNode.insertBefore(k, els[els.length - 1].nextSibling);
+        }
+      }
+      // each sign's accidental row (kb-) follows it: tie it to its place in the sequence, so spaceRows puts it over that sign
+      const rid = row.getAttribute("xml:id").slice(7);
+      els.forEach((el, i) => {
+        for (let n = el.nextSibling; n; n = n.nextSibling) {
+          if (n.nodeType !== 1) continue;
+          if (!/^kb-/.test(n.getAttribute("xml:id") || "") || n.getAttribute("startid") !== el.getAttribute("startid")) break;
+          n.setAttribute("xml:id", `kbs-${rid}~${i}--${Math.random().toString(36).slice(2, 9)}`);
+        }
+      });
+      els[0].parentNode.insertBefore(row, els[0]);
+      for (const el of els) el.parentNode.removeChild(el);
+    }
+    for (const o of doc.getElementsByTagNameNS(NS, "ornam"))
+      if (!o.getAttribute("xml:id") && o.getAttribute("startid")) o.setAttribute("xml:id", "ctr-" + o.getAttribute("startid").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+    const byId = (id) => Array.from(doc.getElementsByTagNameNS(NS, "*")).find((n) => n.getAttribute("xml:id") === id);
+    for (const m of doc.getElementsByTagNameNS(NS, "mRpt")) m.setAttribute("num.visible", "false");
+    // every finger number sits at one height, high enough for a string's half circle below it;
+    // over another sign it already sits above that sign, so it is not lifted further
+    const signed = new Set();
+    for (const el of doc.getElementsByTagNameNS(NS, "*"))
+      if (["ornam", "trill", "mordent", "dir", "dynam", "tempo", "fermata", "turn"].includes(el.localName) && (el.getAttribute("place") || "above") === "above") signed.add((el.getAttribute("startid") || "").slice(1));
+    for (const a of doc.getElementsByTagNameNS(NS, "artic"))
+      if (a.getAttribute("place") !== "below") signed.add(a.parentNode.getAttribute("xml:id"));
+    for (const f of doc.getElementsByTagNameNS(NS, "fing"))
+      if ((f.getAttribute("class") || "").includes("#perf.fing") && f.getAttribute("place") === "above" && !signed.has((f.getAttribute("startid") || "").slice(1))) f.setAttribute("vo", "4");
+    for (const sp of Array.from(doc.getElementsByTagNameNS(NS, "space")).filter((x) => x.getAttribute("label") === "/")) {
+      const b = doc.createElementNS(NS, "beatRpt");
+      b.setAttribute("xml:id", sp.getAttribute("xml:id"));
+      sp.parentNode.replaceChild(b, sp);
+    }
+    for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
+      const c = d.getAttribute("class") || "";
+      if (!c.includes("#rep.repeat")) continue;
+      const mark = (c.match(/#rep\.mark\.(\w+)/) || [, "box"])[1];
+      if (mark === "letter") {
+        // drawn by frameRepeats(): a bracket and the circled letter under the phrase, the circled letter
+        // in the staff where it comes back; a placeholder dir marks that place
+        for (const sp of Array.from(doc.getElementsByTagNameNS(NS, "space")).filter((x) => x.getAttribute("corresp") === "#" + d.getAttribute("xml:id"))) {
+          const t = doc.createElementNS(NS, "dir");
+          t.setAttribute("xml:id", sp.getAttribute("xml:id") + "-lab");
+          t.setAttribute("staff", "1"); t.setAttribute("startid", "#" + sp.getAttribute("xml:id")); t.setAttribute("place", "above");
+          t.textContent = "\u00a0";
+          d.parentNode.appendChild(t);
+        }
+        d.parentNode.removeChild(d);
+        continue;
+      }
+      if (mark === "box") {
+        // drawn as a box by frameRepeats(); room is left after the phrase for the count beside the box
+        const end = byId((d.getAttribute("endid") || "").slice(1));
+        if (end) {
+          let at = end;
+          while (at.parentNode && ["beam", "tuplet"].includes(at.parentNode.localName)) at = at.parentNode;
+          const sp = doc.createElementNS(NS, "space");
+          sp.setAttribute("dur", "4");
+          at.parentNode.insertBefore(sp, at.nextSibling);
+        }
+      }
+      d.parentNode.removeChild(d);
+    }
+    // every sign gets an id that names its note, so a click on it in the score finds its text
+    let sgN = 0;
+    for (const el of Array.from(doc.getElementsByTagNameNS(NS, "*")))
+      if (el.getAttribute("startid") && !el.getAttribute("xml:id")) el.setAttribute("xml:id", "sg-" + el.getAttribute("startid").replace(/^#/, "") + "-" + ++sgN);
+    return new XMLSerializer().serializeToString(doc);
+  }
+
+  // ------------------------------------------------------------------ repeat boxes on the engraved SVG
+  // Verovio has no frame around notes, so after engraving, each repeated phrase gets a box drawn
+  // around its notes (one per system it crosses) with the count above: the square notation of the paper.
+  function frameRepeats(mei, container, order) {
+    const doc = new DOMParser().parseFromString(mei, "application/xml");
+    const NS = "http://www.music-encoding.org/ns/mei";
+    const SVGNS = "http://www.w3.org/2000/svg";
+    for (const d of doc.getElementsByTagNameNS(NS, "dir")) {
+      const c = d.getAttribute("class") || "";
+      if (!c.includes("#rep.repeat")) continue;
+      const mark = (c.match(/#rep\.mark\.(\w+)/) || [, "box"])[1];
+      if (mark === "bracket") { bracketRepeat(d, doc, container, order); continue; }
+      if (mark === "letter") { letterRepeat(d, doc, container, order); continue; }
+      if (mark !== "box") continue;
+      const a = order.indexOf((d.getAttribute("startid") || "").slice(1)), b = order.indexOf((d.getAttribute("endid") || "").slice(1));
+      if (a < 0 || b < a) continue;
+      const n = (c.match(/#rep\.n\.(\d+)/) || [])[1];
+      const printed = (d.textContent || "").trim();
+      const label = (printed || n || "") + (c.includes("rep.p.higher") ? " ↑" : c.includes("rep.p.lower") ? " ↓" : "");
+      const groups = new Map();
+      for (const id of order.slice(a, b + 1)) {
+        const g = container.querySelector(`g[id="${id}"]`);
+        if (!g) continue;
+        const sys = g.closest("g.system") || g.parentNode;
+        const bb = g.getBBox();
+        const box = groups.get(sys) || { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+        box.x1 = Math.min(box.x1, bb.x); box.y1 = Math.min(box.y1, bb.y);
+        box.x2 = Math.max(box.x2, bb.x + bb.width); box.y2 = Math.max(box.y2, bb.y + bb.height);
+        groups.set(sys, box);
+      }
+      let first = true;
+      for (const [sys, bx] of groups) {
+        const pad = 90;
+        const r = document.createElementNS(SVGNS, "rect");
+        r.setAttribute("x", bx.x1 - pad); r.setAttribute("y", bx.y1 - pad);
+        r.setAttribute("width", bx.x2 - bx.x1 + 2 * pad); r.setAttribute("height", bx.y2 - bx.y1 + 2 * pad);
+        r.setAttribute("fill", "none"); r.setAttribute("stroke", "currentColor"); r.setAttribute("stroke-width", "18");
+        r.setAttribute("class", "radif-repeat-box");
+        sys.appendChild(r);
+        if (first && label) {
+          const t = document.createElementNS(SVGNS, "text");
+          t.setAttribute("x", bx.x2 + pad + 50); t.setAttribute("y", bx.y1 - pad + 260); // beside the box, at its top right
+          t.setAttribute("text-anchor", "start"); t.setAttribute("font-size", "360"); t.setAttribute("font-family", "Times, serif");
+          t.setAttribute("font-weight", "bold"); t.textContent = label;
+          sys.appendChild(t);
+        }
+        first = false;
+      }
+    }
+  }
+
+  // The repeat bracket of the books: a horizontal line under the notes whose ends turn off at about 135°,
+  // the left end rising, the right end falling (\___\). Returns where it was drawn, per system.
+  function drawBracket(ids, container) {
+    const SVGNS = "http://www.w3.org/2000/svg";
+    const groups = new Map();
+    for (const id of ids) {
+      const g = container.querySelector(`g[id="${id}"]`);
+      if (!g) continue;
+      const sys = g.closest("g.system") || g.parentNode;
+      const staff = g.closest("g.staff");
+      const bb = g.getBBox(), sb = staff ? staff.getBBox() : bb;
+      const box = groups.get(sys) || { x1: Infinity, x2: -Infinity, y: -Infinity };
+      box.x1 = Math.min(box.x1, bb.x); box.x2 = Math.max(box.x2, bb.x + bb.width);
+      box.y = Math.max(box.y, sb.y + sb.height, bb.y + bb.height);
+      groups.set(sys, box);
+    }
+    const out = [];
+    for (const [sys, bx] of groups) {
+      const y = bx.y + 120, x1 = bx.x1, x2 = bx.x2, d = 70;
+      const p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("d", `M${x1 - d} ${y - d} L${x1} ${y} L${x2} ${y} L${x2 + d} ${y + d}`);
+      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "30");
+      p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
+      sys.appendChild(p);
+      out.push({ sys, x: (x1 + x2) / 2, y: y + d });
+    }
+    return out;
+  }
+  function circledLetter(sys, x, y, L) {
+    const SVGNS = "http://www.w3.org/2000/svg";
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 165);
+    c.setAttribute("fill", "none"); c.setAttribute("stroke", "currentColor"); c.setAttribute("stroke-width", "16");
+    const t = document.createElementNS(SVGNS, "text");
+    t.setAttribute("x", x); t.setAttribute("y", y + 85); t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", "250"); t.setAttribute("font-family", "Times, serif"); t.textContent = L;
+    c.setAttribute("class", "radif-repeat-letter"); t.setAttribute("class", "radif-repeat-letter");
+    sys.appendChild(c); sys.appendChild(t);
+  }
+  const phraseIds = (d, order) => {
+    const a = order.indexOf((d.getAttribute("startid") || "").slice(1)), b = order.indexOf((d.getAttribute("endid") || "").slice(1));
+    return a < 0 || b < a ? [] : order.slice(a, b + 1);
+  };
+  const signsOf = (d, doc) => Array.from(doc.getElementsByTagNameNS(d.namespaceURI, "*")).filter((x) => x.getAttribute("corresp") === "#" + d.getAttribute("xml:id"));
+  // bracket under the phrase and under each of its / signs
+  function bracketRepeat(d, doc, container, order) {
+    drawBracket(phraseIds(d, order), container);
+    for (const s of signsOf(d, doc)) drawBracket([s.getAttribute("xml:id")], container);
+  }
+  // bracket + circled letter under the phrase; the circled letter in the staff where it comes back (Tajvidi 1991)
+  function letterRepeat(d, doc, container, order) {
+    const L = d.getAttribute("label");
+    if (d.textContent.trim()) for (const at of drawBracket(phraseIds(d, order), container)) circledLetter(at.sys, at.x, at.y + 230, L);
+    for (const s of signsOf(d, doc)) {
+      const g = container.querySelector(`g[id="${s.getAttribute("xml:id")}-lab"]`);
+      if (!g) continue;
+      const sys = g.closest("g.system"), measure = g.closest("g.measure");
+      const lines = measure ? Array.from(measure.querySelectorAll("g.staff > path")) : [];
+      const bb = g.getBBox();
+      let y = bb.y + 400;
+      if (lines.length >= 5) { const a = lines[0].getBBox(), b = lines[lines.length - 1].getBBox(); y = (a.y + b.y) / 2; }
+      g.parentNode.removeChild(g);
+      circledLetter(sys, bb.x + 120, y, L);
+    }
+  }
+
+  // the string around the finger number: 1 = half circle below, 2 = circle, 3 = half circle above
+  function drawStrings(mei, container) {
+    const doc = new DOMParser().parseFromString(mei, "application/xml");
+    const SVGNS = "http://www.w3.org/2000/svg";
+    for (const f of doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "fing")) {
+      const s = +((f.getAttribute("class") || "").match(/#perf\.s\.(\d)/) || [])[1];
+      if (!s || s > 3) continue;
+      const g = container.querySelector(`g[id="${f.getAttribute("xml:id")}"]`);
+      if (!g) continue;
+      const bb = g.getBBox();
+      const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2, r = Math.max(bb.width, bb.height) / 2 + 10;
+      const p = document.createElementNS(SVGNS, s === 2 ? "circle" : "path");
+      if (s === 2) { p.setAttribute("cx", cx); p.setAttribute("cy", cy); p.setAttribute("r", r); }
+      else p.setAttribute("d", `M${cx - r} ${cy} A${r} ${r} 0 0 ${s === 3 ? 1 : 0} ${cx + r} ${cy}`); // half of that circle
+      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "13");
+      p.setAttribute("class", "radif-string");
+      g.appendChild(p);
+    }
+  }
+
+  // Persian text in the engraved SVG: Verovio writes it in a left-to-right <text>, which puts the words of
+  // "۱۰ – مثنوی مخالف" in the wrong order. Make such text right-to-left, keeping it anchored where Verovio put it.
+  function fixPersian(container) {
+    const flip = { start: "end", end: "start" };
+    for (const t of container.querySelectorAll("svg text")) {
+      if (!/[\u0600-\u06FF]/.test(t.textContent) || t.getAttribute("direction") === "rtl") continue;
+      t.setAttribute("direction", "rtl");
+      for (const el of [t, ...t.querySelectorAll("tspan")]) {
+        const a = el.getAttribute("text-anchor");
+        if (a && flip[a]) el.setAttribute("text-anchor", flip[a]);
+      }
+      if (!t.getAttribute("text-anchor") && !t.querySelector("tspan[text-anchor]")) t.setAttribute("text-anchor", "end");
+    }
+  }
+
+  // a little room between the figures of an eshāreh sequence drawn as one row
+  // (and between the flat and the koron of a koron-flat)
+  function spaceRows(container) {
+    // a held stroke (Vohdani 1997's ……V), under the staff: dots from the first note of the passage, the stroke under the last
+    for (const g of container.querySelectorAll('g[id^="sus-"]')) {
+      const [s, e] = g.id.slice(4).split("--");
+      const hd = (id) => { const n = container.querySelector(`g[id="${id}"]`); const h = n && n.querySelector(".notehead use, .notehead"); return h && h.getBBox(); };
+      const a = hd(s), b = hd(e), text = g.querySelector("text");
+      if (!a || !b || !text) continue;
+      for (const r of g.querySelectorAll("rect")) r.remove();
+      const fsEl = g.querySelector("tspan[font-size]");
+      const fs = (fsEl && parseFloat(fsEl.getAttribute("font-size"))) || 720;
+      const sp = fs / 4, y = +text.getAttribute("y") - sp * 0.45, x2 = b.x + b.width / 2;
+      text.setAttribute("x", String(x2)); text.setAttribute("text-anchor", "middle");
+      for (let x = a.x + a.width / 2; x < x2 - sp * 0.9; x += sp * 0.5) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", String(x)); c.setAttribute("cy", String(y)); c.setAttribute("r", String(sp * 0.07));
+        g.appendChild(c);
+      }
+    }
+    for (const g of container.querySelectorAll('g[id^="auxrow-"]')) {
+      Array.from(g.querySelectorAll("tspan.symbol")).forEach((t, i) => { if (i) t.setAttribute("dx", "60"); });
+      // the whole row centred on its note
+      const note = container.querySelector(`g[id="${g.id.split("_")[1]}"]`);
+      const head = note && note.querySelector(".notehead use, .notehead"), text = g.querySelector("text");
+      if (head && text) { const h = head.getBBox(); text.setAttribute("x", String(h.x + h.width / 2)); text.setAttribute("text-anchor", "middle"); }
+    }
+    // the accidentals over a trill (koron-flat, or the accidental of a trill with riz under it): drawn
+    // like Verovio's own accidental over a trill: small, close together and centred over the note
+    // (Verovio ignores the size on <symbol>, so it is set here on the rendered text)
+    // a trill the display redrew as an ornam (and its riz under it): centred on the note like Verovio's trill
+    for (const g of container.querySelectorAll('g[id^="ctr-"]')) {
+      const note = container.querySelector(`g[id="${g.id.slice(4).split("--")[0]}"]`);
+      const head = note && note.querySelector(".notehead use, .notehead"), text = g.querySelector("text");
+      if (!head || !text) continue;
+      const h = head.getBBox();
+      text.setAttribute("x", String(h.x + h.width / 2));
+      text.setAttribute("text-anchor", "middle");
+    }
+    for (const g of container.querySelectorAll('g[id^="kb-"]')) {
+      const noteId = g.id.slice(3).split("--")[0];
+      const note = noteId && container.querySelector(`g[id="${noteId}"]`);
+      const head = note && note.querySelector(".notehead use, .notehead");
+      const text = g.querySelector("text");
+      if (!head || !text) continue;
+      const h = head.getBBox();
+      text.setAttribute("x", String(h.x + h.width / 2));
+      text.setAttribute("text-anchor", "middle");
+      for (const t of g.querySelectorAll("tspan[font-size]")) {
+        const fs = parseFloat(t.getAttribute("font-size")) || 0;
+        if (fs) t.setAttribute("font-size", Math.round(fs * 0.6) + "px");
+        if (fs && !g.dataset.lowered && /--hi/.test(g.id)) { text.setAttribute("y", String(parseFloat(text.getAttribute("y")) - fs * 0.1)); g.dataset.lowered = "1"; } // over a low sign (a wave): a little air
+        if (fs && !g.dataset.lowered && !/--hi/.test(g.id)) { text.setAttribute("y", String(parseFloat(text.getAttribute("y")) + fs * 0.12)); g.dataset.lowered = "1"; } // a smaller sign hangs less low: close the gap
+      }
+      Array.from(g.querySelectorAll("tspan.symbol")).forEach((t, i) => { if (i) t.setAttribute("dx", "10"); });
+    }
+    placeSeqAccidentals(container);
+  }
+
+  // the accidentals of a sequence of eshāreh: each small and centred over its own sign, all at one height
+  function placeSeqAccidentals(container) {
+    const rows = {};
+    for (const g of container.querySelectorAll('g[id^="kbs-"]')) {
+      const [rid, i] = g.id.slice(4).split("--")[0].split("~");
+      (rows[rid] = rows[rid] || []).push({ g, i: +i });
+    }
+    for (const [rid, list] of Object.entries(rows)) {
+      const row = container.querySelector(`g[id="auxrow-${rid}"] text`);
+      const syms = row ? row.querySelectorAll("tspan.symbol") : [];
+      if (!row) continue;
+      let y = -Infinity;
+      for (const { g, i } of list) {
+        const text = g.querySelector("text");
+        if (!text) continue;
+        let e;
+        try { const ts = syms[i] && (syms[i].querySelector("tspan") || syms[i]); e = ts.getExtentOfChar(0); } catch (err) { continue; }
+        text.setAttribute("x", String(e.x + e.width / 2)); text.setAttribute("text-anchor", "middle");
+        let fs = 0;
+        for (const t of g.querySelectorAll("tspan[font-size]")) { fs = parseFloat(t.getAttribute("font-size")) || 0; if (fs) t.setAttribute("font-size", Math.round(fs * 0.6) + "px"); }
+        y = Math.max(y, parseFloat(text.getAttribute("y")) - fs * 0.1);
+      }
+      for (const { g } of list) { const t = g.querySelector("text"); if (t && isFinite(y)) t.setAttribute("y", String(y)); }
+    }
+  }
+
+  return { convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
+});
+
+// ------------------------------------------------------------------ command line
+if (typeof module === "object" && require.main === module) {
+  const fs = require("fs");
+  const file = process.argv[2];
+  if (!file) { console.error("usage: node radiftext.js page.rt > page.mei"); process.exit(2); }
+  const alignFile = file.replace(/\.rt$/, ".align.json");
+  const align = fs.existsSync(alignFile) ? JSON.parse(fs.readFileSync(alignFile, "utf8")) : null;
+  const r = module.exports.convert(fs.readFileSync(file, "utf8"), { align });
+  for (const w of r.warnings) console.error(`${file}:${w.line}:${w.col}: warning: ${w.msg}`);
+  for (const e of r.errors) console.error(`${file}:${e.line}:${e.col}: error: ${e.msg}`);
+  process.stdout.write(r.mei);
+  process.exit(r.errors.length ? 1 : 0);
+}

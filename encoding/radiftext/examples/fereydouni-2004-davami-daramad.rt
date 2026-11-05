@@ -1,0 +1,21 @@
+% Fereydouni (2004): Darāmad-e avval (Xārā), the first four systems. The vocal radif of Abdollah Davami, set for
+% tar; the syllables are the book's own Latin transliteration, printed apart (yā r = yār, dā d = dād, ā x = āx).
+% Free meter. Fereydouni's signs (his preface, p. 5): Λ rast, V chap, T riz (Λ over T: both), Λ over Λ dorrāb,
+% » tekiyeh (printed under the note here), 0 the open string, a box with a number: the phrase sounds that many times.
+% Marked as unread: Λ over a bare stem (rast with a riz missing its bar?), and a 3 with an arc under it, read as
+% finger 3 on string 1 (Vaziri's half circle below) but not certain.
+% The dastgāh is not printed on this page: Shur, where Davami's radif opens with this darāmad.
+book: Fereydouni 2004
+dastgah: Shur
+gusheh: Daramad 1
+page: 1
+heading: درآمد اول (خارا)
+heading: Darāmade avval (xārā)
+instrument: tar
+lyrics: fa-Latn
+key: Bb4 Ek5 Ak4
+
+D4/2 [rast, riz] "yā=" << C4/16 [f0] D4/4 [rast, riz] "r" >>[repeat 2] {C4/16 Bk3 [chap] An3} G3/4
+{G3/8 An3 Bk3 C4} D4/2 [rast, riz] << C4/16 D4/4 [rast, riz] >>[repeat 2] {C4/8 [dorrab] "dā=" D4} {B3 C4 [?mark-1 perf.fing "A 3 with an arc under it: finger 3 on string 1?"]} {A3 B3} G3/4 "d"
+Bk3/8 "ā=" An3/4 [rast, riz] C4/8 B3/4 [rast, riz] D4/8 C4/4 [rast, riz, f0] E4/8 D4/4 [rast, riz] G4/2 [rast, riz, f3] "x"
+{F4/16 [tekiyeh below] "dā=" F4 [tekiyeh below]} {E4 [tekiyeh below] E4 [tekiyeh below]} {D4 [tekiyeh below] D4 [tekiyeh below]} {C4/8 [tekiyeh below] C4/16} D4/4 [rast] [?mark-2 cs.riz "Λ over a bare stem: rast over a riz without its bar?"] "d"

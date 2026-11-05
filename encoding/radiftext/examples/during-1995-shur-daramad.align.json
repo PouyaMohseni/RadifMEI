@@ -1,0 +1,34 @@
+{
+ "format": "radif-alignment",
+ "version": 2,
+ "page": {
+  "image": "scans/during-1995-p86.jpg",
+  "staves": [],
+  "notes": {}
+ },
+ "recordings": [
+  {
+   "url": "https://youtu.be/biI4sLYpO88",
+   "performer": "Nur-Ali Borumand",
+   "instrument": "tar",
+   "source": "The Mirza Abdollah Radif for Tar and Setar, Vol. 1 (Mahoor), Shur: Daramad-e avval",
+   "notes": "The recording During's transcription is made from; official upload (Nur-Ali Borumand - Topic).",
+   "marks": {}
+  },
+  {
+   "url": "https://youtu.be/1cosrI-pfpo",
+   "performer": "Dariush Talai",
+   "instrument": "setar",
+   "source": "Setar Solo Music, Daramad Shur",
+   "notes": "Official upload (Dariush Talâi - Topic).",
+   "marks": {}
+  },
+  {
+   "url": "https://youtu.be/EanA3fJ2Ay8",
+   "performer": "Alireza Javaheri",
+   "instrument": "santur",
+   "source": "Radif of Mirza Abdollah after Nur-Ali Borumand, Dastgah-e Shur, Daramad-e avval",
+   "marks": {}
+  }
+ ]
+}

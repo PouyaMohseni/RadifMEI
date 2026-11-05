@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+  <meiHead>
+    <fileDesc>
+      <titleStmt><title>Every compound identifier of the OSF vocabulary, one note each</title></titleStmt>
+      <pubStmt><unpub/></pubStmt>
+    </fileDesc>
+    <encodingDesc>
+      <!--RADIF-TAXONOMY-->
+    </encodingDesc>
+  </meiHead>
+  <music>
+    <body>
+      <mdiv>
+        <score>
+          <scoreDef>
+            <staffGrp>
+              <staffDef n="1" lines="5" clef.shape="G" clef.line="2" label="tar"/>
+            </staffGrp>
+          </scoreDef>
+          <section>
+            <measure n="1" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <!-- tr.trill+riz : nested value, one element -->
+                  <note xml:id="c1" pname="a" oct="4" dur="4"/>
+                  <!-- tr.trill.flat.single (chārak-teri): flat on the upper note, single string -->
+                  <note xml:id="c2" pname="a" oct="4" dur="4"/>
+                  <!-- tr.trill.flat.single+riz -->
+                  <note xml:id="c3" pname="a" oct="4" dur="4"/>
+                  <!-- aux.type1+pl.chap : two values, two elements (a stroke is never nested) -->
+                  <note xml:id="c4" pname="d" oct="5" dur="4">
+                    <artic class="#st.chap"/>
+                  </note>
+                </layer>
+              </staff>
+              <trill staff="1" startid="#c1" class="#tr.trill #tr.c.riz"/>
+              <trill staff="1" startid="#c2" accidupper="f" class="#tr.trill #tr.k.singlestring"/>
+              <trill staff="1" startid="#c3" accidupper="f" class="#tr.trill #tr.k.singlestring #tr.c.riz"/>
+              <ornam staff="1" startid="#c4" class="#aux.type1"/>
+              <dir staff="1" startid="#c1" place="below"><rend fontsize="small">trill+riz</rend></dir>
+              <dir staff="1" startid="#c2" place="below"><rend fontsize="small">chārak-teri</rend></dir>
+              <dir staff="1" startid="#c3" place="below"><rend fontsize="small">+riz</rend></dir>
+              <dir staff="1" startid="#c4" place="below"><rend fontsize="small">tekiyeh+chap</rend></dir>
+            </measure>
+            <measure n="2" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <!-- aux.type1+cp.riz.short : nested (Hedayat's fused sign) -->
+                  <note xml:id="c5" pname="d" oct="5" dur="4"/>
+                  <!-- aux.type1+perf.f4 : two values -->
+                  <note xml:id="c6" pname="d" oct="5" dur="4"/>
+                  <!-- aux.type2+cp.dorrab : nested -->
+                  <note xml:id="c7" pname="d" oct="5" dur="4"/>
+                  <!-- pl.chap+string5 : two values -->
+                  <note xml:id="c8" pname="g" oct="4" dur="4">
+                    <artic class="#st.chap"/>
+                  </note>
+                </layer>
+              </staff>
+              <ornam staff="1" startid="#c5" class="#aux.type1 #aux.m.riz #aux.m.riz.short"/>
+              <ornam staff="1" startid="#c6" class="#aux.type1"/>
+              <fing staff="1" startid="#c6" class="#perf.fing #perf.f.4">4</fing>
+              <ornam staff="1" startid="#c7" class="#aux.type2 #aux.m.dorrab"/>
+              <fing staff="1" startid="#c8" class="#perf.fing #perf.s.5" place="below">5</fing>
+              <dir staff="1" startid="#c5" place="below"><rend fontsize="small">tekiyeh+tak riz</rend></dir>
+              <dir staff="1" startid="#c7" place="below"><rend fontsize="small">eshāreh+dorrāb</rend></dir>
+            </measure>
+            <measure n="3" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="c9" pname="a" oct="4" dur="4">
+                    <artic class="#cs.dorrab #cs.dorrab.f3"/>
+                  </note>
+                  <note xml:id="c10" pname="a" oct="4" dur="4">
+                    <artic class="#cs.dorrab #cs.dorrab.inverted"/>
+                  </note>
+                  <note xml:id="c11" pname="a" oct="4" dur="4">
+                    <artic class="#cs.riz #cs.riz.long"/>
+                  </note>
+                  <note xml:id="c12" pname="b" oct="4" dur="4" accid="koron"/>
+                </layer>
+              </staff>
+              <ornam staff="1" startid="#c12" class="#vib.strong #vib.d.down"/>
+              <dir staff="1" startid="#c9" place="below"><rend fontsize="small">dorrāb f3</rend></dir>
+              <dir staff="1" startid="#c10" place="below"><rend fontsize="small">inverted</rend></dir>
+              <dir staff="1" startid="#c11" place="below"><rend fontsize="small">riz long</rend></dir>
+            </measure>
+            <measure n="4" right="invis">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="c13" pname="c" oct="5" dur="4"/>
+                  <note xml:id="c14" pname="g" oct="4" dur="4"/>
+                  <note xml:id="c15" pname="d" oct="5" dur="4"/>
+                  <!-- two auxiliary figures on one note: a sequence, in written order -->
+                  <note xml:id="c16" pname="d" oct="5" dur="4"/>
+                </layer>
+              </staff>
+              <ornam staff="1" startid="#c13" class="#vib.unspecified #vib.d.up"/>
+              <fing staff="1" startid="#c14" class="#perf.fing #perf.f.thumb">ش</fing>
+              <fing staff="1" startid="#c15" class="#perf.fing #perf.f.0" place="below">0</fing>
+              <ornam staff="1" startid="#c16" class="#aux.type1" accidupper="koron"/>
+              <mordent staff="1" startid="#c16" form="lower" class="#aux.type4"/>
+            </measure>
+            <measure n="5" right="end">
+              <staff n="1">
+                <layer n="1">
+                  <note xml:id="c17" pname="g" oct="4" dur="8"/>
+                  <note xml:id="c18" pname="a" oct="4" dur="8" accid="koron"/>
+                  <note xml:id="c19" pname="b" oct="4" dur="8" accid="f"/>
+                  <note xml:id="c20" pname="c" oct="5" dur="8"/>
+                </layer>
+              </staff>
+              <!-- rep.repeat.higher : repeat the span one scale step higher -->
+              <dir staff="1" startid="#c17" endid="#c18" class="#rep.repeat #rep.p.higher #rep.d.1" place="below">↑</dir>
+              <!-- pl.chap.sustained : the same stroke over a passage, drawn like a pedal line -->
+              <dir staff="1" startid="#c19" endid="#c20" class="#st.chap" extender="true" place="above">∨</dir>
+            </measure>
+          </section>
+        </score>
+      </mdiv>
+    </body>
+  </music>
+</mei>

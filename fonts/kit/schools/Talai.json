@@ -1,0 +1,226 @@
+{
+ "school": "Talai",
+ "founding_editions": [
+  "Talai 1995"
+ ],
+ "editions": [
+  {
+   "id": "Talai 1995",
+   "year": 1995,
+   "instrument": "setar",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Fereydouni 2004",
+   "year": 2004,
+   "instrument": "tar",
+   "notation_style": "computerized"
+  }
+ ],
+ "glyphs": {
+  "acc.koron": {
+   "name": "accidentalKoron",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_kr.jpg",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_kr.jpg",
+     "derived_from": null,
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_kr.jpg",
+     "derived_from": "talai:acc.koron",
+     "positional_rule": "before_note"
+    }
+   ]
+  },
+  "acc.sori": {
+   "name": "accidentalSori",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "pl.rast": {
+   "name": "radifMezrabRast",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_dw.jpg",
+   "positional_rule": "above",
+   "description": "Mezrab-e rast (downstroke)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_dw.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_dw.jpg",
+     "derived_from": "talai:pl.rast",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "pl.chap": {
+   "name": "radifMezrabChap",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_up.jpg",
+   "positional_rule": "above",
+   "description": "Mezrab-e chap (upstroke)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_up.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_up.jpg",
+     "derived_from": "talai:pl.chap",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "cp.riz": {
+   "name": "radifRiz",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_rz.jpg",
+   "positional_rule": "above",
+   "description": "Riz (tremolo)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_rz.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_rz.jpg",
+     "derived_from": "talai:cp.riz",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "cp.dorrab": {
+   "name": "radifDorrab",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_db.jpg",
+   "positional_rule": "above",
+   "description": "Dorrab",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_db.jpg",
+     "derived_from": "talai:cp.dorrab",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type1": {
+   "name": "radifTekiyeh",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_tk.jpg",
+   "positional_rule": "above",
+   "description": "Tekiyeh (light appoggiatura)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_tk.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_tk.jpg",
+     "derived_from": "talai:aux.type1",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type2": {
+   "name": "radifEshareBePayin",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_esh-p.jpg",
+   "positional_rule": "above",
+   "description": "Eshare be payin (lower light appoggiatura)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_esh-p.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_esh-p.jpg",
+     "derived_from": "talai:aux.type2",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type3": {
+   "name": "radifEshareBeBalaOPayin",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_esh-bp.jpg",
+   "positional_rule": "above",
+   "description": "Eshare be bala o payin (mordent)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_esh-bp.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_esh-bp.jpg",
+     "derived_from": "talai:aux.type3",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type4": {
+   "name": "radifEshareBePayinOBala",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/talai-1995_ds_esh-pb.jpg",
+   "positional_rule": "above",
+   "description": "Eshare be payin o bala (inverted mordent)",
+   "edition_glyphs": [
+    {
+     "edition": "Talai 1995",
+     "glyph": "osf_upload/glyphs/talai-1995_ds_esh-pb.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Fereydouni 2004",
+     "glyph": "osf_upload/glyphs/fereydouni-2004_ds_esh-pb.jpg",
+     "derived_from": "talai:aux.type4",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "vib.light": {
+   "name": "radifNaleh",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "vib.strong": {
+   "name": "radifMalesh",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  }
+ }
+}

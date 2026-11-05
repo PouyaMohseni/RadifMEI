@@ -1,0 +1,267 @@
+{
+  "fontName": "Radif Manuscript",
+  "fontVersion": 0.1,
+  "engravingDefaults": {},
+  "glyphAdvanceWidths": {
+    "accidentalKoron": 1.02,
+    "accidentalSori": 1.552,
+    "radifMezrabRast": 1.012,
+    "radifMezrabChap": 1.012,
+    "radifRiz": 1.076,
+    "radifDorrab": 1.124,
+    "radifTekiyeh": 0.912,
+    "radifEshareBePayin": 1.14,
+    "radifEshareBeBalaOPayin": 1.176,
+    "radifEshareBePayinOBala": 1.176,
+    "radifNaleh": 1.816,
+    "radifMalesh": 1.288
+  },
+  "glyphBBoxes": {
+    "accidentalKoron": {
+      "bBoxNE": [
+        1.02,
+        0.704
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.648
+      ]
+    },
+    "accidentalSori": {
+      "bBoxNE": [
+        1.552,
+        1.152
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.124
+      ]
+    },
+    "radifMezrabRast": {
+      "bBoxNE": [
+        1.012,
+        1.257
+      ],
+      "bBoxSW": [
+        0.001,
+        0.002
+      ]
+    },
+    "radifMezrabChap": {
+      "bBoxNE": [
+        1.012,
+        1.258
+      ],
+      "bBoxSW": [
+        0.001,
+        -0.001
+      ]
+    },
+    "radifRiz": {
+      "bBoxNE": [
+        1.076,
+        1.284
+      ],
+      "bBoxSW": [
+        -0.0,
+        0.0
+      ]
+    },
+    "radifDorrab": {
+      "bBoxNE": [
+        1.123,
+        1.572
+      ],
+      "bBoxSW": [
+        0.001,
+        0.001
+      ]
+    },
+    "radifTekiyeh": {
+      "bBoxNE": [
+        0.91,
+        0.885
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.0
+      ]
+    },
+    "radifEshareBePayin": {
+      "bBoxNE": [
+        1.14,
+        0.931
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBeBalaOPayin": {
+      "bBoxNE": [
+        1.176,
+        0.996
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBePayinOBala": {
+      "bBoxNE": [
+        1.176,
+        0.996
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifNaleh": {
+      "bBoxNE": [
+        1.816,
+        0.809
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.001
+      ]
+    },
+    "radifMalesh": {
+      "bBoxNE": [
+        1.288,
+        1.01
+      ],
+      "bBoxSW": [
+        -0.0,
+        0.0
+      ]
+    }
+  },
+  "optionalGlyphs": {
+    "radifMezrabRast": {
+      "codepoint": "U+F5A0",
+      "description": "mezrāb-e rāst, right stroke (downstroke on tar)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMezrabChap": {
+      "codepoint": "U+F5A1",
+      "description": "mezrāb-e chap, left stroke (upstroke on tar)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRiz": {
+      "codepoint": "U+F5A2",
+      "description": "riz, tremolo (rapid repeated strokes)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifDorrab": {
+      "codepoint": "U+F5A3",
+      "description": "dorrāb, right-left-right triple stroke",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekiyeh": {
+      "codepoint": "U+F5A4",
+      "description": "tekiyeh, light appoggiatura from above (auxiliary-note figure type 1)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBePayin": {
+      "codepoint": "U+F5A5",
+      "description": "eshāreh be pāyin, lower light appoggiatura (auxiliary-note figure type 2)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBeBalaOPayin": {
+      "codepoint": "U+F5A6",
+      "description": "eshāreh be bālā o pāyin, up-and-down auxiliary figure (mordent-like; type 3)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifEshareBePayinOBala": {
+      "codepoint": "U+F5A7",
+      "description": "eshāreh be pāyin o bālā, down-and-up auxiliary figure (inverted-mordent-like; type 4)",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifNaleh": {
+      "codepoint": "U+F5A8",
+      "description": "nāleh, light vibrato",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMalesh": {
+      "codepoint": "U+F5A9",
+      "description": "mālesh, strong vibrato",
+      "classes": [
+        "radif"
+      ]
+    }
+  },
+  "ligatures": {},
+  "radif": {
+    "school": null,
+    "glyphs": {
+      "accidentalKoron": {
+        "status": "drawn",
+        "source": ""
+      },
+      "accidentalSori": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifMezrabRast": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifMezrabChap": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifRiz": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifDorrab": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifTekiyeh": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifEshareBePayin": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifEshareBeBalaOPayin": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifEshareBePayinOBala": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifNaleh": {
+        "status": "drawn",
+        "source": ""
+      },
+      "radifMalesh": {
+        "status": "drawn",
+        "source": ""
+      }
+    }
+  }
+}

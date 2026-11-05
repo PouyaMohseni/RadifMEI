@@ -1,0 +1,221 @@
+<title>Radif Glyph Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Vazirmatn:wght@400;600&display=swap">
+<style>
+/* Layout: one encoding on the left, the same encoding engraved in four styles on the right; specimen table below, grouped by the paper's modifier classes. */
+:root {
+  --paper: #f3f5f4;
+  --sheet: #ffffff;
+  --ink: #18212a;
+  --muted: #5a6670;
+  --rule: #d5dcdc;
+  --accent: #0d7378;
+  --accent-soft: #dcefef;
+  --code-bg: #eaefee;
+  --warn: #9a3b12;
+  --f-display: "Gentium Book Plus", "Gentium Plus", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101517; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+    --accent: #4fc1c3; --accent-soft: #173537; --code-bg: #1b2427; --warn: #f0a07a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101517; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
+  --accent: #4fc1c3; --accent-soft: #173537; --code-bg: #1b2427; --warn: #f0a07a; color-scheme: dark;
+}
+{{FONT_FACES}}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 15px/1.55 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 40px; }
+header { display: grid; gap: 10px; max-width: 72ch; }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(30px, 4.4vw, 46px)/1.05 var(--f-display); margin: 0; text-wrap: balance; }
+h2 { font: 700 24px/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 16px; }
+.lede em { color: var(--ink); }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+.fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
+
+/* live section */
+.live { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+.editor { display: grid; gap: 10px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.editor label { font: 600 13px/1.3 var(--f-body); }
+.editor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+textarea#mei-src {
+  width: 100%; min-height: 520px; resize: vertical; padding: 12px 14px;
+  font: 12.5px/1.5 var(--f-mono); color: var(--ink); background: var(--code-bg);
+  border: 1px solid var(--rule); border-radius: 6px; tab-size: 2; white-space: pre; overflow: auto;
+}
+textarea#mei-src:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button {
+  font: 500 13px/1 var(--f-body); color: var(--accent); background: transparent;
+  border: 1px solid var(--accent); border-radius: 999px; padding: 7px 12px; cursor: pointer;
+}
+button:hover { background: var(--accent-soft); }
+.status { font: 12px/1.4 var(--f-mono); color: var(--muted); min-height: 1.4em; }
+.status.err { color: var(--warn); }
+.renders { display: grid; gap: 14px; }
+.render { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px 6px; display: grid; gap: 4px; min-width: 0; }
+.render-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.render-head b { font: 700 17px/1.2 var(--f-display); }
+.render-head span { font-size: 12.5px; color: var(--muted); }
+.score { min-height: 110px; overflow-x: auto; }
+.score svg { width: 100%; height: auto; color: var(--ink); fill: var(--ink); display: block; }
+.placeholder { color: var(--muted); font-size: 13px; padding: 30px 0; }
+
+/* specimen */
+.specimen { display: grid; gap: 14px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; min-width: 1060px; }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 10px; vertical-align: middle; text-align: left; }
+thead th { font: 600 12px/1.3 var(--f-body); color: var(--muted); background: var(--sheet); position: sticky; top: 0; }
+thead th.sty { text-align: center; font: 700 15px/1.2 var(--f-display); color: var(--ink); }
+tr.group th { font: 500 11.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 7px 10px; }
+td.term { min-width: 200px; }
+td.term .name { font: 700 16px/1.25 var(--f-display); }
+td.term .fa { font-size: 15px; color: var(--muted); margin-left: 10px; display: inline-block; }
+td.term .gloss { font-size: 12.5px; color: var(--muted); }
+td.enc code { display: inline-block; background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 11.5px; line-height: 1.45; white-space: nowrap; }
+td.enc .cp { font: 11px/1.4 var(--f-mono); color: var(--muted); margin-top: 3px; }
+td.glyph { text-align: center; width: 104px; padding: 0; }
+.g { display: block; font-size: 44px; line-height: 2; height: 2em; color: var(--ink); }
+td.glyph.ghost .g { color: var(--muted); }
+.gl { display: block; font: 10.5px/1 var(--f-mono); color: var(--muted); margin-top: -10px; padding-bottom: 6px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px 28px; }
+.notes div { display: grid; gap: 6px; }
+.notes h3 { font: 700 16px/1.3 var(--f-display); margin: 0; }
+.notes p { font-size: 14px; color: var(--muted); max-width: 60ch; }
+@media (max-width: 860px) {
+  .live { grid-template-columns: minmax(0, 1fr); }
+  .editor { position: static; }
+  textarea#mei-src { min-height: 300px; }
+}
+@media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MEC demo · MEI · Verovio · SMuFL</div>
+    <h1>Radif Glyph Lab</h1>
+    <p class="lede">Twelve radif signs from Figure&nbsp;3 of <em>Formalizing radif notation for digital representation</em>, drawn the way the two founding transcription schools wrote them, Vaziri (1922–1936) and Hedayat (1920), next to the consensus form across all 29 editions. Every font puts each sign at the same code point, so one MEI file renders in any school's notation. The meaning sits in <code>@class</code>, which points to the controlled vocabulary. Only the glyph changes with the school. Hollow glyphs mark signs a school never wrote.</p>
+  </header>
+
+  <section class="live" aria-labelledby="live-h">
+    <div class="editor">
+      <div class="editor-bar">
+        <label for="mei-src" id="live-h">MEI (edit to re-render)</label>
+        <button type="button" id="reset-btn">Restore example</button>
+      </div>
+      <textarea id="mei-src" spellcheck="false" autocomplete="off"></textarea>
+      <div class="status" id="status" role="status">Loading Verovio…</div>
+    </div>
+    <div class="renders" id="renders">
+      {{RENDER_PANELS}}
+    </div>
+  </section>
+
+  <section class="specimen" aria-labelledby="spec-h">
+    <h2 id="spec-h">The twelve signs</h2>
+    <p class="lede">Grouped by the modifier classes of the paper's note-level model. Each school column traces that school's own glyph from its founding edition, or the form its later editions use. Consensus is the most common glyph for each sign across the corpus. Hollow glyphs are signs the school has no sign for, shown in the consensus form so an encoding still renders. Koron and sori already have SMuFL code points. The other ten sit at provisional private-use code points (U+F5A0–U+F5A9) until a SMuFL range is allocated.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Sign</th><th scope="col">MEI today</th>{{STYLE_HEADERS}}</tr>
+        </thead>
+        <tbody>
+          {{TABLE_ROWS}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="Notes">
+    <div>
+      <h3>The schools</h3>
+      {{STYLE_NOTES}}
+    </div>
+    <div>
+      <h3>How it renders</h3>
+      <p>Each style is a SMuFL font. It is packed as a Verovio custom font and loaded with <code>fontAddCustom</code>, and missing glyphs fall back to Leipzig. Strokes, riz and dorrāb render as <code>&lt;artic&gt;</code> with <code>glyph.num</code>. Eshāreh types 3 and 4 render as <code>&lt;mordent&gt;</code> with <code>@form</code>. Tekiyeh, eshāreh type 2 and the vibratos render as <code>&lt;ornam&gt;</code> holding a <code>&lt;symbol&gt;</code>. Koron and sori are native MEI accidentals, here also used in a mixed key signature. Verovio {{VEROVIO_VERSION}} needs no code changes. Switching school changes only the font, never the MEI.</p>
+    </div>
+    <div>
+      <h3>What the example is</h3>
+      <p>A short phrase in Shur on G, written for this demo to exercise every sign. It does not come from any of the 29 editions.</p>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/verovio@{{VEROVIO_VERSION}}/dist/verovio-toolkit-wasm.js"></script>
+<script>
+const STYLES = {{STYLES_JSON}};
+const DEMO_MEI = {{DEMO_JSON}};
+const src = document.getElementById('mei-src');
+const statusEl = document.getElementById('status');
+let tk = null, timer = null;
+
+function draft() { try { return localStorage.getItem('radif-lab-mei'); } catch (e) { return null; } }
+function saveDraft(v) { try { localStorage.setItem('radif-lab-mei', v); } catch (e) {} }
+src.value = draft() || DEMO_MEI;
+
+function setStatus(msg, isErr) { statusEl.textContent = msg; statusEl.classList.toggle('err', !!isErr); }
+
+function render() {
+  if (!tk) return;
+  const mei = src.value;
+  const box = document.getElementById('renders');
+  const width = Math.max(320, box.clientWidth - 30);
+  const scale = width < 520 ? 38 : 56;
+  let failed = false;
+  for (const s of STYLES) {
+    tk.setOptions({ font: s.id, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true,
+      breaks: 'auto', header: 'none', footer: 'none', svgViewBox: true, pageMarginLeft: 10, pageMarginRight: 10,
+      pageMarginTop: 10, pageMarginBottom: 10 });
+    const ok = tk.loadData(mei);
+    const target = document.getElementById('score-' + s.id);
+    if (!ok) { failed = true; target.innerHTML = '<div class="placeholder">Nothing to show for this MEI.</div>'; continue; }
+    let svg = tk.renderToSVG(1);
+    const m = svg.match(/<svg[^>]*\sid="([^"]+)"/);
+    if (m) svg = svg.split(m[1]).join(m[1] + '-' + s.id);
+    target.innerHTML = svg;
+  }
+  if (failed) {
+    const log = (tk.getLog() || '').trim().split('\n').slice(-2).join(' ');
+    setStatus('Verovio could not read this MEI. Check that every tag is closed. ' + log, true);
+  } else {
+    setStatus('Rendered with Verovio ' + tk.getVersion() + ' in ' + STYLES.length + ' styles.');
+  }
+}
+
+src.addEventListener('input', () => { saveDraft(src.value); clearTimeout(timer); timer = setTimeout(render, 450); });
+document.getElementById('reset-btn').addEventListener('click', () => { src.value = DEMO_MEI; saveDraft(DEMO_MEI); render(); });
+let rw = null;
+window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(render, 300); });
+
+function start() {
+  try {
+    tk = new verovio.toolkit();
+    tk.setOptions({ fontAddCustom: STYLES.map(s => s.zip) });
+    render();
+  } catch (e) { setStatus('Verovio failed to start: ' + e.message, true); }
+}
+if (typeof verovio === 'undefined') {
+  setStatus('Verovio did not load. The live engraving needs the jsDelivr CDN.', true);
+} else if (verovio.module.calledRun) {
+  start();
+} else {
+  verovio.module.onRuntimeInitialized = start;
+}
+</script>

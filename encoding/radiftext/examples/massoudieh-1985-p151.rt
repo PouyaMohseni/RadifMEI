@@ -1,0 +1,21 @@
+% Massoudieh (1985), p. 151: 10 – Masnavi-ye Mokhālef, the first two systems. Free meter.
+% Syllables are grouped into the poem's words (baḏ-le = bazl-e, ṭa-rī-qe = ṭarīq-e).
+% The dastgāh is not printed on the page: Segāh is inferred from the gusheh and the key signature.
+book: Massoudieh 1985
+dastgah: Segah
+gusheh: Masnavi Mokhalef
+number: 10
+page: 151
+heading: 10 - Matnawi-ye-Moḫalef
+heading: ۱۰ – مثنوی مخالف
+poem: بذل مال و جاه و ترک نام و ننگ
+poet: Saʿdi
+form: ghazal (three couplets printed)
+lyrics: fa-Latn massoudieh-1985
+key: Bk4 Ek4 Ak4
+couplet: بذل مال و جاه و ترک نام و ننگ / در طریق عشق اول منزل است
+couplet: گر بمیرد طالبی در بند دوست / سهل باشد زندگانی مشکل است
+couplet: سعدیا نزدیک رای عاشقان / خلق مجنونند و مجنون عاقل است
+
+{B4/16. "baḏ-" B4/16 "le"} ~A4/16 [@aux, glissando@slide] C5/2 "mā-" (3{B4/8 "lo_" C5 B4-}) B4/8 (C5/4 "ǧā-" ~Ek5/16 [@aux]) ~B4/8 [@aux] "ho" C5/2 "tar-" (3{B4/8 "ke_" C5 B4}) r/4 G4/16 "nā-_" (C5/4 {B4/8.) C5/16 "mo"}
+(~C5/8 [@aux] D5/2 "na=_")({C5/8) [?double-stem above x.unknown "A second, upward stem with a flag."] D5/16. C5/16. D5/16} {C5/16 [mark@aux-2] C5 [mark@aux-2] C5 B4 [mark@aux-2] B4 [mark@aux-2] B4 A4 [mark@aux-2] A4} B4/2. C5/8 "ang" r/8 r/2. {B4/16. "dar" ^A4/32 "ṭa-"} B4/4 "rī-" {(A4/8 "qe_" ^G4/16)} B4/4. "ʿešq"

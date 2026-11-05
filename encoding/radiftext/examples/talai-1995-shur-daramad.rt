@@ -1,0 +1,22 @@
+% Talai (1995), Darāmad: the first seven systems. Radif of Mirza Abdollah, setar; the treble clef has an 8 below.
+% Free meter. Talai lines each system up under the first, so a later system starts where its phrase falls in
+% the first one; here each system is written from its first note.
+% Talai's signs (his preface, pp. 7–8): » eshāreh up (tekiyeh), « eshāreh down (payin), V chap, .... riz and
+% .. dorrāb (printed under the note on this page), a box with a number: the phrase sounds that many times.
+% The dastgāh is not printed on this page: Shur is read from the key signature (B and E flat, A and D koron).
+book: Talai 1995
+dastgah: Shur
+gusheh: Daramad 1
+page: 1
+heading: درآمد
+heading: Darâmad
+clef: G8
+key: Bb4 Eb5 Ak4 Dk5
+
+{F4/8 [dorrab below] G4} {A4 B4} << {A4 [tekiyeh] G4} >>[repeat 2] A4/8 [payin] {A4/16 A4/8 [payin]} G4/2 [riz below]
+{B4/16 (A4/8 [payin]} G4/2 [riz below]) {B4/16 (A4/8 [payin]} G4/2 [riz below])
+{C5/16 (B4/8 [payin]} A4/2 [payin, riz below]) {B4/16 (A4/8 [payin]} G4/2 [riz below])
+C5/8 [payin] {C5/16 (B4/8 [payin]} A4/2 [payin, riz below]) B4/8 [payin] {B4/16 (A4/8 [payin]} G4/2 [riz below])
+{A4/16 B4 [chap] C5/8 [payin]} {C5/16 (B4/8 [payin]} A4/2 [payin, riz below]) {G4/16 A4 [chap] B4/8 [payin]} {B4/16 (A4/8 [payin]} G4/4 [riz below])
+<< {B4/16 (A4/8 [payin]} G4/8 [riz below]) >>[repeat 2] A4/2
+{F4/16 F4 [chap] F4 G4/8 [tekiyeh]} {G4/16 F4 [chap] G4/8 [tekiyeh]} {F4/16 [chap] G4/8 [tekiyeh]} G4/4 C5/4 [dorrab] G4/2

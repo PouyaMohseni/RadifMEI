@@ -1,0 +1,607 @@
+{
+  "about": "Machine-readable form of the note-level grammar of Section 5.2 (Mohseni, Fujinaga & Mohammadi), as used by the Radif MEI encoding v0.1. Each modifier value on a note is encoded by exactly one MEI element. That element's @class holds one HEAD token (the value's constructor) plus FACET tokens (its parameters). A note's record N is the set of values attached to it. Tokens are xml:ids in radif-taxonomy.xml. Type names follow the paper (St, CS). The OSF dataset still uses Pl/CP and pl./cp. ids; see dataset_aliases.",
+  "version": "0.1",
+  "accidental_domain_A": {
+    "Koron": {
+      "mei_accid": "koron"
+    },
+    "Sori": {
+      "mei_accid": "sori"
+    },
+    "Flat": {
+      "mei_accid": "f"
+    },
+    "Koron+Flat": {
+      "facet_suffix": "a.koron-flat",
+      "note": "No MEI value yet; carried as a facet until data.ACCIDENTAL.persian gains a combined value."
+    }
+  },
+  "types": {
+    "Acc": {
+      "label": "Microtonal accidental",
+      "host": "note/@accid | keyAccid/@accid | accid/@accid",
+      "native": true,
+      "heads": {
+        "acc.koron": {
+          "value": "Koron",
+          "persian": "کرن",
+          "mei": "@accid='koron'"
+        },
+        "acc.sori": {
+          "value": "Sori",
+          "persian": "سری",
+          "mei": "@accid='sori'"
+        }
+      },
+      "facets": {}
+    },
+    "St": {
+      "label": "Stroke (mezrāb)",
+      "host": "artic (child of note) | dir with @startid and @endid for a stroke sustained over a passage",
+      "max_per_note": 1,
+      "never_nested": true,
+      "heads": {
+        "st.rast": {
+          "value": "Rast",
+          "persian": "مضراب راست"
+        },
+        "st.chap": {
+          "value": "Chap",
+          "persian": "مضراب چپ"
+        },
+        "st.nostroke": {
+          "value": "NoStroke",
+          "persian": "بدون مضراب"
+        }
+      },
+      "facets": {}
+    },
+    "CS": {
+      "label": "Compound stroke",
+      "host": "artic (child of note)",
+      "max_per_note": 1,
+      "heads": {
+        "cs.riz": {
+          "value": "Riz(l)",
+          "persian": "ریز"
+        },
+        "cs.dorrab": {
+          "value": "Dorrab(v, f)",
+          "persian": "دراب"
+        }
+      },
+      "facets": {
+        "cs.riz.short": {
+          "for": "cs.riz",
+          "param": "l",
+          "value": "Short"
+        },
+        "cs.riz.long": {
+          "for": "cs.riz",
+          "param": "l",
+          "value": "Long"
+        },
+        "cs.dorrab.inverted": {
+          "for": "cs.dorrab",
+          "param": "v",
+          "value": "Inverted"
+        },
+        "cs.dorrab.f2": {
+          "for": "cs.dorrab",
+          "param": "f",
+          "value": "Finger2"
+        },
+        "cs.dorrab.f3": {
+          "for": "cs.dorrab",
+          "param": "f",
+          "value": "Finger3"
+        }
+      },
+      "exclusive_facet_groups": [
+        [
+          "cs.riz.short",
+          "cs.riz.long"
+        ],
+        [
+          "cs.dorrab.f2",
+          "cs.dorrab.f3"
+        ]
+      ]
+    },
+    "Tr": {
+      "label": "Trill",
+      "host": "trill",
+      "max_per_note": 1,
+      "heads": {
+        "tr.trill": {
+          "value": "Trill(t, k, c)",
+          "persian": "تریل"
+        }
+      },
+      "params": {
+        "t": "@accidupper (Koron, Sori, Flat) or facet tr.a.koron-flat, OR one interval facet; the two kinds are disjoint",
+        "k": "facet tr.k.singlestring",
+        "c": "one tr.c.* facet group naming a CS value"
+      },
+      "facets": {
+        "tr.t.interval3": {
+          "for": "tr.trill",
+          "param": "t",
+          "value": "Interval3"
+        },
+        "tr.t.interval4": {
+          "for": "tr.trill",
+          "param": "t",
+          "value": "Interval4"
+        },
+        "tr.a.koron-flat": {
+          "for": "tr.trill",
+          "param": "t",
+          "value": "Koron+Flat"
+        },
+        "tr.k.singlestring": {
+          "for": "tr.trill",
+          "param": "k",
+          "value": "SingleString"
+        },
+        "tr.c.riz": {
+          "for": "tr.trill",
+          "param": "c",
+          "value": "Riz(∅)"
+        },
+        "tr.c.riz.short": {
+          "for": "tr.trill",
+          "param": "c",
+          "value": "Riz(Short)",
+          "requires": "tr.c.riz"
+        },
+        "tr.c.riz.long": {
+          "for": "tr.trill",
+          "param": "c",
+          "value": "Riz(Long)",
+          "requires": "tr.c.riz"
+        },
+        "tr.c.dorrab": {
+          "for": "tr.trill",
+          "param": "c",
+          "value": "Dorrab(Standard, ∅)"
+        },
+        "tr.c.dorrab.inverted": {
+          "for": "tr.trill",
+          "param": "c",
+          "value": "Dorrab(Inverted, ·)",
+          "requires": "tr.c.dorrab"
+        }
+      },
+      "exclusive_facet_groups": [
+        [
+          "tr.t.interval3",
+          "tr.t.interval4",
+          "tr.a.koron-flat",
+          "@accidupper"
+        ],
+        [
+          "tr.c.riz",
+          "tr.c.dorrab"
+        ],
+        [
+          "tr.c.riz.short",
+          "tr.c.riz.long"
+        ]
+      ]
+    },
+    "Aux": {
+      "label": "Auxiliary-note figure (eshāreh)",
+      "host": "ornam for Type1, Type2 and unspecified; mordent[@form='upper'] for Type3; mordent[@form='lower'] for Type4",
+      "sequence": true,
+      "sequence_order": "document order of the Aux elements pointing to the same note = written order",
+      "heads": {
+        "aux.type1": {
+          "value": "AuxNote(Type1, a, m)",
+          "persian": "تکیه",
+          "element": "ornam",
+          "neighbour": "upper",
+          "accid_attr": "accidupper"
+        },
+        "aux.type2": {
+          "value": "AuxNote(Type2, a, m)",
+          "persian": "اشاره به پایین",
+          "element": "ornam",
+          "neighbour": "lower",
+          "accid_attr": "accidlower"
+        },
+        "aux.type3": {
+          "value": "AuxNote(Type3, a, m)",
+          "persian": "اشاره به بالا و پایین",
+          "element": "mordent",
+          "form": "upper",
+          "neighbour": "upper",
+          "accid_attr": "accidupper"
+        },
+        "aux.type4": {
+          "value": "AuxNote(Type4, a, m)",
+          "persian": "اشاره به پایین و بالا",
+          "element": "mordent",
+          "form": "lower",
+          "neighbour": "lower",
+          "accid_attr": "accidlower"
+        },
+        "aux.unspecified": {
+          "value": "AuxNote(∅, a, m)",
+          "persian": "نت زینت",
+          "element": "ornam"
+        }
+      },
+      "facets": {
+        "aux.a.koron-flat": {
+          "for": "aux.*",
+          "param": "a",
+          "value": "Koron+Flat"
+        },
+        "aux.m.trill": {
+          "for": "aux.*",
+          "param": "m",
+          "value": "Trill(∅, ∅, ∅)"
+        },
+        "aux.m.riz": {
+          "for": "aux.*",
+          "param": "m",
+          "value": "Riz(∅)"
+        },
+        "aux.m.riz.short": {
+          "for": "aux.*",
+          "param": "m",
+          "value": "Riz(Short)",
+          "requires": "aux.m.riz"
+        },
+        "aux.m.riz.long": {
+          "for": "aux.*",
+          "param": "m",
+          "value": "Riz(Long)",
+          "requires": "aux.m.riz"
+        },
+        "aux.m.dorrab": {
+          "for": "aux.*",
+          "param": "m",
+          "value": "Dorrab(Standard, ∅)"
+        }
+      },
+      "exclusive_facet_groups": [
+        [
+          "aux.m.trill",
+          "aux.m.riz",
+          "aux.m.dorrab"
+        ],
+        [
+          "aux.m.riz.short",
+          "aux.m.riz.long"
+        ]
+      ]
+    },
+    "Vib": {
+      "label": "Vibrato",
+      "host": "ornam",
+      "max_per_note": 1,
+      "heads": {
+        "vib.light": {
+          "value": "Vibrato(d, Light)",
+          "persian": "ناله"
+        },
+        "vib.strong": {
+          "value": "Vibrato(d, Strong)",
+          "persian": "مالش"
+        },
+        "vib.unspecified": {
+          "value": "Vibrato(d, ∅)",
+          "persian": "ویبراسیون"
+        }
+      },
+      "facets": {
+        "vib.d.up": {
+          "for": "vib.*",
+          "param": "d",
+          "value": "Up"
+        },
+        "vib.d.down": {
+          "for": "vib.*",
+          "param": "d",
+          "value": "Down"
+        },
+        "vib.d.both": {
+          "for": "vib.*",
+          "param": "d",
+          "value": "Both"
+        },
+        "vib.d.onesided": {
+          "for": "vib.*",
+          "param": "d",
+          "value": "OneSided"
+        }
+      },
+      "exclusive_facet_groups": [
+        [
+          "vib.d.up",
+          "vib.d.down",
+          "vib.d.both",
+          "vib.d.onesided"
+        ]
+      ]
+    },
+    "Perf": {
+      "label": "Performance indicator (finger, string)",
+      "host": "fing (startid to the note); the printed numeral or letter is its content",
+      "max_per_note": 1,
+      "heads": {
+        "perf.fing": {
+          "value": "Perf = (f, s)",
+          "persian": "انگشت / سیم"
+        }
+      },
+      "facets": {
+        "perf.f.thumb": {
+          "for": "perf.fing",
+          "param": "f",
+          "value": "Thumb"
+        },
+        "perf.f.0": {
+          "for": "perf.fing",
+          "param": "f",
+          "value": "0"
+        },
+        "perf.f.1": {
+          "for": "perf.fing",
+          "param": "f",
+          "value": "1"
+        },
+        "perf.f.2": {
+          "for": "perf.fing",
+          "param": "f",
+          "value": "2"
+        },
+        "perf.f.3": {
+          "for": "perf.fing",
+          "param": "f",
+          "value": "3"
+        },
+        "perf.f.4": {
+          "for": "perf.fing",
+          "param": "f",
+          "value": "4"
+        },
+        "perf.s.1": {
+          "for": "perf.fing",
+          "param": "s",
+          "value": "1"
+        },
+        "perf.s.2": {
+          "for": "perf.fing",
+          "param": "s",
+          "value": "2"
+        },
+        "perf.s.3": {
+          "for": "perf.fing",
+          "param": "s",
+          "value": "3"
+        },
+        "perf.s.4": {
+          "for": "perf.fing",
+          "param": "s",
+          "value": "4"
+        },
+        "perf.s.5": {
+          "for": "perf.fing",
+          "param": "s",
+          "value": "5"
+        },
+        "perf.s.6": {
+          "for": "perf.fing",
+          "param": "s",
+          "value": "6"
+        }
+      },
+      "exclusive_facet_groups": [
+        [
+          "perf.f.thumb",
+          "perf.f.0",
+          "perf.f.1",
+          "perf.f.2",
+          "perf.f.3",
+          "perf.f.4"
+        ],
+        [
+          "perf.s.1",
+          "perf.s.2",
+          "perf.s.3",
+          "perf.s.4",
+          "perf.s.5",
+          "perf.s.6"
+        ]
+      ]
+    },
+    "Rep": {
+      "label": "Repetition (span)",
+      "host": "dir with @startid and @endid over the phrase (its text is what the edition prints: a count or a letter). The repetition itself is a <choice> at the place the edition writes it: <abbr> = the shorthand as printed (a <space> where an in-staff sign stands, or empty), <expan> = the repetitions written out. tools/expand_repeats.py builds the <choice> from the authoring form and links it with @corresp.",
+      "span": true,
+      "heads": {
+        "rep.repeat": {
+          "value": "Repeat(n, p, δ)",
+          "persian": "تکرار"
+        }
+      },
+      "facets": {
+        "rep.p.same": {
+          "for": "rep.repeat",
+          "param": "p",
+          "value": "Same"
+        },
+        "rep.p.higher": {
+          "for": "rep.repeat",
+          "param": "p",
+          "value": "Higher"
+        },
+        "rep.p.lower": {
+          "for": "rep.repeat",
+          "param": "p",
+          "value": "Lower"
+        },
+        "rep.n.2": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "2"
+        },
+        "rep.n.3": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "3"
+        },
+        "rep.n.4": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "4"
+        },
+        "rep.n.5": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "5"
+        },
+        "rep.n.6": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "6"
+        },
+        "rep.n.7": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "7"
+        },
+        "rep.n.8": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "8"
+        },
+        "rep.n.9": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "9"
+        },
+        "rep.n.10": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "10"
+        },
+        "rep.n.11": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "11"
+        },
+        "rep.n.12": {
+          "for": "rep.repeat",
+          "param": "n",
+          "value": "12"
+        },
+        "rep.d.1": {
+          "for": "rep.repeat",
+          "param": "δ",
+          "value": "1"
+        },
+        "rep.d.2": {
+          "for": "rep.repeat",
+          "param": "δ",
+          "value": "2"
+        },
+        "rep.d.3": {
+          "for": "rep.repeat",
+          "param": "δ",
+          "value": "3"
+        }
+      },
+      "exclusive_facet_groups": [
+        [
+          "rep.p.same",
+          "rep.p.higher",
+          "rep.p.lower"
+        ],
+        [
+          "rep.n.2",
+          "rep.n.3",
+          "rep.n.4",
+          "rep.n.5",
+          "rep.n.6",
+          "rep.n.7",
+          "rep.n.8",
+          "rep.n.9",
+          "rep.n.10",
+          "rep.n.11",
+          "rep.n.12"
+        ],
+        [
+          "rep.d.1",
+          "rep.d.2",
+          "rep.d.3"
+        ]
+      ],
+      "semantics": {
+        "n": "total number of times the phrase sounds, the written statement included; ∅ = not written (expansion assumes 2)",
+        "p": "same / higher / lower",
+        "δ": "scale steps per repetition (default 1); repetition k moves k·δ steps (a sequence), taking the key signature's accidental for its new step"
+      }
+    }
+  },
+  "not_applicable_by_instrument": {
+    "about": "⊥ (does not apply) is derived from the instrument, not encoded per note.",
+    "voice": [
+      "St",
+      "CS",
+      "Perf"
+    ],
+    "piano": [
+      "St",
+      "CS"
+    ],
+    "violin": [
+      "St",
+      "CS"
+    ]
+  },
+  "dataset_aliases": {
+    "about": "OSF vocabulary id -> encoding tokens. '+' ids are compound entries in the dataset; in MEI they become either one element with facets (nested values) or several elements (separate values). A '|' separates elements.",
+    "acc.koron": "acc.koron",
+    "acc.sori": "acc.sori",
+    "pl.rast": "st.rast",
+    "pl.chap": "st.chap",
+    "pl.nostroke": "st.nostroke",
+    "pl.chap+string5": "st.chap | perf.fing perf.s.5",
+    "pl.chap.sustained": "st.chap (dir span)",
+    "cp.riz": "cs.riz",
+    "cp.riz.short": "cs.riz cs.riz.short",
+    "cp.riz.long": "cs.riz cs.riz.long",
+    "cp.dorrab": "cs.dorrab",
+    "cp.dorrab.inverted": "cs.dorrab cs.dorrab.inverted",
+    "cp.dorrab.f3": "cs.dorrab cs.dorrab.f3",
+    "tr.trill": "tr.trill",
+    "tr.trill+riz": "tr.trill tr.c.riz",
+    "tr.trill.flat.single": "tr.trill tr.k.singlestring + @accidupper='f'",
+    "tr.trill.flat.single+riz": "tr.trill tr.k.singlestring tr.c.riz + @accidupper='f'",
+    "tr.singlestring": "tr.trill tr.k.singlestring",
+    "aux.type1": "aux.type1",
+    "aux.type2": "aux.type2",
+    "aux.type3": "aux.type3",
+    "aux.type4": "aux.type4",
+    "aux.type1+pl.chap": "aux.type1 | st.chap",
+    "aux.type1+cp.riz.short": "aux.type1 aux.m.riz aux.m.riz.short",
+    "aux.type1+perf.f4": "aux.type1 | perf.fing perf.f.4",
+    "aux.type2+cp.dorrab": "aux.type2 aux.m.dorrab",
+    "aux.unspecified": "aux.unspecified",
+    "vib.light": "vib.light",
+    "vib.strong": "vib.strong",
+    "vib.strong.down": "vib.strong vib.d.down",
+    "vib.strong.onesided": "vib.strong vib.d.onesided",
+    "vib.up": "vib.unspecified vib.d.up",
+    "perf.thumb": "perf.fing perf.f.thumb",
+    "perf.open": "perf.fing perf.f.0",
+    "perf.string2": "perf.fing perf.s.2",
+    "rep.repeat": "rep.repeat",
+    "rep.repeat.higher": "rep.repeat rep.p.higher rep.d.1",
+    "rep.repeat.lower": "rep.repeat rep.p.lower rep.d.1"
+  }
+}

@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1810" viewBox="0 0 1440 1810">
+<rect width="1440" height="1810" fill="white"/>
+<text x="16" y="34" font-family="Helvetica" font-size="22" font-weight="bold">Radif During</text>
+<text x="16" y="58" font-family="Helvetica" font-size="13" fill="#555">The radif signs of Jean During's 1995 transcription (and its 2006 edition): even printed strokes, dots for riz and dorrab, a ring for tekiyeh; plain k</text>
+<rect x="6" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(74.2,151.0) scale(0.32,-0.32)" d="M0 158V-402H32L36 -138L286 -4V4L19 147ZM38 99 222 0 37 -99 38 0Z"/>
+<text x="10" y="322" font-family="Helvetica" font-size="12">accidentalKoron</text>
+<text x="10" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">RadifEngraved form (During 1995 prints</text>
+<text x="10" y="337" font-family="Helvetica" font-size="11" fill="#777">U+E460  acc.koron  1.14×2.24 sp</text>
+<rect x="246" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(301.1,190.0) scale(0.32,-0.32)" d="M46 -252H78V-155L152 -117V-222H184V-100L368 -4V4L184 100V252H152V117L78 155V222H46V171L0 195V155L46 131V-131L0 -155V-195L46 -171ZM152 76V-76L78 -114V114ZM184 -59V59L299 0Z"/>
+<text x="250" y="322" font-family="Helvetica" font-size="12">accidentalSori</text>
+<text x="250" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">RadifEngraved form (During 1995 prints</text>
+<text x="250" y="337" font-family="Helvetica" font-size="11" fill="#777">U+E461  acc.sori  1.47×2.02 sp</text>
+<rect x="486" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(546.7,237.2) scale(0.32,-0.32)" d="M3 32Q1 29 0.5 25Q0 21 0.5 16.5Q1 12 3.5 9Q6 6 9.5 3.5Q13 1 17 0.5Q21 0 25.5 0.5Q30 1 33 3.5Q36 6 39 10L181 232L293 17Q295 13 298 10.5Q301 8 305 6.5Q309 5 313.5 5.5Q318 6 321.5 8Q325 10 327.5 13Q330 16 331.5 20Q333 24 332.5 28.5Q332 33 330 36L201 283Q199 288 194 291Q190 294 186 294.5Q182 295 178 294Q174 293 170.5 291Q167 289 165 285Z"/>
+<text x="490" y="322" font-family="Helvetica" font-size="12">radifMezrabRast</text>
+<text x="490" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">During 1995, during-1995_ds_dw.jpg, sc</text>
+<text x="490" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A0  st.rast  1.33×1.18 sp</text>
+<rect x="726" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(783.6,237.7) scale(0.32,-0.32)" d="M45 258Q42 262 38 264.5Q34 267 29 268Q24 269 19.5 268Q15 267 10.5 264Q6 261 3.5 256.5Q1 252 0.5 247.5Q0 243 1 238Q2 233 5 229L160 11Q163 6 167 3.5Q171 1 176 0.5Q181 0 186 1Q191 2 195 5Q199 8 202 12L349 260Q351 264 352 269Q353 274 351.5 279Q350 284 347 288Q344 292 340 294.5Q336 297 331 297.5Q326 298 321 297Q316 296 312 293Q308 290 306 286L207 120H144Z"/>
+<text x="730" y="322" font-family="Helvetica" font-size="12">radifMezrabChap</text>
+<text x="730" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">During 1995, during-1995_ds_up.jpg, sc</text>
+<text x="730" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A1  st.chap  1.41×1.19 sp</text>
+<rect x="966" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1018.9,202.0) scale(0.32,-0.32)" d="M60 30C60 47 47 60 30 60C13 60 0 47 0 30C0 13 13 0 30 0C47 0 60 13 60 30ZM158 36C158 52 145 66 128 66C111 66 98 52 98 36C98 19 111 6 128 6C145 6 158 19 158 36ZM270 38C270 55 257 68 240 68C223 68 210 55 210 38C210 22 223 8 240 8C257 8 270 22 270 38ZM382 45C382 62 369 75 352 75C335 75 322 62 322 45C322 29 335 15 352 15C369 15 382 29 382 45Z"/>
+<text x="970" y="322" font-family="Helvetica" font-size="12">radifRiz</text>
+<text x="970" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">During 1995, during-1995_ds_rz.jpg, sc</text>
+<text x="970" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A2  cs.riz  1.53×0.30 sp</text>
+<rect x="1206" y="76" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="288" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1297.0,201.2) scale(0.32,-0.32)" d="M60 30C60 47 47 60 30 60C13 60 0 47 0 30C0 13 13 0 30 0C47 0 60 13 60 30ZM144 40C144 56 131 70 114 70C97 70 84 56 84 40C84 23 97 10 114 10C131 10 144 23 144 40Z"/>
+<text x="1210" y="322" font-family="Helvetica" font-size="12">radifDorrab</text>
+<text x="1210" y="92" font-family="Helvetica" font-size="11" fill="#0a6a3a">During 1995, during-1995_ds_db.jpg, sc</text>
+<text x="1210" y="337" font-family="Helvetica" font-size="11" fill="#777">U+F5A3  cs.dorrab  0.58×0.28 sp</text>
+<rect x="6" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(85.8,502.2) scale(0.32,-0.32)" d="M214 100Q214 121 206 140Q197 158 182 172Q167 186 148 193Q129 201 107.5 201Q86 201 66 193Q47 186 32 172Q17 158 9 140Q0 121 0 100Q0 79 9 60Q17 42 32 28Q47 15 66 8Q86 0 107.5 0Q129 0 148 8Q167 15 182 28Q197 42 206 60Q214 79 214 100ZM156 100Q156 84 143 71Q128 58 107 58Q86 58 71 71Q58 84 58 100.5Q58 117 71 129Q86 143 107 143Q128 143 143 129Q156 117 156 100Z"/>
+<text x="10" y="602" font-family="Helvetica" font-size="12">radifTekiyeh</text>
+<text x="10" y="372" font-family="Helvetica" font-size="11" fill="#0a6a3a">During 1995, during-1995_ds_tk.jpg, sc</text>
+<text x="10" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A4  aux.type1  0.86×0.80 sp</text>
+<rect x="246" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(321.6,505.7) scale(0.32,-0.32)" d="M128 223 0 116V107L128 0V40L52 112L128 183ZM240 223 112 116V107L240 0V40L164 112L240 183ZM117 199V188L36 112L117 35V24L12 112ZM229 199V188L148 112L229 35V24L124 112Z"/>
+<text x="250" y="602" font-family="Helvetica" font-size="12">radifEshareBePayin</text>
+<text x="250" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="250" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A5  aux.type2  0.96×0.89 sp</text>
+<rect x="486" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(562.9,510.3) scale(0.32,-0.32)" d="M0 0H34L38 136C38 184 73 223 116 223C159 223 194 184 194 136L198 0H232V136C232 200 180 252 116 252C52 252 0 200 0 136ZM11 11V136Q11 157 19 177Q27 196 41.5 210.5Q56 225 75 233Q95 241 116 241Q137 241 157 233Q176 225 190.5 210.5Q205 196 213 177Q221 157 221 136V11H209L205 136Q205 156 198 174Q191 191 179 205Q167 219 151 226Q134 234 116 234Q98 234 81 226Q65 219 53 205Q41 191 34 174Q27 156 27 136L23 11Z"/>
+<text x="490" y="602" font-family="Helvetica" font-size="12">radifEshareBeBalaOPayin</text>
+<text x="490" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="490" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A6  aux.type3  0.93×1.01 sp</text>
+<rect x="726" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(802.9,510.3) scale(0.32,-0.32)" d="M0 252V116C0 52 52 0 116 0C180 0 232 52 232 116V252H198L194 116C194 68 159 29 116 29C73 29 38 68 38 116L34 252ZM11 241H23L27 116Q27 96 34 78Q41 61 53 47Q65 33 81 26Q98 18 116 18Q134 18 151 26Q167 33 179 47Q191 61 198 78Q205 96 205 116L209 241H221V116Q221 95 213 75Q205 56 190.5 41.5Q176 27 157 19Q137 11 116 11Q95 11 75 19Q56 27 41.5 41.5Q27 56 19 75Q11 95 11 116Z"/>
+<text x="730" y="602" font-family="Helvetica" font-size="12">radifEshareBePayinOBala</text>
+<text x="730" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="730" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A7  aux.type4  0.93×1.01 sp</text>
+<rect x="966" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1001.8,495.0) scale(0.32,-0.32)" d="M75 156H52L9 32L0 8L9 0L32 14C38 17 56 27 69 34C82 40 96 46 110 51C124 57 138 62 152 67C167 72 182 77 197 81C212 85 228 89 243 92C259 94 275 97 291 98C307 100 323 101 339 100C355 100 372 99 388 97C404 94 420 91 436 86C452 81 475 71 483 68L489 79C481 83 457 94 440 99C424 105 407 109 391 113C374 117 357 119 340 121C323 123 306 123 290 123Q264 123 239 120C222 119 206 116 189 113C173 109 157 105 142 100C126 95 111 89 96 83C82 77 68 70 54 63C53 62 51 61 50 61ZM60 54Q87 67 100 73Q130 85 145 90Q160 94 191 102Q193 102 195 103Q225 108 240 109Q265 112 290 112Q309 112 322 111Q307 111 290 109Q279 108 257 105Q247 104 242 103H241Q222 99 194 92Q179 88 148 77Q120 67 106 61Q87 55 64 44Q59 41 48 35Q31 26 27 24L15 16L19 28L60 145H61L36 50H50Q56 50 60 54Z"/>
+<text x="970" y="602" font-family="Helvetica" font-size="12">radifNaleh</text>
+<text x="970" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="970" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A8  vib.light  1.96×0.62 sp</text>
+<rect x="1206" y="356" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="568" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1273.0,510.0) scale(0.32,-0.32)" d="M187 250H133L0 10L6 0H294V52L92 60ZM169 239 75 50 283 41V11H13L139 239Z"/>
+<text x="1210" y="602" font-family="Helvetica" font-size="12">radifMalesh</text>
+<text x="1210" y="372" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="1210" y="617" font-family="Helvetica" font-size="11" fill="#777">U+F5A9  vib.strong  1.18×1.00 sp</text>
+<rect x="6" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(70.2,743.6) scale(0.32,-0.32)" d="M0 -190H71L311 150H240ZM21 -179 246 139H290L65 -179ZM210 -96C210 -116 226 -132 246 -132C265 -132 282 -116 282 -96C282 -76 265 -60 246 -60C226 -60 210 -76 210 -96ZM32 84C32 64 48 48 68 48C87 48 104 64 104 84C104 104 87 120 68 120C48 120 32 104 32 84ZM221 -96Q221 -86 228.5 -78.5Q236 -71 246 -71Q256 -71 263 -78Q271 -86 271 -96Q271 -106 263 -114Q256 -121 246 -121Q236 -121 228.5 -113.5Q221 -106 221 -96ZM43 84Q43 94 50.5 101.5Q58 109 68 109Q78 109 85 102Q93 94 93 84Q93 74 85 66Q78 59 68 59Q58 59 50.5 66.5Q43 74 43 84Z"/>
+<text x="10" y="882" font-family="Helvetica" font-size="12">radifTekrar</text>
+<text x="10" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="10" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AA  rep.repeat  1.24×1.36 sp</text>
+<rect x="246" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(301.4,770.2) scale(0.32,-0.32)" d="M0 -190H71L311 150H240ZM21 -179 246 139H290L65 -179ZM224 200H255L296 260L336 200H366L300 316H291ZM210 -96C210 -116 226 -132 246 -132C265 -132 282 -116 282 -96C282 -76 265 -60 246 -60C226 -60 210 -76 210 -96ZM32 84C32 64 48 48 68 48C87 48 104 64 104 84C104 104 87 120 68 120C48 120 32 104 32 84ZM221 -96Q221 -86 228.5 -78.5Q236 -71 246 -71Q256 -71 263 -78Q271 -86 271 -96Q271 -106 263 -114Q256 -121 246 -121Q236 -121 228.5 -113.5Q221 -106 221 -96ZM43 84Q43 94 50.5 101.5Q58 109 68 109Q78 109 85 102Q93 94 93 84Q93 74 85 66Q78 59 68 59Q58 59 50.5 66.5Q43 74 43 84ZM243 211 295 302 347 211H342L296 280L249 211Z"/>
+<text x="250" y="882" font-family="Helvetica" font-size="12">radifTekrarBishtar</text>
+<text x="250" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="250" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AB  rep.repeat.higher  1.46×2.02 sp</text>
+<rect x="486" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(541.4,723.4) scale(0.32,-0.32)" d="M56 -190H126L366 150H296ZM120 -179H77L302 139H345ZM142 -200H111L71 -260L31 -200H0L66 -316H76ZM265 -96C265 -116 281 -132 301 -132C321 -132 337 -116 337 -96C337 -76 321 -60 301 -60C281 -60 265 -76 265 -96ZM87 84C87 64 103 48 123 48C143 48 159 64 159 84C159 104 143 120 123 120C103 120 87 104 87 84ZM276 -96Q276 -86 283.5 -78.5Q291 -71 301 -71Q311 -71 318.5 -78.5Q326 -86 326 -96Q326 -106 318.5 -113.5Q311 -121 301 -121Q291 -121 283.5 -113.5Q276 -106 276 -96ZM98 84Q98 94 105.5 101.5Q113 109 123 109Q133 109 140.5 101.5Q148 94 148 84Q148 74 140.5 66.5Q133 59 123 59Q113 59 105.5 66.5Q98 74 98 84ZM123 -211 71 -303 19 -211H25L71 -280L117 -211Z"/>
+<text x="490" y="882" font-family="Helvetica" font-size="12">radifTekrarKamtar</text>
+<text x="490" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="490" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AC  rep.repeat.lower  1.46×1.86 sp</text>
+<rect x="726" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(794.9,791.9) scale(0.32,-0.32)" d="M0 144 82 0H91L282 262H242L90 64L38 144ZM19 133H32L89 45L247 251H260L87 13Z"/>
+<text x="730" y="882" font-family="Helvetica" font-size="12">radifBedunMezrab</text>
+<text x="730" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="730" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AD  st.nostroke  1.13×1.05 sp</text>
+<rect x="966" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1032.0,761.5) scale(0.32,-0.32)" d="M0 36C0 16 16 0 36 0C56 0 72 16 72 36C72 56 56 72 36 72C16 72 0 56 0 36ZM114 36C114 16 130 0 150 0C170 0 186 16 186 36C186 56 170 72 150 72C130 72 114 56 114 36ZM228 36C228 16 244 0 264 0C284 0 300 16 300 36C300 56 284 72 264 72C244 72 228 56 228 36ZM11 36Q11 46 18.5 53.5Q26 61 36 61Q46 61 53.5 53.5Q61 46 61 36Q61 26 53.5 18.5Q46 11 36 11Q26 11 18.5 18.5Q11 26 11 36ZM125 36Q125 46 132.5 53.5Q140 61 150 61Q160 61 167.5 53.5Q175 46 175 36Q175 26 167.5 18.5Q160 11 150 11Q140 11 132.5 18.5Q125 26 125 36ZM239 36Q239 46 246.5 53.5Q254 61 264 61Q274 61 281.5 53.5Q289 46 289 36Q289 26 281.5 18.5Q274 11 264 11Q254 11 246.5 18.5Q239 26 239 36Z"/>
+<text x="970" y="882" font-family="Helvetica" font-size="12">radifRizKutah</text>
+<text x="970" y="652" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="970" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AE  cs.riz.short  1.20×0.29 sp</text>
+<rect x="1206" y="636" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="848" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1199.7,781.8) scale(0.32,-0.32)" d="M252 50C252 65 240 76 226 76C212 76 200 65 200 50C200 36 212 24 226 24C240 24 252 36 252 50ZM552 50C552 65 540 76 526 76C512 76 500 65 500 50C500 36 512 24 526 24C540 24 552 36 552 50ZM152 99C152 114 140 125 126 125C112 125 100 114 100 99C100 85 112 73 126 73C140 73 152 85 152 99ZM652 99C652 114 640 125 626 125C612 125 600 114 600 99C600 85 612 73 626 73C640 73 652 85 652 99ZM352 26C352 40 340 52 326 52C312 52 300 40 300 26C300 12 312 0 326 0C340 0 352 12 352 26ZM452 26C452 40 440 52 426 52C412 52 400 40 400 26C400 12 412 0 426 0C440 0 452 12 452 26ZM52 173C52 187 40 199 26 199C12 199 0 187 0 173C0 159 12 147 26 147C40 147 52 159 52 173ZM752 173C752 187 740 199 726 199C712 199 700 187 700 173C700 159 712 147 726 147C740 147 752 159 752 173Z"/>
+<text x="1210" y="882" font-family="Helvetica" font-size="12">radifRizBoland</text>
+<text x="1210" y="652" font-family="Helvetica" font-size="11" fill="#0a6a3a">During 1995, during-1995_ds_rz-le.jpg </text>
+<text x="1210" y="897" font-family="Helvetica" font-size="11" fill="#777">U+F5AF  cs.riz.long  3.01×0.80 sp</text>
+<rect x="6" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(92.5,1082.8) scale(0.32,-0.32)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
+<text x="10" y="1162" font-family="Helvetica" font-size="12">radifCharakTeri</text>
+<text x="10" y="932" font-family="Helvetica" font-size="11" fill="#b00">ghost: not attested in this school</text>
+<text x="10" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B0  tr.trill tr.k.singlestring  0.69×1.32 sp</text>
+<rect x="246" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="252" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(315.2,1030.0) scale(0.32,-0.32)" d="M0 -35V-150L280 35V150L0 -35Z"/>
+<text x="250" y="1162" font-family="Helvetica" font-size="12">noteheadSlashVerticalEndsSmall</text>
+<text x="250" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">During lineage: short slash notehead (</text>
+<text x="250" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+E105  st.nostroke  1.12×1.20 sp</text>
+<rect x="486" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="492" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(555.2,1030.0) scale(0.32,-0.32)" d="M0 -35V-150L280 35V150ZM34 -92 246 50V27L34 -115Z"/>
+<text x="490" y="1162" font-family="Helvetica" font-size="12">radifNoteheadSlashWhiteSmall</text>
+<text x="490" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">During lineage: short open slash noteh</text>
+<text x="490" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5EA  st.nostroke  1.12×1.20 sp</text>
+<rect x="726" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="732" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(792.0,1084.9) scale(0.32,-0.32)" d="M257 242Q257 263 249 282Q240 300 225 314Q210 328 191 335Q172 343 150.5 343Q129 343 109 335Q90 328 75 314Q60 300 52 282Q43 263 43 242Q43 221 52 202Q60 184 75 170Q90 157 109 150Q129 142 150.5 142Q172 142 191 150Q210 157 225 170Q240 184 249 202Q257 221 257 242ZM199 242Q199 226 186 213Q171 200 150 200Q129 200 114 213Q101 226 101 242.5Q101 259 114 271Q129 285 150 285Q171 285 186 271Q199 259 199 242ZM0 36C0 16 16 0 36 0C56 0 72 16 72 36C72 56 56 72 36 72C16 72 0 56 0 36ZM114 36C114 16 130 0 150 0C170 0 186 16 186 36C186 56 170 72 150 72C130 72 114 56 114 36ZM228 36C228 16 244 0 264 0C284 0 300 16 300 36C300 56 284 72 264 72C244 72 228 56 228 36ZM11 36Q11 46 18.5 53.5Q26 61 36 61Q46 61 53.5 53.5Q61 46 61 36Q61 26 53.5 18.5Q46 11 36 11Q26 11 18.5 18.5Q11 26 11 36ZM125 36Q125 46 132.5 53.5Q140 61 150 61Q160 61 167.5 53.5Q175 46 175 36Q175 26 167.5 18.5Q160 11 150 11Q140 11 132.5 18.5Q125 26 125 36ZM239 36Q239 46 246.5 53.5Q254 61 264 61Q274 61 281.5 53.5Q289 46 289 36Q289 26 281.5 18.5Q274 11 264 11Q254 11 246.5 18.5Q239 26 239 36Z"/>
+<text x="730" y="1162" font-family="Helvetica" font-size="12">radifTekiyehRizKutah</text>
+<text x="730" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (above) from radifRizKutah +</text>
+<text x="730" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B1  aux.type1 aux.m.riz aux.m.riz.short  1.20×1.37 sp</text>
+<rect x="966" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="972" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(980.2,1082.8) scale(0.32,-0.32)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43ZM400 164C400 180 387 194 370 194C353 194 340 180 340 164C340 146 353 134 370 134C387 134 400 146 400 164ZM302 158C302 174 289 188 272 188C255 188 242 174 242 158C242 140 255 128 272 128C289 128 302 140 302 158ZM624 172C624 190 611 202 594 202C577 202 564 190 564 172C564 156 577 142 594 142C611 142 624 156 624 172ZM512 166C512 182 499 196 482 196C465 196 452 182 452 166C452 150 465 136 482 136C499 136 512 150 512 166Z"/>
+<text x="970" y="1162" font-family="Helvetica" font-size="12">radifCharakTeriRiz</text>
+<text x="970" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (after) from radifCharakTeri</text>
+<text x="970" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B2  tr.trill tr.k.singlestring tr.c.riz  2.50×1.32 sp</text>
+<rect x="1206" y="916" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="1212" y="1128" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(1218.2,1077.7) scale(0.32,-0.32)" d="M214 148Q214 169 206 188Q197 206 182 220Q167 234 148 241Q129 249 107.5 249Q86 249 66 241Q47 234 32 220Q17 206 9 188Q0 169 0 148Q0 127 9 108Q17 90 32 76Q47 63 66 56Q86 48 107.5 48Q129 48 148 56Q167 63 182 76Q197 90 206 108Q214 127 214 148ZM329 258Q326 262 322 264.5Q318 267 313 268Q308 269 303.5 268Q299 267 294.5 264Q290 261 287.5 256.5Q285 252 284.5 247.5Q284 243 285 238Q286 233 289 229L444 11Q447 6 451 3.5Q455 1 460 0.5Q465 0 470 1Q475 2 479 5Q483 8 486 12L633 260Q635 264 636 269Q637 274 635.5 279Q634 284 631 288Q628 292 624 294.5Q620 297 615 297.5Q610 298 605 297Q600 296 596 293Q592 290 590 286L491 120H428ZM156 148Q156 132 143 119Q128 106 107 106Q86 106 71 119Q58 132 58 148.5Q58 165 71 177Q86 191 107 191Q128 191 143 177Q156 165 156 148Z"/>
+<text x="1210" y="1162" font-family="Helvetica" font-size="12">radifTekiyehChap</text>
+<text x="1210" y="932" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (after) from radifTekiyeh + </text>
+<text x="1210" y="1177" font-family="Helvetica" font-size="11" fill="#777">U+F5B3  aux.type1 st.chap  2.55×1.19 sp</text>
+<rect x="6" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
+<rect x="12" y="1408" width="80.0" height="3" fill="#c33"/>
+<path transform="translate(47.4,1345.7) scale(0.32,-0.32)" d="M342 223 214 116V107L342 0V40L266 112L342 183ZM454 223 326 116V107L454 0V40L378 112L454 183ZM331 199V188L250 112L331 35V24L226 112ZM443 199V188L362 112L443 35V24L338 112ZM60 106C60 124 47 136 30 136C13 136 0 124 0 106C0 90 13 76 30 76C47 76 60 90 60 106ZM144 116C144 132 131 146 114 146C97 146 84 132 84 116C84 100 97 86 114 86C131 86 144 100 144 116Z"/>
+<text x="10" y="1442" font-family="Helvetica" font-size="12">radifEshareBePayinDorrab</text>
+<text x="10" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (after) from radifDorrab + r</text>
+<text x="10" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5B4  aux.type2 aux.m.dorrab  1.82×0.89 sp</text>
+<text x="16" y="1495" font-family="Helvetica" font-size="13" fill="#555">In context at real proportions (staff space = 35px): accidentals before the note, signs above the staff</text>
+<line x1="10" x2="1430" y1="1600.0" y2="1600.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="1635.0" y2="1635.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="1670.0" y2="1670.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="1705.0" y2="1705.0" stroke="black" stroke-width="1.2"/>
+<line x1="10" x2="1430" y1="1740.0" y2="1740.0" stroke="black" stroke-width="1.2"/>
+<ellipse cx="75.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 75.9 1670.0)"/>
+<line x1="56.0" x2="56.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(8.2,1670.0) scale(0.14,-0.14)" d="M0 158V-402H32L36 -138L286 -4V4L19 147ZM38 99 222 0 37 -99 38 0Z"/>
+<ellipse cx="131.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 131.9 1670.0)"/>
+<line x1="112.0" x2="112.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(52.7,1670.0) scale(0.14,-0.14)" d="M46 -252H78V-155L152 -117V-222H184V-100L368 -4V4L184 100V252H152V117L78 155V222H46V171L0 195V155L46 131V-131L0 -155V-195L46 -171ZM152 76V-76L78 -114V114ZM184 -59V59L299 0Z"/>
+<ellipse cx="187.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 187.9 1670.0)"/>
+<line x1="168.0" x2="168.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(164.6,1579.0) scale(0.14,-0.14)" d="M3 32Q1 29 0.5 25Q0 21 0.5 16.5Q1 12 3.5 9Q6 6 9.5 3.5Q13 1 17 0.5Q21 0 25.5 0.5Q30 1 33 3.5Q36 6 39 10L181 232L293 17Q295 13 298 10.5Q301 8 305 6.5Q309 5 313.5 5.5Q318 6 321.5 8Q325 10 327.5 13Q330 16 331.5 20Q333 24 332.5 28.5Q332 33 330 36L201 283Q199 288 194 291Q190 294 186 294.5Q182 295 178 294Q174 293 170.5 291Q167 289 165 285Z"/>
+<ellipse cx="243.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 243.9 1670.0)"/>
+<line x1="224.0" x2="224.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(219.2,1579.0) scale(0.14,-0.14)" d="M45 258Q42 262 38 264.5Q34 267 29 268Q24 269 19.5 268Q15 267 10.5 264Q6 261 3.5 256.5Q1 252 0.5 247.5Q0 243 1 238Q2 233 5 229L160 11Q163 6 167 3.5Q171 1 176 0.5Q181 0 186 1Q191 2 195 5Q199 8 202 12L349 260Q351 264 352 269Q353 274 351.5 279Q350 284 347 288Q344 292 340 294.5Q336 297 331 297.5Q326 298 321 297Q316 296 312 293Q308 290 306 286L207 120H144Z"/>
+<ellipse cx="299.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 299.9 1670.0)"/>
+<line x1="280.0" x2="280.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(273.2,1579.0) scale(0.14,-0.14)" d="M60 30C60 47 47 60 30 60C13 60 0 47 0 30C0 13 13 0 30 0C47 0 60 13 60 30ZM158 36C158 52 145 66 128 66C111 66 98 52 98 36C98 19 111 6 128 6C145 6 158 19 158 36ZM270 38C270 55 257 68 240 68C223 68 210 55 210 38C210 22 223 8 240 8C257 8 270 22 270 38ZM382 45C382 62 369 75 352 75C335 75 322 62 322 45C322 29 335 15 352 15C369 15 382 29 382 45Z"/>
+<ellipse cx="355.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 355.9 1670.0)"/>
+<line x1="336.0" x2="336.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(345.8,1579.0) scale(0.14,-0.14)" d="M60 30C60 47 47 60 30 60C13 60 0 47 0 30C0 13 13 0 30 0C47 0 60 13 60 30ZM144 40C144 56 131 70 114 70C97 70 84 56 84 40C84 23 97 10 114 10C131 10 144 23 144 40Z"/>
+<ellipse cx="411.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 411.9 1670.0)"/>
+<line x1="392.0" x2="392.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(396.9,1579.0) scale(0.14,-0.14)" d="M214 100Q214 121 206 140Q197 158 182 172Q167 186 148 193Q129 201 107.5 201Q86 201 66 193Q47 186 32 172Q17 158 9 140Q0 121 0 100Q0 79 9 60Q17 42 32 28Q47 15 66 8Q86 0 107.5 0Q129 0 148 8Q167 15 182 28Q197 42 206 60Q214 79 214 100ZM156 100Q156 84 143 71Q128 58 107 58Q86 58 71 71Q58 84 58 100.5Q58 117 71 129Q86 143 107 143Q128 143 143 129Q156 117 156 100Z"/>
+<ellipse cx="467.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 467.9 1670.0)"/>
+<line x1="448.0" x2="448.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(451.1,1579.0) scale(0.14,-0.14)" d="M128 223 0 116V107L128 0V40L52 112L128 183ZM240 223 112 116V107L240 0V40L164 112L240 183ZM117 199V188L36 112L117 35V24L12 112ZM229 199V188L148 112L229 35V24L124 112Z"/>
+<ellipse cx="523.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 523.9 1670.0)"/>
+<line x1="504.0" x2="504.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(507.7,1579.0) scale(0.14,-0.14)" d="M0 0H34L38 136C38 184 73 223 116 223C159 223 194 184 194 136L198 0H232V136C232 200 180 252 116 252C52 252 0 200 0 136ZM11 11V136Q11 157 19 177Q27 196 41.5 210.5Q56 225 75 233Q95 241 116 241Q137 241 157 233Q176 225 190.5 210.5Q205 196 213 177Q221 157 221 136V11H209L205 136Q205 156 198 174Q191 191 179 205Q167 219 151 226Q134 234 116 234Q98 234 81 226Q65 219 53 205Q41 191 34 174Q27 156 27 136L23 11Z"/>
+<ellipse cx="579.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 579.9 1670.0)"/>
+<line x1="560.0" x2="560.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(563.7,1579.0) scale(0.14,-0.14)" d="M0 252V116C0 52 52 0 116 0C180 0 232 52 232 116V252H198L194 116C194 68 159 29 116 29C73 29 38 68 38 116L34 252ZM11 241H23L27 116Q27 96 34 78Q41 61 53 47Q65 33 81 26Q98 18 116 18Q134 18 151 26Q167 33 179 47Q191 61 198 78Q205 96 205 116L209 241H221V116Q221 95 213 75Q205 56 190.5 41.5Q176 27 157 19Q137 11 116 11Q95 11 75 19Q56 27 41.5 41.5Q27 56 19 75Q11 95 11 116Z"/>
+<ellipse cx="635.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 635.9 1670.0)"/>
+<line x1="616.0" x2="616.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(601.7,1579.0) scale(0.14,-0.14)" d="M75 156H52L9 32L0 8L9 0L32 14C38 17 56 27 69 34C82 40 96 46 110 51C124 57 138 62 152 67C167 72 182 77 197 81C212 85 228 89 243 92C259 94 275 97 291 98C307 100 323 101 339 100C355 100 372 99 388 97C404 94 420 91 436 86C452 81 475 71 483 68L489 79C481 83 457 94 440 99C424 105 407 109 391 113C374 117 357 119 340 121C323 123 306 123 290 123Q264 123 239 120C222 119 206 116 189 113C173 109 157 105 142 100C126 95 111 89 96 83C82 77 68 70 54 63C53 62 51 61 50 61ZM60 54Q87 67 100 73Q130 85 145 90Q160 94 191 102Q193 102 195 103Q225 108 240 109Q265 112 290 112Q309 112 322 111Q307 111 290 109Q279 108 257 105Q247 104 242 103H241Q222 99 194 92Q179 88 148 77Q120 67 106 61Q87 55 64 44Q59 41 48 35Q31 26 27 24L15 16L19 28L60 145H61L36 50H50Q56 50 60 54Z"/>
+<ellipse cx="691.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 691.9 1670.0)"/>
+<line x1="672.0" x2="672.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(671.3,1579.0) scale(0.14,-0.14)" d="M187 250H133L0 10L6 0H294V52L92 60ZM169 239 75 50 283 41V11H13L139 239Z"/>
+<path transform="translate(727.2,1670.0) scale(0.14,-0.14)" d="M0 -190H71L311 150H240ZM21 -179 246 139H290L65 -179ZM210 -96C210 -116 226 -132 246 -132C265 -132 282 -116 282 -96C282 -76 265 -60 246 -60C226 -60 210 -76 210 -96ZM32 84C32 64 48 48 68 48C87 48 104 64 104 84C104 104 87 120 68 120C48 120 32 104 32 84ZM221 -96Q221 -86 228.5 -78.5Q236 -71 246 -71Q256 -71 263 -78Q271 -86 271 -96Q271 -106 263 -114Q256 -121 246 -121Q236 -121 228.5 -113.5Q221 -106 221 -96ZM43 84Q43 94 50.5 101.5Q58 109 68 109Q78 109 85 102Q93 94 93 84Q93 74 85 66Q78 59 68 59Q58 59 50.5 66.5Q43 74 43 84Z"/>
+<path transform="translate(783.2,1670.0) scale(0.14,-0.14)" d="M0 -190H71L311 150H240ZM21 -179 246 139H290L65 -179ZM224 200H255L296 260L336 200H366L300 316H291ZM210 -96C210 -116 226 -132 246 -132C265 -132 282 -116 282 -96C282 -76 265 -60 246 -60C226 -60 210 -76 210 -96ZM32 84C32 64 48 48 68 48C87 48 104 64 104 84C104 104 87 120 68 120C48 120 32 104 32 84ZM221 -96Q221 -86 228.5 -78.5Q236 -71 246 -71Q256 -71 263 -78Q271 -86 271 -96Q271 -106 263 -114Q256 -121 246 -121Q236 -121 228.5 -113.5Q221 -106 221 -96ZM43 84Q43 94 50.5 101.5Q58 109 68 109Q78 109 85 102Q93 94 93 84Q93 74 85 66Q78 59 68 59Q58 59 50.5 66.5Q43 74 43 84ZM243 211 295 302 347 211H342L296 280L249 211Z"/>
+<path transform="translate(839.2,1670.0) scale(0.14,-0.14)" d="M56 -190H126L366 150H296ZM120 -179H77L302 139H345ZM142 -200H111L71 -260L31 -200H0L66 -316H76ZM265 -96C265 -116 281 -132 301 -132C321 -132 337 -116 337 -96C337 -76 321 -60 301 -60C281 -60 265 -76 265 -96ZM87 84C87 64 103 48 123 48C143 48 159 64 159 84C159 104 143 120 123 120C103 120 87 104 87 84ZM276 -96Q276 -86 283.5 -78.5Q291 -71 301 -71Q311 -71 318.5 -78.5Q326 -86 326 -96Q326 -106 318.5 -113.5Q311 -121 301 -121Q291 -121 283.5 -113.5Q276 -106 276 -96ZM98 84Q98 94 105.5 101.5Q113 109 123 109Q133 109 140.5 101.5Q148 94 148 84Q148 74 140.5 66.5Q133 59 123 59Q113 59 105.5 66.5Q98 74 98 84ZM123 -211 71 -303 19 -211H25L71 -280L117 -211Z"/>
+<ellipse cx="915.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 915.9 1670.0)"/>
+<line x1="896.0" x2="896.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(896.2,1579.0) scale(0.14,-0.14)" d="M0 144 82 0H91L282 262H242L90 64L38 144ZM19 133H32L89 45L247 251H260L87 13Z"/>
+<ellipse cx="971.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 971.9 1670.0)"/>
+<line x1="952.0" x2="952.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(950.9,1579.0) scale(0.14,-0.14)" d="M0 36C0 16 16 0 36 0C56 0 72 16 72 36C72 56 56 72 36 72C16 72 0 56 0 36ZM114 36C114 16 130 0 150 0C170 0 186 16 186 36C186 56 170 72 150 72C130 72 114 56 114 36ZM228 36C228 16 244 0 264 0C284 0 300 16 300 36C300 56 284 72 264 72C244 72 228 56 228 36ZM11 36Q11 46 18.5 53.5Q26 61 36 61Q46 61 53.5 53.5Q61 46 61 36Q61 26 53.5 18.5Q46 11 36 11Q26 11 18.5 18.5Q11 26 11 36ZM125 36Q125 46 132.5 53.5Q140 61 150 61Q160 61 167.5 53.5Q175 46 175 36Q175 26 167.5 18.5Q160 11 150 11Q140 11 132.5 18.5Q125 26 125 36ZM239 36Q239 46 246.5 53.5Q254 61 264 61Q274 61 281.5 53.5Q289 46 289 36Q289 26 281.5 18.5Q274 11 264 11Q254 11 246.5 18.5Q239 26 239 36Z"/>
+<ellipse cx="1027.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1027.9 1670.0)"/>
+<line x1="1008.0" x2="1008.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(975.3,1579.0) scale(0.14,-0.14)" d="M252 50C252 65 240 76 226 76C212 76 200 65 200 50C200 36 212 24 226 24C240 24 252 36 252 50ZM552 50C552 65 540 76 526 76C512 76 500 65 500 50C500 36 512 24 526 24C540 24 552 36 552 50ZM152 99C152 114 140 125 126 125C112 125 100 114 100 99C100 85 112 73 126 73C140 73 152 85 152 99ZM652 99C652 114 640 125 626 125C612 125 600 114 600 99C600 85 612 73 626 73C640 73 652 85 652 99ZM352 26C352 40 340 52 326 52C312 52 300 40 300 26C300 12 312 0 326 0C340 0 352 12 352 26ZM452 26C452 40 440 52 426 52C412 52 400 40 400 26C400 12 412 0 426 0C440 0 452 12 452 26ZM52 173C52 187 40 199 26 199C12 199 0 187 0 173C0 159 12 147 26 147C40 147 52 159 52 173ZM752 173C752 187 740 199 726 199C712 199 700 187 700 173C700 159 712 147 726 147C740 147 752 159 752 173Z"/>
+<ellipse cx="1083.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1083.9 1670.0)"/>
+<line x1="1064.0" x2="1064.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1071.9,1579.0) scale(0.14,-0.14)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
+<ellipse cx="1139.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1139.9 1670.0)"/>
+<line x1="1120.0" x2="1120.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1120.3,1579.0) scale(0.14,-0.14)" d="M0 -35V-150L280 35V150L0 -35Z"/>
+<ellipse cx="1195.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1195.9 1670.0)"/>
+<line x1="1176.0" x2="1176.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1176.3,1579.0) scale(0.14,-0.14)" d="M0 -35V-150L280 35V150ZM34 -92 246 50V27L34 -115Z"/>
+<ellipse cx="1251.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1251.9 1670.0)"/>
+<line x1="1232.0" x2="1232.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1230.9,1579.0) scale(0.14,-0.14)" d="M257 242Q257 263 249 282Q240 300 225 314Q210 328 191 335Q172 343 150.5 343Q129 343 109 335Q90 328 75 314Q60 300 52 282Q43 263 43 242Q43 221 52 202Q60 184 75 170Q90 157 109 150Q129 142 150.5 142Q172 142 191 150Q210 157 225 170Q240 184 249 202Q257 221 257 242ZM199 242Q199 226 186 213Q171 200 150 200Q129 200 114 213Q101 226 101 242.5Q101 259 114 271Q129 285 150 285Q171 285 186 271Q199 259 199 242ZM0 36C0 16 16 0 36 0C56 0 72 16 72 36C72 56 56 72 36 72C16 72 0 56 0 36ZM114 36C114 16 130 0 150 0C170 0 186 16 186 36C186 56 170 72 150 72C130 72 114 56 114 36ZM228 36C228 16 244 0 264 0C284 0 300 16 300 36C300 56 284 72 264 72C244 72 228 56 228 36ZM11 36Q11 46 18.5 53.5Q26 61 36 61Q46 61 53.5 53.5Q61 46 61 36Q61 26 53.5 18.5Q46 11 36 11Q26 11 18.5 18.5Q11 26 11 36ZM125 36Q125 46 132.5 53.5Q140 61 150 61Q160 61 167.5 53.5Q175 46 175 36Q175 26 167.5 18.5Q160 11 150 11Q140 11 132.5 18.5Q125 26 125 36ZM239 36Q239 46 246.5 53.5Q254 61 264 61Q274 61 281.5 53.5Q289 46 289 36Q289 26 281.5 18.5Q274 11 264 11Q254 11 246.5 18.5Q239 26 239 36Z"/>
+<ellipse cx="1307.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1307.9 1670.0)"/>
+<line x1="1288.0" x2="1288.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1264.2,1579.0) scale(0.14,-0.14)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM33 319V299L42 298Q67 295 89 283Q111 272 127 255Q143 237 152 216Q161 194 161 170Q161 146 152 124Q143 102 126 85Q110 67 88 56Q65 45 40 42L30 41V11H14L11 319ZM130 166H31V61L44 63Q77 70 100 95Q123 120 128 153ZM32 280V174H130L128 187Q123 220 100 245Q77 269 46 277ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43ZM400 164C400 180 387 194 370 194C353 194 340 180 340 164C340 146 353 134 370 134C387 134 400 146 400 164ZM302 158C302 174 289 188 272 188C255 188 242 174 242 158C242 140 255 128 272 128C289 128 302 140 302 158ZM624 172C624 190 611 202 594 202C577 202 564 190 564 172C564 156 577 142 594 142C611 142 624 156 624 172ZM512 166C512 182 499 196 482 196C465 196 452 182 452 166C452 150 465 136 482 136C499 136 512 150 512 166Z"/>
+<ellipse cx="1363.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1363.9 1670.0)"/>
+<line x1="1344.0" x2="1344.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1319.4,1579.0) scale(0.14,-0.14)" d="M214 148Q214 169 206 188Q197 206 182 220Q167 234 148 241Q129 249 107.5 249Q86 249 66 241Q47 234 32 220Q17 206 9 188Q0 169 0 148Q0 127 9 108Q17 90 32 76Q47 63 66 56Q86 48 107.5 48Q129 48 148 56Q167 63 182 76Q197 90 206 108Q214 127 214 148ZM329 258Q326 262 322 264.5Q318 267 313 268Q308 269 303.5 268Q299 267 294.5 264Q290 261 287.5 256.5Q285 252 284.5 247.5Q284 243 285 238Q286 233 289 229L444 11Q447 6 451 3.5Q455 1 460 0.5Q465 0 470 1Q475 2 479 5Q483 8 486 12L633 260Q635 264 636 269Q637 274 635.5 279Q634 284 631 288Q628 292 624 294.5Q620 297 615 297.5Q610 298 605 297Q600 296 596 293Q592 290 590 286L491 120H428ZM156 148Q156 132 143 119Q128 106 107 106Q86 106 71 119Q58 132 58 148.5Q58 165 71 177Q86 191 107 191Q128 191 143 177Q156 165 156 148Z"/>
+<ellipse cx="1419.9" cy="1670.0" rx="20.7" ry="14.7" transform="rotate(-20 1419.9 1670.0)"/>
+<line x1="1400.0" x2="1400.0" y1="1672.0" y2="1792.5" stroke="black" stroke-width="1.6"/>
+<path transform="translate(1388.1,1579.0) scale(0.14,-0.14)" d="M342 223 214 116V107L342 0V40L266 112L342 183ZM454 223 326 116V107L454 0V40L378 112L454 183ZM331 199V188L250 112L331 35V24L226 112ZM443 199V188L362 112L443 35V24L338 112ZM60 106C60 124 47 136 30 136C13 136 0 124 0 106C0 90 13 76 30 76C47 76 60 90 60 106ZM144 116C144 132 131 146 114 146C97 146 84 132 84 116C84 100 97 86 114 86C131 86 144 100 144 116Z"/>
+</svg>

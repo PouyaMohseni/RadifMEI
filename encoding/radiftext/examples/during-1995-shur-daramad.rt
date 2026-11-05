@@ -1,0 +1,22 @@
+% During (1995), Shur: 1. Darāmad-e avval, the whole piece (four systems). Radif of Mirza Abdollah after
+% Nour Ali Borumand, tar; the treble clef has an 8 below. Free meter.
+% During's signs here: ^ rast, v chap, a small circle tekiyeh (printed under the note on this page),
+% a wave with a stroke bala-payin, a wave without payin-bala, a row of dots under a note riz,
+% hairpins diminuendo, a slashed small note a grace note.
+% Not encoded: the circled 1 (the first string, printed without a finger) and the small dashes over some notes.
+% The key signature is read as printed: B flat, E flat, A koron, D koron.
+book: During 1995
+dastgah: Shur
+gusheh: Daramad 1
+page: 86
+number: 1
+heading: Shur
+heading: ۱. درآمد اول
+heading: 1. Darâmad-e avval
+clef: G8
+key: Bb4 Eb5 Ak4 Dk5
+
+{F4/16 [rast] G4 [rast] A4 B4 A4 G4} {A4/8 [tekiyeh below] G4} {A4 [tekiyeh below] G4} {A4 [tekiyeh below] G4} {(A4/16. G4/32)} {A4/16 [rast] << (A4/8 [rast]} G4/2 [riz below]) >>[dim] {B4/16 [rast] << (A4/8 [rast, bala-payin]} G4/2 [riz below]) >>[dim]
+{B4/16 [rast] << (A4/8 [rast]} G4/2 [riz below]) >>[dim] {C5/16 [rast] (B4/8 [rast]} ~~G4/8) << A4/4 [bala-payin, riz below] G4/4 [riz below] >>[dim] {B4/16 << A4/8 [payin-bala]} G4/4 [riz below] >>[dim] {C5/16 [rast] (B4/8 [rast]} ~~G4/8) << A4/4 [bala-payin, riz below] G4/4 [riz below] >>[dim] {B4/16 << A4/8 [payin-bala]} G4/4 [riz below] >>[dim] << {(C5/16. B4/32 [chap])} >>[dim] << {C5/16 (B4/8} >>[dim] ~~G4/8)
+A4/4 [bala-payin, riz below] G4/4 [riz below] {(B4/8 G4/16)} {B4/16 A4/8 [payin-bala]} G4/4 [riz below] {A4/16 [rast] B4 [rast] (C5/16. [rast] B4/32)} {C5/16 (B4/8} ~~G4/8) (A4/4 [bala-payin, riz below] B4/8 [staccato]) r/16 {G4/16 A4 [chap] B4/16. A4/32} {B4/16 (A4/8 [payin-bala]} G4/4 [riz below]) {B4/16 (A4/8 [payin-bala]} G4/4)
+{B4/16 A4/8 G4/16} {B4/16 A4/8 G4/16} A4/4. [riz below] {F4/8 [rast] F4/16 [rast]} {G4/8 A4/16 [chap]} {G4/16 F4} {G4/8 A4/16 [chap]} F4/16 G4/8 G4/4 [staccato] C5/4 [staccato] G4/2 [staccato] ||

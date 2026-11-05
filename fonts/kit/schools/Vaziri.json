@@ -1,0 +1,857 @@
+{
+ "school": "Vaziri",
+ "founding_editions": [
+  "Vaziri 1922",
+  "Vaziri 1933",
+  "Vaziri 1936"
+ ],
+ "editions": [
+  {
+   "id": "Vaziri 1922",
+   "year": 1922,
+   "instrument": "tar",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Vaziri 1933",
+   "year": 1933,
+   "instrument": "violin",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Vaziri 1936",
+   "year": 1936,
+   "instrument": "tar",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Saba 1951",
+   "year": 1951,
+   "instrument": "setar",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Maroufi 1963",
+   "year": 1963,
+   "instrument": "tar",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Lotfi 1976",
+   "year": 1976,
+   "instrument": "voice",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Saba 1981",
+   "year": 1981,
+   "instrument": "violin",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Tajvidi 1991",
+   "year": 1991,
+   "instrument": "violin",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Payvar 1996",
+   "year": 1996,
+   "instrument": "voice",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Vohdani 1997",
+   "year": 1997,
+   "instrument": "tar",
+   "notation_style": "handwritten"
+  },
+  {
+   "id": "Ebrahimi and Samadpour 1998",
+   "year": 1998,
+   "instrument": "setar",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Pirniakan 2001",
+   "year": 2001,
+   "instrument": "tar",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Mehrani 2001",
+   "year": 2001,
+   "instrument": "tar",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Lashgari 2003",
+   "year": 2003,
+   "instrument": "violin",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Ghafouri 2004",
+   "year": 2004,
+   "instrument": "tar",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Payvar 2007",
+   "year": 2007,
+   "instrument": "santour",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Nariman 2008",
+   "year": 2008,
+   "instrument": "oud",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Salehi 2011",
+   "year": 2011,
+   "instrument": "tar",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Barkhordar 2018",
+   "year": 2018,
+   "instrument": "piano",
+   "notation_style": "computerized"
+  },
+  {
+   "id": "Azadehfar 2024",
+   "year": 2024,
+   "instrument": "piano",
+   "notation_style": "computerized"
+  }
+ ],
+ "glyphs": {
+  "acc.koron": {
+   "name": "accidentalKoron",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1922_ds_kr.jpg",
+   "positional_rule": "before_note",
+   "description": "Koron (microtonal flat)",
+   "edition_glyphs": [
+    {
+     "edition": "Ghafouri 2004",
+     "glyph": "osf_upload/glyphs/ghafouri-2004_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vaziri 1922",
+     "glyph": "osf_upload/glyphs/vaziri-1922_ds_kr.jpg",
+     "derived_from": null,
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vohdani 1997",
+     "glyph": "osf_upload/glyphs/vohdani-1997_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Saba 1951",
+     "glyph": "osf_upload/glyphs/saba-1951_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Barkhordar 2018",
+     "glyph": "osf_upload/glyphs/barkhordar-2018_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vaziri 1933",
+     "glyph": "osf_upload/glyphs/vaziri-1933_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Lashgari 2003",
+     "glyph": "osf_upload/glyphs/lashgari-2003_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Tajvidi 1991",
+     "glyph": "osf_upload/glyphs/tajvidi-1991_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Saba 1981",
+     "glyph": "osf_upload/glyphs/saba-1981_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Payvar 1996",
+     "glyph": "osf_upload/glyphs/payvar-1996_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Payvar 2007",
+     "glyph": "osf_upload/glyphs/payvar-2007_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Lotfi 1976",
+     "glyph": "osf_upload/glyphs/lotfi-1976_ds_kr.jpg",
+     "derived_from": "vaziri:acc.koron",
+     "positional_rule": "before_note"
+    }
+   ]
+  },
+  "acc.sori": {
+   "name": "accidentalSori",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1922_ds_sr.jpg",
+   "positional_rule": "before_note",
+   "description": "Sori (microtonal sharp)",
+   "edition_glyphs": [
+    {
+     "edition": "Vaziri 1922",
+     "glyph": "osf_upload/glyphs/vaziri-1922_ds_sr.jpg",
+     "derived_from": null,
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vohdani 1997",
+     "glyph": "osf_upload/glyphs/vohdani-1997_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Vaziri 1933",
+     "glyph": "osf_upload/glyphs/vaziri-1933_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Lashgari 2003",
+     "glyph": "osf_upload/glyphs/lashgari-2003_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Tajvidi 1991",
+     "glyph": "osf_upload/glyphs/tajvidi-1991_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Saba 1981",
+     "glyph": "osf_upload/glyphs/saba-1981_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    },
+    {
+     "edition": "Payvar 1996",
+     "glyph": "osf_upload/glyphs/payvar-1996_ds_sr.jpg",
+     "derived_from": "vaziri:acc.sori",
+     "positional_rule": "before_note"
+    }
+   ]
+  },
+  "pl.rast": {
+   "name": "radifMezrabRast",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1922_ds_dw.jpg",
+   "positional_rule": "above",
+   "description": "Mezrab-e rast (downstroke)",
+   "edition_glyphs": [
+    {
+     "edition": "Vaziri 1922",
+     "glyph": "osf_upload/glyphs/vaziri-1922_ds_dw.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Payvar 2007",
+     "glyph": "osf_upload/glyphs/payvar-2007_ds_dw.jpg",
+     "derived_from": "vaziri:pl.rast",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "pl.chap": {
+   "name": "radifMezrabChap",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1922_ds_up.jpg",
+   "positional_rule": "above",
+   "description": "Mezrab-e chap (upstroke)",
+   "edition_glyphs": [
+    {
+     "edition": "Ghafouri 2004",
+     "glyph": "osf_upload/glyphs/ghafouri-2004_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1922",
+     "glyph": "osf_upload/glyphs/vaziri-1922_ds_up.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Saba 1951",
+     "glyph": "osf_upload/glyphs/saba-1951_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Payvar 2007",
+     "glyph": "osf_upload/glyphs/payvar-2007_ds_up.jpg",
+     "derived_from": "vaziri:pl.chap",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "cp.riz": {
+   "name": "radifRiz",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1922_ds_rz.jpg",
+   "positional_rule": "above",
+   "description": "Riz (tremolo)",
+   "edition_glyphs": [
+    {
+     "edition": "Ghafouri 2004",
+     "glyph": "osf_upload/glyphs/ghafouri-2004_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1922",
+     "glyph": "osf_upload/glyphs/vaziri-1922_ds_rz.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vohdani 1997",
+     "glyph": "osf_upload/glyphs/vohdani-1997_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Saba 1951",
+     "glyph": "osf_upload/glyphs/saba-1951_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Barkhordar 2018",
+     "glyph": "osf_upload/glyphs/barkhordar-2018_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Payvar 2007",
+     "glyph": "osf_upload/glyphs/payvar-2007_ds_rz.jpg",
+     "derived_from": "vaziri:cp.riz",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "cp.dorrab": {
+   "name": "radifDorrab",
+   "source": "school editions",
+   "edition_glyphs": [
+    {
+     "edition": "Ghafouri 2004",
+     "glyph": "osf_upload/glyphs/ghafouri-2004_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vohdani 1997",
+     "glyph": "osf_upload/glyphs/vohdani-1997_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Barkhordar 2018",
+     "glyph": "osf_upload/glyphs/barkhordar-2018_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Tajvidi 1991",
+     "glyph": "osf_upload/glyphs/tajvidi-1991_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_db.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Tajvidi 1991",
+     "glyph": "osf_upload/glyphs/tajvidi-1991_ds_db_02.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type1": {
+   "name": "radifTekiyeh",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1933_ds_tk.jpg",
+   "positional_rule": "above",
+   "description": "Tekiyeh (light appoggiatura)",
+   "edition_glyphs": [
+    {
+     "edition": "Ghafouri 2004",
+     "glyph": "osf_upload/glyphs/ghafouri-2004_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "below"
+    },
+    {
+     "edition": "Vohdani 1997",
+     "glyph": "osf_upload/glyphs/vohdani-1997_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "after_note"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_tka.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "after_note"
+    },
+    {
+     "edition": "Maroufi 1963",
+     "glyph": "osf_upload/glyphs/maroufi-1963_ds_tkb.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "after_note"
+    },
+    {
+     "edition": "Saba 1951",
+     "glyph": "osf_upload/glyphs/saba-1951_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tka.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tkb.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_tkc.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1933",
+     "glyph": "osf_upload/glyphs/vaziri-1933_ds_tk.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Payvar 2007",
+     "glyph": "osf_upload/glyphs/payvar-2007_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Lotfi 1976",
+     "glyph": "osf_upload/glyphs/lotfi-1976_ds_tk.jpg",
+     "derived_from": "vaziri:aux.type1",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type2": {
+   "name": "radifEshareBePayin",
+   "source": "not attested in this school -> ghost of consensus glyph (do not draw)",
+   "edition_glyphs": []
+  },
+  "aux.type3": {
+   "name": "radifEshareBeBalaOPayin",
+   "source": "school editions",
+   "edition_glyphs": [
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_esh-bp.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "aux.type4": {
+   "name": "radifEshareBePayinOBala",
+   "source": "school editions",
+   "edition_glyphs": [
+    {
+     "edition": "Salehi 2011",
+     "glyph": "osf_upload/glyphs/salehi-2011_A38_0.png",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_esh-pb.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Ebrahimi and Samadpour 1998",
+     "glyph": "osf_upload/glyphs/ebrahimi-and-samadpour-1998_ds_esh-pb.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_esh-pb.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "vib.light": {
+   "name": "radifNaleh",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1922_ds_na.jpg",
+   "positional_rule": "above",
+   "description": "Naleh (light vibrato)",
+   "edition_glyphs": [
+    {
+     "edition": "Vaziri 1922",
+     "glyph": "osf_upload/glyphs/vaziri-1922_ds_na.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_na.jpg",
+     "derived_from": "vaziri:vib.light",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_na.jpg",
+     "derived_from": "vaziri:vib.light",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1933",
+     "glyph": "osf_upload/glyphs/vaziri-1933_ds_na.jpg",
+     "derived_from": "vaziri:vib.light",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Lashgari 2003",
+     "glyph": "osf_upload/glyphs/lashgari-2003_ds_na.jpg",
+     "derived_from": "vaziri:vib.light",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_na.jpg",
+     "derived_from": "vaziri:vib.light",
+     "positional_rule": "above"
+    }
+   ]
+  },
+  "vib.strong": {
+   "name": "radifMalesh",
+   "source": "school convention",
+   "school_glyph": "osf_upload/glyphs/vaziri-1933_ds_maa.jpg",
+   "positional_rule": "above",
+   "description": "Malesh (strong vibrato)",
+   "edition_glyphs": [
+    {
+     "edition": "Vaziri 1936",
+     "glyph": "osf_upload/glyphs/vaziri-1936_ds_ma.jpg",
+     "derived_from": "vaziri:vib.strong",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Mehrani 2001",
+     "glyph": "osf_upload/glyphs/mehrani-2001_ds_ma.jpg",
+     "derived_from": "vaziri:vib.strong",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Pirniakan 2001",
+     "glyph": "osf_upload/glyphs/pirniakan-2001_ds_ma.jpg",
+     "derived_from": "vaziri:vib.strong",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vohdani 1997",
+     "glyph": "osf_upload/glyphs/vohdani-1997_ds_ma.jpg",
+     "derived_from": "vaziri:vib.strong",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1933",
+     "glyph": "osf_upload/glyphs/vaziri-1933_ds_maa.jpg",
+     "derived_from": null,
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Vaziri 1933",
+     "glyph": "osf_upload/glyphs/vaziri-1933_ds_mab.jpg",
+     "derived_from": "vaziri:vib.strong",
+     "positional_rule": "above"
+    },
+    {
+     "edition": "Nariman 2008",
+     "glyph": "osf_upload/glyphs/nariman-2008_ds_ma.jpg",
+     "derived_from": "vaziri:vib.strong",
+     "positional_rule": "above"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "about": "Western: each sign drawn in the nearest sign of Western staff notation; where Western notation has none, the consensus glyph is drawn hollow (font RadifWestern), as the school fonts draw signs their school never wrote. Strokes are bow marks (rast down-bow, chap up-bow, as plectrum strokes are written for mandolin and guitar), riz is a stem tremolo (three slashes; riz short two), riz long a stem tremolo on both notes under a slur, bala-payin an upper mordent, payin-bala a lower mordent, koron and sori the quarter-tone flat and sharp. Tekiyeh, payin, dorrab, vibrato and unplucked have no Western sign and are hollow consensus glyphs.",
+ "font": "RadifWestern",
+ "compounds": [],
+ "school": "western",
+ "glyphs": {
+  "st.rast": "U+E610",
+  "st.chap": "U+E612",
+  "cs.riz": "U+F5A2",
+  "cs.dorrab": "U+F5A3",
+  "aux.type1": "U+F5A4",
+  "aux.type2": "U+F5A5",
+  "aux.type3": "U+E56C",
+  "aux.type4": "U+E56D",
+  "vib.light": "U+F5A8",
+  "vib.strong": "U+F5A9",
+  "vib.unspecified": "U+F5A8",
+  "st.nostroke": "U+F5AD",
+  "perf.f.thumb": "U+F5B5"
+ },
+ "facet_glyphs": {
+  "tr.c.riz": "U+F5A2",
+  "tr.c.dorrab": "U+F5A3",
+  "aux.m.riz": "U+F5A2",
+  "aux.m.dorrab": "U+F5A3",
+  "aux.m.trill": "U+E566"
+ },
+ "stack_order": [
+  "cs",
+  "st",
+  "aux",
+  "tr",
+  "vib",
+  "perf"
+ ],
+ "facet_marks": {
+  "tr.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "aux.a.koron-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E460"
+   ]
+  },
+  "cs.dorrab.f2": {
+   "text": "2"
+  },
+  "cs.dorrab.f3": {
+   "text": "3"
+  }
+ },
+ "repeat": {
+  "sign": "glyph",
+  "phrase_mark": "bracket-below",
+  "count": "above-sign"
+ },
+ "repeat_glyphs": {
+  "same": "U+F5AA",
+  "higher": "U+F5AB",
+  "lower": "U+F5AC",
+  "fallback": "U+E500"
+ },
+ "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, tekiyeh with tak riz, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
+ "variants": [
+  {
+   "tokens": [
+    "cs.dorrab",
+    "cs.dorrab.inverted"
+   ],
+   "glyph": "U+E56D"
+  },
+  {
+   "tokens": [
+    "vib.strong",
+    "vib.d.down"
+   ],
+   "glyph": "U+F5C6"
+  },
+  {
+   "tokens": [
+    "vib.strong",
+    "vib.d.onesided"
+   ],
+   "glyph": "U+F5C7"
+  },
+  {
+   "tokens": [
+    "vib.unspecified",
+    "vib.d.up"
+   ],
+   "glyph": "U+F5C8"
+  }
+ ],
+ "below": [],
+ "part_glyphs": {
+  "tr.k.singlestring": "U+F5CC"
+ },
+ "unplucked": "notehead",
+ "unplucked_about": "unplucked (bedun-e mezrāb, no stroke): 'notehead' draws the note with a slash head (/), as in guitar charts, and no sign; 'sign' draws the lineage's printed sign. A book with its own unplucked sign (Mehrani 2001) keeps it.",
+ "riz_as": "stem-tremolo",
+ "accid_glyphs": {
+  "koron": "U+E280",
+  "sori": "U+E282"
+ }
+}

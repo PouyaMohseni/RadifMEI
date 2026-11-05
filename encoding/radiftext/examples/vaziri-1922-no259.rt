@@ -1,0 +1,19 @@
+% Vaziri, Dastur-e Tār (1922), no. 259: Masnavi, the first two systems.
+% Each line of music is one system of the page. The Latin lyrics are Vaziri's transliteration of
+% ای دل بی‌عقل و بی‌بنیاد من / ای که رفته سال‌ها از یاد من (long vowels as â: bon-yâ-de, sâ-le-hâ).
+book: Vaziri 1922
+number: 259
+piece: Masnavi
+heading: Masnavi
+heading: مثنوی
+heading: نظام وفا
+heading: ۲۵۹
+poem: ای دل بی‌عقل و بی‌بنیاد من
+poet: Nezām Vafā
+form: masnavi
+lyrics: fa-Latn vaziri-1922
+key: F#5 Bb4 Ek5
+time: 3/4
+
+r/4 D4 "Ey" [?mark-1 perf.fing x.lyric-mark "A vertical stroke over a small curve, under the note sung on Ey."] ~G4/8 "de=" [?mark-2 perf.fing "Like the Persian numeral 2."] G4/4 "le" | G4 "bi" {(G4/8. "aq-" A4/16)} ~G4/8 "lo" {F4/8 "bi" G4} | {E4/8. "bon-" D4/16} {(G4/8. "yâ-" F4/16)} ~E4/8 "de" (D4/4 "man" |
+{<< E4/16) E4 >>[trill below] D4 E4} {F4 D4 E4 F4} 6:4{G4 G4 [?mark-3 perf.fing aux.unspecified "Too small to read in this copy."] F4 G4 A4 F4} | G4/2 r/4 | r/4 D4 "ey" (~G4/8 "ke" G4/4 "raf-") | G4 "te" {(G4/8. "sâ-" A4/16)} ~G4/8 "le-" {(F4/8. "hâ" G4/16)} |
