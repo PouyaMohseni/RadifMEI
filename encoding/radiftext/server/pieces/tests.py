@@ -142,6 +142,7 @@ class Api(TestCase):
 
     def test_versions_and_restore(self):
         a, _ = self.sign_in("a@test.org")
+        User.objects.filter(email="a@test.org").update(is_superuser=True)
         _, p = self.call("post", "pieces", {"title": "One", "rt": "A4"}, a)
         self.call("patch", f"pieces/{p['id']}", {"rt": "B4"}, a)
         self.call("patch", f"pieces/{p['id']}", {"rt": "B4"}, a)  # nothing changed: no new version
@@ -155,9 +156,14 @@ class Api(TestCase):
         self.assertEqual((st, out["rt"]), (200, "A4"))
         st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
         self.assertEqual((vs["versions"][0]["n"], vs["versions"][0]["note"]), (4, "restored version 1"))
+        # a signed-in user (even the owner of a piece) sees no history
         b, _ = self.sign_in("b@test.org")
-        self.assertEqual(self.call("get", f"pieces/{p['id']}/versions", token=b)[0], 404)
-        self.assertEqual(self.call("post", f"pieces/{p['id']}/versions/2/restore", {}, b)[0], 404)
+        _, q = self.call("post", "pieces", {"title": "Mine", "rt": "A4"}, b)
+        self.call("patch", f"pieces/{q['id']}", {"rt": "B4"}, b)
+        self.assertEqual(self.call("get", f"pieces/{q['id']}/versions", token=b)[0], 403)
+        self.assertEqual(self.call("get", f"pieces/{p['id']}/versions/1", token=b)[0], 403)
+        self.assertEqual(self.call("post", f"pieces/{p['id']}/versions/2/restore", {}, b)[0], 403)
+        self.assertEqual(PieceVersion.objects.filter(piece_id=q["id"]).count(), 2)  # kept all the same
 
     def test_versions_are_capped_but_the_first_stays(self):
         a, _ = self.sign_in("a@test.org")

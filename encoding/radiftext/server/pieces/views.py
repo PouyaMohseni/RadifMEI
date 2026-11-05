@@ -14,7 +14,7 @@
   PATCH  /api/pieces/<id>     (any of the above)
   DELETE /api/pieces/<id>
   POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers
-  GET    /api/pieces/<id>/versions                 its saved states (owner or superuser)
+  GET    /api/pieces/<id>/versions                 its saved states (superusers)
   GET    /api/pieces/<id>/versions/<n>             one state, in full
   POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
   GET    /api/corpus                               every public piece and example, with its book, dastgah and gusheh
@@ -331,10 +331,13 @@ def version_json(v, full=False):
 
 
 def own_piece(request, pid):
+    """A piece's history is for superusers; everyone else sees its latest state only."""
     u = need_user(request)
+    if not u.is_superuser:
+        raise Problem("Only a superuser sees a piece's versions.", 403)
     p = Piece.objects.filter(id=pid).first()
-    if not p or not p.editable_by(u):
-        raise Problem("No such piece of yours.", 404)
+    if not p:
+        raise Problem("No such piece.", 404)
     return u, p
 
 
