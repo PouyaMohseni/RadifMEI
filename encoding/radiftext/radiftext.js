@@ -126,6 +126,8 @@
       if (j === i) { push("error", `"${c}" does not belong here${c === "]" ? " (a sign is written once in brackets: [riz+rast])" : ""}`, i); i++; continue; }
       const word = line.slice(i, j);
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
+      // ~{ … } and ~~{ … }: every note of the group is a grace note (~~ slashed)
+      if (line[j] === "{" && /^~~?$/.test(word)) { push("{", word + "{", i); i = j + 1; continue; }
       push("word", word, i); i = j;
     }
     return out;
@@ -513,7 +515,7 @@
             break;
           case ")": closeSlur(tok); break;
           case "{": case "tuplet": {
-            const c = { kind: tok.kind === "{" ? "beam" : "tuplet", items: [], tok };
+            const c = { kind: tok.kind === "{" ? "beam" : "tuplet", items: [], tok, grace: tok.kind === "{" && tok.text !== "{" ? tok.text.slice(0, -1) : "" };
             if (tok.kind === "tuplet") { const [a, b] = tok.text.split(":"); c.num = +a; c.numbase = b ? +b : (+a === 3 ? 2 : +a === 6 ? 4 : +a === 5 ? 4 : 2); }
             container().push(c); stack.push(c); break;
           }
@@ -573,10 +575,13 @@
       if (cm) { chordPitches = cm[2].split("+").filter(Boolean); w = cm[1] + cm[3]; }
       m = w.match(/^(\^)?(~~?)?([A-Ga-g])([#bksn])?(\d)(?:\/(\d+))?(\.*)(-)?$/);
       if (!m || (chordPitches && chordPitches.some((q) => !/^[A-Ga-g][#bksn]?\d$/.test(q)))) { err(tok, `"${tok.text}" is not a note. Notes are written G4, Bk4/8, ~G4/8, ~~G4/8, F#4/16., a chord D3+A3/4, a rest r/4`); return; }
-      const [, cue, grace, letter, acc, oct, dur, dots, tie] = m;
-      const d = +(dur || lastDur);
+      const [, cue, ownGrace, letter, acc, oct, dur, dots, tie] = m;
+      const inGrace = stack.slice().reverse().find((c) => c.grace);
+      const grace = ownGrace || (inGrace ? inGrace.grace : "");
+      // in a grace group a note without a duration takes the one before it in the group
+      const d = +(dur || (!ownGrace && inGrace && inGrace.lastDur) || lastDur);
       if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
-      if (!grace) lastDur = d;
+      if (!grace) lastDur = d; else if (!ownGrace && inGrace) inGrace.lastDur = d;
       nid++;
       const pname = letter.toLowerCase();
       const id = pre + nid;
@@ -1269,9 +1274,30 @@ ${close}</body>
   }
 
   // the string around the finger number: 1 = half circle below, 2 = circle, 3 = half circle above
+  // a slashed group of grace notes (~~{ … }): Verovio slashes a single grace note only; the group gets one slash
+  // across its first stem, as printed
+  function slashGraceGroups(doc, container) {
+    const NS = "http://www.music-encoding.org/ns/mei", SVGNS = "http://www.w3.org/2000/svg";
+    for (const b of doc.getElementsByTagNameNS(NS, "beam")) {
+      const ns = Array.from(b.getElementsByTagNameNS(NS, "note"));
+      if (ns.length < 2 || !ns.every((n) => n.getAttribute("grace") === "unacc")) continue;
+      const g = container.querySelector(`g[id="${ns[0].getAttribute("xml:id")}"]`);
+      const stem = g && g.querySelector("g.stem path");
+      const m = stem && (stem.getAttribute("d") || "").match(/M\s*([\d.-]+)\s+([\d.-]+)\s*L\s*([\d.-]+)\s+([\d.-]+)/);
+      if (!m || g.parentNode.querySelector(":scope > path.graceslash")) continue;
+      const x = +m[1], y1 = +m[2], y2 = +m[4], len = Math.abs(y1 - y2), up = y2 < y1;
+      const y = up ? y2 + len * 0.32 : y2 - len * 0.32, h = len * 0.22, w = len * 0.26;
+      const path = document.createElementNS(SVGNS, "path");
+      path.setAttribute("class", "graceslash");
+      path.setAttribute("d", up ? `M${x - w} ${y + h} L${x + w} ${y - h}` : `M${x - w} ${y - h} L${x + w} ${y + h}`);
+      path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", String(Math.max(12, +(stem.getAttribute("stroke-width") || 18))));
+      g.parentNode.appendChild(path);
+    }
+  }
   function drawStrings(mei, container) {
     const doc = new DOMParser().parseFromString(mei, "application/xml");
     const SVGNS = "http://www.w3.org/2000/svg";
+    try { slashGraceGroups(doc, container); } catch (e) { /* the slash is a drawing aid only */ }
     for (const f of doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "fing")) {
       const s = +((f.getAttribute("class") || "").match(/#perf\.s\.(\d)/) || [])[1];
       if (!s || s > 3) continue;
