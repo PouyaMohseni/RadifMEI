@@ -399,6 +399,7 @@ body.aligning .media .ytwrap { max-width: min(100%, calc(30vh * 16 / 9)); }
 .tl-head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bad); pointer-events: none; }
 .mscan { min-height: 0; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; display: flex; justify-content: center; padding: 4px; }
 button.livesave { display: inline-flex; align-items: center; gap: 5px; }
+button.livesave[hidden] { display: none; }
 button.livesave .ic { width: 14px; height: 14px; }
 button.livesave.dirty { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
 .mempty.addpage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px; }
@@ -756,6 +757,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
           <dt>G4  Bk4  F#4/8  E4/8.</dt><dd>pitch, accidental, octave, <code>/</code> duration (1 2 4 8 16 32), dots. A missing duration repeats the last one.</dd>
           <dt>r/4  r</dt><dd>a rest.</dd>
           <dt>~G4/8  ~~G4/8  ^A4/32</dt><dd><code>~</code> grace note, <code>~~</code> grace note with a slash (acciaccatura), <code>^</code> small (cue) note.</dd>
+          <dt>~{A4/16 G4}  ~~{A4/16 G4}</dt><dd>A group of grace notes, beamed; <code>~~{</code> with a slash.</dd>
           <dt>{ … }  3{ … }  6:4{ … }</dt><dd>a beam; a tuplet (3 in the time of 2, 6 in the time of 4).</dd>
           <dt>( … )  )(  B4-</dt><dd>a slur; <code>)(</code> ends one slur and starts the next on the same note; <code>-</code> after a note ties it to the next.</dd>
           <dt>|  ||  |:  :|  |.</dt><dd>barlines. In free meter a line is one unmeasured block.</dd>
@@ -839,7 +841,7 @@ if (window.CodeMirror) {
       { regex: /<<|>>/, token: "variable-2" },
       { regex: /\.\/\.|\/(?=\s|$|\|)|\([A-Z]\)/, token: "variable-3" },
       { regex: /\|\||\|:|:\||\|\.|\|/, token: "operator" },
-      { regex: /\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
+      { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
       { regex: /r(?:\/?\d+)?\.*/, token: "number" },
     ],
