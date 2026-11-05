@@ -146,6 +146,13 @@ td .fa, .fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
 .CodeMirror-dialog { background: var(--sheet); color: var(--ink); }
 .CodeMirror-dialog input { color: var(--ink); }
 .cm-err-line { background: var(--bad-soft); }
+.cm-issue-e { text-decoration: underline wavy var(--bad); text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.cm-issue-w { text-decoration: underline wavy var(--warn); text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.cm-issues { width: 10px; }
+.cm-issue-dot { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 6px 0 0 2px; cursor: help; }
+.cm-issue-dot.e { background: var(--bad); }
+.cm-issue-dot.w { background: var(--warn); }
+.cm-issue-msg { font: 11.5px/1.35 var(--f-mono); color: var(--bad); padding: 1px 4px 3px 4px; white-space: pre-wrap; }
 .cm-s-default .cm-comment { color: var(--muted); font-style: italic; }
 .cm-s-default .cm-def { color: var(--accent); font-weight: 600; }
 .cm-s-default .cm-string { color: #8a4b08; }
@@ -227,6 +234,8 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   header.bar .grp { display: contents; }
   .brand { grid-column: 1 / 3; grid-row: 1; font-size: 16px; margin: 0; }
   #learn { grid-column: 3; grid-row: 1; justify-content: center; }
+  #cmplink { grid-column: 1 / 3; justify-content: center; }
+  #srchlink { grid-column: 3 / 5; justify-content: center; }
   #helpbtn { grid-column: 4; grid-row: 1; width: auto; }
   #note { grid-column: 1 / -1; }
   #note:empty { display: none; }
@@ -505,6 +514,8 @@ body.pagesync .mscan-in img { cursor: crosshair; }
       <input type="file" id="fileinput" hidden>
       <button id="download" class="primary" title="Download the MEI: the music with its alignment (Ctrl/⌘ S)">Download</button>
       <button id="share" title="Copy a link to this piece">Share</button>
+      <a class="btn" id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
+      <a class="btn" id="srchlink" href="search/" title="Search the notes and signs of every piece">Search</a>
       <a class="btn" id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer: learn how radif is encoded in MEI, step by step">Learn</a>
       <button id="helpbtn" aria-label="Syntax">?</button>
     </span>
@@ -515,6 +526,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         <button type="button" role="menuitem" data-go="new">New piece</button>
         <button type="button" role="menuitem" data-go="save">Save this piece…</button>
         <button type="button" role="menuitem" data-go="mine">My pieces…</button>
+        <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions…</button>
         <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Waiting for approval…</button>
         <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
         <hr>
@@ -595,6 +607,8 @@ body.pagesync .mscan-in img { cursor: crosshair; }
       <button type="button" id="rend" title="The range ends where the recording is now">End here</button>
       <button type="button" id="rclear" title="The whole recording (up to 10 minutes)">Whole</button>
       <button type="button" id="onsetbtn" class="primary" title="Play the range once and find where sounds begin">Find onsets</button>
+      <button type="button" id="onsetfile" title="Find the onsets in an audio file of this recording (on the server)">From a file…</button>
+      <input type="file" id="onsetfilein" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.webm" hidden>
       <button type="button" id="onsetclear" title="Remove the onsets found">Clear onsets</button>
     </div>
     <span class="mhint" id="mhint"></span>
@@ -658,6 +672,10 @@ body.pagesync .mscan-in img { cursor: crosshair; }
       <section id="minesec">
         <h3>My pieces <span id="mycount" class="muted"></span></h3>
         <ul class="plist" id="mylist"></ul>
+      </section>
+      <section id="versec" hidden>
+        <h3>Versions <span id="vertitle" class="muted"></span></h3>
+        <ul class="plist" id="verlist"></ul>
       </section>
       <section id="reviewsec" hidden>
         <h3>Waiting for approval</h3>
@@ -821,7 +839,7 @@ if (window.CodeMirror) {
     meta: { lineComment: "%" },
   });
   cm = CodeMirror.fromTextArea(ta, {
-    mode: "radiftext", lineNumbers: true, keyMap: "sublime", styleActiveLine: true, matchBrackets: true,
+    mode: "radiftext", lineNumbers: true, gutters: ["CodeMirror-linenumbers", "cm-issues"], keyMap: "sublime", styleActiveLine: true, matchBrackets: true,
     lineWrapping: true, indentUnit: 2, tabSize: 2, autofocus: false, spellcheck: false,
     extraKeys: {
       "Ctrl-Enter": () => update(), "Cmd-Enter": () => update(),
@@ -834,11 +852,55 @@ const src = {
   get value() { return cm ? cm.getValue() : ta.value; },
   set value(v) { if (cm) { cm.setValue(v); cm.setCursor(0, 0); cm.scrollTo(0, 0); } else ta.value = v; },
 };
-let errLines = [];
-function markErrors(errs) {
+// the messages on their lines: the token underlined (red an error, amber a warning), a dot in the margin, and an
+// error's message under its line (not under the line being typed: it waits until the cursor leaves)
+let issueMarks = { lines: [], marks: [], widgets: [], list: [], at: -1 };
+function markErrors(errs, warns) {
   if (!cm) return;
-  for (const h of errLines) cm.removeLineClass(h, "background", "cm-err-line");
-  errLines = errs.filter((e) => e.line > 0 && e.line <= cm.lineCount()).map((e) => cm.addLineClass(e.line - 1, "background", "cm-err-line"));
+  cm.operation(() => {
+    for (const h of issueMarks.lines) cm.removeLineClass(h, "background", "cm-err-line");
+    for (const m of issueMarks.marks) m.clear();
+    cm.clearGutter("cm-issues");
+    const list = [...errs.map((x) => Object.assign({ e: 1 }, x)), ...(warns || []).map((x) => Object.assign({ e: 0 }, x))]
+      .filter((x) => x.line > 0 && x.line <= cm.lineCount());
+    issueMarks = { lines: [], marks: [], widgets: issueMarks.widgets, list, at: -1 };
+    const byLine = new Map();
+    for (const x of list) {
+      const ln = x.line - 1, text = cm.getLine(ln), from = Math.max(0, Math.min(text.length, (x.col || 1) - 1));
+      let len = x.len || ((text.slice(from).match(/^\S+/) || [""])[0].length) || 1;
+      len = Math.min(len, Math.max(1, text.length - from));
+      // a message about one name in brackets ("rizz" in [rast, rizz]): only that name
+      const q = (x.msg.match(/"([^"]+)"/) || [])[1], k = q ? text.slice(from, from + len).indexOf(q) : -1;
+      let a0 = from; if (k > 0) { a0 = from + k; len = q.length; }
+      issueMarks.marks.push(cm.markText({ line: ln, ch: a0 }, { line: ln, ch: a0 + len }, { className: x.e ? "cm-issue-e" : "cm-issue-w", attributes: { title: x.msg } }));
+      if (!byLine.has(ln)) byLine.set(ln, []);
+      byLine.get(ln).push(x);
+    }
+    for (const [ln, xs] of byLine) {
+      const bad = xs.some((x) => x.e), dot = document.createElement("span");
+      dot.className = "cm-issue-dot " + (bad ? "e" : "w"); dot.title = xs.map((x) => x.msg).join("\n");
+      cm.setGutterMarker(ln, "cm-issues", dot);
+      if (bad) issueMarks.lines.push(cm.addLineClass(ln, "background", "cm-err-line"));
+    }
+  });
+  issueWidgets(true);
+}
+function issueWidgets(force) {
+  if (!cm) return;
+  const cur = cm.getCursor().line;
+  if (!force && cur === issueMarks.at) return;
+  issueMarks.at = cur;
+  cm.operation(() => {
+    for (const w of issueMarks.widgets) w.clear();
+    issueMarks.widgets = [];
+    const seen = new Set();
+    for (const x of issueMarks.list) {
+      if (!x.e || x.line - 1 === cur || seen.has(x.line + ":" + x.msg) || issueMarks.widgets.length >= 30) continue;
+      seen.add(x.line + ":" + x.msg);
+      const d = document.createElement("div"); d.className = "cm-issue-msg"; d.textContent = x.msg;
+      issueMarks.widgets.push(cm.addLineWidget(x.line - 1, d, { coverGutter: false, noHScroll: true }));
+    }
+  });
 }
 let tk = null, timer = null, last = null, schoolPinned = null, lastDisplay = null;
 
@@ -913,6 +975,8 @@ const pieceHash = () => {
   try {
     const h = (k) => ((EXAMPLES[v] || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "";
     document.title = piece ? [h("dastgah"), h("gusheh"), h("book")].filter(Boolean).join(" · ") + " | Radif Editor" : "Radif Editor";
+    const g = (k) => hdrOf(src.value, k), dg = g("dastgah") || g("avaz");
+    $("cmplink").href = dg ? "compare/#" + encodeURI(dg + " / " + (g("gusheh") || "(whole)")) : "compare/";
     if (v[0] === "@") { document.title = ($("example").selectedOptions[0] || {}).textContent + " | Radif Editor"; if (WEB) history.replaceState(null, "", "/p/" + v.slice(1) + "/"); return; }
     if (WEB) history.replaceState(null, "", piece ? "/" + v + "/" : "/");
     else if (piece) history.replaceState(null, "", location.pathname + location.search + "#" + v);
@@ -1028,7 +1092,7 @@ function update() {
     ...r.warnings.map((m) => `<li class="w" data-line="${m.line}" data-col="${m.col}"><span class="where">${m.line ? m.line + ":" + m.col : "–"}</span>${esc(m.msg)}</li>`),
   ];
   $("msgs").innerHTML = items.join("");
-  markErrors(r.errors);
+  markErrors(r.errors, r.warnings);
   setStatus(r.errors.length ? `${r.errors.length} error${r.errors.length > 1 ? "s" : ""}` : "", r.errors.length ? "bad" : "good");
   render();
 }
@@ -1965,6 +2029,47 @@ function copyLink(id, btn) {
   else acctMsg(pieceUrl(id));
 }
 function acctMsg(m, bad) { $("acctmsg").textContent = m; $("acctmsg").style.color = bad ? "var(--bad)" : ""; }
+// versions: every save of a piece is kept on the server. Open shows one here (not saved); Restore saves it again
+function curPieceId() {
+  const v = $("example").value;
+  if (CLOUD && v === "@" + CLOUD.id && CLOUD.editable) return CLOUD.id;
+  if (EXAMPLES[v] != null && ACCT.user && ACCT.user.superuser && ACCT.examples[v] && ACCT.examples[v].id) return ACCT.examples[v].id;
+  return "";
+}
+function showVersionText(rt, align) {
+  flushMarks();
+  src.value = rt || ""; ALIGN = RadifText.toAlign(align || null); ALIGN.cur = 0; saveAlign();
+  store.set("radif-editor-src-v3", src.value); update();
+}
+const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } };
+async function loadVersions() {
+  const id = curPieceId(), v = $("example").value;
+  $("versec").hidden = !id; if (!id) return;
+  $("vertitle").textContent = CLOUD && v === "@" + CLOUD.id ? CLOUD.title || "" : v;
+  let out; try { out = await call("GET", `pieces/${id}/versions`); } catch (e) { $("verlist").innerHTML = `<li class="muted">${esc(e.message)}</li>`; return; }
+  $("verlist").innerHTML = out.versions.length ? "" : '<li class="muted">None</li>';
+  for (const x of out.versions) {
+    const li = document.createElement("li"); li.classList.toggle("cur", !!x.current);
+    li.innerHTML = `<span class="t"><b></b><small></small></span>${x.current ? '<span class="st public">Now</span>' : '<button type="button" data-open>Open</button><button type="button" data-restore>Restore</button>'}`;
+    li.querySelector("b").textContent = `${x.n} · ${when(x.saved_at)}`;
+    li.querySelector("small").textContent = [x.saved_by, x.note, `${x.size} characters`, x.recordings ? `${x.recordings} recording${x.recordings > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+    const op = li.querySelector("[data-open]"), rs = li.querySelector("[data-restore]");
+    if (op) op.onclick = async () => {
+      try { const full = await call("GET", `pieces/${id}/versions/${x.n}`); $("acctdlg").close(); showVersionText(full.rt, full.align); setStatus(`Version ${x.n} · not saved`); }
+      catch (e) { acctMsg(e.message, true); }
+    };
+    if (rs) rs.onclick = async (ev) => {
+      if (ev.target.dataset.sure !== "1") { ev.target.dataset.sure = "1"; ev.target.textContent = "Restore it?"; ev.target.classList.add("primary"); return; }
+      try {
+        const p = await call("POST", `pieces/${id}/versions/${x.n}/restore`, {});
+        if (p.example) { ACCT.examples[p.example] = { id: p.id, rt: p.rt, align: p.align }; EXAMPLES[p.example] = p.rt; if (p.align) EXAMPLE_ALIGN[p.example] = p.align; store.set("radif-editor-base-v3", p.rt); showVersionText(p.rt, p.align); }
+        else { setCloud(p); showVersionText(p.rt, p.align); store.set("radif-editor-base-v3", p.rt); }
+        acctMsg(`Version ${x.n} restored`); loadVersions();
+      } catch (e) { acctMsg(e.message, true); }
+    };
+    $("verlist").appendChild(li);
+  }
+}
 async function loadReview() {
   let out; try { out = await call("GET", "review"); } catch (e) { return; }
   $("reviewlist").innerHTML = out.pieces.length ? "" : '<li class="muted">None</li>';
@@ -2031,7 +2136,8 @@ function closeAcctMenu() { $("acctmenu").hidden = true; $("acctbtn").setAttribut
 function openAcct(section) {
   closeAcctMenu(); acctMsg(""); acctUi(); $("pwform").hidden = section !== "pw";
   if (!$("acctdlg").open) $("acctdlg").showModal();
-  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform" }[section];
+  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec" }[section];
+  if (section === "versions") loadVersions();
   if (el) $(el).scrollIntoView({ block: "start" });
   if (section === "save") $("savetitle").focus(); else if (section === "pw") $("pwold").focus();
   loadMe();
@@ -2040,6 +2146,7 @@ $("acctbtn").addEventListener("click", (e) => {
   e.stopPropagation();
   if (!ACCT.user) { $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); $("signemail").focus(); return; }
   const open = $("acctmenu").hidden; $("acctmenu").hidden = !open; $("acctbtn").setAttribute("aria-expanded", String(open));
+  $("acctver").hidden = !curPieceId();
 });
 $("acctmenu").addEventListener("click", async (e) => {
   const go = e.target.closest("[data-go]") && e.target.closest("[data-go]").dataset.go;
@@ -3020,6 +3127,7 @@ function rangeUi() {
   $("rclear").disabled = !(r && r.range);
   $("onsetbtn").disabled = !r || long || M.finding;
   $("onsetclear").hidden = !(r && r.onsets && r.onsets.length);
+  $("onsetfile").disabled = !r || M.finding;
   if (r && r.onsets && r.onsets.length && !M.finding) $("onsetbtn").textContent = "Find onsets again";
   else if (!M.finding) $("onsetbtn").textContent = "Find onsets";
 }
@@ -3038,6 +3146,32 @@ $("onsetclear").addEventListener("click", () => { const r = curRec(); if (r) { r
 // The audio of a YouTube or SoundCloud player cannot be read by the page; with your permission, Chrome can share this
 // tab's own sound. The range is played once; each moment the sound's spectrum rises (spectral flux) is an onset.
 $("onsetbtn").addEventListener("click", findOnsets);
+// the same from an audio file of the recording, on the server: a whole recording in a few seconds. The file's times
+// are the recording's times (the same release, from its start); only the range is read when one is set
+$("onsetfile").addEventListener("click", () => {
+  if (!ACCT.token) { hint("Sign in first."); $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); return; }
+  $("onsetfilein").click();
+});
+$("onsetfilein").addEventListener("change", async () => {
+  const f = $("onsetfilein").files[0], r = curRec(); $("onsetfilein").value = "";
+  if (!f || !r || M.finding) return;
+  if (f.size > 80 * 1024 * 1024) { hint("Over 80 MB: send an mp3 or a shorter part."); return; }
+  const fd = new FormData(), rg = r.range && r.range.length === 2 ? r.range : null;
+  fd.append("audio", f); fd.append("url", r.url || "");
+  if (rg) { fd.append("start", rg[0]); fd.append("end", rg[1]); }
+  M.finding = true; rangeUi(); $("onsetfile").textContent = "Sending…";
+  const t0 = performance.now();
+  try {
+    const res = await fetch(API + "/api/onsets", { method: "POST", headers: { Authorization: "Bearer " + ACCT.token }, body: fd });
+    let out = {}; try { out = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error(out.error || `The server answered ${res.status}.`);
+    const [a, b] = rg || [-Infinity, Infinity];
+    r.onsets = (r.onsets || []).filter((t) => t < a || t > b).concat(out.onsets).sort((p, q) => p - q);
+    saveAlign(); drawTimeline();
+    hint(`${out.onsets.length} onsets · ${fmtT(out.seconds)} of audio · ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  } catch (e) { hint(esc(e.message)); }
+  finally { M.finding = false; $("onsetfile").textContent = "From a file…"; rangeUi(); }
+});
 async function findOnsets() {
   const r = curRec(); if (!r || !M.yt || M.finding) return;
   const [a, b] = lineDom();
@@ -3273,11 +3407,23 @@ function mediaAfterRender() {
 window.addEventListener("resize", () => { placeMark(curNote()); drawOverlay(); drawTimeline(); });
 if (window.ResizeObserver) new ResizeObserver(() => { placeMark(curNote()); drawOverlay(); }).observe($("scanimg"));
 
-if (cm) cm.on("change", onEdit); else ta.addEventListener("input", onEdit);
+if (cm) { cm.on("change", onEdit); cm.on("cursorActivity", () => issueWidgets(false)); } else ta.addEventListener("input", onEdit);
 let rw = null;
 window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(render, 300); });
 update();
+const LINK_NOTE = new URLSearchParams(location.search).get("note"); // ?note=n17 (from Search): that note, selected
 if (!/^#t=/.test(location.hash)) { const was = location.hash; openPieceHash(); if (!/^#t=/.test(was)) pieceHash(); } // a link to one piece opens it
+if (LINK_NOTE) {
+  let tries = 0;
+  const iv = setInterval(() => {
+    const p = last && last.positions[LINK_NOTE], g = p && document.querySelector(`#score g[id="${LINK_NOTE}"]`);
+    if (g) {
+      clearInterval(iv);
+      if (cm) { cm.setSelection({ line: p.line - 1, ch: p.col - 1 }, { line: p.line - 1, ch: p.col - 1 + p.len }); cm.scrollIntoView({ line: p.line - 1, ch: 0 }, 80); }
+      g.classList.add("linkhl"); g.scrollIntoView({ block: "center" });
+    } else if (++tries > 60) clearInterval(iv);
+  }, 250);
+}
 
 function start() {
   if (tk) return;

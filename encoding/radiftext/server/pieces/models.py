@@ -1,8 +1,21 @@
-"""Accounts and saved pieces.
+"""Accounts, saved pieces, and the corpus they make.
 
 Without an account: read only (public pieces, and a piece shared by link to whoever has the link).
 With an account: up to MAX_PIECES pieces of your own. A user may make a piece public: it waits (pending) until a
 superuser approves it. A superuser edits anything, replaces the site's examples, and is not limited.
+
+The tables:
+
+  Piece ── its text (rt) and alignment (align) as the editor writes them: the document itself
+    ├── PieceVersion   every saved state, numbered 1, 2, 3 … (restoring one saves it again, as a new number)
+    ├── Recording      the recordings in its alignment, in order (an index, made again on each save)
+    └── PageImage      the page images in its alignment, in order (an index, made again on each save)
+  Book ← Piece          the edition (book: During 1995), from the text's header
+  Mode ← Gusheh ← Piece the dastgah or avaz and the gusheh, from the header
+  OnsetRun              onsets found by the server in an audio file (kept by the file's hash; the audio is not kept)
+
+Piece.rt and Piece.align are the truth; Book, Mode, Gusheh, Recording and PageImage are read from them on each save
+(pieces/index.py), so they are never out of step with what the editor shows.
 """
 import hashlib
 import secrets
@@ -10,6 +23,8 @@ import secrets
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+MAX_VERSIONS = 40  # kept per piece (the first is always kept)
 
 MAX_PIECES = 10
 MAX_RT = 200_000
@@ -27,6 +42,48 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.name or self.user.email
+
+
+class Book(models.Model):
+    """An edition of the radif, named as a piece's header names it (book: During 1995)."""
+    key = models.SlugField(max_length=60, unique=True, help_text="during-1995")
+    name = models.CharField(max_length=120, unique=True, help_text="During 1995")
+    author = models.CharField(max_length=120, blank=True)
+    year = models.PositiveSmallIntegerField(null=True, blank=True)
+    instrument = models.CharField(max_length=40, blank=True)
+    school = models.CharField(max_length=40, blank=True, help_text="its notation: the font it is drawn in")
+
+    class Meta:
+        ordering = ["year", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Mode(models.Model):
+    """A dastgah or an avaz."""
+    DASTGAH, AVAZ = "dastgah", "avaz"
+    name = models.CharField(max_length=80, unique=True)
+    kind = models.CharField(max_length=8, choices=[(DASTGAH, "dastgah"), (AVAZ, "avaz")], default=DASTGAH)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Gusheh(models.Model):
+    mode = models.ForeignKey(Mode, on_delete=models.CASCADE, related_name="gushehs")
+    name = models.CharField(max_length=120)
+
+    class Meta:
+        ordering = ["mode__name", "name"]
+        constraints = [models.UniqueConstraint(fields=["mode", "name"], name="gusheh_once_per_mode")]
+        verbose_name_plural = "gushehs"
+
+    def __str__(self):
+        return f"{self.mode} / {self.name}"
 
 
 def new_piece_id():
@@ -53,6 +110,11 @@ class Piece(models.Model):
     rt = models.TextField(blank=True, verbose_name="music (.rt)")
     align = models.JSONField(null=True, blank=True, verbose_name="alignment (.align.json)")
     status = models.CharField(max_length=10, choices=STATUS, default=PRIVATE, db_index=True)
+    # read from the header on each save (pieces/index.py)
+    book = models.ForeignKey(Book, on_delete=models.SET_NULL, null=True, blank=True, related_name="pieces", editable=False)
+    gusheh = models.ForeignKey(Gusheh, on_delete=models.SET_NULL, null=True, blank=True, related_name="pieces", editable=False)
+    number = models.CharField(max_length=20, blank=True, editable=False)
+    page = models.CharField(max_length=20, blank=True, editable=False)
     review_note = models.CharField(max_length=500, blank=True, help_text="Shown to the owner when a piece is sent back.")
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
@@ -80,6 +142,105 @@ class Piece(models.Model):
 
     def send_back(self, by, note=""):
         self.status, self.reviewed_by, self.reviewed_at, self.review_note = self.LINK, by, timezone.now(), note[:500]
+
+    def save(self, *args, by=None, note="", **kw):
+        """Saves, indexes, and keeps the state as a new version when the music, alignment or name changed."""
+        super().save(*args, **kw)
+        from .index import reindex
+        reindex(self)
+        self.keep_version(by, note)
+
+    def content_hash(self):
+        import json
+        return sha(json.dumps([self.title, self.folder, self.rt, self.align], sort_keys=True, ensure_ascii=False))
+
+    def keep_version(self, by=None, note=""):
+        h = self.content_hash()
+        prev = self.versions.order_by("-n").first()
+        if prev and prev.content_hash == h:
+            if prev.status != self.status:
+                PieceVersion.objects.filter(pk=prev.pk).update(status=self.status)
+            return prev
+        v = PieceVersion.objects.create(piece=self, n=(prev.n + 1 if prev else 1), title=self.title, folder=self.folder,
+                                        rt=self.rt, align=self.align, status=self.status, content_hash=h,
+                                        saved_by=by if by and by.pk else None, note=note[:200])
+        old = list(self.versions.order_by("-n").values_list("pk", flat=True)[MAX_VERSIONS:])
+        first = self.versions.order_by("n").values_list("pk", flat=True).first()
+        PieceVersion.objects.filter(pk__in=[x for x in old if x != first]).delete()
+        return v
+
+
+class PieceVersion(models.Model):
+    """A saved state of a piece. Nothing is lost by a save: the state before it is a version too."""
+    piece = models.ForeignKey(Piece, on_delete=models.CASCADE, related_name="versions")
+    n = models.PositiveIntegerField()
+    title = models.CharField(max_length=200, blank=True)
+    folder = models.CharField(max_length=200, blank=True)
+    rt = models.TextField(blank=True)
+    align = models.JSONField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=Piece.STATUS, default=Piece.PRIVATE)
+    content_hash = models.CharField(max_length=64)
+    saved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    saved_at = models.DateTimeField(auto_now_add=True)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["piece", "-n"]
+        constraints = [models.UniqueConstraint(fields=["piece", "n"], name="version_number_once")]
+
+    def __str__(self):
+        return f"{self.piece} v{self.n}"
+
+
+class Recording(models.Model):
+    """A recording in a piece's alignment (an index: the alignment is the truth)."""
+    piece = models.ForeignKey(Piece, on_delete=models.CASCADE, related_name="recordings")
+    n = models.PositiveSmallIntegerField()
+    url = models.URLField(max_length=500)
+    host = models.CharField(max_length=20, blank=True, help_text="youtube, soundcloud …")
+    performer = models.CharField(max_length=200, blank=True)
+    instrument = models.CharField(max_length=60, blank=True)
+    source = models.CharField(max_length=300, blank=True)
+    start = models.FloatField(null=True, blank=True)
+    end = models.FloatField(null=True, blank=True)
+    marks = models.PositiveIntegerField(default=0, help_text="notes tied to a time")
+    onsets = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["piece", "n"]
+
+    def __str__(self):
+        return self.performer or self.url
+
+
+class PageImage(models.Model):
+    """A page image in a piece's alignment (an index). src is a path or address; an image added from a computer is kept
+    inside the alignment and marked embedded."""
+    piece = models.ForeignKey(Piece, on_delete=models.CASCADE, related_name="pages")
+    n = models.PositiveSmallIntegerField()
+    src = models.CharField(max_length=500, blank=True)
+    embedded = models.BooleanField(default=False)
+    notes = models.PositiveIntegerField(default=0, help_text="notes tied to a place on the page")
+
+    class Meta:
+        ordering = ["piece", "n"]
+
+
+class OnsetRun(models.Model):
+    """Onsets the server found in an audio file, by the file's hash and the range: the same file is not read twice."""
+    audio_sha = models.CharField(max_length=64)
+    start = models.FloatField(default=0)
+    end = models.FloatField(null=True, blank=True)
+    duration = models.FloatField(help_text="seconds of audio read")
+    onsets = models.JSONField()
+    recording_url = models.CharField(max_length=500, blank=True)
+    by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    seconds = models.FloatField(default=0, help_text="time the server took")
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["audio_sha", "start", "end"])]
 
 
 class ApiToken(models.Model):
