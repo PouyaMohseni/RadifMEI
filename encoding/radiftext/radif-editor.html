@@ -4968,9 +4968,20 @@ function loadScan() {
   if (!url) { M.sys = []; M.detected = []; M.src = ""; M.page = null; placeMark(null); drawOverlay(); return; }
   if (M.src === url) return;
   M.src = url; M.sys = []; M.detected = []; M.page = null;
-  img.onload = () => { if (M.src !== url) return; M.detected = findSystems(img); restage(); };
-  img.onerror = () => hint(`The page image did not load.`);
-  if (urls.length === 1) { img.src = url; return; }
+  const done = () => { if (M.src !== url) return; M.detected = findSystems(img); restage(); };
+  img.onload = done;
+  // a page that failed (a dropped connection) is asked for once more; after that the next drawing tries again
+  img.onerror = () => {
+    if (M.src !== url) return;
+    if (!img.dataset.retried) { img.dataset.retried = "1"; setTimeout(() => { if (M.src === url) img.src = url + (url.includes("?") ? "&" : "?") + "r=" + Date.now(); }, 800); return; }
+    M.src = ""; hint("The page image did not load.");
+  };
+  delete img.dataset.retried;
+  if (urls.length === 1) {
+    // the same image already there: the browser sends no new "loaded", so it is read now
+    if (img.getAttribute("src") === url && img.complete && img.naturalWidth) { done(); return; }
+    img.src = url; return;
+  }
   Promise.all(urls.map((u) => new Promise((res, rej) => { const i = new Image(); if (/^https?:/i.test(u) && !u.startsWith(location.origin)) i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = rej; i.src = u; })))
     .then((ims) => {
       if (M.src !== url) return;

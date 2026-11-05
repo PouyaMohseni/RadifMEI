@@ -346,11 +346,13 @@ function comparePage() {
       const a = document.createElement("article"); a.className = "piece";
       a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
         <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
-        <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page">${ims.map((s) => `<img src="${esc(s)}" alt="${esc(it.book)}, page ${esc(it.page)}" loading="lazy">`).join("")}</div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
+        <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
+      for (const src of ims) a.querySelector(".page").appendChild(pageImg(src, `${it.book}, page ${it.page}`));
       box.appendChild(a); boxes.push([a.querySelector(".score"), it]);
     }
     $("cstatus").textContent = list.length ? "" : "Nothing here.";
-    for (const [b, it] of boxes) { if (my !== gen) return; await new Promise(requestAnimationFrame); await draw(b, it, school); }
+    // one score at a time, letting the page paint (and the images arrive) in between
+    for (const [b, it] of boxes) { if (my !== gen) return; await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); if (my !== gen) return; await draw(b, it, school); }
   };
   // which signs each book writes in this gusheh
   function signTable(list) {
@@ -366,13 +368,27 @@ function comparePage() {
       + signs.map((s) => `<tr><td>${esc(s)}</td>${counts.map((c, i) => cell(c.get(s) || 0, notes[i])).join("")}</tr>`).join("") + "</tbody>";
     $("signs").hidden = !list.length;
   }
+  // the page images, each loaded once and kept: drawing again moves them, never loads them again
+  const IMGS = new Map();
+  function pageImg(src, alt) {
+    let i = IMGS.get(src);
+    if (!i) {
+      i = new Image(); i.decoding = "async"; i.alt = alt;
+      i.onerror = () => { if (i.dataset.retried) return; i.dataset.retried = "1"; setTimeout(() => { i.src = src + (src.includes("?") ? "&" : "?") + "r=" + Date.now(); }, 800); };
+      i.src = src; IMGS.set(src, i);
+    }
+    return i;
+  }
+  const sig = () => JSON.stringify(CORPUS.map((x) => [x.key, x.rt, x.align]));
   fill(); show();
   $("gsel").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
   window.addEventListener("hashchange", () => { const k = decodeURIComponent(location.hash.slice(1)); if (groups.has(k) && k !== $("gsel").value) { $("gsel").value = k; show(); } });
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
-  loadServer().then((ok) => { if (ok) { fill(); show(); } });
+  // the server's copies: drawn again only when they differ from the site's own
+  const before = sig();
+  loadServer().then((ok) => { if (ok && sig() !== before) { fill(); show(); } });
 }
 
 // ================================================================ Search: notes, and what is written on them
