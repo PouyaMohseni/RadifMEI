@@ -34,6 +34,8 @@ EOF
   echo "Wrote .env (a new secret key)."
 fi
 
+# the database as it was, before anything changes it (the last 5 kept)
+mkdir -p backups && [ -f db.sqlite3 ] && cp db.sqlite3 "backups/db-$(date +%Y%m%d-%H%M).sqlite3" && { ls -1t backups/db-*.sqlite3 | tail -n +6 | xargs -r rm --; }
 .venv/bin/python manage.py migrate --noinput
 .venv/bin/python manage.py createcachetable
 .venv/bin/python manage.py collectstatic --noinput -v0
