@@ -89,6 +89,12 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
+header.bar .row > .brand { margin-right: 6px; }
+nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 6px; }
+nav.links a:hover { background: var(--hover); color: var(--accent); }
+nav.links #helpbtn { margin-left: 4px; }
+#filelist hr { border: 0; border-top: 1px solid var(--pane-line); margin: 4px 0; }
 .acctwrap { position: relative; margin-left: 10px; padding-left: 12px; border-left: 1px solid var(--bar-line, var(--pane-line)); display: inline-flex; }
 .acctbtn { display: inline-flex; align-items: center; gap: 7px; border-radius: 16px !important; padding: 3px 12px 3px 3px !important; }
 .acctbtn .av { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 12px/1 var(--f-body); }
@@ -233,16 +239,21 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   header.bar .row:first-child { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
   header.bar .grp { display: contents; }
   .brand { grid-column: 1 / 3; grid-row: 1; font-size: 16px; margin: 0; }
-  #learn { grid-column: 3; grid-row: 1; justify-content: center; }
-  #cmplink { grid-column: 1 / 3; justify-content: center; }
-  #srchlink { grid-column: 3 / 5; justify-content: center; }
-  #helpbtn { grid-column: 4; grid-row: 1; width: auto; }
+  nav.links { grid-column: 3 / 5; grid-row: 1; justify-content: flex-end; margin: 0; }
+  nav.links a { padding: 6px 5px; font-size: 12.5px; }
+  nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; }
+  #exmenu { grid-column: 1 / 3; min-width: 0; }
+  #exbtn { width: 100%; max-width: none; min-width: 0; }
+  #view { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; }
+  .acctwrap { grid-column: 4; justify-self: end; margin: 0; padding: 0; border: 0; }
+  header.bar .row:first-child { grid-auto-flow: row dense; }
   #note { grid-column: 1 / -1; }
   #note:empty { display: none; }
   #example { grid-column: 1 / 3; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
   #school { grid-column: 3 / 5; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
-  #view, #copy, #pdf, #download, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
-  #share { grid-column: 1 / -1; }
+  #view, #filebtn, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
+  #filemenu { display: block; min-width: 0; }
+  #filebtn { width: 100%; }
   #livesave { grid-column: 1 / -1; justify-content: center; }
   .transport { padding: 5px; gap: 5px; }
   #play { flex: 1 1 auto; min-width: 0; }
@@ -512,10 +523,12 @@ body.pagesync .mscan-in img { cursor: crosshair; }
     <select id="school" aria-label="Font"></select>
     <span class="grp">
       <button id="view" aria-pressed="false">MEI</button>
-      <button id="copy">Copy MEI</button>
-      <button id="pdf" title="Print or save the score as PDF (Ctrl/⌘ P)">PDF</button>
-      <span class="more" id="filemenu"><button id="filebtn" aria-haspopup="menu" aria-expanded="false" title="Open or save the music and its alignment as two files">File</button>
+      <span class="more" id="filemenu"><button id="filebtn" aria-haspopup="menu" aria-expanded="false" title="Open, save, download">File</button>
         <span class="morelist" id="filelist" hidden>
+          <button type="button" id="download" title="The music with its alignment (Ctrl/⌘ S)">Download MEI</button>
+          <button type="button" id="copy">Copy MEI</button>
+          <button type="button" id="pdf" title="Ctrl/⌘ P">PDF</button>
+          <hr>
           <button type="button" id="openrt">Open music (.rt)…</button>
           <button type="button" id="savert">Save music (.rt)</button>
           <button type="button" id="openal">Open alignment (.align.json)…</button>
@@ -524,14 +537,15 @@ body.pagesync .mscan-in img { cursor: crosshair; }
           <button type="button" id="openzip">Open package (.zip)…</button>
         </span></span>
       <input type="file" id="fileinput" hidden>
-      <button id="download" class="primary" title="Download the MEI: the music with its alignment (Ctrl/⌘ S)">Download</button>
       <button id="share" title="Copy a link to this piece">Share</button>
       <button id="livesave" class="livesave" hidden title="Save: everyone sees this version now"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h9l2 2v9h-11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>Save</span></button>
-      <a class="btn" id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
-      <a class="btn" id="srchlink" href="search/" title="Search the notes and signs of every piece">Search</a>
-      <a class="btn" id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer: learn how radif is encoded in MEI, step by step">Learn</a>
-      <button id="helpbtn" aria-label="Syntax">?</button>
     </span>
+    <nav class="links" aria-label="Pages">
+      <a id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
+      <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
+      <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
+      <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
+    </nav>
     <span class="acctwrap" id="acctwrap" hidden>
       <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Sign in</span></button>
       <span class="morelist acctmenu" id="acctmenu" role="menu" hidden>
@@ -3614,7 +3628,7 @@ document.addEventListener("keydown", (e) => {
 // MEI out
 $("copy").addEventListener("click", () => {
   const text = outMei();
-  const done = () => { $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy MEI"), 1400); };
+  const done = () => setStatus("MEI copied");
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => selectMei());
   else selectMei();
 });
@@ -3741,6 +3755,7 @@ async function saveEverything() {
   const close = () => { $("filelist").hidden = true; $("filebtn").setAttribute("aria-expanded", "false"); };
   $("filebtn").addEventListener("click", (e) => { e.stopPropagation(); $("filelist").hidden = !$("filelist").hidden; $("filebtn").setAttribute("aria-expanded", String(!$("filelist").hidden)); });
   document.addEventListener("click", (e) => { if (!$("filelist").hidden && !e.target.closest("#filemenu")) close(); });
+  $("filelist").addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
   $("savert").addEventListener("click", () => { close(); save(src.value.endsWith("\n") ? src.value : src.value + "\n", base() + ".rt", "text/plain"); });
   $("saveal").addEventListener("click", () => { close(); save(alignText(), base() + ".align.json", "application/json"); });
   $("savezip").addEventListener("click", () => { close(); saveEverything(); });
