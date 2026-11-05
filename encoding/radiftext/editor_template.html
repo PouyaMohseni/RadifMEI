@@ -977,7 +977,18 @@ function saveAlign() { try { localStorage.setItem(alignKey(), JSON.stringify(Rad
 // this piece's alignment: yours if you made one, else the site's
 function loadAlign(name) {
   let mine = null; try { mine = JSON.parse(localStorage.getItem("radif-editor-align-v2:" + name) || "null"); } catch (e) {}
-  ALIGN = RadifText.toAlign(mine || EXAMPLE_ALIGN[name] || null); ALIGN.cur = 0;
+  ALIGN = RadifText.toAlign(withSite(mine, EXAMPLE_ALIGN[name]) || null); ALIGN.cur = 0;
+}
+// a copy kept in this browser from before the site gave the piece a page image or more recordings: those are added
+// (the browser's own marks and edits stay)
+function withSite(mine, site) {
+  if (!mine || !site) return mine || site;
+  const out = JSON.parse(JSON.stringify(mine)), pg = out.page || {}, sp = site.page || {};
+  if (!pg.image && sp.image) out.page = Object.assign({}, sp, { notes: Object.assign({}, sp.notes || {}, pg.notes || {}) });
+  const have = new Set((out.recordings || []).map((r) => r && r.url));
+  const add = (site.recordings || []).filter((r) => r && r.url && !have.has(r.url));
+  if (add.length) out.recordings = (out.recordings || []).concat(add);
+  return out;
 }
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // the saved text is reopened; an example left unedited follows the example when the site updates
