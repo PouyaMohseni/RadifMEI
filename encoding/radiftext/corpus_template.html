@@ -78,13 +78,27 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .page .pn { font-size: 12px; color: var(--muted); margin-top: 4px; }
 @media (max-width: 860px) { .body.withpage { grid-template-columns: minmax(0, 1fr); } .page img { max-height: 70vh; object-fit: contain; } }
 
+.melody { display: grid; gap: 12px; margin-bottom: 14px; }
+.mgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.mcard { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
+.mcard h3 { font-size: 13px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
+.mcard .counts { margin-top: 8px; }
+.contours { display: grid; gap: 2px; padding: 8px 12px 10px; }
+.crow { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; }
+.crow .who { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crow .rng { font: 11.5px/1.3 var(--f-mono); color: var(--muted); text-align: right; }
+.crow svg { display: block; width: 100%; height: 64px; }
+.crow svg .grid { stroke: var(--pane-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.crow svg .line { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+@media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 2px; } .crow .rng { text-align: left; } }
+.melody .signs { margin: 0; }
 /* search */
+.opts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.opts label { display: inline-flex; gap: 6px; align-items: center; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
+.group li .mel { display: block; font: 11.5px/1.4 var(--f-mono); color: var(--muted); margin-top: 2px; }
 .qrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .qrow input[type="search"] { flex: 1 1 320px; min-width: 0; font: 15px/1.2 var(--f-mono); padding: 9px 11px; }
-.vocab { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 12px; font-size: 12px; }
-.vocab button { font: 12px/1 var(--f-mono); padding: 4px 7px; border-radius: 3px; }
-.vocab button small { color: var(--muted); margin-left: 4px; font-family: var(--f-body); }
-.vocab .k { color: var(--muted); align-self: center; margin-right: 2px; font-family: var(--f-body); }
 .res { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1000px) { .res.open { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .preview { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; } }
 .hits { display: grid; gap: 10px; min-width: 0; }
@@ -128,21 +142,31 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
     <label><input type="checkbox" id="pgs" checked> Pages</label>
     <span class="status" id="cstatus"></span>
   </div>
-  <details class="signs" id="signs" open>
-    <summary>Signs</summary>
-    <div class="tablewrap"><table class="counts" id="signtable"></table></div>
-  </details>
+  <section class="melody" id="melody">
+    <div class="mcard"><h3>Melody</h3><div class="contours" id="contours"></div></div>
+    <div class="mgrid">
+      <div class="mcard"><h3>Notes</h3><div class="tablewrap"><table class="counts" id="notetable"></table></div></div>
+      <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="intable"></table></div></div>
+    </div>
+    <details class="signs" id="signs"><summary>Signs</summary><div class="tablewrap"><table class="counts" id="signtable"></table></div></details>
+  </section>
   <div class="pieces" id="pieces"></div>
 </main>
 
 <main id="searchpage" hidden>
   <form class="qrow" id="qform" role="search">
-    <input type="search" id="q" placeholder="riz koron" aria-label="Search" autocomplete="off" spellcheck="false">
+    <input type="search" id="q" placeholder="Ak4 G4 F4" aria-label="Notes, intervals or contour" autocomplete="off" spellcheck="false">
+    <select id="qmode" aria-label="Match">
+      <option value="close">Close intervals (± ¼ tone)</option>
+      <option value="int">Same intervals</option>
+      <option value="notes">Same notes</option>
+      <option value="contour">Same contour</option>
+    </select>
     <select id="fbook" aria-label="Book"><option value="">All books</option></select>
     <select id="fmode" aria-label="Dastgah"><option value="">All dastgahs</option></select>
     <button type="submit">Search</button>
   </form>
-  <div class="vocab" id="vocab"></div>
+  <div class="opts"><label><input type="checkbox" id="qgrace"> Grace notes</label><label><input type="checkbox" id="qmerge"> Repeated notes as one</label></div>
   <div class="status" id="sstatus"></div>
   <details class="signs" id="bybook" hidden open>
     <summary>By book</summary>
@@ -151,7 +175,7 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
   <div class="res" id="res">
     <div class="hits" id="hits"></div>
     <aside class="preview" id="preview" hidden>
-      <header><b id="pvtitle"></b><span class="muted" id="pvmeta"></span><span class="links"><a id="pvopen" href="/">Open in the editor</a></span></header>
+      <header><b id="pvtitle"></b><span class="muted" id="pvmeta"></span><span class="links"><button type="button" id="pvsim" class="linkbtn">Find this melody</button><a id="pvopen" href="/">Open in the editor</a></span></header>
       <div class="score" id="pvscore"></div>
     </aside>
   </div>
@@ -218,6 +242,24 @@ const HEAD2NAME = {};
 for (const [name, s] of Object.entries(RadifText.SIGNS)) if (s.head && !HEAD2NAME[s.head]) HEAD2NAME[s.head] = name;
 const ARTIC = { stacc: "staccato", stacciss: "staccatissimo", acc: "accent", ten: "tenuto", marc: "marcato" };
 const ACC = { f: "flat", s: "sharp", n: "natural", koron: "koron", sori: "sori", ff: "double-flat", ss: "double-sharp", x: "double-sharp" };
+// pitch in quarter tones (C0 = 0): a koron is a quarter tone below, a sori a quarter tone above
+const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const ACCQ = { flat: -2, sharp: 2, natural: 0, koron: -1, sori: 1, "double-flat": -4, "double-sharp": 4 };
+const ACC_SHORT = { flat: "b", sharp: "#", koron: "k", sori: "s", "double-flat": "bb", "double-sharp": "x" };
+const qOf = (L, o, a) => (o * 12 + STEP[L]) * 2 + (ACCQ[a] || 0);
+const noteName = (n) => n.letter + (ACC_SHORT[n.acc] || "") + (n.oct != null ? n.oct : "");
+const ivName = (q) => { const v = Math.abs(q) / 2, w = Math.floor(v), h = v - w ? "½" : ""; return (q > 0 ? "+" : q < 0 ? "−" : "") + (w || !h ? w : "") + h; };
+// the melody: the notes in order (grace notes left out unless asked), repeated pitches as one if asked
+function melody(it, grace, merge) {
+  const out = [];
+  for (const n of notesOf(it)) {
+    if (n.q == null || (!grace && n.isGrace)) continue;
+    const last = out[out.length - 1];
+    if (merge && last && last.q === n.q) { last.ids.push(n.id); continue; }
+    out.push({ q: n.q, n, ids: [n.id] });
+  }
+  return out;
+}
 const ACC_WORDS = { flat: "flat", sharp: "sharp", natural: "natural", koron: "koron", sori: "sori", "double-flat": "double-flat", "double-sharp": "double-sharp" };
 function classWords(cls, words) {
   const toks = (cls || "").split(/\s+/).filter(Boolean).map((x) => x.replace(/^#/, ""));
@@ -271,9 +313,10 @@ function notesOf(it) {
     const grace = m[2] || (el.getAttribute("grace") ? "~" : "");
     if (grace) { words.add("grace"); if (grace === "~~" || el.getAttribute("grace") === "unacc") words.add("slash"); }
     const meas = el.closest ? el.closest("measure") : null;
+    const letter = (m[3] || el.getAttribute("pname") || "").toUpperCase(), oct = m[5] ? +m[5] : el.getAttribute("oct") ? +el.getAttribute("oct") : null;
+    const acc = ACC[el.getAttribute("accid") || el.getAttribute("accid.ges") || ""] || "";
     it.notes.push({ id, line: pos.line, col: pos.col, len: pos.len, measure: meas ? meas.getAttribute("n") : "",
-      letter: (m[3] || el.getAttribute("pname") || "").toUpperCase(), oct: m[5] ? +m[5] : null,
-      acc: ACC[el.getAttribute("accid") || el.getAttribute("accid.ges") || ""] || "",
+      letter, oct, acc, q: letter in STEP && oct != null ? qOf(letter, oct, acc) : null, isGrace: !!grace,
       dur: +(m[6] || el.getAttribute("dur") || 0), dots: (m[7] || "").length, words });
   }
   return it.notes;
@@ -337,7 +380,7 @@ function comparePage() {
     const k = $("gsel").value, list = groups.get(k) || [], school = $("nsel").value, my = ++gen;
     history.replaceState(null, "", "#" + encodeURIComponent(k).replace(/%20/g, " ").replace(/%2F/g, "/"));
     document.title = `${k} | Compare | Radif Editor`;
-    signTable(list);
+    melodyView(list); signTable(list);
     const box = $("pieces"); box.innerHTML = "";
     const boxes = [];
     for (const it of list) {
@@ -354,6 +397,48 @@ function comparePage() {
     // one score at a time, letting the page paint (and the images arrive) in between
     for (const [b, it] of boxes) { if (my !== gen) return; await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); if (my !== gen) return; await draw(b, it, school); }
   };
+  // each book's melody on one pitch scale, which notes it uses, which intervals it moves by
+  const IV = [[0, "repeat"], [1, "¼ tone"], [2, "semitone"], [3, "¾ tone"], [4, "tone"], [5, "5/4 tone"], [6, "minor 3rd"], [7, "neutral 3rd"], [8, "major 3rd"], [10, "4th"], [14, "5th"]];
+  function melodyView(list) {
+    const mels = list.map((it) => melody(it, false, false));
+    const all = mels.flat().map((x) => x.q);
+    $("melody").hidden = !all.length;
+    if (!all.length) return;
+    const lo = Math.min(...all), hi = Math.max(...all), H = 64, pad = 5, Y = (q) => pad + (hi - q) / Math.max(1, hi - lo) * (H - 2 * pad);
+    // grid: the naturals between the lowest and highest note
+    const grid = []; for (let q = lo - (lo % 2); q <= hi; q += 2) { const pc = (q / 2) % 12; if ([0, 2, 4, 5, 7, 9, 11].includes(pc)) grid.push(q); }
+    const nameQ = (q) => mels.flat().find((x) => x.q === q).n;
+    $("contours").innerHTML = list.map((it, i) => {
+      const m = mels[i]; if (!m.length) return "";
+      const W = 1000, dx = W / m.length;
+      let d = `M0 ${Y(m[0].q).toFixed(1)}`; m.forEach((x, k) => { d += ` V${Y(x.q).toFixed(1)} H${((k + 1) * dx).toFixed(1)}`; });
+      const qs = m.map((x) => x.q), mn = Math.min(...qs), mx = Math.max(...qs);
+      return `<div class="crow"><span class="who" title="${esc(it.book)}">${esc(it.book)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
+        + grid.map((q) => `<line class="grid" x1="0" x2="${W}" y1="${Y(q).toFixed(1)}" y2="${Y(q).toFixed(1)}"/>`).join("")
+        + `<path class="line" d="${d}"/></svg><span class="rng">${esc(noteName(nameQ(mn)))}–${esc(noteName(nameQ(mx)))} · ${m.length}</span></div>`;
+    }).join("");
+    // notes: the share of each pitch in each book, highest first
+    const pitches = [...new Set(all)].sort((a, b) => b - a);
+    const share = mels.map((m) => { const c = new Map(); for (const x of m) c.set(x.q, (c.get(x.q) || 0) + 1); return [c, m.length]; });
+    const pct = (v, n) => n ? v / n * 100 : 0;
+    const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
+    const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
+    const head = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}</th>`).join("")}</tr></thead>`;
+    $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${c.get(q) || 0} of ${n}`)).join("")}</tr>`).join("") + "</tbody>";
+    // intervals: by size (up and down together), then how many go up, and how many move by step
+    const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
+    const bucket = (d) => { const a = Math.abs(d); const hit = IV.find(([q]) => q === a); return hit ? hit[0] : a > 14 ? 99 : -a; };
+    const rows = IV.map(([q, nm]) => [q, `${ivName(q).replace(/^[+−]/, "")} · ${nm}`]).concat([[99, "more than a 5th"]]);
+    const otherRows = [...new Set(ivs.flat().map(bucket).filter((b) => b < 0))].sort((a, b) => b - a).map((b) => [b, `${ivName(-b).replace(/^[+−]/, "")}`]);
+    const ivShare = ivs.map((v) => { const c = new Map(); for (const d of v) { const b = bucket(d); c.set(b, (c.get(b) || 0) + 1); } return [c, v.length]; });
+    const maxI = Math.max(1, ...ivShare.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
+    const icell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxI * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
+    const used = rows.concat(otherRows).filter(([b]) => ivShare.some(([c]) => c.get(b))).sort((a, b) => Math.abs(a[0] === 99 ? 999 : a[0]) - Math.abs(b[0] === 99 ? 999 : b[0]));
+    $("intable").innerHTML = head + "<tbody>" + used.map(([b, nm]) => `<tr><td>${esc(nm)}</td>${ivShare.map(([c, n]) => icell(pct(c.get(b) || 0, n), `${c.get(b) || 0} of ${n}`)).join("")}</tr>`).join("")
+      + `<tr class="sub"><td>up</td>${ivs.map((v) => `<td>${pct(v.filter((d) => d > 0).length, v.length).toFixed(0)}%</td>`).join("")}</tr>`
+      + `<tr class="sub"><td>by step (≤ tone)</td>${ivs.map((v) => `<td>${pct(v.filter((d) => d !== 0 && Math.abs(d) <= 4).length, v.length).toFixed(0)}%</td>`).join("")}</tr>`
+      + `<tr class="sub"><td>range</td>${mels.map((m) => { const q = m.map((x) => x.q); return `<td>${q.length ? ivName(Math.max(...q) - Math.min(...q)).replace(/^[+−]/, "") : "–"}</td>`; }).join("")}</tr></tbody>`;
+  }
   // which signs each book writes in this gusheh
   function signTable(list) {
     const counts = list.map((it) => { const c = new Map(); for (const n of notesOf(it)) for (const w of n.words) if (!w.includes(":")) c.set(w, (c.get(w) || 0) + 1); return c; });
@@ -391,7 +476,39 @@ function comparePage() {
   loadServer().then((ok) => { if (ok && sig() !== before) { fill(); show(); } });
 }
 
-// ================================================================ Search: notes, and what is written on them
+// ================================================================ Search: a melody (notes, intervals or contour) in every piece
+const ACC_LETTER = { "#": "sharp", b: "flat", k: "koron", s: "sori", n: "natural", bb: "double-flat", x: "double-sharp" };
+// what was typed: intervals in semitones (-1.5 -2), a contour (u d d, = for the same), or notes as in the text (Ak4 G4 F4,
+// a passage pasted from it works too: durations, signs and brackets are left out); * is any note
+function parseQuery(q) {
+  const toks = q.replace(/\[[^\]]*\]|"[^"]*"/g, " ").split(/[\s{}()<>|,]+/).filter(Boolean);
+  if (!toks.length) return null;
+  if (toks.every((t) => /^[+−-]?\d+(?:[.,]\d+)?$|^[+−-]?\d*½$/.test(t))) {
+    const num = (t) => { t = t.replace("−", "-"); const half = t.endsWith("½"); const v = parseFloat(t.replace("½", "") || (half ? (t.startsWith("-") ? "-0" : "0") : "0")); return Math.round((Math.abs(v) + (half ? 0.5 : 0)) * 2) * (t.startsWith("-") ? -1 : 1); };
+    return { kind: "int", ints: toks.map(num) };
+  }
+  if (toks.every((t) => /^[ud=]$/i.test(t))) return { kind: "contour", c: toks.map((t) => ({ u: 1, d: -1 }[t.toLowerCase()] || 0)) };
+  const notes = [], bad = [];
+  for (const t of toks) {
+    if (t === "*") { notes.push(null); continue; }
+    const m = t.match(/^\^?~{0,2}([A-Ga-g])(bb|[#bksnx])?(\d)?(?:\/\d+)?\.*-?$/);
+    if (!m) { if (!/^r(\d+)?(\/\d+)?\.*$/.test(t) && !/^\d+(:\d+)?$/.test(t)) bad.push(t); continue; }
+    notes.push({ L: m[1].toUpperCase(), a: m[2] ? ACC_LETTER[m[2]] : null, o: m[3] ? +m[3] : null });
+  }
+  return { kind: "notes", notes, bad };
+}
+// a typed melody's pitches: a note without an octave is the one nearest the note before it
+function queryPitches(notes) {
+  let prev = null;
+  return notes.map((n) => {
+    if (!n) return null;
+    let q;
+    if (n.o != null) q = qOf(n.L, n.o, n.a);
+    else if (prev == null) q = qOf(n.L, 4, n.a);
+    else { const base = qOf(n.L, 0, n.a); const k = Math.round((prev - base) / 24); q = [k - 1, k, k + 1].map((o) => base + 24 * o).sort((x, y) => Math.abs(x - prev) - Math.abs(y - prev))[0]; }
+    prev = q; return q;
+  });
+}
 function searchPage() {
   $("searchpage").hidden = false; $("tabsearch").setAttribute("aria-current", "page");
   const fillFilters = () => {
@@ -402,79 +519,73 @@ function searchPage() {
       sel.value = keep;
     }
   };
-  // the words of the corpus, to click into the query
-  const vocab = () => {
-    const c = new Map();
-    for (const it of CORPUS) for (const n of notesOf(it)) for (const w of n.words) c.set(w, (c.get(w) || 0) + 1);
-    const plain = [...c].filter(([w]) => !w.includes(":")).sort((a, b) => b[1] - a[1]);
-    const acc = new Map(); for (const it of CORPUS) for (const n of notesOf(it)) if (n.acc) acc.set(n.acc, (acc.get(n.acc) || 0) + 1);
-    $("vocab").innerHTML = '<span class="k">Signs</span>' + plain.map(([w, k]) => `<button type="button" data-w="${esc(w)}">${esc(w)}<small>${k}</small></button>`).join("")
-      + '<span class="k">Accidentals</span>' + [...acc].sort((a, b) => b[1] - a[1]).map(([w, k]) => `<button type="button" data-w="${esc(w)}">${esc(w)}<small>${k}</small></button>`).join("");
-    return c;
-  };
-  let WORDS = new Map();
-  const wordTest = (w) => {
-    let m;
-    if ((m = w.match(/^([A-G])(\d)?$/i))) return (n) => n.letter === m[1].toUpperCase() && (!m[2] || n.oct === +m[2]);
-    if ((m = w.match(/^\/(\d+)(\.*)$/))) return (n) => n.dur === +m[1] && (!m[2] || n.dots === m[2].length);
-    const lw = w.toLowerCase();
-    if (ACC_WORDS[lw]) return (n) => n.acc === ACC_WORDS[lw];
-    if (lw === "*" || lw === "any" || lw === "note") return () => true;
-    return (n) => n.words.has(lw) || [...n.words].some((x) => x.startsWith(lw + ":"));
-  };
-  const known = (w) => /^([A-G]\d?|\/\d+\.*|\*|any|note)$/i.test(w) || ACC_WORDS[w.toLowerCase()] || [...WORDS.keys()].some((x) => x === w.toLowerCase() || x.startsWith(w.toLowerCase() + ":"));
-  function parse(q) {
-    return q.split(/\s*>\s*/).map((s) => s.trim()).filter(Boolean).map((s) => s.split(/\s+/).filter(Boolean).map((w) => {
-      const neg = /^[-!]/.test(w) && w.length > 1; const word = neg ? w.slice(1) : w; const t = wordTest(word);
-      return { word, neg, test: neg ? (n) => !t(n) : t };
-    }));
-  }
-  let RESULTS = [], CUR = null;
-  const run = async () => {
-    const q = $("q").value.trim();
-    const params = new URLSearchParams(); if (q) params.set("q", q); if ($("fbook").value) params.set("book", $("fbook").value); if ($("fmode").value) params.set("dastgah", $("fmode").value);
+  let RESULTS = [], CUR = null, CURMATCH = null;
+  const run = () => {
+    const q = $("q").value.trim(), mode = $("qmode").value, grace = $("qgrace").checked, merge = $("qmerge").checked;
+    const params = new URLSearchParams();
+    if (q) params.set("q", q); if (mode !== "close") params.set("match", mode); if ($("fbook").value) params.set("book", $("fbook").value);
+    if ($("fmode").value) params.set("dastgah", $("fmode").value); if (grace) params.set("grace", "1"); if (merge) params.set("merge", "1");
     history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
     $("hits").innerHTML = ""; $("preview").hidden = true; $("res").classList.remove("open"); $("bybook").hidden = true;
-    if (!q) { $("sstatus").textContent = ""; return; }
-    const steps = parse(q), unknown = steps.flat().filter((x) => !known(x.word)).map((x) => x.word);
-    const scope = CORPUS.filter((it) => (!$("fbook").value || it.book === $("fbook").value) && (!$("fmode").value || it.mode === $("fmode").value)).sort((a, b) => a.mode.localeCompare(b.mode) || a.gusheh.localeCompare(b.gusheh) || byYear(a, b));
+    const Q = q ? parseQuery(q) : null;
+    if (!Q) { $("sstatus").textContent = ""; return; }
+    // what each step between two notes must be: an interval (with a tolerance), a direction, or a note
+    let k, test, shown;
+    if (Q.kind === "notes" && mode === "notes") {
+      k = Q.notes.length;
+      const ok = (n, x) => !n || (x.n.letter === n.L && (n.o == null || x.n.oct === n.o) && (n.a == null || x.n.acc === n.a || (n.a === "natural" && !x.n.acc)));
+      test = (S, i) => Q.notes.every((n, j) => ok(n, S[i + j]));
+      shown = Q.notes.map((n) => (n ? n.L + (n.a ? ACC_SHORT[n.a] || "" : "") + (n.o != null ? n.o : "") : "*")).join(" ");
+    } else {
+      let ints, dirs = null, tol = mode === "close" ? 1 : 0;
+      if (Q.kind === "int") ints = Q.ints;
+      else if (Q.kind === "contour") { dirs = Q.c; ints = Q.c.map(() => null); }
+      else { const ps = queryPitches(Q.notes); ints = ps.slice(1).map((p, j) => (p == null || ps[j] == null ? null : p - ps[j])); }
+      if (mode === "contour" && !dirs) dirs = ints.map((d) => (d == null ? null : Math.sign(d)));
+      k = ints.length + 1;
+      test = (S, i) => {
+        for (let j = 0; j < k - 1; j++) {
+          const d = S[i + j + 1].q - S[i + j].q;
+          if (dirs) { if (dirs[j] != null && Math.sign(d) !== dirs[j]) return false; }
+          else if (ints[j] != null && Math.abs(d - ints[j]) > tol) return false;
+        }
+        return true;
+      };
+      shown = dirs ? dirs.map((d) => (d == null ? "*" : d > 0 ? "u" : d < 0 ? "d" : "=")).join(" ") : ints.map((d) => (d == null ? "*" : ivName(d))).join(" ");
+    }
+    if (k < 2 && Q.kind !== "notes") { $("sstatus").textContent = "Two notes at least."; return; }
+    const scope = CORPUS.filter((it) => (!$("fbook").value || it.book === $("fbook").value) && (!$("fmode").value || it.mode === $("fmode").value))
+      .sort((a, b) => a.mode.localeCompare(b.mode) || a.gusheh.localeCompare(b.gusheh) || byYear(a, b));
     RESULTS = [];
     const perBook = new Map();
     for (const it of scope) {
-      const ns = notesOf(it), found = [];
-      for (let i = 0; i + steps.length <= ns.length; i++) {
-        let ok = true;
-        for (let s = 0; s < steps.length && ok; s++) for (const t of steps[s]) if (!t.test(ns[i + s])) { ok = false; break; }
-        if (ok) found.push(ns.slice(i, i + steps.length));
-      }
-      const b = perBook.get(it.book) || { notes: 0, hits: 0, pieces: 0 }; b.notes += ns.length; b.hits += found.length; b.pieces += found.length ? 1 : 0; perBook.set(it.book, b);
+      const S = melody(it, grace, merge), found = [];
+      for (let i = 0; i + k <= S.length; i++) if (test(S, i)) found.push(S.slice(i, i + k));
+      const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.notes += S.length; b.hits += found.length; perBook.set(it.book, b);
       if (found.length) RESULTS.push({ it, found });
     }
-    const total = RESULTS.reduce((s, r) => s + r.found.length, 0);
-    $("sstatus").innerHTML = (unknown.length ? `<span class="err">Not in the corpus: ${unknown.map(esc).join(", ")}.</span> ` : "")
-      + `${total} match${total === 1 ? "" : "es"} in ${RESULTS.length} piece${RESULTS.length === 1 ? "" : "s"} (${scope.length} searched)`;
-    // by book: how often, against the notes it has
+    const total = RESULTS.reduce((t, r) => t + r.found.length, 0);
+    $("sstatus").innerHTML = `<b>${esc(shown)}</b> · ${total} match${total === 1 ? "" : "es"} in ${RESULTS.length} piece${RESULTS.length === 1 ? "" : "s"}`
+      + (Q.bad && Q.bad.length ? ` · <span class="err">not read: ${Q.bad.map(esc).join(" ")}</span>` : "");
     const rows = [...perBook].sort((a, b) => (+(a[0].match(/\d{4}/) || [0])[0]) - (+(b[0].match(/\d{4}/) || [0])[0]));
-    const mx = Math.max(1, ...rows.map(([, b]) => b.hits / Math.max(1, b.notes)));
+    const mx = Math.max(1e-9, ...rows.map(([, b]) => b.hits / Math.max(1, b.notes)));
     $("booktable").innerHTML = `<thead><tr><th>Book</th><th>matches</th><th>notes</th><th>per 100 notes</th></tr></thead><tbody>`
-      + rows.map(([k, b]) => { const r = b.hits / Math.max(1, b.notes) * 100; return `<tr><td>${esc(k)}</td><td>${b.hits}</td><td>${b.notes}</td><td><span class="bar" style="width:${Math.round(r / 100 / mx * 60)}px"></span>${r.toFixed(1)}</td></tr>`; }).join("") + "</tbody>";
+      + rows.map(([nm, b]) => { const r = b.hits / Math.max(1, b.notes) * 100; return `<tr><td>${esc(nm)}</td><td>${b.hits}</td><td>${b.notes}</td><td><span class="bar" style="width:${Math.round(r / 100 / mx * 60)}px"></span>${r.toFixed(1)}</td></tr>`; }).join("") + "</tbody>";
     $("bybook").hidden = !total || rows.length < 2;
-    if (!total) { $("hits").innerHTML = '<div class="empty">No notes match.</div>'; return; }
+    if (!total) { $("hits").innerHTML = '<div class="empty">No match.</div>'; return; }
     const lines = (it) => it._lines || (it._lines = it.rt.split(/\r?\n/));
     for (const res of RESULTS) {
       const g = document.createElement("section"); g.className = "group";
       g.innerHTML = `<header><b>${esc(res.it.book)}</b><span>${esc(res.it.mode)} / ${esc(res.it.gusheh)}</span><span class="muted">${res.found.length}</span>${res.it.owner ? `<span class="tag">${esc(res.it.owner)}</span>` : ""}</header><ol></ol>`;
       const ol = g.querySelector("ol"), SHOW = 40;
-      res.found.slice(0, SHOW).forEach((ns, k) => {
-        const n0 = ns[0], nl = ns[ns.length - 1];
-        const li = document.createElement("li");
-        // the line as written, the matched notes marked (on one line: the first to the last; else the first)
+      res.found.slice(0, SHOW).forEach((xs, idx) => {
+        const n0 = xs[0].n, nl = xs[xs.length - 1].n, li = document.createElement("li");
         const text = lines(res.it)[n0.line - 1] || "";
-        const a = n0.col - 1, b = nl.line === n0.line ? nl.col - 1 + nl.len : a + n0.len;
-        const from = Math.max(0, a - 50), to = Math.min(text.length, b + 50);
-        li.innerHTML = `<span class="where">line ${n0.line}</span><code>${from ? "… " : ""}${esc(text.slice(from, a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, to))}${to < text.length ? " …" : ""}</code>`;
-        li.title = `line ${n0.line}`;
-        li.onclick = () => preview(res, k, li);
+        const a = n0.col - 1, b = nl.line === n0.line ? nl.col - 1 + nl.len : text.length;
+        const from = Math.max(0, a - 30), to = Math.min(text.length, b + 30);
+        const mel = xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
+        li.innerHTML = `<span class="where">line ${n0.line}</span><span><code>${from ? "… " : ""}${esc(text.slice(from, a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, to))}${to < text.length ? " …" : ""}</code><span class="mel">${esc(mel)}</span></span>`;
+        li.onclick = () => preview(res, idx, li);
         ol.appendChild(li);
       });
       if (res.found.length > SHOW) g.insertAdjacentHTML("beforeend", `<div class="more">${res.found.length - SHOW} more in this piece: its score shows them all.</div>`);
@@ -484,29 +595,33 @@ function searchPage() {
   };
   async function preview(res, k, li) {
     for (const x of document.querySelectorAll(".group li.cur")) x.classList.remove("cur");
-    li.classList.add("cur");
-    const ids = res.found.flat().map((n) => n.id), cur = res.found[k][0].id;
+    li.classList.add("cur"); CURMATCH = res.found[k];
+    const ids = res.found.flat().flatMap((x) => x.ids), curIds = res.found[k].flatMap((x) => x.ids);
     $("preview").hidden = false; $("res").classList.add("open");
     $("pvtitle").textContent = res.it.book; $("pvmeta").textContent = `${res.it.mode} / ${res.it.gusheh}`;
-    $("pvopen").href = res.it.href + "?note=" + encodeURIComponent(cur);
-    if (CUR !== res.it) { CUR = res.it; $("pvscore").innerHTML = '<div class="wait">Drawing…</div>'; await draw($("pvscore"), res.it, "", ids, cur); }
+    $("pvopen").href = res.it.href + "?note=" + encodeURIComponent(curIds[0]);
+    if (CUR !== res.it) { CUR = res.it; $("pvscore").innerHTML = '<div class="wait">Drawing…</div>'; await draw($("pvscore"), res.it, "", ids, null); }
     for (const g of $("pvscore").querySelectorAll("g.cur")) g.classList.remove("cur");
-    const g = $("pvscore").querySelector(`g[id="${cur}"]`);
-    if (g) { for (const id of res.found[k].map((n) => n.id)) { const e = $("pvscore").querySelector(`g[id="${id}"]`); if (e) e.classList.add("cur"); } g.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    let first = null;
+    for (const id of curIds) { const e = $("pvscore").querySelector(`g[id="${id}"]`); if (e) { e.classList.add("cur"); first = first || e; } }
+    if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
     if (innerWidth < 1000) $("preview").scrollIntoView({ block: "start", behavior: "smooth" });
   }
-  $("vocab").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-w]"); if (!b) return;
-    const q = $("q").value.trim(); $("q").value = (q ? q + " " : "") + b.dataset.w; run();
+  // the melody shown: search for it everywhere (its notes as written; Close intervals finds it in other notations)
+  $("pvsim").addEventListener("click", () => {
+    if (!CURMATCH) return;
+    $("q").value = CURMATCH.map((x) => noteName(x.n)).join(" ");
+    if ($("qmode").value === "notes") $("qmode").value = "close";
+    $("fbook").value = ""; CUR = null; run(); window.scrollTo({ top: 0, behavior: "smooth" });
   });
   $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; run(); });
-  $("fbook").addEventListener("change", () => { CUR = null; run(); });
-  $("fmode").addEventListener("change", () => { CUR = null; run(); });
+  for (const id of ["qmode", "fbook", "fmode", "qgrace", "qmerge"]) $(id).addEventListener("change", () => { CUR = null; run(); });
   const p = new URLSearchParams(location.search);
-  fillFilters(); WORDS = vocab();
-  $("q").value = p.get("q") || ""; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
+  fillFilters();
+  $("q").value = p.get("q") || ""; $("qmode").value = p.get("match") || "close"; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
+  $("qgrace").checked = p.get("grace") === "1"; $("qmerge").checked = p.get("merge") === "1";
   run();
-  loadServer().then((ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; WORDS = vocab(); CUR = null; run(); } });
+  loadServer().then((ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; $("fmode").value = p.get("dastgah") || $("fmode").value; CUR = null; run(); } });
 }
 
 if (MODE === "compare") comparePage(); else searchPage();
