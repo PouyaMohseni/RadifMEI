@@ -132,7 +132,7 @@ def font_faces():
 
 SITE_URL = "https://radif-editor.surge.sh"
 # the server for accounts and saved pieces (server/, Django); RADIF_API_URL= (empty) builds the editor without it
-API_URL = os.environ.get("RADIF_API_URL", "https://radif.pythonanywhere.com")
+API_URL = os.environ.get("RADIF_API_URL", "https://radif.134-87-8-55.sslip.io")
 
 
 def piece_ids():
