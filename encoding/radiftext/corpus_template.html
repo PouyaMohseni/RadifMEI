@@ -138,9 +138,9 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 
 <main id="comparepage" hidden>
   <div class="controls">
-    <label>Gusheh <select id="gsel"></select></label>
+    <label>Dastgah / gusheh <select id="gsel"></select></label>
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
-    <label><input type="checkbox" id="pgs" checked> Pages</label>
+    <label><input type="checkbox" id="pgs" checked> Book pages</label>
     <label><input type="checkbox" id="onekey" checked> Same key</label>
     <span class="status" id="cstatus"></span>
   </div>
@@ -394,32 +394,36 @@ function comparePage() {
   const fill = () => {
     groups = new Map();
     for (const it of CORPUS) { const k = it.mode + " / " + it.gusheh; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+    for (const it of CORPUS) { if (!groups.has(it.mode)) groups.set(it.mode, []); groups.get(it.mode).push(it); }
     for (const v of groups.values()) v.sort(byYear);
     const keep = $("gsel").value, sel = $("gsel"); sel.innerHTML = "";
     const modes = [...new Set([...groups.keys()].map((k) => k.split(" / ")[0]))].sort();
     for (const m of modes) {
       const og = document.createElement("optgroup"); og.label = m;
-      for (const [k, v] of [...groups].filter(([k]) => k.split(" / ")[0] === m).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])))
+      const nb = new Set(groups.get(m).map((it) => it.book)).size;
+      og.appendChild(new Option(`${m}, all · ${nb} book${nb > 1 ? "s" : ""}`, m));
+      for (const [k, v] of [...groups].filter(([k]) => k.startsWith(m + " / ")).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])))
         og.appendChild(new Option(`${k.slice(m.length + 3)} · ${v.length} book${v.length > 1 ? "s" : ""}`, k));
       sel.appendChild(og);
     }
     const want = decodeURIComponent(location.hash.slice(1)) || keep;
     if (groups.has(want)) sel.value = want;
-    else sel.value = [...groups].sort((a, b) => b[1].length - a[1].length)[0][0];
+    else sel.value = [...groups].filter(([k]) => k.includes(" / ")).sort((a, b) => b[1].length - a[1].length)[0][0];
   };
   let gen = 0;
   const show = async () => {
     const k = $("gsel").value, list = groups.get(k) || [], school = $("nsel").value, my = ++gen;
     history.replaceState(null, "", "#" + encodeURIComponent(k).replace(/%20/g, " ").replace(/%2F/g, "/"));
     document.title = `${k} | Compare | Radif Editor`;
-    melodyView(list); signTable(list);
+    const whole = !k.includes(" / ");
+    melodyView(byBook(list)); signTable(byBook(list));
     const box = $("pieces"); box.innerHTML = "";
     const boxes = [];
     for (const it of list) {
       const ed = editions(it), ims = $("pgs").checked ? pageImages(it) : [];
       const recs = ((it.align && it.align.recordings) || []).filter((r) => r && r.url);
       const a = document.createElement("article"); a.className = "piece";
-      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
+      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
         <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
         <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
       for (const src of ims) a.querySelector(".page").appendChild(pageImg(src, `${it.book}, page ${it.page}`));
@@ -431,8 +435,15 @@ function comparePage() {
   };
   // each book's melody on one pitch scale, which notes it uses, which intervals it moves by
   const IV = [[0, "repeat"], [1, "¼ tone"], [2, "semitone"], [3, "¾ tone"], [4, "tone"], [5, "5/4 tone"], [6, "minor 3rd"], [7, "neutral 3rd"], [8, "major 3rd"], [10, "4th"], [14, "5th"]];
+  // one column per book, its pieces (a dastgah's gushehs) one after another
+  function byBook(list) {
+    const m = new Map();
+    for (const it of list) { if (!m.has(it.book)) m.set(it.book, { book: it.book, parts: [] }); m.get(it.book).parts.push(it); }
+    return [...m.values()];
+  }
   function melodyView(list) {
-    const mels = $("onekey").checked ? oneKey(list.map((it) => melody(it, false, false))) : list.map((it) => melody(it, false, false));
+    const own = list.map((c) => c.parts.flatMap((it) => melody(it, false, false)));
+    const mels = $("onekey").checked ? oneKey(own) : own;
     const all = mels.flat().map((x) => x.q);
     $("melody").hidden = !all.length;
     if (!all.length) return;
@@ -473,8 +484,9 @@ function comparePage() {
   }
   // which signs each book writes in this gusheh
   function signTable(list) {
-    const counts = list.map((it) => { const c = new Map(); for (const n of notesOf(it)) for (const w of n.words) if (!w.includes(":")) c.set(w, (c.get(w) || 0) + 1); return c; });
-    const notes = list.map((it) => notesOf(it).length), graces = list.map((it) => notesOf(it).filter((n) => n.words.has("grace")).length);
+    const nts = list.map((c) => c.parts.flatMap(notesOf));
+    const counts = nts.map((ns) => { const c = new Map(); for (const n of ns) for (const w of n.words) if (!w.includes(":")) c.set(w, (c.get(w) || 0) + 1); return c; });
+    const notes = nts.map((ns) => ns.length), graces = nts.map((ns) => ns.filter((n) => n.words.has("grace")).length);
     const signs = [...new Set(counts.flatMap((c) => [...c.keys()]))].filter((w) => w !== "grace" && w !== "slash")
       .sort((a, b) => counts.reduce((s, c) => s + (c.get(b) || 0), 0) - counts.reduce((s, c) => s + (c.get(a) || 0), 0));
     const max = Math.max(1, ...counts.flatMap((c) => [...c.values()]));
@@ -501,7 +513,7 @@ function comparePage() {
   $("gsel").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
-  $("onekey").addEventListener("change", () => melodyView(groups.get($("gsel").value) || []));
+  $("onekey").addEventListener("change", () => melodyView(byBook(groups.get($("gsel").value) || [])));
   window.addEventListener("hashchange", () => { const k = decodeURIComponent(location.hash.slice(1)); if (groups.has(k) && k !== $("gsel").value) { $("gsel").value = k; show(); } });
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
   // the server's copies: drawn again only when they differ from the site's own
