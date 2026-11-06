@@ -44,7 +44,8 @@
     malesh: { type: "Vib", head: "vib.strong", fa: "مالش", set: "up | down | both | one-sided" },
     vibrato: { type: "Vib", head: "vib.unspecified", fa: "ویبراسیون", set: "up | down | both | one-sided" },
     // Perf, finger and string: a <fing>. In English, as fingerings are written: f1 … f4, f0 the open string,
-    // thumb; the string as a setting, s1 … s6 ([f2 s3]); a string is never written without its finger
+    // thumb; the string as a setting, s1 … s6 ([f2 s3]); a string alone only on a trill ([trill, s2]: the trill on
+    // string 2, its number printed after the tr)
     f0: { type: "Perf", head: "perf.fing", facets: ["perf.f.0"], fa: "دست باز", set: "s1 … s6" },
     f1: { type: "Perf", head: "perf.fing", facets: ["perf.f.1"], fa: "انگشت ۱", set: "s1 … s6" },
     f2: { type: "Perf", head: "perf.fing", facets: ["perf.f.2"], fa: "انگشت ۲", set: "s1 … s6" },
@@ -273,6 +274,7 @@
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
     const notesById = {};
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
+    const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []);
     const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false }; cur.items = cur.events; pendingLeft = null; measures.push(cur); };
@@ -296,7 +298,8 @@
         let words = part.match(/"[^"]*"|\S+/g) || [];
         let name = words.shift(), glyph = null;
         if (name.includes("@")) [name, glyph] = name.split("@");
-        if (/^s[1-6]$/.test(name)) { err(tok, `a string is written with its finger: [f2 ${name}]`); continue; }
+        const strOnly = /^s[1-6]$/.test(name); // a string without its finger: on a trill only (checked at the end)
+        if (strOnly) words.unshift(name);
         let altsym = "";
         if (glyph) {
           const ref = ed && ed.conv.includes(glyph) ? `#conv.${sid}.${glyph}` : declaredUnc.has(glyph) ? `#unc.${sid}.${glyph}` : null;
@@ -310,7 +313,7 @@
           if (words.length && /^\d+$/.test(words[0])) n = words.shift();
           repeatSign(isSpan, n, words, tok); keepRep = true; continue;
         }
-        const S = SIGNS[name];
+        const S = strOnly ? { type: "Perf", head: "perf.fing" } : SIGNS[name];
         if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
         if (!S) { const near = nearest(name, Object.keys(SIGNS)); err(tok, near ? `unknown sign "${name}": ${near}?` : `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
         if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
@@ -326,7 +329,7 @@
           }
           const f = (PARAMS[S.type] || {})[w];
           if (f) { facets.push(f); continue; }
-          err(tok, `"${w}" is not a setting of ${name}`);
+          err(tok, /^s[1-6]$/.test(w) && S.type === "Tr" ? `a string is its own sign: [${name}, ${w}]` : `"${w}" is not a setting of ${name}`);
         }
         for (const f of facets) if (!DATA.tokens.includes(f)) err(tok, `${name} cannot take that setting (#${f} is not in the grammar)`);
         const exclusive = [["cs.riz.short", "cs.riz.long"], ["cs.dorrab.f2", "cs.dorrab.f3"], ["vib.d.up", "vib.d.down", "vib.d.both", "vib.d.onesided"],
@@ -336,9 +339,9 @@
           // the finger is printed as its number; a string is shown only with a finger, by a mark around it:
           // string 1 a half circle below, string 2 a whole circle, string 3 a half circle above (drawn by drawStrings)
           const fi = facets.find((f) => f.startsWith("perf.f.")), st = facets.find((f) => f.startsWith("perf.s."));
-          if (st && !fi) err(tok, `a string is written with its finger: [f2 s${st.slice(7)}]`);
-          if (st && +st.slice(7) > 3) warn(tok, `string ${st.slice(7)} has no mark in this notation (only 1–3: half circle below, circle, half circle above)`);
-          if (!words.some((w) => w.startsWith('"'))) text = fi ? (fi === "perf.f.thumb" ? "+" : fi.slice(7)) : ""; // the thumb as 9 of 12 books print it; the display draws each school's own
+          if (st && !fi) strAlone.push({ note, tok, s: st.slice(7) });
+          else if (st && +st.slice(7) > 3) warn(tok, `string ${st.slice(7)} has no mark in this notation (only 1–3: half circle below, circle, half circle above)`);
+          if (!words.some((w) => w.startsWith('"'))) text = fi ? (fi === "perf.f.thumb" ? "+" : fi.slice(7)) : st ? st.slice(7) : ""; // the thumb as 9 of 12 books print it; the display draws each school's own
         }
         const cls = S.type ? ` class="${[S.head, ...facets].map((t) => "#" + t).join(" ")}"` : "";
         const a = attrs.length ? " " + attrs.join(" ") : "";
@@ -354,7 +357,7 @@
           continue;
         }
         if (S.type === "St" || S.type === "CS") note.artics.push(`<artic${cls}${altsym}${place}/>`);
-        else if (S.type === "Tr") cur.controls.push(`<trill staff="1" startid="#${note.id}"${cls}${a}${altsym}${place}/>`);
+        else if (S.type === "Tr") cur.controls.push(`<trill xml:id="${note.id}-tr" staff="1" startid="#${note.id}"${cls}${a}${altsym}${place}/>`);
         else if (S.type === "Aux") cur.controls.push(`<${S.el} staff="1" startid="#${note.id}"${S.form ? ` form="${S.form}"` : ""}${cls}${a}${altsym}${place}/>`);
         else if (S.type === "Vib") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${cls}${altsym}${place}/>`);
         else if (S.type === "Perf") cur.controls.push(`<fing xml:id="${note.id}-fing" staff="1" startid="#${note.id}"${cls}${altsym}${place}>${esc(text || "")}</fing>`);
@@ -555,6 +558,7 @@
     if (spans.length) err(spans[0].tok, "a << phrase is never closed with >>");
     for (const L in labels) if (!labels[L].signs) warn(labels[L].tok, `phrase ${L} is marked but never comes back as (${L})`);
     if (openSlurs.length) err(openSlurs[0].tok, "a slur ( is never closed");
+    for (const x of strAlone) if (!x.note.types.has("Tr")) err(x.tok, `a string is written with its finger [f2 s${x.s}], or on a trill [trill, s${x.s}]`);
     if (openWord) for (const k in openWord) if (openWord[k]) err(openWord[k].tok, "this word is not finished: its last syllable must not end with - or =");
 
     // ---------------------------------------------------------------- notes
@@ -954,7 +958,7 @@ ${close}</body>
         if (v && v.tokens.includes("tr.k.singlestring") && !nested.includes("cs.riz.long")) { o.appendChild(sym(under.pop())); o.setAttribute("xml:id", "auxrow-" + Math.random().toString(36).slice(2, 9) + "_" + (el.getAttribute("startid") || "").replace(/^#/, "")); }
         const acc = el.getAttribute("accidupper");
         if (acc && DATA.accidGlyph[acc] && !(v && v.accidupper === acc)) stack.splice(nParts, 0, [accG(acc)]); // above the tr (and above the single-string dash), as Verovio puts it
-        if (!o.getAttribute("xml:id")) o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+        if (!o.getAttribute("xml:id")) o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--T" + Math.random().toString(36).slice(2, 9)); // T: the trill itself
         el.parentNode.replaceChild(o, el);
         el = o;
       }
@@ -991,7 +995,7 @@ ${close}</body>
       const o = doc.createElementNS(NS, "ornam");
       for (const at of ["staff", "startid", "class", "accidupper", "accidlower", "place"]) if (el.getAttribute(at)) o.setAttribute(at, el.getAttribute(at));
       // a trill drawn with the school's own sign is centred on its note like Verovio's tr (spaceRows)
-      if (el.localName === "trill") o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
+      if (el.localName === "trill") o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--T" + Math.random().toString(36).slice(2, 9));
       el.parentNode.replaceChild(o, el);
     }
     for (const o of Array.from(doc.getElementsByTagNameNS(NS, "ornam"))) {
@@ -1039,6 +1043,11 @@ ${close}</body>
       const t = toks(f);
       if (!t.includes("perf.fing")) continue;
       const str = t.find((x) => /^perf\.s\./.test(x));
+      // a trill on a string ([trill, s2]): the string's number after the tr (placed by spaceRows), in every notation
+      if (str && !t.some((x) => /^perf\.f\./.test(x))) {
+        const on = f.getAttribute("startid"), trilled = Array.from(doc.getElementsByTagNameNS(NS, "*")).some((e) => e !== f && e.getAttribute("startid") === on && toks(e).includes("tr.trill"));
+        if (trilled) { f.setAttribute("xml:id", on.slice(1) + "-fing-trs"); f.setAttribute("place", "above"); f.removeAttribute("vo"); continue; }
+      }
       const add = (code) => {
         const o = doc.createElementNS(NS, "ornam");
         for (const at of ["staff", "startid"]) o.setAttribute(at, f.getAttribute(at));
@@ -1300,7 +1309,7 @@ ${close}</body>
     try { slashGraceGroups(doc, container); } catch (e) { /* the slash is a drawing aid only */ }
     for (const f of doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "fing")) {
       const s = +((f.getAttribute("class") || "").match(/#perf\.s\.(\d)/) || [])[1];
-      if (!s || s > 3) continue;
+      if (!s || s > 3 || !/#perf\.f\./.test(f.getAttribute("class") || "")) continue;
       const g = container.querySelector(`g[id="${f.getAttribute("xml:id")}"]`);
       if (!g) continue;
       const bb = g.getBBox();
@@ -1367,6 +1376,19 @@ ${close}</body>
       const h = head.getBBox();
       text.setAttribute("x", String(h.x + h.width / 2));
       text.setAttribute("text-anchor", "middle");
+    }
+    // a trill on a string ([trill, s2]): the number just after the tr, on its baseline
+    for (const g of container.querySelectorAll('g[id$="-fing-trs"]')) {
+      const nid = g.id.slice(0, -9), text = g.querySelector("text");
+      const tr = container.querySelector(`g[id="${nid}-tr"]`) || container.querySelector(`g[id^="ctr-${nid}--T"]`) || container.querySelector(`g[id^="auxrow-"][id$="_${nid}"]`);
+      if (!text || !tr) continue;
+      const b = tr.getBBox(); // the tr (with its accidental over it), its parts' transforms included
+      if (!b.width) continue;
+      for (const sp of text.querySelectorAll("tspan")) { sp.removeAttribute("x"); sp.removeAttribute("y"); }
+      text.setAttribute("text-anchor", "start");
+      text.setAttribute("x", String(b.x + b.width + 40));
+      const tt = tr.querySelector("text"); // a sign drawn as text: its baseline (its box takes the font's whole height)
+      text.setAttribute("y", tt && tt.getAttribute("y") ? tt.getAttribute("y") : String(b.y + b.height));
     }
     for (const g of container.querySelectorAll('g[id^="kb-"]')) {
       const noteId = g.id.slice(3).split("--")[0];
