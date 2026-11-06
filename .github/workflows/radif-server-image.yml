@@ -2,7 +2,7 @@
 #   ghcr.io/<owner>/radif-server:latest and :sha-<commit>   (main)
 #   ghcr.io/<owner>/radif-server:v1.2.3                       (a v* tag)
 # The package is private like the repo; the cluster pulls it with the "ghcr" pull secret.
-name: radif-server image
+name: radif images
 
 on:
   push:
@@ -10,12 +10,14 @@ on:
     tags: ["v*"]
     paths:
       - encoding/radiftext/server/**
+      - encoding/radiftext/worker/**
       - encoding/radiftext/examples/**
       - encoding/radiftext/.dockerignore
       - .github/workflows/radif-server-image.yml
   pull_request:
     paths:
       - encoding/radiftext/server/**
+      - encoding/radiftext/worker/**
   workflow_dispatch:
 
 concurrency:
@@ -72,3 +74,36 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # the detection worker (pages on a GPU, onsets on a CPU): ghcr.io/<owner>/radif-worker, with CUDA
+  worker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/radif-worker
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-,format=short
+            type=semver,pattern=v{{version}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: encoding/radiftext/worker
+          build-args: GPU=1
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker

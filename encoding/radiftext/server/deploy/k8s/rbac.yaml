@@ -1,0 +1,29 @@
+# The server starts detection workers as Kubernetes Jobs, in this namespace only.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: radif-server
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: radif-jobs
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: radif-server-jobs
+subjects:
+  - kind: ServiceAccount
+    name: radif-server
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: radif-jobs

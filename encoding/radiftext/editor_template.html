@@ -2609,6 +2609,15 @@ const botAt = (S, x) => S.bot + S.slope * (x - S.xc);
 // a box about half a notehead fits into
 function detectHeads(S) {
   const P = M.page; if (!P) return [];
+  if (M.srvHeads && M.srvHeads.src === M.src) { // the cluster's heads near this staff
+    const sp = S.sp, out = [];
+    for (const h of M.srvHeads.heads) {
+      const top = S.top + S.slope * (h.x - S.xc), bot = botAt(S, h.x);
+      if (h.x < S.x0 - sp || h.x > S.x1 + sp || h.y < top - 4.5 * sp || h.y > bot + 4.5 * sp) continue;
+      out.push({ x: h.x, y: h.y, step: Math.round((bot - h.y) / (sp / 2)) });
+    }
+    return out.sort((a, b) => a.x - b.x);
+  }
   const { W, H, k, bin } = P, sp = S.sp * k;
   const y0 = Math.max(0, Math.round(Math.min(S.top, S.top + S.slope * (S.x0 - S.xc), S.top + S.slope * (S.x1 - S.xc)) * k - 4.5 * sp));
   const y1 = Math.min(H - 1, Math.round(Math.max(S.bot, S.bot + S.slope * (S.x0 - S.xc), S.bot + S.slope * (S.x1 - S.xc)) * k + 4.5 * sp));
@@ -2786,7 +2795,7 @@ function loadScan() {
   if (!url) { M.sys = []; M.detected = []; M.src = ""; M.page = null; M.pageDims = null; drawPages(); placeMark(null); drawOverlay(); return; }
   if (M.src === url) return;
   M.src = url; M.sys = []; M.detected = []; M.page = null; M.pageDims = null; drawPages();
-  const done = () => { if (M.src !== url) return; if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); } M.detected = findSystems(img); restage(); };
+  const done = () => { if (M.src !== url) return; if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); } M.detected = findSystems(img); restage(); pageJob(img, url); };
   img.onload = done;
   // a page that failed (a dropped connection) is asked for once more; after that the next drawing tries again
   img.onerror = () => {
@@ -2811,6 +2820,24 @@ function loadScan() {
       c.toBlob((b) => { if (M.src === url) img.src = URL.createObjectURL(b); }, "image/jpeg", 0.9);
     })
     .catch(() => hint("One of the page images did not load (or its site does not allow it to be read)."));
+}
+// the page on the cluster: homr's network at three widths, cleaned (clef and key, one melody line, notehead size), voting
+function pageJob(img, url) {
+  if (!ACCT.token || !M.page) return;
+  const keyN = String(hdr("key") || "").split(/\s+/).filter(Boolean).length;
+  const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  try { c.getContext("2d").drawImage(img, 0, 0); } catch (e) { return; }
+  c.toBlob(async (b) => {
+    if (!b || M.src !== url) return;
+    try {
+      const r = await clusterJob("page", b, "page.jpg", { key: keyN }, (j, t) => { if (M.src === url && t > 3) hint(j.waiting === "gpu" ? "Waiting for a GPU…" : "Finding notes…"); });
+      if (!r || M.src !== url) return;
+      if (r.staves && r.staves.length) {
+        M.detected = r.staves; M.srvHeads = { src: url, heads: r.heads || [] }; restage();
+        hint(`${r.heads.length} notes on ${r.staves.length} staves`);
+      } else hint("");
+    } catch (e) { if (M.src === url) hint(""); }
+  }, "image/jpeg", 0.92);
 }
 function restage() {
   if (!M.page) return;
@@ -3208,6 +3235,27 @@ function stopFollow() { if (M.follow) cancelAnimationFrame(M.follow); M.follow =
 function mediaCursor(id) { if (pageShown()) placeMark(id); }
 const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
 function hint(h) { $("mhint").innerHTML = h || ""; }
+// a detection on the server's cluster (a page's staves and noteheads, a recording's onsets): sent, then asked after until
+// it is done. null when the server has no cluster (the editor keeps its own detection); an Error when it failed.
+async function clusterJob(kind, blob, name, params, onWait) {
+  if (!ACCT.token) return null;
+  const fd = new FormData(); fd.append("kind", kind); fd.append("file", blob, name); fd.append("params", JSON.stringify(params || {}));
+  const auth = { Authorization: "Bearer " + ACCT.token };
+  let res = await fetch(API + "/api/jobs", { method: "POST", headers: auth, body: fd }), out = {};
+  try { out = await res.json(); } catch (e) {}
+  if ((res.status === 503 && out.jobs === false) || res.status === 404) return null;
+  if (!res.ok) throw new Error(out.error || `The server answered ${res.status}.`);
+  const t0 = performance.now();
+  while (out.status === "queued" || out.status === "running") {
+    if (onWait) onWait(out, (performance.now() - t0) / 1000);
+    await new Promise((r) => setTimeout(r, 1500));
+    res = await fetch(API + "/api/jobs/" + out.id, { headers: auth });
+    try { out = await res.json(); } catch (e) { out = {}; }
+    if (!res.ok) throw new Error(out.error || `The server answered ${res.status}.`);
+  }
+  if (out.status !== "done") throw new Error(out.error || "The detection failed.");
+  return out.result;
+}
 // a click on a notehead: while the recording plays, mark it; otherwise (synced) take the recording there
 function noteClicked(id, e) {
   if (!id || !vidShown() || !M.yt || !M.yt.getCurrentTime) return false;
@@ -3320,9 +3368,12 @@ $("onsetfilein").addEventListener("change", async () => {
   M.finding = true; rangeUi(); hint("Sending…");
   const t0 = performance.now();
   try {
-    const res = await fetch(API + "/api/onsets", { method: "POST", headers: { Authorization: "Bearer " + ACCT.token }, body: fd });
-    let out = {}; try { out = await res.json(); } catch (e) {}
-    if (!res.ok) throw new Error(out.error || `The server answered ${res.status}.`);
+    let out = await clusterJob("onsets", f, f.name || "audio", rg ? { start: rg[0], end: rg[1] } : {}, (j, t) => hint(`Finding onsets… ${t.toFixed(0)} s`));
+    if (!out) {
+      const res = await fetch(API + "/api/onsets", { method: "POST", headers: { Authorization: "Bearer " + ACCT.token }, body: fd });
+      out = {}; try { out = await res.json(); } catch (e) {}
+      if (!res.ok) throw new Error(out.error || `The server answered ${res.status}.`);
+    }
     const [a, b] = rg || [-Infinity, Infinity];
     r.onsets = (r.onsets || []).filter((t) => t < a || t > b).concat(out.onsets).sort((p, q) => p - q);
     saveAlign(); drawTimeline();
@@ -3348,8 +3399,14 @@ async function findOnsets() {
   srcN.connect(an); srcN.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
   const bins = an.frequencyBinCount, lo = Math.floor(60 / (ctx.sampleRate / an.fftSize)), hi = Math.min(bins, Math.ceil(8000 / (ctx.sampleRate / an.fftSize)));
   const spec = new Float32Array(bins), prev = new Float32Array(bins), frames = [];
+  // the same sound recorded, for the cluster's onset finder (when signed in)
+  let rec = null, rec0 = null; const chunks = [];
+  if (ACCT.token && window.MediaRecorder) {
+    try { rec = new MediaRecorder(new MediaStream(stream.getAudioTracks())); rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); }; } catch (e) { rec = null; }
+  }
   proc.onaudioprocess = () => {
     if (!ytPlaying()) return;
+    if (rec && rec0 == null) { rec0 = ytNow(); try { rec.start(); } catch (e) { rec = null; } }
     an.getFloatFrequencyData(spec);
     let f = 0;
     for (let i = lo; i < hi; i++) { const m = Math.pow(10, spec[i] / 20); const d = m - prev[i]; if (d > 0) f += d; prev[i] = m; }
@@ -3367,7 +3424,9 @@ async function findOnsets() {
     };
     tick();
   });
-  M.yt.pauseVideo(); stop();
+  M.yt.pauseVideo();
+  const recorded = rec && rec.state === "recording" ? new Promise((res) => { rec.onstop = () => res(new Blob(chunks, { type: rec.mimeType || "audio/webm" })); rec.stop(); }) : null;
+  stop();
   // peaks of the flux over a running median (a sound starting stands out from the sound going on); 60 ms apart at least
   const lag = 0.04, f = frames.map((x) => x[1]), n = f.length, med = new Float32Array(n), W = 20, on = [];
   for (let i = 0; i < n; i++) { const w = f.slice(Math.max(0, i - W), Math.min(n, i + W + 1)).sort((p, q) => p - q); med[i] = w[w.length >> 1]; }
@@ -3385,6 +3444,24 @@ async function findOnsets() {
   r.onsets = keep.concat(on.map((t) => +t.toFixed(3))).sort((p, q) => p - q);
   saveAlign(); drawTimeline();
   hint(frames.length < 10 ? "No sound reached the page: was <b>Also share tab audio</b> ticked?" : `${on.length} onsets found in ${fmtT(b - a)} (above the line; the notes are below).`);
+  if (!recorded || frames.length < 10 || rec0 == null) return;
+  // the cluster's onsets (three methods voting), put on the video's time by lining them up with the browser's own
+  try {
+    M.finding = true; rangeUi();
+    const blob = await recorded;
+    const out = await clusterJob("onsets", blob, "tab.webm", {}, (j, t) => hint(`Finding onsets on the server… ${t.toFixed(0)} s`));
+    if (!out) { hint(`${on.length} onsets found in ${fmtT(b - a)}.`); return; }
+    const raw = out.onsets.map((t) => rec0 + t), d = [];
+    for (const t of raw) { let best = null; for (const u of on) if (Math.abs(u - t) <= 0.15 && (best == null || Math.abs(u - t) < Math.abs(best - t))) best = u; if (best != null) d.push(best - t); }
+    d.sort((p, q) => p - q);
+    const shift = d.length >= 5 ? d[d.length >> 1] : -0.04;
+    const srv = raw.map((t) => +(t + shift).toFixed(3)).filter((t) => t >= a && t <= b);
+    if (!srv.length) return;
+    r.onsets = (r.onsets || []).filter((t) => t < a || t > b).concat(srv).sort((p, q) => p - q);
+    saveAlign(); drawTimeline();
+    hint(`${srv.length} onsets found in ${fmtT(b - a)} (above the line; the notes are below).`);
+  } catch (e) { hint(esc(e.message)); }
+  finally { M.finding = false; rangeUi(); }
 }
 // ---- the page and the recording above the score
 function refreshMedia() {

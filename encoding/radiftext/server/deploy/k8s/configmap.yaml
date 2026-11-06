@@ -5,7 +5,13 @@ metadata:
   name: radif-server
 data:
   DEBUG: "0"
-  ALLOWED_HOSTS: "radif.134-87-8-55.sslip.io,localhost"   # localhost: the health probes
+  ALLOWED_HOSTS: "radif.134-87-8-55.sslip.io,localhost,radif-server"   # localhost: the health probes; radif-server: the workers
   CSRF_TRUSTED_ORIGINS: "https://radif.134-87-8-55.sslip.io"
   CORS_ALLOWED_ORIGINS: "https://radif-editor.surge.sh"
   EDITOR_URL: "https://radif-editor.surge.sh/"
+  # detection workers (pieces/jobs.py): page jobs on a GPU node, onset jobs on a CPU node
+  WORKER_IMAGE: "ghcr.io/pouyamohseni/radif-worker:latest"
+  WORKER_PULL_SECRET: "ghcr"
+  JOB_SERVER_URL: "http://radif-server"
+  JOB_GPU_KINDS: "page"
+  JOB_GPU_WAIT: "120"

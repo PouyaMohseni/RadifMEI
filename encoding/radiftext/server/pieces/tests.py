@@ -244,3 +244,77 @@ class LoadExamples(TestCase):
         call_command("load_examples", str(d))  # an edited example is kept
         self.assertEqual(Piece.objects.get(example="talai-1995-segah-daramad").rt, "edited")
         self.assertEqual(self.client.get("/api/pieces").json()["pieces"], [])  # examples stay out of the shared list
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class Jobs(TestCase):
+    """Detection jobs: the cluster is stood in for; the worker's two calls are made by hand."""
+    PW = "tar-and-setar-1922"
+
+    def setUp(self):
+        import tempfile
+        from unittest import mock
+        cache.clear()
+        self.tmp = tempfile.mkdtemp()
+        self.patches = [mock.patch("pieces.views.jobs_dir", lambda: __import__("pathlib").Path(self.tmp)),
+                        mock.patch("pieces.jobs.available", lambda: True),
+                        mock.patch("pieces.jobs.launch", self.fake_launch),
+                        mock.patch("pieces.jobs.state", lambda name: ("running", ""))]
+        for p in self.patches:
+            p.start()
+        self.launched = []
+        r = self.client.post("/api/auth/register", json.dumps({"email": "j@test.org", "password": self.PW}), content_type="application/json")
+        self.tok = r.json()["token"]
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+
+    def fake_launch(self, job, token, gpu):
+        self.launched.append((job.id, token, gpu))
+        return f"radif-{job.kind}-{job.id}"
+
+    def submit(self, kind="page", data=b"\x89PNG fake page", params='{"key": 4}', token=None):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        r = self.client.post("/api/jobs", {"kind": kind, "params": params, "file": SimpleUploadedFile("p.png", data)},
+                             HTTP_AUTHORIZATION="Bearer " + (token or self.tok))
+        return r.status_code, r.json()
+
+    def test_page_job_round_trip(self):
+        st, j = self.submit()
+        self.assertEqual((st, j["status"], j["gpu"]), (200, "queued", True))
+        jid, wtok, gpu = self.launched[0]
+        # the worker fetches the file with its token, and only with it
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}/input").status_code, 404)
+        r = self.client.get(f"/api/jobs/{jid}/input", HTTP_X_JOB_TOKEN=wtok)
+        self.assertEqual(b"".join(r.streaming_content), b"\x89PNG fake page")
+        res = {"staves": [{"top": 1, "bot": 5}], "heads": [{"x": 3, "y": 4, "staff": 0}]}
+        r = self.client.post(f"/api/jobs/{jid}/result", json.dumps({"ok": True, "result": res}), content_type="application/json", HTTP_X_JOB_TOKEN=wtok)
+        self.assertEqual(r.status_code, 200)
+        r = self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + self.tok).json()
+        self.assertEqual((r["status"], r["result"]), ("done", res))
+        # the same page again: the answer at once, no new job
+        st, j2 = self.submit()
+        self.assertEqual((j2["id"], j2["status"], len(self.launched)), (jid, "done", 1))
+        # someone else cannot read it by its id
+        r = self.client.post("/api/auth/register", json.dumps({"email": "k@test.org", "password": self.PW}), content_type="application/json")
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + r.json()["token"]).status_code, 404)
+
+    def test_onsets_job_on_a_cpu(self):
+        st, j = self.submit("onsets", b"RIFF fake audio", '{"start": 1.5, "end": 20}')
+        self.assertEqual((st, j["kind"], j["gpu"]), (200, "onsets", False))
+        jid, wtok, _ = self.launched[0]
+        self.client.post(f"/api/jobs/{jid}/result", json.dumps({"ok": False, "error": "no audio"}), content_type="application/json", HTTP_X_JOB_TOKEN=wtok)
+        r = self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + self.tok).json()
+        self.assertEqual((r["status"], r["error"]), ("failed", "no audio"))
+
+    def test_needs_sign_in_and_a_cluster(self):
+        from unittest import mock
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        r = self.client.post("/api/jobs", {"kind": "page", "file": SimpleUploadedFile("p.png", b"x")})
+        self.assertEqual(r.status_code, 401)
+        with mock.patch("pieces.jobs.available", lambda: False):
+            st, out = self.submit(data=b"another page")
+        self.assertEqual((st, out.get("jobs")), (503, False))
+        st, out = self.submit(kind="video")
+        self.assertEqual(st, 400)

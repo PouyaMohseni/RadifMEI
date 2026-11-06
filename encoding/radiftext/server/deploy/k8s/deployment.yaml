@@ -19,6 +19,7 @@ spec:
             nodeSelectorTerms:
               - matchExpressions:
                   - {key: kubernetes.io/hostname, operator: NotIn, values: [k3s-test]}
+      serviceAccountName: radif-server   # starts the detection workers (rbac.yaml)
       imagePullSecrets:
         - name: ghcr          # the image is private (a private repo's package)
       securityContext:
