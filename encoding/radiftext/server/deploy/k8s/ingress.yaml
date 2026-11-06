@@ -1,16 +1,47 @@
-# The SIMSSA k3s cluster: Traefik routes by host inside the cluster; the edge server (nginx) terminates TLS for
-# *.simssa.ca and forwards plain HTTP to the node, so no certificate here.
+# No domain of our own: sslip.io names the cluster's IP (134.87.8.55). Traefik on the node serves HTTPS with a
+# Let's Encrypt certificate from cert-manager (the cluster's letsencrypt-prod issuer); plain HTTP moves to HTTPS.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: radif-server
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts: [radif.134-87-8-55.sslip.io]
+      secretName: radif-tls
   rules:
-    - host: radif.simssa.ca
+    - host: radif.134-87-8-55.sslip.io
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service: {name: radif-server, port: {name: http}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: radif-redirect
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: radif-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: radif.134-87-8-55.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: radif-server, port: {name: http}}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+spec:
+  redirectScheme: {scheme: https, permanent: true}
