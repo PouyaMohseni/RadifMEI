@@ -1,10 +1,12 @@
 # The SQLite database lives here: one replica only, and the volume outlives the pod.
+# k3s's local-path provisioner (the default class) keeps it on the node's disk.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: radif-data
 spec:
   accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
   resources:
     requests:
       storage: 5Gi
