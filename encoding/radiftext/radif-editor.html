@@ -403,8 +403,10 @@ body.aligning #alignbtn { border-color: var(--accent); color: var(--accent); bac
 .mvid.mini .minix:hover { color: var(--bad); }
 .media.onlymini { height: 0; padding: 0; overflow: visible; }
 /* the Sync page: the area above the score fits what it holds; the page and the video keep a fixed size */
-body.aligning .media { height: var(--mhs, 52vh); overflow-y: auto; overflow-x: hidden; grid-template-rows: auto auto; }
-body.aligning .media .al-media { height: auto; min-height: auto; align-items: start; }
+/* Sync: the recording line is pinned to the bottom of the panel; what is above it (video, form, page) scrolls in its
+   own room, so a piece with or without a recording puts the line in the same place */
+body.aligning .media { height: var(--mhs, 52vh); overflow: hidden; grid-template-rows: minmax(0, 1fr) auto; }
+body.aligning .media .al-media { height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden; align-items: start; }
 body.aligning .media .mscan, body.aligning .media .mvid { height: auto; min-height: auto; }
 body.aligning .media .mscan-in img { max-height: 34vh; }
 body.aligning .media .ytwrap { max-width: min(100%, calc(30vh * 16 / 9)); }
@@ -429,6 +431,8 @@ body.aligning .media .ytwrap { max-width: min(100%, calc(30vh * 16 / 9)); }
 .tl .pt.dragging { cursor: grabbing; }
 .tl-head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bad); pointer-events: none; }
 .mscan { min-height: 0; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; display: flex; justify-content: center; padding: 4px; }
+button:disabled, select:disabled { opacity: .45; cursor: default; }
+button.primary:disabled { opacity: .5; }
 button.livesave { display: inline-flex; align-items: center; gap: 5px; }
 button.livesave[hidden] { display: none; }
 button.livesave .ic { width: 14px; height: 14px; }
@@ -447,7 +451,7 @@ button.livesave.dirty { background: var(--accent); color: var(--sheet); border-c
 .ytwrap iframe, .ytwrap #ytbox, .ytwrap .ytslot, .ytwrap .ytslot > div { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ytwrap .ytslot[hidden] { display: none; }
 .ytwrap .ytslot.blocked { opacity: .45; }
-#srcsel { max-width: 10.5em; min-width: 0; text-overflow: ellipsis; }
+#srcsel { width: 10.5em; min-width: 0; text-overflow: ellipsis; }
 .yturl { display: grid; gap: 5px; font-size: 12px; color: var(--muted); max-width: 420px; }
 .yturl b { color: var(--ink); font-size: 12.5px; }
 .yturl input:not(#yturl), .yturl textarea { font: 12px var(--f-body); color: var(--ink); background: var(--code-bg); border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 7px; width: 100%; }
@@ -602,7 +606,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
     <span id="clock">0:00 / 0:00</span>
     </span>
     <span class="tgrp tset">
-    <select id="srcsel" aria-label="What plays" title="What plays: the editor's own sound or a recording" hidden></select>
+    <select id="srcsel" aria-label="What plays" title="What plays: the editor's own sound or a recording"></select>
     <span class="tempo"><button id="slower" title="Slower (−)" aria-label="Slower">−</button><label class="bpm" title="Quarter notes per minute: type a number, or − +">♩<input id="tempov" type="number" inputmode="numeric" min="30" max="200" step="5" value="72" aria-label="Tempo, quarter notes per minute"></label><button id="faster" title="Faster (+)" aria-label="Faster">+</button></span>
     <button id="audiobtn" title="Download the playback as a WAV file (the marked loop region if repeat is on, else the whole piece)" aria-label="Audio"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1.5h2v7h2.5L8 12 4.5 8.5H7z"/><rect x="2.5" y="13" width="11" height="1.6"/></svg><span>Audio</span></button>
     <button id="soundbtn" title="Tuning and how each sign is played"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h6.5M12.5 4.5H14M2 11.5h1.5M7.5 11.5H14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10.5" cy="4.5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.5" cy="11.5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Sound</span></button>
@@ -4941,6 +4945,8 @@ function detectHeads(S) {
   const y0 = Math.max(0, Math.round(Math.min(S.top, S.top + S.slope * (S.x0 - S.xc), S.top + S.slope * (S.x1 - S.xc)) * k - 4.5 * sp));
   const y1 = Math.min(H - 1, Math.round(Math.max(S.bot, S.bot + S.slope * (S.x0 - S.xc), S.bot + S.slope * (S.x1 - S.xc)) * k + 4.5 * sp));
   const x0 = Math.max(0, Math.round(S.x0 * k)), x1 = Math.min(W - 1, Math.round(S.x1 * k));
+  // a staff found outside the image (a page whose staves were not found well): nothing to look at there
+  if (!(sp > 0) || !Number.isFinite(y0 + y1 + x0 + x1) || x1 <= x0 || y1 <= y0) return [];
   const w = x1 - x0 + 1, h = y1 - y0 + 1, B = new Uint8Array(w * h), stack = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) B[y * w + x] = bin[(y + y0) * W + x + x0];
   // 1. hollow heads: fill small white holes
@@ -5315,12 +5321,14 @@ function drawRecs() {
   sel.innerHTML = "";
   const who = (r) => [r.performer || r.label, r.instrument].filter(Boolean).join(" · ");
   recs.forEach((r, i) => sel.add(new Option((who(r) || `Recording ${i + 1}`) + (srcOf(r.url) === "sc" ? " (SoundCloud)" : " (YouTube)"), String(i))));
-  sel.value = String(ALIGN.cur || 0);
-  // the main page: only the player, and a switch between performances when there are several
+  if (!recs.length) { const o = new Option("No recording", ""); o.disabled = true; sel.add(o); sel.value = ""; }
+  else sel.value = String(ALIGN.cur || 0);
+  // the controls stay where they are with or without a recording (greyed out when there is none)
   $("recrow").hidden = !recs.length && !M.open;
-  sel.hidden = !recs.length;
+  sel.hidden = false; sel.disabled = !recs.length;
   $("recadd").hidden = !M.open;
-  $("recdel").hidden = $("recedit").hidden = !M.open || !recs.length;
+  $("recdel").hidden = $("recedit").hidden = !M.open;
+  $("recdel").disabled = $("recedit").disabled = !recs.length;
   const r = curRec();
   const info = r ? [r.performer || r.label ? `<b>${esc(r.performer || r.label)}</b>` : "", r.instrument && esc(r.instrument), r.date && esc(r.date), r.source && `<i>${esc(r.source)}</i>`].filter(Boolean).join(" · ") + (r.notes ? `<br>${esc(r.notes)}` : "") : "";
   $("recinfo").innerHTML = info; $("recinfo").title = $("recinfo").textContent; $("recinfo").hidden = !(ALIGN.recs || []).length || !M.open;
@@ -5332,8 +5340,8 @@ async function loadVideo() {
   const wrap = document.querySelector(".ytwrap");
   $("vidempty").hidden = !!kind; wrap.hidden = !kind;
   $("yturlbox").hidden = !M.open || !(M.recForm || !(ALIGN.recs || []).length);
-  $("vidempty").textContent = M.open ? "No recording yet: add one below." : "No recording for this piece yet (Sync › Audio › Add a recording).";
-  $("aline").hidden = !kind || !M.open; $("media").classList.toggle("withline", !!kind && M.open);
+  $("vidempty").textContent = "No recording";
+  $("aline").hidden = !M.open; $("media").classList.toggle("withline", M.open); $("aplay").disabled = !kind;
   // every recording of the piece gets its player now (hidden), so switching between them is instant
   M.pool = M.pool || new Map();
   const want = new Map((ALIGN.recs || []).map((r) => [recKey(r.url), r.url]).filter(([k]) => k));
@@ -5432,7 +5440,8 @@ function setStream(v) { // "own", or a recording's index
 function streamUi() {
   const recs = ALIGN.recs || [], sel = $("srcsel"), who = (r) => [r.performer || r.label, r.instrument].filter(Boolean).join(" · ");
   if (!recs.length) M.stream = "own";
-  sel.hidden = !recs.length; sel.innerHTML = "";
+  // always shown, even with one choice: the bar is the same for every piece
+  sel.hidden = false; sel.innerHTML = "";
   sel.add(new Option("Own playback", "own"));
   recs.forEach((r, i) => sel.add(new Option(who(r) || `Recording ${i + 1}`, String(i))));
   sel.value = M.stream === "rec" ? String(ALIGN.cur || 0) : "own";
@@ -5596,8 +5605,9 @@ window.addEventListener("keydown", (e) => {
 function rangeUi() {
   const r = curRec(), D = ytDur(), [a, b] = lineDom();
   const long = !r || !r.range ? D > MAXRANGE : false;
-  $("rtext").innerHTML = r && r.range ? `${fmtT(a)} – ${fmtT(b)} <small>(${fmtT(b - a)})</small>` : long ? `<span class="busy">longer than 10 minutes: set a range</span>` : `whole recording (${fmtT(D)})`;
+  $("rtext").innerHTML = !r ? "–" : r.range ? `${fmtT(a)} – ${fmtT(b)} <small>(${fmtT(b - a)})</small>` : long ? `<span class="busy">longer than 10 minutes: set a range</span>` : `whole recording (${fmtT(D)})`;
   $("rclear").disabled = !(r && r.range);
+  $("rstart").disabled = $("rend").disabled = !r;
   $("onsetbtn").disabled = !r || long || M.finding;
   $("onsetclear").disabled = !(r && r.onsets && r.onsets.length) || M.finding;
   $("onsetfile").disabled = !r || M.finding;
@@ -5715,7 +5725,7 @@ function refreshMedia() {
   $("pagetools").hidden = !pageSync();
   store.set("radif-editor-media-v2", JSON.stringify({ scan: M.scan, vid: M.vid }));
   // the recordings' players exist whether or not the video is shown: Play can play a recording with the video hidden
-  if (vd || (ALIGN.recs || []).length) loadVideo();
+  if (vd || (ALIGN.recs || []).length) loadVideo(); else drawRecs();
   if (!vd) { if (M.stream !== "rec" && recOn()) M.yt.pauseVideo(); $("aline").hidden = true; $("media").classList.remove("withline"); }
   placeMark(curNote()); drawOverlay(); drawTimeline();
 }
@@ -5876,6 +5886,9 @@ $("alignbtn").addEventListener("click", () => (M.open ? closeSync() : openSync()
 $("alclose").addEventListener("click", closeSync);
 window.addEventListener("keydown", (e) => { if (M.open && e.key === "Escape" && !M.selMark && !(e.target.closest && e.target.closest(".CodeMirror"))) closeSync(); });
 function mediaAfterRender() {
+  try { mediaAfterRender0(); } catch (e) { console.warn("page alignment:", e); }
+}
+function mediaAfterRender0() {
   if (!last) return;
   mediaMeasure();
   if (M.src && M.src !== hdr("scan")) { M.src = ""; M.page = null; M.sys = []; M.detected = []; M.auto = {}; M.match = []; M.heads = []; }
