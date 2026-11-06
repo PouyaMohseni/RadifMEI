@@ -1,0 +1,11 @@
+# The server's settings that are not secret. Set the host to the domain the ingress serves.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: radif-server
+data:
+  DEBUG: "0"
+  ALLOWED_HOSTS: "radif.example.org,localhost"   # localhost: the health probes
+  CSRF_TRUSTED_ORIGINS: "https://radif.example.org"
+  CORS_ALLOWED_ORIGINS: "https://radif-editor.surge.sh"
+  EDITOR_URL: "https://radif-editor.surge.sh/"

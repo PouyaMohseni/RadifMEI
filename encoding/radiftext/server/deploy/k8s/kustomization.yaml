@@ -1,0 +1,15 @@
+# kubectl apply -k encoding/radiftext/server/deploy/k8s
+# A release pins the image by the commit's tag:  kustomize edit set image ghcr.io/pouyamohseni/radif-server:sha-<commit>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: radif
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+images:
+  - name: ghcr.io/pouyamohseni/radif-server
+    newTag: latest
