@@ -255,7 +255,7 @@ const ivName = (q) => { const v = Math.abs(q) / 2, w = Math.floor(v), h = v - w 
 // reference's most, then respelled by the letter steps that need the fewest accidentals
 const LETTERS = "CDEFGAB", QACC = { "-4": "double-flat", "-2": "flat", "-1": "koron", 0: null, 1: "sori", 2: "sharp", 4: "double-sharp" };
 function oneKey(mels) {
-  const hist = (m) => { const h = new Map(); for (const x of m) h.set(x.q, (h.get(x.q) || 0) + 1 / m.length); return h; };
+  const hist = (m) => { const T = m.reduce((a, x) => a + x.t, 0), h = new Map(); for (const x of m) h.set(x.q, (h.get(x.q) || 0) + (T ? x.t / T : 1 / m.length)); return h; };
   const fins = mels.map((m) => (m.length ? m[m.length - 1].q : null));
   const votes = new Map(); for (const f of fins) if (f != null) votes.set(f, (votes.get(f) || 0) + 1);
   const r = fins.indexOf([...votes].sort((a, b) => b[1] - a[1])[0]?.[0]);
@@ -287,8 +287,8 @@ function melody(it, grace, merge) {
   for (const n of notesOf(it)) {
     if (n.q == null || (!grace && n.isGrace)) continue;
     const last = out[out.length - 1];
-    if (merge && last && last.q === n.q) { last.ids.push(n.id); continue; }
-    out.push({ q: n.q, n, ids: [n.id] });
+    if (merge && last && last.q === n.q) { last.ids.push(n.id); last.t += n.dur ? (2 - 0.5 ** n.dots) / n.dur : 0; continue; }
+    out.push({ q: n.q, n, ids: [n.id], t: n.dur ? (2 - 0.5 ** n.dots) / n.dur : 0 });
   }
   return out;
 }
@@ -442,8 +442,8 @@ function comparePage() {
     const nameQ = (q) => mels.flat().find((x) => x.q === q).n;
     $("contours").innerHTML = list.map((it, i) => {
       const m = mels[i]; if (!m.length) return "";
-      const W = 1000, dx = W / m.length;
-      let d = `M0 ${Y(m[0].q).toFixed(1)}`; m.forEach((x, k) => { d += ` V${Y(x.q).toFixed(1)} H${((k + 1) * dx).toFixed(1)}`; });
+      const W = 1000, T0 = m.reduce((a, x) => a + x.t, 0), T = T0 || m.length, len = (x) => (T0 ? x.t : 1);
+      let d = `M0 ${Y(m[0].q).toFixed(1)}`, at = 0; m.forEach((x) => { at += len(x); d += ` V${Y(x.q).toFixed(1)} H${(at / T * W).toFixed(1)}`; });
       const qs = m.map((x) => x.q), mn = Math.min(...qs), mx = Math.max(...qs);
       return `<div class="crow"><span class="who" title="${esc(it.book)}">${esc(it.book)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
         + grid.map((q) => `<line class="grid" x1="0" x2="${W}" y1="${Y(q).toFixed(1)}" y2="${Y(q).toFixed(1)}"/>`).join("")
@@ -451,12 +451,12 @@ function comparePage() {
     }).join("");
     // notes: the share of each pitch in each book, highest first
     const pitches = [...new Set(all)].sort((a, b) => b - a);
-    const share = mels.map((m) => { const c = new Map(); for (const x of m) c.set(x.q, (c.get(x.q) || 0) + 1); return [c, m.length]; });
+    const share = mels.map((m) => { const c = new Map(); for (const x of m) c.set(x.q, (c.get(x.q) || 0) + x.t); return [c, m.reduce((a, x) => a + x.t, 0)]; });
     const pct = (v, n) => n ? v / n * 100 : 0;
     const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
     const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
     const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}</th>`).join("")}</tr></thead>`;
-    $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${c.get(q) || 0} of ${n}`)).join("")}</tr>`).join("") + "</tbody>";
+    $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${+((c.get(q) || 0) * 4).toFixed(2)} of ${+(n * 4).toFixed(2)} beats`)).join("")}</tr>`).join("") + "</tbody>";
     // intervals: by size (up and down together), then how many go up, and how many move by step
     const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
     const bucket = (d) => { const a = Math.abs(d); const hit = IV.find(([q]) => q === a); return hit ? hit[0] : a > 14 ? 99 : -a; };
