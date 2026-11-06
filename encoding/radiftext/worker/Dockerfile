@@ -1,0 +1,32 @@
+# The Radif detection worker: one Kubernetes Job per page or recording, started by the server.
+#   docker build -t radif-worker encoding/radiftext/worker              (CPU)
+#   docker build --build-arg GPU=1 -t radif-worker encoding/radiftext/worker   (CUDA, linux/amd64)
+# Two Python environments, since madmom needs NumPy 1 and homr NumPy 2: /opt/onsets and /opt/page.
+FROM python:3.11-slim
+ARG GPU=0
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 build-essential git \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements-onsets.txt requirements-page.txt ./
+
+# onsets: madmom from a fixed commit (its last release does not build on current Python); Basic Pitch without its
+# TensorFlow dependency (only its ONNX model is used)
+RUN python -m venv /opt/onsets \
+    && /opt/onsets/bin/pip install -r requirements-onsets.txt \
+    && /opt/onsets/bin/pip install --no-build-isolation "madmom @ git+https://github.com/CPJKU/madmom.git@27f032e8947204902c675e5e341a3faf5dc86dae" \
+    && /opt/onsets/bin/pip install --no-deps basic-pitch==0.4.0 \
+    && /opt/onsets/bin/python -c "import madmom, basic_pitch.inference; print('onsets ok')"
+
+# page: homr; with GPU=1 its ONNX runtime is the CUDA one, with CUDA and cuDNN from pip
+RUN python -m venv /opt/page \
+    && /opt/page/bin/pip install -r requirements-page.txt \
+    && if [ "$GPU" = "1" ]; then /opt/page/bin/pip uninstall -y onnxruntime && /opt/page/bin/pip install "onnxruntime-gpu[cuda,cudnn]>=1.24.1,<2"; fi \
+    && /opt/page/bin/python -c "import homr.main as M; M.download_weights(False, False, False); M.download_weights(True, False, False)" \
+    && /opt/page/bin/python -c "import onnxruntime as o; print('page ok', o.get_available_providers())"
+
+RUN apt-get purge -y build-essential git && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+COPY *.py ./
+RUN useradd --uid 10002 --create-home radif
+USER 10002
+ENTRYPOINT ["python", "worker.py"]

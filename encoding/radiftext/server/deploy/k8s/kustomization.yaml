@@ -6,6 +6,7 @@ namespace: radif
 resources:
   - namespace.yaml
   - configmap.yaml
+  - rbac.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml

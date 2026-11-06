@@ -1,0 +1,3 @@
+# the page: homr's segmentation network (ONNX), NumPy 2
+homr==0.7.0
+scipy==1.17.1

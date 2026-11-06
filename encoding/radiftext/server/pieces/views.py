@@ -20,6 +20,12 @@
   GET    /api/corpus                               every public piece and example, with its book, dastgah and gusheh
   GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
   POST   /api/onsets          multipart: audio (a file), start?, end?, sensitivity?, url?  → {onsets, seconds}
+  POST   /api/jobs            multipart: kind (page | onsets), file, params (JSON: page {key}, onsets {start, end})
+                              → {id, status, result?}: a detection on the cluster (a page's staves and noteheads,
+                              a recording's onsets); 503 when the server has no cluster to run it on
+  GET    /api/jobs/<id>                            → {id, kind, status, result | error, waiting?}
+  GET    /api/jobs/<id>/input                      the worker: the file (X-Job-Token)
+  POST   /api/jobs/<id>/result {ok, result | error}   the worker: its answer (X-Job-Token)
 """
 import json
 import re
@@ -37,7 +43,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, sha
+from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, sha
 
 User = get_user_model()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -474,4 +480,155 @@ def onsets(request):
 
 @api("GET")
 def health(request):
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- detection jobs (pieces/jobs.py)
+MAX_JOB_FILE = {"page": 20 * 1024 * 1024, "onsets": MAX_AUDIO}
+
+
+def jobs_dir():
+    from pathlib import Path
+    d = Path(settings.DATABASES["default"]["NAME"]).parent / "jobs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def job_json(j, waiting=""):
+    out = {"id": j.id, "kind": j.kind, "status": j.status, "gpu": j.gpu}
+    if j.status == DetectJob.DONE:
+        out["result"] = j.result
+    if j.status == DetectJob.FAILED:
+        out["error"] = j.error or "The detection failed."
+    if waiting:
+        out["waiting"] = waiting
+    return out
+
+
+def _start(j):
+    """Start the worker; on a cluster error the job fails at once (the editor keeps its own detection)."""
+    import secrets as _s
+    from . import jobs
+    tok = _s.token_urlsafe(24)
+    j.token_hash = sha(tok)
+    try:
+        j.k8s_name = jobs.launch(j, tok, j.gpu)
+    except Exception as e:
+        j.status, j.error, j.finished_at = DetectJob.FAILED, f"The job could not be started: {e}"[:500], timezone.now()
+    j.save()
+
+
+@api("POST")
+def jobs_submit(request):
+    import hashlib
+    from . import jobs
+    u = need_user(request)
+    kind = request.data.get("kind")
+    if kind not in MAX_JOB_FILE:
+        raise Problem("kind is page or onsets.")
+    f = request.FILES.get("file")
+    if not f:
+        raise Problem("Send the file as file.")
+    if f.size > MAX_JOB_FILE[kind]:
+        raise Problem("The file is too large.")
+    try:
+        params = json.loads(request.data.get("params") or "{}")
+        assert isinstance(params, dict)
+    except (ValueError, AssertionError):
+        raise Problem("params is a JSON object.")
+    params = {k: params[k] for k in ("key", "start", "end") if params.get(k) not in (None, "")}
+    h = hashlib.sha256()
+    for chunk in f.chunks():
+        h.update(chunk)
+    digest = h.hexdigest()
+    done = DetectJob.objects.filter(kind=kind, input_sha=digest, params=params, status=DetectJob.DONE).first()
+    if done:
+        return job_json(done)
+    if not jobs.available():
+        return JsonResponse({"error": "Detection on the cluster is not available here.", "jobs": False}, status=503)
+    key = f"jobs:{u.pk}"
+    n = cache.get_or_set(key, 0, 3600)
+    if n >= 60 and not u.is_superuser:
+        raise Problem("Sixty detections an hour at most: wait a little.", 429)
+    cache.incr(key)
+    running = DetectJob.objects.filter(kind=kind, input_sha=digest, params=params, status__in=[DetectJob.QUEUED, DetectJob.RUNNING]).first()
+    if running:
+        return job_json(running)
+    j = DetectJob(kind=kind, by=u, input_sha=digest, params=params, input_name=(f.name or "")[:200], gpu=jobs.gpu_for(kind))
+    with open(jobs_dir() / j.id, "wb") as out:
+        for chunk in f.chunks():
+            out.write(chunk)
+    _start(j)
+    return job_json(j)
+
+
+@api("GET")
+def job_status(request, jid):
+    from . import jobs
+    u = need_user(request)
+    j = DetectJob.objects.filter(pk=jid).first()
+    if not j or (j.by_id != u.pk and not u.is_superuser):
+        raise Problem("No such job.", 404)
+    waiting = ""
+    if j.status in (DetectJob.QUEUED, DetectJob.RUNNING) and j.k8s_name:
+        st, why = jobs.state(j.k8s_name)
+        age = (timezone.now() - j.created_at).total_seconds()
+        if st == "running" and j.status == DetectJob.QUEUED:
+            j.status = DetectJob.RUNNING; j.save(update_fields=["status"])
+        elif st in ("failed", "gone") and j.status != DetectJob.DONE:
+            j.refresh_from_db()
+            if j.status not in (DetectJob.DONE, DetectJob.FAILED):
+                j.status, j.error, j.finished_at = DetectJob.FAILED, "The worker stopped without an answer.", timezone.now(); j.save()
+        elif st == "queued":
+            waiting = "gpu" if j.gpu else "node"
+            # a GPU job still waiting for a GPU: the same job on a CPU node instead
+            if j.gpu and age > float(jobs.env("JOB_GPU_WAIT", "120")) and "Unschedulable" in why:
+                jobs.delete(j.k8s_name)
+                j.gpu = False
+                _start(j)
+                waiting = "node"
+        if age > 1500 and j.status in (DetectJob.QUEUED, DetectJob.RUNNING):
+            j.status, j.error, j.finished_at = DetectJob.FAILED, "The detection took too long.", timezone.now(); j.save()
+    return job_json(j, waiting)
+
+
+def _worker_job(request, jid):
+    j = DetectJob.objects.filter(pk=jid).first()
+    tok = request.headers.get("X-Job-Token", "")
+    if not j or not tok or sha(tok) != j.token_hash:
+        raise Problem("No such job.", 404)
+    return j
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def job_input(request, jid):
+    from django.http import FileResponse
+    try:
+        j = _worker_job(request, jid)
+    except Problem as p:
+        return JsonResponse({"error": str(p)}, status=p.status)
+    path = jobs_dir() / j.id
+    if not path.exists():
+        return JsonResponse({"error": "The file is gone."}, status=410)
+    if j.status == DetectJob.QUEUED:
+        DetectJob.objects.filter(pk=j.pk, status=DetectJob.QUEUED).update(status=DetectJob.RUNNING)
+    return FileResponse(open(path, "rb"), content_type="application/octet-stream")
+
+
+@api("POST")
+def job_result(request, jid):
+    j = _worker_job(request, jid)
+    if j.status in (DetectJob.DONE, DetectJob.FAILED):
+        return {"ok": True}
+    if request.data.get("ok"):
+        j.status, j.result = DetectJob.DONE, request.data.get("result")
+    else:
+        j.status, j.error = DetectJob.FAILED, str(request.data.get("error") or "The detection failed.")[:500]
+    j.finished_at = timezone.now()
+    j.save()
+    try:
+        (jobs_dir() / j.id).unlink()
+    except OSError:
+        pass
     return {"ok": True}

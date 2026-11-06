@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.db import models
 from django.utils import timezone
 
-from .models import ApiToken, Book, Gusheh, Mode, OnsetRun, PageImage, Piece, PieceVersion, Profile, Recording
+from .models import ApiToken, Book, Gusheh, Mode, DetectJob, OnsetRun, PageImage, Piece, PieceVersion, Profile, Recording
 
 
 class VersionInline(admin.TabularInline):
@@ -135,3 +135,10 @@ class PageImageAdmin(admin.ModelAdmin):
 class OnsetRunAdmin(admin.ModelAdmin):
     list_display = ("created_at", "by", "recording_url", "start", "end", "duration", "seconds")
     readonly_fields = [f.name for f in OnsetRun._meta.fields]
+
+
+@admin.register(DetectJob)
+class DetectJobAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "kind", "status", "gpu", "by", "input_name", "finished_at")
+    list_filter = ("kind", "status", "gpu")
+    readonly_fields = [f.name for f in DetectJob._meta.fields]

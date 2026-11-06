@@ -17,6 +17,10 @@ urlpatterns = [
     path("corpus", views.corpus),
     path("catalog", views.catalog),
     path("onsets", views.onsets),
+    path("jobs", views.jobs_submit),
+    path("jobs/<str:jid>", views.job_status),
+    path("jobs/<str:jid>/input", views.job_input),
+    path("jobs/<str:jid>/result", views.job_result),
     path("review", views.review_list),
     path("examples", views.examples),
 ]

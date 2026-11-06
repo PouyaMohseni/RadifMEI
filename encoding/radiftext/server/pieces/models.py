@@ -255,3 +255,33 @@ class ApiToken(models.Model):
         key = secrets.token_urlsafe(32)
         cls.objects.create(key_hash=sha(key), user=user)
         return key
+
+
+def new_job_id():
+    return secrets.token_hex(8)
+
+
+class DetectJob(models.Model):
+    """A detection the server hands to a worker (a Kubernetes Job): the staves and noteheads of a page image, or the
+    onsets of a recording. The same file with the same settings is not run twice."""
+    PAGE, ONSETS = "page", "onsets"
+    QUEUED, RUNNING, DONE, FAILED = "queued", "running", "done", "failed"
+    id = models.CharField(primary_key=True, max_length=16, default=new_job_id, editable=False)
+    kind = models.CharField(max_length=8, choices=[(PAGE, "page"), (ONSETS, "onsets")])
+    status = models.CharField(max_length=8, default=QUEUED, db_index=True,
+                              choices=[(QUEUED, "queued"), (RUNNING, "running"), (DONE, "done"), (FAILED, "failed")])
+    by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    input_sha = models.CharField(max_length=64, db_index=True)
+    params = models.JSONField(default=dict, blank=True)
+    input_name = models.CharField(max_length=200, blank=True, help_text="the file as it was sent")
+    token_hash = models.CharField(max_length=64, editable=False, help_text="the worker's secret, hashed")
+    k8s_name = models.CharField(max_length=63, blank=True, help_text="the Kubernetes Job")
+    gpu = models.BooleanField(default=False, help_text="sent to a GPU node")
+    result = models.JSONField(null=True, blank=True)
+    error = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "detection job"
