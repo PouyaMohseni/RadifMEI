@@ -5,7 +5,7 @@ metadata:
   name: radif-server
 data:
   DEBUG: "0"
-  ALLOWED_HOSTS: "radif.internal.simssa.ca,localhost"   # localhost: the health probes
-  CSRF_TRUSTED_ORIGINS: "https://radif.internal.simssa.ca"
+  ALLOWED_HOSTS: "radif.simssa.ca,localhost"   # localhost: the health probes
+  CSRF_TRUSTED_ORIGINS: "https://radif.simssa.ca"
   CORS_ALLOWED_ORIGINS: "https://radif-editor.surge.sh"
   EDITOR_URL: "https://radif-editor.surge.sh/"

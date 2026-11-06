@@ -1,5 +1,5 @@
-# The SIMSSA k3s cluster: Traefik routes by host inside the cluster; staging-edge (nginx) terminates TLS for
-# *.internal.simssa.ca and forwards plain HTTP to the node, so no certificate here.
+# The SIMSSA k3s cluster: Traefik routes by host inside the cluster; the edge server (nginx) terminates TLS for
+# *.simssa.ca and forwards plain HTTP to the node, so no certificate here.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -7,7 +7,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: radif.internal.simssa.ca
+    - host: radif.simssa.ca
       http:
         paths:
           - path: /
