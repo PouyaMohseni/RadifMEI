@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radif-server
+  labels: {app: radif-server}
+spec:
+  replicas: 1            # SQLite: never more than one
+  strategy:
+    type: Recreate       # the old pod lets go of the volume before the new one starts
+  selector:
+    matchLabels: {app: radif-server}
+  template:
+    metadata:
+      labels: {app: radif-server}
+    spec:
+      imagePullSecrets:
+        - name: ghcr          # the image is private (a private repo's package)
+      securityContext:
+        runAsUser: 10001
+        runAsNonRoot: true
+        fsGroup: 10001        # so the server can write the database on the volume
+      containers:
+        - name: server
+          image: ghcr.io/pouyamohseni/radif-server:latest
+          imagePullPolicy: Always
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: radif-server}
+            - secretRef: {name: radif-server}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+          startupProbe:       # migrations and reindex run before the server listens
+            httpGet: {path: /api/health, port: http, httpHeaders: [{name: Host, value: localhost}]}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /api/health, port: http, httpHeaders: [{name: Host, value: localhost}]}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /api/health, port: http, httpHeaders: [{name: Host, value: localhost}]}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: radif-data}

@@ -1,0 +1,21 @@
+# Set the host (and the TLS secret, or a cert-manager issuer) for the cluster's ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: radif-server
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"     # audio for the onsets
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [radif.example.org]
+      secretName: radif-tls
+  rules:
+    - host: radif.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: radif-server, port: {name: http}}

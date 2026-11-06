@@ -1,0 +1,12 @@
+*
+!server/
+!examples/
+server/.env
+server/db.sqlite3
+server/static/
+server/media/
+server/backups/
+server/radif-server.zip
+**/__pycache__
+**/*.pyc
+**/.DS_Store
