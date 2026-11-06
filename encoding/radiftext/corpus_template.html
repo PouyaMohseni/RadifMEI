@@ -83,6 +83,7 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .mcard { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 .mcard h3 { font-size: 13px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
 .mcard .counts { margin-top: 8px; }
+.counts th .shift { font-weight: 400; color: var(--muted); }
 .contours { display: grid; gap: 2px; padding: 8px 12px 10px; }
 .crow { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; }
 .crow .who { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -140,6 +141,7 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
     <label>Gusheh <select id="gsel"></select></label>
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Pages</label>
+    <label><input type="checkbox" id="onekey"> Same key</label>
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
@@ -249,6 +251,36 @@ const ACC_SHORT = { flat: "b", sharp: "#", koron: "k", sori: "s", "double-flat":
 const qOf = (L, o, a) => (o * 12 + STEP[L]) * 2 + (ACCQ[a] || 0);
 const noteName = (n) => n.letter + (ACC_SHORT[n.acc] || "") + (n.oct != null ? n.oct : "");
 const ivName = (q) => { const v = Math.abs(q) / 2, w = Math.floor(v), h = v - w ? "½" : ""; return (q > 0 ? "+" : q < 0 ? "−" : "") + (w || !h ? w : "") + h; };
+// every book moved to the reference book (the one ending where most books end): by the shift its notes overlap the
+// reference's most, then respelled by the letter steps that need the fewest accidentals
+const LETTERS = "CDEFGAB", QACC = { "-4": "double-flat", "-2": "flat", "-1": "koron", 0: null, 1: "sori", 2: "sharp", 4: "double-sharp" };
+function oneKey(mels) {
+  const hist = (m) => { const h = new Map(); for (const x of m) h.set(x.q, (h.get(x.q) || 0) + 1 / m.length); return h; };
+  const fins = mels.map((m) => (m.length ? m[m.length - 1].q : null));
+  const votes = new Map(); for (const f of fins) if (f != null) votes.set(f, (votes.get(f) || 0) + 1);
+  const r = fins.indexOf([...votes].sort((a, b) => b[1] - a[1])[0]?.[0]);
+  if (r < 0) return mels.map((m) => Object.assign(m.slice(), { moved: 0 }));
+  const H = hist(mels[r]);
+  const step = (n) => LETTERS.indexOf(n.letter) + 7 * (n.oct ?? 4);
+  return mels.map((m, i) => {
+    if (i === r || !m.length) return Object.assign(m.slice(), { moved: 0 });
+    const h = hist(m);
+    let moved = 0, best = -1;
+    for (let d = 0; d <= 48; d++) for (const s of d ? [d, -d] : [0]) {
+      let o = 0; for (const [q, v] of h) o += Math.min(v, H.get(q + s) || 0);
+      if (o > best + 1e-9) { best = o; moved = s; }
+    }
+    const spellBy = (t) => m.map((x) => { const k = step(x.n) + t, letter = LETTERS[((k % 7) + 7) % 7], oct = Math.floor(k / 7);
+      const acc = QACC[x.q + moved - qOf(letter, oct, null)]; return acc === undefined ? null : { letter, acc, oct }; });
+    let pick = null, cost = Infinity;
+    for (let t = -28; t <= 28; t++) {
+      const sp = spellBy(t); if (sp.some((n) => !n)) continue;
+      const c = sp.filter((n) => n.acc).length + Math.abs(t - moved * 7 / 24) / 100;
+      if (c < cost) { cost = c; pick = sp; }
+    }
+    return Object.assign(m.map((x, k) => ({ ...x, q: x.q + moved, n: pick ? { ...pick[k], q: x.q + moved } : { letter: "?", acc: null, oct: null } })), { moved });
+  });
+}
 // the melody: the notes in order (grace notes left out unless asked), repeated pitches as one if asked
 function melody(it, grace, merge) {
   const out = [];
@@ -400,7 +432,7 @@ function comparePage() {
   // each book's melody on one pitch scale, which notes it uses, which intervals it moves by
   const IV = [[0, "repeat"], [1, "¼ tone"], [2, "semitone"], [3, "¾ tone"], [4, "tone"], [5, "5/4 tone"], [6, "minor 3rd"], [7, "neutral 3rd"], [8, "major 3rd"], [10, "4th"], [14, "5th"]];
   function melodyView(list) {
-    const mels = list.map((it) => melody(it, false, false));
+    const mels = $("onekey").checked ? oneKey(list.map((it) => melody(it, false, false))) : list.map((it) => melody(it, false, false));
     const all = mels.flat().map((x) => x.q);
     $("melody").hidden = !all.length;
     if (!all.length) return;
@@ -423,7 +455,7 @@ function comparePage() {
     const pct = (v, n) => n ? v / n * 100 : 0;
     const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
     const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
-    const head = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}</th>`).join("")}</tr></thead>`;
+    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}</th>`).join("")}</tr></thead>`;
     $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${c.get(q) || 0} of ${n}`)).join("")}</tr>`).join("") + "</tbody>";
     // intervals: by size (up and down together), then how many go up, and how many move by step
     const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
@@ -469,6 +501,7 @@ function comparePage() {
   $("gsel").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
+  $("onekey").addEventListener("change", () => melodyView(groups.get($("gsel").value) || []));
   window.addEventListener("hashchange", () => { const k = decodeURIComponent(location.hash.slice(1)); if (groups.has(k) && k !== $("gsel").value) { $("gsel").value = k; show(); } });
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
   // the server's copies: drawn again only when they differ from the site's own
