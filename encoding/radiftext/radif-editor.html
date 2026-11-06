@@ -348,7 +348,8 @@ body.aligning .media .mscan.fitw { height: 40vh; }
 .aline[hidden] { display: none; }
 .aline #aplay { grid-row: 1; padding: 8px 10px; }
 .aline .tl { grid-row: 1; }
-.aline .mhint { grid-column: 2; font-size: 12px; color: var(--muted); min-height: 1em; }
+/* one line, always the same height: a message never moves what is below */
+.aline .mhint { grid-column: 2; font-size: 12px; color: var(--muted); height: 17px; line-height: 17px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .aline .mhint b { color: var(--accent); }
 .hsplit { flex: none; height: 9px; cursor: row-resize; background: var(--paper); border-top: 1px solid var(--pane-line); border-bottom: 1px solid var(--pane-line); position: relative; touch-action: none; }
 .hsplit::after { content: ""; position: absolute; left: 50%; top: 3px; width: 36px; height: 1px; margin-left: -18px; border-top: 1px solid var(--btn-line-low); border-bottom: 1px solid var(--btn-line-low); height: 0; padding-top: 1px; }
@@ -415,7 +416,7 @@ body.aligning .media .ytwrap { max-width: min(100%, calc(30vh * 16 / 9)); }
 .tl .onset { position: absolute; top: 0; width: 1px; height: 9px; background: var(--accent); opacity: .75; pointer-events: none; }
 .arange { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
 .arange button { padding: 4px 8px; font-size: 12px; }
-.arange .rtext { font: 12px var(--f-mono); color: var(--muted); margin-right: 4px; }
+.arange .rtext { font: 12px var(--f-mono); color: var(--muted); margin-right: 4px; width: 17em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arange .busy { color: var(--bad); }
 .tl .pt { position: absolute; top: 4px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; cursor: grab; touch-action: none; }
 .tl .pt.sel b { background: var(--accent); color: var(--sheet); border-radius: 2px; padding: 1px 3px; }
@@ -453,7 +454,9 @@ button.livesave.dirty { background: var(--accent); color: var(--sheet); border-c
 .yturl details { display: grid; gap: 5px; } .yturl details[open] { display: grid; } .yturl details > *:not(summary) { margin-top: 5px; }
 .yturl summary { cursor: pointer; color: var(--accent); }
 .recbtns { display: flex; gap: 6px; }
-.recinfo { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+/* always three lines high (a longer note is cut; the whole of it is in the tooltip): switching recordings moves nothing */
+.recinfo { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.35; height: 4.05em; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .recinfo[hidden] { display: none; }
 .recinfo b { color: var(--ink); font-weight: 600; }
 .mvid.mini .recinfo { font-size: 11px; }
@@ -5270,8 +5273,8 @@ const srcOf = (u) => (/soundcloud\.com/i.test(u || "") ? "sc" : ytIdOf(u) ? "yt"
 function playerState(on) {
   $("aplay").innerHTML = on ? ICON_PAUSE : ICON_PLAY;
   updatePlayLabel();
-  if (on) { startFollow(); if (M.open) hint("Click a notehead when you hear it."); }
-  else { stopFollow(); tickHead(); flushMarks(); hint(""); }
+  if (on) startFollow();
+  else { stopFollow(); tickHead(); flushMarks(); }
 }
 function loadSCApi() {
   return new Promise((res) => {
@@ -5320,7 +5323,7 @@ function drawRecs() {
   $("recdel").hidden = $("recedit").hidden = !M.open || !recs.length;
   const r = curRec();
   const info = r ? [r.performer || r.label ? `<b>${esc(r.performer || r.label)}</b>` : "", r.instrument && esc(r.instrument), r.date && esc(r.date), r.source && `<i>${esc(r.source)}</i>`].filter(Boolean).join(" · ") + (r.notes ? `<br>${esc(r.notes)}` : "") : "";
-  $("recinfo").innerHTML = info; $("recinfo").hidden = !info || !M.open;
+  $("recinfo").innerHTML = info; $("recinfo").title = $("recinfo").textContent; $("recinfo").hidden = !(ALIGN.recs || []).length || !M.open;
   streamUi();
 }
 async function loadVideo() {
@@ -5356,7 +5359,7 @@ async function makePlayer(k, url) {
   else {
     await loadYTApi(); if (M.pool.get(k) !== p) return;
     p.player = new YT.Player(box, { videoId: ytIdOf(url), playerVars: { playsinline: 1, rel: 0 },
-      events: { onReady: ready, onStateChange: (e) => state(e.data === YT.PlayerState.PLAYING, e.data) } });
+      events: { onReady: ready, onStateChange: (e) => state(e.data === YT.PlayerState.PLAYING, e.data), onError: () => { if (active()) recFailed(); } } });
   }
   if (active()) M.yt = p.player;
 }
@@ -5392,10 +5395,22 @@ function streamT() { // where the stream is, in score time
 }
 function startRec(t) {
   M.wantRec = true;
-  if (!M.yt || !M.yt.seekTo || !(M.pool.get(M.ytId) || {}).ready) { M.resume = { t }; return; } // not ready yet: resumeHere goes on
+  if (!M.yt || !M.yt.seekTo || !(M.pool.get(M.ytId) || {}).ready) { M.resume = { t }; watchRec(10000); return; } // not ready yet: resumeHere goes on
   const d = M.yt.getDuration ? M.yt.getDuration() : 0, v = tToRec(curRec(), t, d);
   M.yt.seekTo(Math.max(0, d ? Math.min(d - 0.3, v) : v), true); M.yt.playVideo();
+  watchRec(4000);
 }
+// a recording asked to play that has not started (blocked, unavailable, never loaded): the button goes back to Play
+function watchRec(ms) {
+  clearTimeout(M.recWatch);
+  M.recWatch = setTimeout(() => {
+    if (!M.wantRec || recOn()) return;
+    let st = -1; try { st = M.yt && M.yt.getPlayerState ? M.yt.getPlayerState() : -1; } catch (e) {}
+    if (st === 3) { watchRec(4000); return; } // still buffering
+    M.wantRec = false; M.resume = null; updatePlayLabel(); setStatus("The recording did not start", "bad");
+  }, ms);
+}
+function recFailed() { clearTimeout(M.recWatch); M.wantRec = false; M.resume = null; updatePlayLabel(); setStatus("This recording cannot be played here", "bad"); }
 function resumeHere() { const r = M.resume; if (!r || !M.yt || !M.yt.seekTo) return; M.resume = null; startRec(r.t); }
 function togglePlay() {
   if (streamOn()) { if (playing) pausePlay(); try { M.yt && M.yt.pauseVideo && M.yt.pauseVideo(); } catch (e) {} M.wantRec = false; M.resume = null; updatePlayLabel(); return; }
@@ -5584,10 +5599,8 @@ function rangeUi() {
   $("rtext").innerHTML = r && r.range ? `${fmtT(a)} – ${fmtT(b)} <small>(${fmtT(b - a)})</small>` : long ? `<span class="busy">longer than 10 minutes: set a range</span>` : `whole recording (${fmtT(D)})`;
   $("rclear").disabled = !(r && r.range);
   $("onsetbtn").disabled = !r || long || M.finding;
-  $("onsetclear").hidden = !(r && r.onsets && r.onsets.length);
+  $("onsetclear").disabled = !(r && r.onsets && r.onsets.length) || M.finding;
   $("onsetfile").disabled = !r || M.finding;
-  if (r && r.onsets && r.onsets.length && !M.finding) $("onsetbtn").textContent = "Find onsets again";
-  else if (!M.finding) $("onsetbtn").textContent = "Find onsets";
 }
 function setRange(which) {
   const r = curRec(); if (!r) return;
@@ -5617,7 +5630,7 @@ $("onsetfilein").addEventListener("change", async () => {
   const fd = new FormData(), rg = r.range && r.range.length === 2 ? r.range : null;
   fd.append("audio", f); fd.append("url", r.url || "");
   if (rg) { fd.append("start", rg[0]); fd.append("end", rg[1]); }
-  M.finding = true; rangeUi(); $("onsetfile").textContent = "Sending…";
+  M.finding = true; rangeUi(); hint("Sending…");
   const t0 = performance.now();
   try {
     const res = await fetch(API + "/api/onsets", { method: "POST", headers: { Authorization: "Bearer " + ACCT.token }, body: fd });
@@ -5628,7 +5641,7 @@ $("onsetfilein").addEventListener("change", async () => {
     saveAlign(); drawTimeline();
     hint(`${out.onsets.length} onsets · ${fmtT(out.seconds)} of audio · ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   } catch (e) { hint(esc(e.message)); }
-  finally { M.finding = false; $("onsetfile").textContent = "From a file…"; rangeUi(); }
+  finally { M.finding = false; rangeUi(); }
 });
 async function findOnsets() {
   const r = curRec(); if (!r || !M.yt || M.finding) return;
@@ -5641,7 +5654,7 @@ async function findOnsets() {
   catch (e) { hint("Sharing was cancelled: no onsets found."); return; }
   stream.getVideoTracks().forEach((t) => t.stop());
   if (!stream.getAudioTracks().length) { hint("No sound was shared: share again with <b>Also share tab audio</b> ticked."); return; }
-  M.finding = true; rangeUi(); $("onsetbtn").textContent = "Listening…";
+  M.finding = true; rangeUi(); hint("Listening…");
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), srcN = ctx.createMediaStreamSource(stream);
   const an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0;
   const proc = ctx.createScriptProcessor(512, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
@@ -5661,7 +5674,7 @@ async function findOnsets() {
   await new Promise((res) => {
     const tick = () => {
       const now = ytNow();
-      $("onsetbtn").textContent = `Listening… ${fmtT(Math.max(0, now - a))} / ${fmtT(b - a)}`;
+      hint(`Listening… ${fmtT(Math.max(0, now - a))} / ${fmtT(b - a)}`);
       if (now >= b || !stream.getAudioTracks()[0] || stream.getAudioTracks()[0].readyState === "ended" || performance.now() - t0 > (b - a + 30) * 1000) return res();
       setTimeout(tick, 100);
     };
