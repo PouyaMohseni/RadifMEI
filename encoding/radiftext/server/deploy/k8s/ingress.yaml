@@ -1,18 +1,13 @@
-# Set the host (and the TLS secret, or a cert-manager issuer) for the cluster's ingress controller.
+# The SIMSSA k3s cluster: Traefik routes by host inside the cluster; staging-edge (nginx) terminates TLS for
+# *.internal.simssa.ca and forwards plain HTTP to the node, so no certificate here.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: radif-server
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"     # audio for the onsets
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts: [radif.example.org]
-      secretName: radif-tls
+  ingressClassName: traefik
   rules:
-    - host: radif.example.org
+    - host: radif.internal.simssa.ca
       http:
         paths:
           - path: /
