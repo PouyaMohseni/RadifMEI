@@ -1115,6 +1115,23 @@ ${close}</body>
       if (!o.getAttribute("xml:id") && o.getAttribute("startid")) o.setAttribute("xml:id", "ctr-" + o.getAttribute("startid").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
     const byId = (id) => Array.from(doc.getElementsByTagNameNS(NS, "*")).find((n) => n.getAttribute("xml:id") === id);
     for (const m of doc.getElementsByTagNameNS(NS, "mRpt")) m.setAttribute("num.visible", "false");
+    // a glissando between notes too close for Verovio to draw it (a sixteenth beamed to the next note): an unseen
+    // grace note before the second note gives the line its room. Only here, in the drawn copy: playback reads the
+    // converter's MEI, where the notes are as written
+    for (const gl of Array.from(doc.getElementsByTagNameNS(NS, "gliss"))) {
+      const a = byId((gl.getAttribute("startid") || "").slice(1)), b = byId((gl.getAttribute("endid") || "").slice(1));
+      if (!a || !b || a.parentNode !== b.parentNode) continue;
+      let k = a.nextElementSibling; while (k && k.localName !== "note" && k.localName !== "chord" && k.localName !== "rest") k = k.nextElementSibling;
+      if (k !== b) continue; // notes apart: Verovio has room
+      const room = +(a.getAttribute("dur") || 4) >= 8 ? 2 : 1; // a short first note (eighth or less) leaves least room
+      for (let r = 0; r < room; r++) {
+        const sp = doc.createElementNS(NS, "note");
+        for (const at of ["pname", "oct"]) if (b.getAttribute(at)) sp.setAttribute(at, b.getAttribute(at));
+        sp.setAttribute("dur", "32"); sp.setAttribute("grace", "unacc"); sp.setAttribute("visible", "false");
+        sp.setAttribute("xml:id", b.getAttribute("xml:id") + "-glissroom" + r);
+        b.parentNode.insertBefore(sp, b);
+      }
+    }
     // every finger number sits at one height, high enough for a string's half circle below it;
     // over another sign it already sits above that sign, so it is not lifted further
     const signed = new Set();
@@ -1304,50 +1321,10 @@ ${close}</body>
       g.parentNode.appendChild(path);
     }
   }
-  // a glissando, from the first notehead to the next: Verovio draws a short one not at all, and a wavy one
-  // (Pirniakan's) as a straight line; both are drawn here, the wave a few crests long, as printed
-  function drawGlisses(doc, container) {
-    const SVGNS = "http://www.w3.org/2000/svg";
-    for (const gl of doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "gliss")) {
-      const id = (a) => (gl.getAttribute(a) || "").replace(/^#/, "");
-      const n1 = container.querySelector(`g[id="${id("startid")}"]`), n2 = container.querySelector(`g[id="${id("endid")}"]`);
-      const h1 = n1 && n1.querySelector(".notehead"), h2 = n2 && n2.querySelector(".notehead");
-      if (!h1 || !h2) continue;
-      const a = h1.getBBox(), b = h2.getBBox(), sp = a.height || 180;
-      let x0 = a.x + a.width + sp * 0.25, y0 = a.y + a.height / 2, x1 = b.x - sp * 0.25, y1 = b.y + b.height / 2;
-      if (x1 - x0 < sp * 1.2) {
-        // too close for a line between the heads: under them, from the first note's finger to the next one's (as Pirniakan prints it)
-        const fb = (n, h) => { const f = container.querySelector(`g[id="${n.getAttribute("id")}-fing"]`), r = f && f.getBBox(); return r && r.width && r.y > h.y ? r : null; };
-        const f1 = fb(n1, a), f2 = fb(n2, b);
-        [x0, y0] = f1 ? [f1.x + f1.width + sp * 0.15, f1.y + f1.height / 2] : [a.x + a.width * 0.75, a.y + a.height + sp * 0.75];
-        [x1, y1] = f2 ? [f2.x - sp * 0.15, f2.y + f2.height / 2] : [b.x + b.width * 0.5, b.y + b.height + sp * 0.75];
-        if (x1 - x0 < sp * 0.9) x1 = x0 + sp * 0.9;
-      }
-      const L = Math.hypot(x1 - x0, y1 - y0);
-      if (!(L > sp * 0.5)) continue;
-      const own = container.querySelector(`g[id="${gl.getAttribute("xml:id")}"]`);
-      if (own) own.innerHTML = "";
-      const ux = (x1 - x0) / L, uy = (y1 - y0) / L, wavy = gl.getAttribute("lform") === "wavy";
-      let d = `M${x0} ${y0}`;
-      if (!wavy) d += ` L${x1} ${y1}`;
-      else {
-        const n = Math.max(2, Math.round(L / (sp * 0.45))), step = L / n, amp = sp * 0.22;
-        for (let i = 0; i < n; i++) { // half a wave each: a bump to one side, then the other
-          const m = (i + 0.5) * step, e = (i + 1) * step, s = i % 2 ? -1 : 1;
-          d += ` Q${x0 + ux * m - uy * amp * 2 * s} ${y0 + uy * m + ux * amp * 2 * s} ${x0 + ux * e} ${y0 + uy * e}`;
-        }
-      }
-      const p = document.createElementNS(SVGNS, "path");
-      p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "16");
-      p.setAttribute("class", "radif-gliss");
-      n1.parentNode.appendChild(p);
-    }
-  }
   function drawStrings(mei, container) {
     const doc = new DOMParser().parseFromString(mei, "application/xml");
     const SVGNS = "http://www.w3.org/2000/svg";
     try { slashGraceGroups(doc, container); } catch (e) { /* the slash is a drawing aid only */ }
-    try { drawGlisses(doc, container); } catch (e) { /* as Verovio drew it */ }
     for (const f of doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "fing")) {
       const s = +((f.getAttribute("class") || "").match(/#perf\.s\.(\d)/) || [])[1];
       if (!s || s > 3 || !/#perf\.f\./.test(f.getAttribute("class") || "")) continue;
