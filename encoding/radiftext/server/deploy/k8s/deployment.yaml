@@ -13,6 +13,12 @@ spec:
     metadata:
       labels: {app: radif-server}
     spec:
+      affinity:
+        nodeAffinity:         # never on the control plane (k3s-test); the volume follows the pod to its node
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: NotIn, values: [k3s-test]}
       imagePullSecrets:
         - name: ghcr          # the image is private (a private repo's package)
       securityContext:
