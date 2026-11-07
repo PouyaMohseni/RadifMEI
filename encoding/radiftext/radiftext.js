@@ -252,14 +252,22 @@
     const pre = H.ids ? H.ids.trim() : "n";
     const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
 
-    // key signature
-    const keyAccid = {}, keyList = [];
-    for (const k of (H.key || "").split(/[\s,]+/).filter(Boolean)) {
-      const m = k.match(/^([A-Ga-g])([#bksn])(\d)?$/);
-      if (!m) { err(hdr("key", k), `key "${k}": write a letter, an accidental (# b k s) and an octave: Bk4`); continue; }
-      keyAccid[m[1].toLowerCase()] = ACC[m[2]];
-      keyList.push({ pname: m[1].toLowerCase(), accid: ACC[m[2]], oct: m[3] || null });
-    }
+    // key signature: in the header, and again on a line of its own between systems where the book changes it
+    // (key: Bb4 Eb5 Ak4, from the next system on)
+    const readKey = (value, where) => {
+      const list = [];
+      for (const k of (value || "").split(/[\s,]+/).filter(Boolean)) {
+        const m = k.match(/^([A-Ga-g])([#bksn])(\d)?$/);
+        if (!m) { err(where(k), `key "${k}": write a letter, an accidental (# b k s) and an octave: Bk4`); continue; }
+        list.push({ pname: m[1].toLowerCase(), accid: ACC[m[2]], oct: m[3] || null });
+      }
+      return list;
+    };
+    const keyAccid = {}, keyList = readKey(H.key, (k) => hdr("key", k));
+    const setKey = (list) => { for (const p of Object.keys(keyAccid)) delete keyAccid[p]; for (const k of list) keyAccid[k.pname] = k.accid; };
+    setKey(keyList);
+    let pendingKey = null; // a key change waiting for the next system
+    const keySigOf = (list) => list.length ? `<keySig>${list.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
     let meter = null;
     if (H.time && H.time !== "none" && H.time !== "free") {
       const m = H.time.match(/^(\d+)\/(\d+)$/);
@@ -277,7 +285,7 @@
     const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []);
-    const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false }; cur.items = cur.events; pendingLeft = null; measures.push(cur); };
+    const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey }; cur.items = cur.events; pendingLeft = null; pendingKey = null; measures.push(cur); };
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
     const closeMeasure = (right, sb) => {
       if (!cur) return;
@@ -501,6 +509,15 @@
     }
 
     for (let li = first; li < lines.length; li++) {
+      const km = lines[li].replace(/%.*/, "").match(/^(\s*key\s*:\s*)(.*?)\s*$/i);
+      if (km) { // a key change: from the next system on (before any music, it is the opening key)
+        const where = (k) => ({ line: li + 1, col: lines[li].indexOf(k, km[1].length) + 1, len: k.length });
+        if (cur) err({ line: li + 1, col: 1, len: 3 }, "a key change comes between systems: put key: on a line of its own");
+        const list = readKey(km[2], where);
+        if (!measures.length) { keyList.length = 0; keyList.push(...list); } else pendingKey = list;
+        setKey(list);
+        continue;
+      }
       const toks = tokenize(lines[li], li + 1);
       if (!toks.length) continue;
       for (const tok of toks) {
@@ -660,7 +677,8 @@
       if (m.left) a.push(`left="${m.left}"`);
       if (m.right && m.right !== "single") a.push(`right="${m.right}"`);
       else if (!m.explicit && !meter) a.push('right="invis"');
-      const body = `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
+      const change = m.key ? `<scoreDef>${keySigOf(m.key) || "<keySig sig=\"0\"/>"}</scoreDef>\n` : "";
+      const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
 
@@ -698,7 +716,7 @@
     const side = (fa) => H.heading.filter((h) => isPersian(h) === fa);
     const headings = [[side(false), "left", lyrLang], [side(true), "right", "fa"]].filter(([l]) => l.length)
       .map(([l, al, lang]) => `<rend halign="${al}" valign="top" xml:lang="${lang}">${l.map(esc).join("<lb/>")}</rend>`).join("");
-    const keySig = keyList.length ? `<keySig>${keyList.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
+    const keySig = keySigOf(keyList);
     const meterSig = meter ? `<meterSig count="${meter.count}" unit="${meter.unit}"/>` : "";
     const title = H.title || [H.book, H.number ? "no. " + H.number : "", H.gusheh || H.piece || ""].filter(Boolean).join(", ") || "RadifText";
     // the page image and a recording, linked note by note: facs: n1=512,330 … (a notehead on the image, in its
