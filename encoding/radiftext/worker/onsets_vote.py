@@ -44,8 +44,9 @@ def vote(lists, need=2, win=0.03):
     return out
 
 
-def find_onsets(path, start=0.0, end=None):
-    """Onset times in seconds of the original file (start is added back), and the length read."""
+def find_onsets(path, start=0.0, end=None, bp_notes=None):
+    """Onset times in seconds of the original file (start is added back), and the length read. bp_notes: Basic
+    Pitch's notes when they are already at hand (an alignment has run it), so it does not run twice."""
     from madmom.features.onsets import CNNOnsetProcessor, OnsetPeakPickingProcessor, RNNOnsetProcessor
     from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
     from basic_pitch.inference import predict
@@ -55,8 +56,8 @@ def find_onsets(path, start=0.0, end=None):
     pick = OnsetPeakPickingProcessor(**PICK)
     cnn = [float(t) for t in pick(CNNOnsetProcessor()(wav))]
     rnn = [float(t) for t in pick(RNNOnsetProcessor()(wav))]
-    _, _, notes = predict(wav, build_icassp_2022_model_path(FilenameSuffix.onnx), onset_threshold=0.5, frame_threshold=0.3,
-                          minimum_note_length=40, melodia_trick=False)
+    notes = bp_notes if bp_notes is not None else predict(wav, build_icassp_2022_model_path(FilenameSuffix.onnx), onset_threshold=0.5,
+                                                          frame_threshold=0.3, minimum_note_length=40, melodia_trick=False)[2]
     bp = []
     for s in sorted(n[0] for n in notes):
         if not bp or s - bp[-1] > 0.03:

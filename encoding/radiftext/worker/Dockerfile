@@ -18,7 +18,9 @@ RUN python -m venv /opt/onsets \
 COPY worker.py run_one.py onsets_vote.py align_job.py ./
 # compile once, here: numba (librosa, resampy) otherwise compiles in every job, which takes minutes on a small node
 RUN mkdir -p /opt/numba-cache && /opt/onsets/bin/python -c "import numpy as np, soundfile as sf; t=np.arange(44100*3)/44100; x=np.zeros_like(t); [x.__setitem__(slice(int(s*44100), int(s*44100)+4410), np.sin(2*np.pi*220*t[:4410])*np.exp(-t[:4410]*30)) for s in (0.5, 1.2, 2.0)]; sf.write('/tmp/warm.wav', x, 44100, subtype='PCM_16')" \
-    && /opt/onsets/bin/python run_one.py onsets /tmp/warm.wav '{}' && rm /tmp/warm.wav && chmod -R a+rwX /opt/numba-cache
+    && /opt/onsets/bin/python run_one.py onsets /tmp/warm.wav '{}' \
+    && /opt/onsets/bin/python run_one.py align /tmp/warm.wav '{"notes": [{"id": "a", "cents": 5700, "beats": 1}, {"id": "b", "cents": 5700, "beats": 1}, {"id": "c", "cents": 5700, "beats": 1}]}' \
+    && rm /tmp/warm.wav && chmod -R a+rwX /opt/numba-cache
 RUN useradd --uid 10002 --create-home radif
 USER 10002
 ENTRYPOINT ["python", "worker.py"]

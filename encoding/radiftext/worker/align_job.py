@@ -25,10 +25,10 @@ def _analyse(wav):
     from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
     from basic_pitch.inference import predict
     mo, _, notes = predict(wav, build_icassp_2022_model_path(FilenameSuffix.onnx), onset_threshold=0.5, frame_threshold=0.3,
-                           minimum_note_length=40, melodia_trick=True)
+                           minimum_note_length=40, melodia_trick=False)
     sal = mo["contour"][::HOP]
     f0 = np.where(sal.max(axis=1) > 0.3, B0 + sal.argmax(axis=1) * BW, np.nan)
-    return f0, sorted((s, B0 + (p - 21) * 100) for s, e, p, a, _ in notes)
+    return f0, sorted((s, B0 + (p - 21) * 100) for s, e, p, a, _ in notes), notes
 
 
 def _score_frames(notes, n):
@@ -141,9 +141,9 @@ def align(path, notes, start=0.0, end=None):
     from onsets_vote import find_onsets, to_wav
     wav = to_wav(path, start, end)
     dur = sf.info(wav).duration
-    f0, ev = _analyse(wav)
+    f0, ev, bp = _analyse(wav)
     rough, sh = _pitch_path(f0, notes)
-    onsets, _, _ = find_onsets(wav)
+    onsets, _, _ = find_onsets(wav, bp_notes=bp)  # Basic Pitch once, for both
     times = _snap(_match_notes(ev, notes, rough, sh), onsets)
     off = float(start or 0)
     return {k: round(v + off, 3) for k, v in times.items()}, round(float(sh)), dur, len(onsets)
