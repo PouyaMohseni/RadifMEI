@@ -3584,12 +3584,19 @@ async function findOnsets(mode = "onsets") {
       const d = [];
       for (const [, t] of raw) { let best = null; for (const u of on) if (Math.abs(u - t) <= 0.15 && (best == null || Math.abs(u - t) < Math.abs(best - t))) best = u; if (best != null) d.push(best - t); }
       d.sort((p, q) => p - q);
-      const shift = d.length >= 5 ? d[d.length >> 1] : -0.04, mk = marks();
-      for (const [id, t] of raw) { const v = t + shift; if (v >= a - 0.5 && v <= b + 0.5) mk[id] = +v.toFixed(2); }
-      writeMarks(mk); drawTimeline();
-      const n = raw.length;
+      const shift = d.length >= 5 ? d[d.length >> 1] : -0.04, algo = {};
+      for (const [id, t] of raw) { const v = t + shift; if (v >= a - 0.5 && v <= b + 0.5) algo[id] = +v.toFixed(2); }
+      // the hand sync stays as it is: the aligner's goes in a copy of the recording beside it, and is measured against it
+      flushMarks();
+      const hand = marks(), common = Object.keys(hand).filter((id) => algo[id] != null), errs = common.map((id) => Math.abs(algo[id] - +hand[id])).sort((p, q) => p - q);
+      const copy = Object.assign({}, r, { sync: "", performer: `${r.performer || r.label || "Recording"} (aligned)` });
+      delete copy.label;
+      ALIGN.recs.push(copy); ALIGN.cur = ALIGN.recs.length - 1; saveAlign();
+      writeMarks(algo); drawRecs(); drawTimeline();
+      const n = Object.keys(algo).length;
       onsetPill(`${n} notes synced`, true);
-      hint(`${n} of the score's notes placed in the recording${out.shift_cents ? ` (played ${out.shift_cents > 0 ? "+" : ""}${out.shift_cents} cents from the written pitch)` : ""}.`);
+      const vs = errs.length ? ` Against your ${errs.length} marks: median ${Math.round(errs[errs.length >> 1] * 1000)} ms, ${errs.filter((e) => e <= 0.25).length} within 250 ms, ${errs.filter((e) => e <= 1).length} within 1 s.` : "";
+      hint(`${n} notes placed${out.shift_cents ? ` (played ${out.shift_cents > 0 ? "+" : ""}${out.shift_cents} cents from the written pitch)` : ""}, in “${esc(copy.performer)}”.${vs}`);
     } catch (e) { hint(esc(e.message)); onsetPill(null); }
     finally { M.finding = false; rangeUi(); }
     return;
