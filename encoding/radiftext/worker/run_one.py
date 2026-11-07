@@ -9,6 +9,11 @@ if kind == "onsets":
     t0 = time.time()
     found, dur, counts = find_onsets(path, params.get("start") or 0.0, params.get("end"))
     out = {"onsets": found, "seconds": round(dur, 3), "took": round(time.time() - t0, 2), "methods": counts, "gpu": False}
+elif kind == "align":
+    from align_job import align
+    t0 = time.time()
+    times, shift, dur, n_on = align(path, params.get("notes") or [], params.get("start") or 0.0, params.get("end"))
+    out = {"times": times, "shift_cents": shift, "seconds": round(dur, 3), "onsets": n_on, "took": round(time.time() - t0, 2), "gpu": False}
 else:
     import onnxruntime as ort
     from page_detect import detect_page

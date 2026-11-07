@@ -20,6 +20,7 @@ import urllib.request
 
 # each kind in its own Python (madmom needs NumPy 1, homr NumPy 2)
 PY = {"onsets": os.environ.get("PY_ONSETS", "/opt/onsets/bin/python"), "page": os.environ.get("PY_PAGE", "/opt/page/bin/python")}
+PY["align"] = PY["onsets"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
