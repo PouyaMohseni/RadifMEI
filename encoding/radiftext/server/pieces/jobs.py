@@ -61,9 +61,11 @@ def launch(job, token, gpu):
         pod["nodeSelector"] = {"gpu": "true"}
         pod["tolerations"] = [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"}]
         pod["containers"][0]["resources"]["limits"]["nvidia.com/gpu"] = 1
-    else:  # never on the control plane
+    else:  # never on the control plane; beside the server when there is room (its node keeps the image)
         pod["affinity"] = {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {"nodeSelectorTerms": [
-            {"matchExpressions": [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": ["k3s-test"]}]}]}}}
+            {"matchExpressions": [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": ["k3s-test"]}]}]}},
+            "podAffinity": {"preferredDuringSchedulingIgnoredDuringExecution": [{"weight": 100, "podAffinityTerm": {
+                "labelSelector": {"matchLabels": {"app": "radif-server"}}, "topologyKey": "kubernetes.io/hostname"}}]}}
     body = {"apiVersion": "batch/v1", "kind": "Job",
             "metadata": {"name": name, "labels": {"app": "radif-worker", "radif-job": job.id}},
             "spec": {"backoffLimit": 0, "activeDeadlineSeconds": 1200, "ttlSecondsAfterFinished": 900,
