@@ -264,10 +264,10 @@ def new_job_id():
 class DetectJob(models.Model):
     """A detection the server hands to a worker (a Kubernetes Job): the staves and noteheads of a page image, or the
     onsets of a recording. The same file with the same settings is not run twice."""
-    PAGE, ONSETS = "page", "onsets"
+    PAGE, ONSETS, ALIGN = "page", "onsets", "align"
     QUEUED, RUNNING, DONE, FAILED = "queued", "running", "done", "failed"
     id = models.CharField(primary_key=True, max_length=16, default=new_job_id, editable=False)
-    kind = models.CharField(max_length=8, choices=[(PAGE, "page"), (ONSETS, "onsets")])
+    kind = models.CharField(max_length=8, choices=[(PAGE, "page"), (ONSETS, "onsets"), (ALIGN, "align")])
     status = models.CharField(max_length=8, default=QUEUED, db_index=True,
                               choices=[(QUEUED, "queued"), (RUNNING, "running"), (DONE, "done"), (FAILED, "failed")])
     by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")

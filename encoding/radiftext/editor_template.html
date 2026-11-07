@@ -687,6 +687,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
       <button type="button" id="rend" title="The range ends where the recording is now">End here</button>
       <button type="button" id="rclear" title="The whole recording (up to 10 minutes)">Whole</button>
       <button type="button" id="onsetbtn" class="primary" title="Play the range once and find where sounds begin">Find onsets</button>
+      <button type="button" id="alignrec" title="Play the range once and line the score up with it: the notes' places in the recording">Align with the score</button>
       <button type="button" id="onsetfile" title="Find the onsets in an audio file of this recording (on the server)">From a file…</button>
       <input type="file" id="onsetfilein" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.webm" hidden>
       <button type="button" id="onsetclear" title="Remove the onsets found">Clear onsets</button>
@@ -3436,6 +3437,7 @@ function rangeUi() {
   $("rclear").disabled = !(r && r.range);
   $("rstart").disabled = $("rend").disabled = !r;
   $("onsetbtn").disabled = !r || long || M.finding;
+  $("alignrec").disabled = !r || long || M.finding || !ACCT.token;
   $("onsetclear").disabled = !(r && r.onsets && r.onsets.length) || M.finding;
   $("onsetfile").disabled = !r || M.finding;
 }
@@ -3453,7 +3455,25 @@ $("rclear").addEventListener("click", () => { const r = curRec(); if (r) { r.ran
 $("onsetclear").addEventListener("click", () => { const r = curRec(); if (r) { r.onsets = []; saveAlign(); drawTimeline(); hint(""); onsetPill(null); } });
 // The audio of a YouTube or SoundCloud player cannot be read by the page; with your permission, Chrome can share this
 // tab's own sound. The range is played once; each moment the sound's spectrum rises (spectral flux) is an onset.
-$("onsetbtn").addEventListener("click", findOnsets);
+$("onsetbtn").addEventListener("click", () => findOnsets("onsets"));
+$("alignrec").addEventListener("click", () => findOnsets("align"));
+// the score's notes for an alignment: in score order, each with its pitch in cents (koron and sori a quarter tone),
+// its length in quarter notes, grace or not; rests as gaps
+function scoreNotesForAlign() {
+  if (!last || !last.mei) return [];
+  const doc = new DOMParser().parseFromString(last.mei, "application/xml"), out = [];
+  const STEPC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, ACCC = { f: -100, s: 100, n: 0, ff: -200, ss: 200, x: 200, koron: -50, sori: 50 };
+  for (const el of doc.querySelectorAll("music note, music rest")) {
+    if (el.getAttribute("visible") === "false") continue;
+    const dur = +el.getAttribute("dur") || 4, dots = +el.getAttribute("dots") || 0, beats = (4 / dur) * (2 - 0.5 ** dots);
+    if (el.localName === "rest") { out.push({ rest: true, beats }); continue; }
+    const ac = el.querySelector("accid"), acc = el.getAttribute("accid") || el.getAttribute("accid.ges") || (ac && (ac.getAttribute("accid") || ac.getAttribute("accid.ges")));
+    const pn = el.getAttribute("pname"), oc = +el.getAttribute("oct");
+    if (!(pn in STEPC) || !Number.isFinite(oc)) continue;
+    out.push({ id: el.getAttribute("xml:id"), cents: ((oc + 1) * 12 + STEPC[pn]) * 100 + (ACCC[acc] || 0), beats, grace: el.hasAttribute("grace"), rest: false });
+  }
+  return out;
+}
 // the same from an audio file of the recording, on the server: a whole recording in a few seconds. The file's times
 // are the recording's times (the same release, from its start); only the range is read when one is set
 $("onsetfile").addEventListener("click", () => {
@@ -3486,8 +3506,9 @@ $("onsetfilein").addEventListener("change", async () => {
 });
 function onsetPill(t, done) { $("onsetjob").hidden = t == null; $("onsetjob").classList.toggle("done", !!done); if (t != null) $("onsetjobt").textContent = t; }
 function onsetWait(j, t) { onsetPill(`${j.status === "queued" ? "In the queue" : "Finding onsets"} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`); }
-async function findOnsets() {
+async function findOnsets(mode = "onsets") {
   const r = curRec(); if (!r || !M.yt || M.finding) return;
+  if (mode === "align" && !ACCT.token) { hint("Sign in first."); return; }
   const [a, b] = lineDom();
   if (b - a > MAXRANGE + 0.5) { hint("Set a range of at most 10 minutes first."); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { hint("This browser cannot share a tab's sound (Chrome or Edge can)."); return; }
@@ -3550,6 +3571,29 @@ async function findOnsets() {
   saveAlign(); drawTimeline();
   hint(frames.length < 10 ? "No sound reached the page: was <b>Also share tab audio</b> ticked?" : `${on.length} onsets found in ${fmtT(b - a)} (above the line; the notes are below).`);
   if (!recorded || frames.length < 10 || rec0 == null) return;
+  // the score lined up with what was heard: each note's time in the recording becomes a sync mark
+  if (mode === "align") {
+    try {
+      M.finding = true; rangeUi();
+      const blob = await recorded, notes = scoreNotesForAlign();
+      onsetPill("Aligning");
+      const out = await clusterJob("align", blob, "tab.webm", { notes }, (j, t) => onsetPill(`${j.status === "queued" ? "In the queue" : "Aligning"} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`));
+      if (!out) { onsetPill(null); hint("Alignment needs the server."); return; }
+      const raw = Object.entries(out.times).map(([id, t]) => [id, rec0 + t]);
+      // the recording's clock onto the video's, by the browser's own onsets
+      const d = [];
+      for (const [, t] of raw) { let best = null; for (const u of on) if (Math.abs(u - t) <= 0.15 && (best == null || Math.abs(u - t) < Math.abs(best - t))) best = u; if (best != null) d.push(best - t); }
+      d.sort((p, q) => p - q);
+      const shift = d.length >= 5 ? d[d.length >> 1] : -0.04, mk = marks();
+      for (const [id, t] of raw) { const v = t + shift; if (v >= a - 0.5 && v <= b + 0.5) mk[id] = +v.toFixed(2); }
+      writeMarks(mk); drawTimeline();
+      const n = raw.length;
+      onsetPill(`${n} notes synced`, true);
+      hint(`${n} of the score's notes placed in the recording${out.shift_cents ? ` (played ${out.shift_cents > 0 ? "+" : ""}${out.shift_cents} cents from the written pitch)` : ""}.`);
+    } catch (e) { hint(esc(e.message)); onsetPill(null); }
+    finally { M.finding = false; rangeUi(); }
+    return;
+  }
   // the cluster's onsets (three methods voting), put on the video's time by lining them up with the browser's own
   try {
     M.finding = true; rangeUi();

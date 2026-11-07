@@ -75,9 +75,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # the detection worker (pages on a GPU, onsets on a CPU): ghcr.io/<owner>/radif-worker, with CUDA
+  # the detection workers: ghcr.io/<owner>/radif-worker-page (with CUDA) and radif-worker-onsets (CPU, small)
   worker:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: page
+            gpu: "1"
+          - target: onsets
+            gpu: "0"
     permissions:
       contents: read
       packages: write
@@ -93,7 +100,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/radif-worker
+          images: ghcr.io/${{ github.repository_owner }}/radif-worker-${{ matrix.target }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,prefix=sha-,format=short
@@ -101,9 +108,10 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: encoding/radiftext/worker
-          build-args: GPU=1
+          target: ${{ matrix.target }}
+          build-args: GPU=${{ matrix.gpu }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=worker
-          cache-to: type=gha,mode=max,scope=worker
+          cache-from: type=gha,scope=worker-${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=worker-${{ matrix.target }}

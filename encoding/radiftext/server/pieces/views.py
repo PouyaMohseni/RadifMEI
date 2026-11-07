@@ -20,7 +20,8 @@
   GET    /api/corpus                               every public piece and example, with its book, dastgah and gusheh
   GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
   POST   /api/onsets          multipart: audio (a file), start?, end?, sensitivity?, url?  → {onsets, seconds}
-  POST   /api/jobs            multipart: kind (page | onsets), file, params (JSON: page {key}, onsets {start, end})
+  POST   /api/jobs            multipart: kind (page | onsets | align), file, params (JSON: page {key}, onsets {start,
+                              end}, align {notes, start, end})
                               → {id, status, result?}: a detection on the cluster (a page's staves and noteheads,
                               a recording's onsets); 503 when the server has no cluster to run it on
   GET    /api/jobs/<id>                            → {id, kind, status, result | error, waiting?}
@@ -484,7 +485,7 @@ def health(request):
 
 
 # ---------------------------------------------------------------- detection jobs (pieces/jobs.py)
-MAX_JOB_FILE = {"page": 20 * 1024 * 1024, "onsets": MAX_AUDIO}
+MAX_JOB_FILE = {"page": 20 * 1024 * 1024, "onsets": MAX_AUDIO, "align": MAX_AUDIO}
 
 
 def jobs_dir():
@@ -525,7 +526,7 @@ def jobs_submit(request):
     u = need_user(request)
     kind = request.data.get("kind")
     if kind not in MAX_JOB_FILE:
-        raise Problem("kind is page or onsets.")
+        raise Problem("kind is page, onsets or align.")
     f = request.FILES.get("file")
     if not f:
         raise Problem("Send the file as file.")
@@ -536,7 +537,12 @@ def jobs_submit(request):
         assert isinstance(params, dict)
     except (ValueError, AssertionError):
         raise Problem("params is a JSON object.")
-    params = {k: params[k] for k in ("key", "start", "end") if params.get(k) not in (None, "")}
+    params = {k: params[k] for k in ("key", "start", "end", "notes") if params.get(k) not in (None, "")}
+    if kind == "align":  # the score's notes: [{id, cents, beats, grace, rest}]
+        ns = params.get("notes")
+        if not isinstance(ns, list) or not ns or len(ns) > 5000:
+            raise Problem("An alignment needs the score's notes.")
+        params["notes"] = [{k: n.get(k) for k in ("id", "cents", "beats", "grace", "rest")} for n in ns if isinstance(n, dict)]
     h = hashlib.sha256()
     for chunk in f.chunks():
         h.update(chunk)

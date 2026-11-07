@@ -5,8 +5,11 @@ job's own token. Page jobs ask for a GPU (homr's network, three widths); onset j
 networks and Basic Pitch are fast on a CPU). A page job still waiting for a GPU after GPU_WAIT seconds is started again
 without one. Outside a cluster (no service-account token) there are no jobs, and the editor keeps its own detection.
 
-Settings (environment): WORKER_IMAGE, WORKER_PULL_SECRET (ghcr), JOB_SERVER_URL (how a job reaches this server),
-JOB_GPU_KINDS (page), JOB_GPU_WAIT (120).
+Settings (environment): WORKER_IMAGE_PAGE and WORKER_IMAGE_ONSETS (or one WORKER_IMAGE for both), WORKER_PULL_SECRET
+(ghcr), JOB_SERVER_URL (how a job reaches this server), JOB_GPU_KINDS (page), JOB_GPU_WAIT (120), JOB_GPU_NODES (2).
+
+prepull() fetches the images onto the nodes ahead of time (the page image on every GPU node, the onset image on the
+server's node): short Jobs that hold no GPU and exit at once. The server runs it when it starts.
 """
 import json
 import os
@@ -18,8 +21,14 @@ API = "https://kubernetes.default.svc"
 env = os.environ.get
 
 
+def image_for(kind):
+    """An alignment runs in the onset image (Basic Pitch and the onset vote are there)."""
+    k = "onsets" if kind == "align" else kind
+    return env(f"WORKER_IMAGE_{k.upper()}") or env("WORKER_IMAGE")
+
+
 def available():
-    return bool(env("WORKER_IMAGE")) and os.path.exists(f"{SA}/token")
+    return bool(image_for("page") or image_for("onsets")) and os.path.exists(f"{SA}/token")
 
 
 def _ns():
@@ -49,7 +58,7 @@ def launch(job, token, gpu):
         "securityContext": {"runAsNonRoot": True, "runAsUser": 10002},
         "imagePullSecrets": [{"name": env("WORKER_PULL_SECRET", "ghcr")}],
         "containers": [{
-            "name": "worker", "image": env("WORKER_IMAGE"), "imagePullPolicy": "Always",  # a new image reaches every node
+            "name": "worker", "image": image_for(job.kind), "imagePullPolicy": "Always",  # a new image reaches every node
             "env": [{"name": "RADIF_SERVER", "value": env("JOB_SERVER_URL", "http://radif-server")},
                     {"name": "JOB_ID", "value": job.id}, {"name": "JOB_TOKEN", "value": token},
                     {"name": "JOB_KIND", "value": job.kind}, {"name": "JOB_PARAMS", "value": json.dumps(job.params)}],
@@ -98,3 +107,36 @@ def delete(name):
         _call("DELETE", f"/apis/batch/v1/namespaces/{_ns()}/jobs/{name}?propagationPolicy=Background")
     except Exception:
         pass
+
+
+def prepull():
+    """The worker images onto the nodes before anyone waits for them; returns the Jobs started."""
+    import time
+    stamp, started = time.strftime("%m%d%H%M%S"), []
+    near_server = {"podAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [
+        {"labelSelector": {"matchLabels": {"app": "radif-server"}}, "topologyKey": "kubernetes.io/hostname"}]}}
+    for kind, n, place in (("page", int(env("JOB_GPU_NODES", "2")), "gpu"), ("onsets", 1, "server")):
+        img = image_for(kind)
+        if not img:
+            continue
+        name = f"radif-prepull-{kind}-{stamp}"
+        pod = {"restartPolicy": "Never", "securityContext": {"runAsNonRoot": True, "runAsUser": 10002},
+               "imagePullSecrets": [{"name": env("WORKER_PULL_SECRET", "ghcr")}],
+               "containers": [{"name": "pull", "image": img, "imagePullPolicy": "Always", "command": ["python", "-c", "print('ready')"],
+                               "resources": {"requests": {"cpu": "10m", "memory": "32Mi"}, "limits": {"memory": "128Mi"}}}]}
+        if place == "gpu":  # one on each GPU node (no GPU asked for)
+            pod["nodeSelector"] = {"gpu": "true"}
+            pod["tolerations"] = [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"}]
+            pod["affinity"] = {"podAntiAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [
+                {"labelSelector": {"matchLabels": {"radif-prepull": name}}, "topologyKey": "kubernetes.io/hostname"}]}}
+        else:
+            pod["affinity"] = near_server
+        body = {"apiVersion": "batch/v1", "kind": "Job", "metadata": {"name": name, "labels": {"app": "radif-prepull"}},
+                "spec": {"completions": n, "parallelism": n, "backoffLimit": 2, "activeDeadlineSeconds": 1800, "ttlSecondsAfterFinished": 600,
+                         "template": {"metadata": {"labels": {"app": "radif-prepull", "radif-prepull": name}}, "spec": pod}}}
+        try:
+            _call("POST", f"/apis/batch/v1/namespaces/{_ns()}/jobs", body)
+            started.append(name)
+        except Exception as e:
+            started.append(f"{name}: {e}")
+    return started
