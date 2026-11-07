@@ -2,8 +2,8 @@
 
 Pitch from Basic Pitch (its salience at a third of a semitone, so quarter tones are seen). The key: the score's pitch
 classes laid on the recording's in 33-cent steps, the four best fits tried, the one whose whole melody lines up best
-kept. Then the recording's melody line against the score's (dynamic time warping, open at both ends of the score, since
-a recording may hold only part of it), the recording's notes matched to the score's in order near those times (riz
+kept. Then the recording's melody line against the score's (dynamic time warping over the whole range: the range is the
+piece), the recording's notes matched to the score's in order near those times (riz
 strokes and added ornaments are gaps), and each note onto the nearest onset of the three-method vote.
 
 On tar renderings of seven encoded pieces in other keys (free rhythm, riz, grace notes, added ornaments), the median
@@ -55,26 +55,17 @@ def _shifts(f0, pc, k=4):
 
 def _pitch_path(f0, notes):
     import librosa
-    # the whole written piece is found inside the recording (which may hold more: what comes before and after);
-    # the score at a written pace (80 to the quarter), no longer than the recording
-    beats = sum((0.12 if n.get("grace") else float(n.get("beats") or 0.25)) for n in notes)
-    pc, first = _score_frames(notes, max(20, min(int(beats * 0.75 * FPS), len(f0) - 1)))
+    # the range is the piece: the whole score spread over the whole recording (the score at the recording's length)
+    pc, first = _score_frames(notes, len(f0))
     a, best = f0[:, None], None
     for sh in _shifts(f0, pc):
         s = (pc + sh)[None, :]
         C = np.abs((a - s + 600) % 1200 - 600) / 600.0
         C = np.where(np.isnan(a) & np.isnan(s), 0.0, np.where(np.isnan(a) | np.isnan(s), 0.6, C))
-        # score frames into the recording; a step through the recording alone costs less, or squeezing the whole score
-        # into a short stretch (fewer steps) would look cheapest
-        D, wp = librosa.sequence.dtw(C=C.T, subseq=True, backtrack=True, step_sizes_sigma=np.array([[1, 1], [0, 1], [1, 0]]),
-                                     weights_mul=np.array([1.0, 0.35, 1.0]))
-        wp = wp[:, ::-1]  # (recording frame, score frame)
-        # and the recording as the piece from end to end: whichever lines the melody up better is kept
-        D2, wp2 = librosa.sequence.dtw(C=C, backtrack=True)
-        for w in (wp, wp2):
-            cost = C[w[:, 0], w[:, 1]].mean()
-            if best is None or cost < best[0]:
-                best = (cost, w, sh)
+        D, wp = librosa.sequence.dtw(C=C, backtrack=True)
+        cost = C[wp[:, 0], wp[:, 1]].mean()
+        if best is None or cost < best[0]:
+            best = (cost, wp, sh)
     _, wp, sh = best
     s2a = {}
     for i, j in sorted(wp.tolist()):
