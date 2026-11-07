@@ -109,20 +109,51 @@ def _match_notes(ev, notes, rough, sh, band=1.5):
             i -= 1
         else:
             j -= 1
-    for n in sc:
-        out.setdefault(n["id"], rough[n["id"]])
     return out
 
 
-def _snap(times, onsets, win=0.12):
+def _in_order(notes, matched, rough):
+    """Every note a time, never earlier than the note before it in the score: a matched note keeps its time, an
+    unmatched one goes between its matched neighbours in proportion to its place in the score (the rough time when it
+    has a neighbour on one side only)."""
+    seq = [n["id"] for n in notes if not n.get("rest") and n["id"] in rough]
+    pos, acc = {}, 0.0
+    for n in notes:  # each note's place in the score, in quarter notes
+        if not n.get("rest") and n["id"] in rough:
+            pos[n["id"]] = acc
+        acc += 0.12 if n.get("grace") else float(n.get("beats") or 0.25)
+    out, known = {}, [i for i, nid in enumerate(seq) if nid in matched]
+    for i, nid in enumerate(seq):
+        if nid in matched:
+            out[nid] = matched[nid]
+            continue
+        lo = max((k for k in known if k < i), default=None)
+        hi = min((k for k in known if k > i), default=None)
+        if lo is not None and hi is not None:
+            a, b = seq[lo], seq[hi]
+            f = (pos[nid] - pos[a]) / ((pos[b] - pos[a]) or 1)
+            out[nid] = matched[a] + f * (matched[b] - matched[a])
+        else:
+            out[nid] = rough[nid]
+    last = -1e9
+    for nid in seq:  # forward only
+        if out[nid] < last + 0.01:
+            out[nid] = last + 0.01
+        last = out[nid]
+    return out, seq
+
+
+def _snap(times, seq, onsets, win=0.12):
+    """Each note onto the nearest onset within win, in score order, never before the note before it."""
     on = np.array(sorted(onsets))
     out, last = {}, -1.0
-    for nid, t in sorted(times.items(), key=lambda kv: kv[1]):
+    for nid in seq:
+        t = times[nid]
         k = np.searchsorted(on, t)
-        cand = [on[i] for i in (k - 1, k) if 0 <= i < len(on) and abs(on[i] - t) <= win and on[i] > last]
-        v = float(min(cand, key=lambda o: abs(o - t))) if cand else float(t)
+        cand = [on[i] for i in (k - 1, k) if 0 <= i < len(on) and abs(on[i] - t) <= win and on[i] > last + 0.005]
+        v = float(min(cand, key=lambda o: abs(o - t))) if cand else max(float(t), last + 0.01)
         out[nid] = v
-        last = max(last, v)
+        last = v
     return out
 
 
@@ -135,6 +166,7 @@ def align(path, notes, start=0.0, end=None):
     f0, ev, bp = _analyse(wav)
     rough, sh = _pitch_path(f0, notes)
     onsets, _, _ = find_onsets(wav, bp_notes=bp)  # Basic Pitch once, for both
-    times = _snap(_match_notes(ev, notes, rough, sh), onsets)
+    ordered, seq = _in_order(notes, _match_notes(ev, notes, rough, sh), rough)
+    times = _snap(ordered, seq, onsets)
     off = float(start or 0)
     return {k: round(v + off, 3) for k, v in times.items()}, round(float(sh)), dur, len(onsets)
