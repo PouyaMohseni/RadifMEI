@@ -320,8 +320,14 @@ li.CodeMirror-hint-active { background: var(--accent-soft); color: var(--accent)
 .media.withline { --al: 96px; }
 .mscan { position: relative; }
 /* a detection running on the server: a turning ring and a word */
-.jobpill { position: absolute; top: 8px; right: 44px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; font-size: 12px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; }
-.jobpill.done .spin { display: none; }
+.jobpill { position: absolute; top: 6px; left: 6px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; font-size: 12px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; }
+.jobpill.done .spin, .onsetjob.done .spin { display: none; }
+.jobpill .ok, .onsetjob .ok { display: none; color: var(--accent); font-weight: 600; }
+.jobpill.done .ok, .onsetjob.done .ok { display: inline; }
+.jobpill.fail .ok { color: var(--bad); }
+.mscan:has(#pagesbox:not([hidden])) .jobpill { left: 64px; }
+.mscan.fitw .jobpill { position: sticky; float: left; margin: 6px 0 -34px 6px; }
+.mscan.fitw:has(#pagesbox:not([hidden])) .jobpill { margin-left: 64px; }
 .spin { width: 12px; height: 12px; border: 2px solid var(--rule); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
@@ -663,7 +669,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         <span class="recpart"><span>The part used</span><label><input type="checkbox" id="recwhole" checked> Whole</label><input id="recstart" placeholder="Start 0:00" aria-label="Start (minutes:seconds)" spellcheck="false" disabled><input id="recend" placeholder="End 10:00" aria-label="End (minutes:seconds)" spellcheck="false" disabled></span>
         <span class="recbtns"><button type="submit" class="primary" id="recsave">Add</button><button type="button" id="reccancel" hidden>Cancel</button></span></form></div>
     <div class="vsplit" id="vsplit" role="separator" aria-orientation="vertical" aria-label="Drag to resize the recording and the page" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
-    <div class="mscan fitw" id="mscan"><span class="jobpill" id="pagejob" hidden><span class="spin"></span><span id="pagejobt"></span></span><span class="pages" id="pagesbox" hidden><button type="button" id="pagesbtn" aria-haspopup="menu" aria-expanded="false" title="Pages"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h7a1 1 0 0 1 1 1v9M3.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span id="pagecount">1</span></button><span class="morelist pagelist" id="pagelist" role="menu" hidden></span></span><button type="button" class="fitbtn" id="fitbtn" aria-label="Whole page" title="Whole page"></button><span class="more" id="pagetools"><button type="button" id="morebtn" aria-haspopup="menu" aria-expanded="false" title="The staves on the page">⋯</button>
+    <div class="mscan fitw" id="mscan"><span class="jobpill" id="pagejob" hidden><span class="spin"></span><span class="ok">✓</span><span id="pagejobt"></span></span><span class="pages" id="pagesbox" hidden><button type="button" id="pagesbtn" aria-haspopup="menu" aria-expanded="false" title="Pages"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h7a1 1 0 0 1 1 1v9M3.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span id="pagecount">1</span></button><span class="morelist pagelist" id="pagelist" role="menu" hidden></span></span><button type="button" class="fitbtn" id="fitbtn" aria-label="Whole page" title="Whole page"></button><span class="more" id="pagetools"><button type="button" id="morebtn" aria-haspopup="menu" aria-expanded="false" title="The staves on the page">⋯</button>
       <span class="morelist" id="morelist" hidden>
         <button type="button" id="pinmusic" aria-pressed="true">Pin by the music</button>
         <button type="button" id="pinorder" aria-pressed="false">Pin heads in order</button>
@@ -684,7 +690,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
       <button type="button" id="onsetfile" title="Find the onsets in an audio file of this recording (on the server)">From a file…</button>
       <input type="file" id="onsetfilein" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.webm" hidden>
       <button type="button" id="onsetclear" title="Remove the onsets found">Clear onsets</button>
-      <span class="onsetjob" id="onsetjob" hidden><span class="spin"></span><span id="onsetjobt"></span></span>
+      <span class="onsetjob" id="onsetjob" hidden><span class="spin"></span><span class="ok">✓</span><span id="onsetjobt"></span></span>
     </div>
     <span class="mhint" id="mhint"></span>
   </div>
@@ -2861,7 +2867,7 @@ function loadScan() {
   const url = hdr("scan"), img = $("scanimg"), urls = pageUrls();
   if (!url) { M.sys = []; M.detected = []; M.src = ""; M.page = null; M.pageDims = null; drawPages(); placeMark(null); drawOverlay(); return; }
   if (M.src === url) return;
-  M.src = url; M.sys = []; M.detected = []; M.page = null; M.pageDims = null; drawPages();
+  M.src = url; M.sys = []; M.detected = []; M.page = null; M.pageDims = null; drawPages(); $("pagejob").hidden = true;
   const done = () => { if (M.src !== url) return; if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); } M.detected = findSystems(img); restage(); pageJob(img, url); };
   img.onload = done;
   // a page that failed (a dropped connection) is asked for once more; after that the next drawing tries again
@@ -2894,18 +2900,19 @@ function pageJob(img, url) {
   const keyN = String(hdr("key") || "").split(/\s+/).filter(Boolean).length;
   const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
   try { c.getContext("2d").drawImage(img, 0, 0); } catch (e) { return; }
-  const pill = (t, done) => { $("pagejob").hidden = t == null; $("pagejob").classList.toggle("done", !!done); if (t != null) $("pagejobt").textContent = t; };
+  const pill = (t, done, fail) => { $("pagejob").hidden = t == null; $("pagejob").classList.toggle("done", !!done); $("pagejob").classList.toggle("fail", !!fail); if (t != null) $("pagejobt").textContent = t; };
+  const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   c.toBlob(async (b) => {
     if (!b || M.src !== url) return;
     pill("Finding notes");
     try {
-      const r = await clusterJob("page", b, "page.jpg", { key: keyN }, (j) => { if (M.src === url) pill(j.waiting === "gpu" ? "Waiting for a GPU" : j.status === "queued" ? "In the queue" : "Finding notes"); });
+      const r = await clusterJob("page", b, "page.jpg", { key: keyN }, (j, t) => { if (M.src === url) pill(`${j.waiting === "gpu" ? "Waiting for a GPU" : j.status === "queued" ? "In the queue" : "Finding notes"} · ${clock(t)}`); });
       if (!r || M.src !== url) { if (M.src === url) pill(null); return; }
       if (r.staves && r.staves.length) {
         M.detected = r.staves; M.srvHeads = { src: url, heads: r.heads || [] }; restage();
-        pill(`${r.heads.length} notes`, true); setTimeout(() => { if (M.src === url && $("pagejob").classList.contains("done")) pill(null); }, 4000);
+        pill(`${r.heads.length} notes found`, true);
       } else pill(null);
-    } catch (e) { if (M.src === url) { pill("Notes not found", true); setTimeout(() => pill(null), 4000); } }
+    } catch (e) { if (M.src === url) pill("Notes not found on the server", true, true); }
   }, "image/jpeg", 0.92);
 }
 function restage() {
@@ -3443,7 +3450,7 @@ function setRange(which) {
 $("rstart").addEventListener("click", () => setRange("start"));
 $("rend").addEventListener("click", () => setRange("end"));
 $("rclear").addEventListener("click", () => { const r = curRec(); if (r) { r.range = null; saveAlign(); drawTimeline(); } });
-$("onsetclear").addEventListener("click", () => { const r = curRec(); if (r) { r.onsets = []; saveAlign(); drawTimeline(); hint(""); } });
+$("onsetclear").addEventListener("click", () => { const r = curRec(); if (r) { r.onsets = []; saveAlign(); drawTimeline(); hint(""); onsetPill(null); } });
 // The audio of a YouTube or SoundCloud player cannot be read by the page; with your permission, Chrome can share this
 // tab's own sound. The range is played once; each moment the sound's spectrum rises (spectral flux) is an onset.
 $("onsetbtn").addEventListener("click", findOnsets);
@@ -3463,8 +3470,8 @@ $("onsetfilein").addEventListener("change", async () => {
   M.finding = true; rangeUi(); hint("Sending…");
   const t0 = performance.now();
   try {
-    $("onsetjob").hidden = false; $("onsetjobt").textContent = "Finding onsets";
-    let out = await clusterJob("onsets", f, f.name || "audio", rg ? { start: rg[0], end: rg[1] } : {}, (j, t) => { $("onsetjobt").textContent = j.status === "queued" ? `In the queue · ${t.toFixed(0)} s` : `Finding onsets · ${t.toFixed(0)} s`; });
+    onsetPill("Finding onsets");
+    let out = await clusterJob("onsets", f, f.name || "audio", rg ? { start: rg[0], end: rg[1] } : {}, onsetWait);
     if (!out) {
       const res = await fetch(API + "/api/onsets", { method: "POST", headers: { Authorization: "Bearer " + ACCT.token }, body: fd });
       out = {}; try { out = await res.json(); } catch (e) {}
@@ -3472,11 +3479,13 @@ $("onsetfilein").addEventListener("change", async () => {
     }
     const [a, b] = rg || [-Infinity, Infinity];
     r.onsets = (r.onsets || []).filter((t) => t < a || t > b).concat(out.onsets).sort((p, q) => p - q);
-    saveAlign(); drawTimeline();
+    saveAlign(); drawTimeline(); onsetPill(`${out.onsets.length} onsets found`, true);
     hint(`${out.onsets.length} onsets · ${fmtT(out.seconds)} of audio · ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   } catch (e) { hint(esc(e.message)); }
-  finally { M.finding = false; rangeUi(); $("onsetjob").hidden = true; }
+  finally { M.finding = false; rangeUi(); if (!$("onsetjob").classList.contains("done")) $("onsetjob").hidden = true; }
 });
+function onsetPill(t, done) { $("onsetjob").hidden = t == null; $("onsetjob").classList.toggle("done", !!done); if (t != null) $("onsetjobt").textContent = t; }
+function onsetWait(j, t) { onsetPill(`${j.status === "queued" ? "In the queue" : "Finding onsets"} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`); }
 async function findOnsets() {
   const r = curRec(); if (!r || !M.yt || M.finding) return;
   const [a, b] = lineDom();
@@ -3545,8 +3554,8 @@ async function findOnsets() {
   try {
     M.finding = true; rangeUi();
     const blob = await recorded;
-    $("onsetjob").hidden = false; $("onsetjobt").textContent = "Finding onsets";
-    const out = await clusterJob("onsets", blob, "tab.webm", {}, (j, t) => { $("onsetjobt").textContent = j.status === "queued" ? `In the queue · ${t.toFixed(0)} s` : `Finding onsets · ${t.toFixed(0)} s`; });
+    onsetPill("Finding onsets");
+    const out = await clusterJob("onsets", blob, "tab.webm", {}, onsetWait);
     if (!out) { hint(`${on.length} onsets found in ${fmtT(b - a)}.`); return; }
     const raw = out.onsets.map((t) => rec0 + t), d = [];
     for (const t of raw) { let best = null; for (const u of on) if (Math.abs(u - t) <= 0.15 && (best == null || Math.abs(u - t) < Math.abs(best - t))) best = u; if (best != null) d.push(best - t); }
@@ -3555,10 +3564,10 @@ async function findOnsets() {
     const srv = raw.map((t) => +(t + shift).toFixed(3)).filter((t) => t >= a && t <= b);
     if (!srv.length) return;
     r.onsets = (r.onsets || []).filter((t) => t < a || t > b).concat(srv).sort((p, q) => p - q);
-    saveAlign(); drawTimeline();
+    saveAlign(); drawTimeline(); onsetPill(`${srv.length} onsets found`, true);
     hint(`${srv.length} onsets found in ${fmtT(b - a)} (above the line; the notes are below).`);
   } catch (e) { hint(esc(e.message)); }
-  finally { M.finding = false; rangeUi(); $("onsetjob").hidden = true; }
+  finally { M.finding = false; rangeUi(); if (!$("onsetjob").classList.contains("done")) $("onsetjob").hidden = true; }
 }
 // ---- the page and the recording above the score
 function refreshMedia() {
