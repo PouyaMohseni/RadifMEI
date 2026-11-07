@@ -3577,7 +3577,7 @@ async function findOnsets(mode = "onsets") {
       M.finding = true; rangeUi();
       const blob = await recorded, notes = scoreNotesForAlign();
       onsetPill("Aligning");
-      const out = await clusterJob("align", blob, "tab.webm", { notes }, (j, t) => onsetPill(`${j.status === "queued" ? "In the queue" : "Aligning"} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`));
+      const out = await clusterJob("align", blob, "tab.webm", { notes, video_start: rec0, tab_onsets: on }, (j, t) => onsetPill(`${j.status === "queued" ? "In the queue" : "Aligning"} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`));
       if (!out) { onsetPill(null); hint("Alignment needs the server."); return; }
       const raw = Object.entries(out.times).map(([id, t]) => [id, rec0 + t]);
       // the recording's clock onto the video's, by the browser's own onsets
