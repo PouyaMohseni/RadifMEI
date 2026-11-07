@@ -6,7 +6,7 @@ networks and Basic Pitch are fast on a CPU). A page job still waiting for a GPU 
 without one. Outside a cluster (no service-account token) there are no jobs, and the editor keeps its own detection.
 
 Settings (environment): WORKER_IMAGE_PAGE and WORKER_IMAGE_ONSETS (or one WORKER_IMAGE for both), WORKER_PULL_SECRET
-(ghcr), JOB_SERVER_URL (how a job reaches this server), JOB_GPU_KINDS (page), JOB_GPU_WAIT (120), JOB_GPU_NODES (2).
+(ghcr), JOB_SERVER_URL (how a job reaches this server), JOB_GPU_KINDS (page), JOB_GPU_WAIT (120), JOB_GPU_NODE (the one GPU node to use, by name; any GPU node when empty).
 
 prepull() fetches the images onto the nodes ahead of time (the page image on every GPU node, the onset image on the
 server's node): short Jobs that hold no GPU and exit at once. The server runs it when it starts.
@@ -67,7 +67,7 @@ def launch(job, token, gpu):
     }
     if gpu:
         pod["runtimeClassName"] = "nvidia"
-        pod["nodeSelector"] = {"gpu": "true"}
+        pod["nodeSelector"] = {"gpu": "true", **({"kubernetes.io/hostname": env("JOB_GPU_NODE")} if env("JOB_GPU_NODE") else {})}
         pod["tolerations"] = [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"}]
         pod["containers"][0]["resources"]["limits"]["nvidia.com/gpu"] = 1
     else:  # never on the control plane; beside the server when there is room (its node keeps the image)
@@ -115,7 +115,7 @@ def prepull():
     stamp, started = time.strftime("%m%d%H%M%S"), []
     near_server = {"podAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [
         {"labelSelector": {"matchLabels": {"app": "radif-server"}}, "topologyKey": "kubernetes.io/hostname"}]}}
-    for kind, n, place in (("page", int(env("JOB_GPU_NODES", "2")), "gpu"), ("onsets", 1, "server")):
+    for kind, n, place in (("page", 1 if env("JOB_GPU_NODE") else 2, "gpu"), ("onsets", 1, "server")):
         img = image_for(kind)
         if not img:
             continue
@@ -124,8 +124,8 @@ def prepull():
                "imagePullSecrets": [{"name": env("WORKER_PULL_SECRET", "ghcr")}],
                "containers": [{"name": "pull", "image": img, "imagePullPolicy": "Always", "command": ["python", "-c", "print('ready')"],
                                "resources": {"requests": {"cpu": "10m", "memory": "32Mi"}, "limits": {"memory": "128Mi"}}}]}
-        if place == "gpu":  # one on each GPU node (no GPU asked for)
-            pod["nodeSelector"] = {"gpu": "true"}
+        if place == "gpu":  # on the GPU node in use, or one on each (no GPU asked for)
+            pod["nodeSelector"] = {"gpu": "true", **({"kubernetes.io/hostname": env("JOB_GPU_NODE")} if env("JOB_GPU_NODE") else {})}
             pod["tolerations"] = [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"}]
             pod["affinity"] = {"podAntiAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [
                 {"labelSelector": {"matchLabels": {"radif-prepull": name}}, "topologyKey": "kubernetes.io/hostname"}]}}
