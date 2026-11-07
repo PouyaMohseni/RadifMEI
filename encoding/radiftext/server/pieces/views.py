@@ -537,7 +537,7 @@ def jobs_submit(request):
         assert isinstance(params, dict)
     except (ValueError, AssertionError):
         raise Problem("params is a JSON object.")
-    params = {k: params[k] for k in ("key", "start", "end", "notes") if params.get(k) not in (None, "")}
+    params = {k: params[k] for k in ("key", "start", "end", "notes", "video_start", "tab_onsets") if params.get(k) not in (None, "")}
     if kind == "align":  # the score's notes: [{id, cents, beats, grace, rest}]
         ns = params.get("notes")
         if not isinstance(ns, list) or not ns or len(ns) > 5000:
@@ -633,8 +633,12 @@ def job_result(request, jid):
         j.status, j.error = DetectJob.FAILED, str(request.data.get("error") or "The detection failed.")[:500]
     j.finished_at = timezone.now()
     j.save()
-    try:
-        (jobs_dir() / j.id).unlink()
-    except OSError:
-        pass
+    # the file is kept 30 days (an alignment's recording is what a better method is tried on); older ones go
+    import time as _t
+    for f in jobs_dir().iterdir():
+        try:
+            if _t.time() - f.stat().st_mtime > 30 * 86400:
+                f.unlink()
+        except OSError:
+            pass
     return {"ok": True}
