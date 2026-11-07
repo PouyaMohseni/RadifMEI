@@ -14,7 +14,8 @@ the book's edition record and its glyph table, and draws it with the school's fo
 syllables and signs as the hand-written `examples/05-*` and `06-*` encodings.
 
 A line of text is one system. Header lines (`book:`, `key:`, `time:`, `poem:`, `lyrics:` …) come
-first; `%` starts a comment.
+first; `%` starts a comment. Where the book changes the key, a `key:` line of its own between two systems gives
+the new key from the next system on.
 
     book: Vaziri 1922
     key: F#5 Bb4 Ek5
