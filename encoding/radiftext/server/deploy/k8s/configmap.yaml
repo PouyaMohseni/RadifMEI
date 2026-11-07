@@ -12,7 +12,7 @@ data:
   # detection workers (pieces/jobs.py): page jobs on a GPU node, onset jobs on a CPU node
   WORKER_IMAGE_PAGE: "ghcr.io/pouyamohseni/radif-worker-page:latest"
   WORKER_IMAGE_ONSETS: "ghcr.io/pouyamohseni/radif-worker-onsets:latest"
-  JOB_GPU_NODES: "2"
+  JOB_GPU_NODE: "k3s-gpu-node-2"   # GPU jobs on this node only
   WORKER_PULL_SECRET: "ghcr"
   JOB_SERVER_URL: "http://radif-server"
   JOB_GPU_KINDS: "page"
