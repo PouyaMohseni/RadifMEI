@@ -4,7 +4,9 @@
 # (madmom needs NumPy 1 and homr NumPy 2: each image holds one of them.)
 
 FROM python:3.11-slim AS onsets
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 NUMBA_CACHE_DIR=/opt/numba-cache PY_ONSETS=/opt/onsets/bin/python
+# numba's compiled code is kept in the image for a generic x86 processor: compiled for the build machine's own model, it
+# would be thrown away and compiled again in every job on the cluster's (older) processors
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 NUMBA_CACHE_DIR=/opt/numba-cache NUMBA_CPU_NAME=generic PY_ONSETS=/opt/onsets/bin/python
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 build-essential git && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements-onsets.txt ./
