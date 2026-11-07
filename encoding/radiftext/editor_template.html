@@ -494,6 +494,11 @@ button.livesave.dirty { background: var(--accent); color: var(--sheet); border-c
 .staffbox .hd, .staffbox .tag, .staffbox .del { pointer-events: auto; touch-action: none; }
 .notedot { position: absolute; border: 1.5px solid var(--accent); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }
 .notedot.man { background: var(--accent); }
+.headdot { position: absolute; border: 1.5px dashed var(--muted); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); opacity: .8; }
+.headdot.free { border: 2px solid var(--bad); opacity: 1; }
+#morelist button[aria-pressed="true"] { font-weight: 600; }
+#morelist button[aria-pressed="true"]::before { content: "✓ "; }
+#morelist button[aria-pressed="false"]::before { content: "✓ "; visibility: hidden; }
 .linebadge { position: absolute; display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1 var(--f-body); background: var(--sheet); color: var(--accent); border: 1px solid currentColor; border-radius: 3px; padding: 2px 2px 2px 6px; z-index: 3; transform: translateY(-100%); white-space: nowrap; }
 .linebadge.bad { color: var(--bad); }
 .linebadge button { font: 600 11px/1 var(--f-body); padding: 3px 6px; border: 0; border-radius: 2px; background: var(--accent-soft); color: var(--accent); }
@@ -653,6 +658,8 @@ body.pagesync .mscan-in img { cursor: crosshair; }
     <div class="vsplit" id="vsplit" role="separator" aria-orientation="vertical" aria-label="Drag to resize the recording and the page" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
     <div class="mscan fitw" id="mscan"><span class="pages" id="pagesbox" hidden><button type="button" id="pagesbtn" aria-haspopup="menu" aria-expanded="false" title="Pages"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h7a1 1 0 0 1 1 1v9M3.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span id="pagecount">1</span></button><span class="morelist pagelist" id="pagelist" role="menu" hidden></span></span><button type="button" class="fitbtn" id="fitbtn" aria-label="Whole page" title="Whole page"></button><span class="more" id="pagetools"><button type="button" id="morebtn" aria-haspopup="menu" aria-expanded="false" title="The staves on the page">⋯</button>
       <span class="morelist" id="morelist" hidden>
+        <button type="button" id="pinmusic" aria-pressed="true">Pin by the music</button>
+        <button type="button" id="pinorder" aria-pressed="false">Pin heads in order</button>
         <button type="button" id="adjustbtn">Adjust the staves</button>
         <button type="button" id="addstaff">Add a staff (drag over it)</button>
         <button type="button" id="redetect">Find the staves again</button>
@@ -2471,7 +2478,7 @@ const onEdit = () => { clearTimeout(timer); timer = setTimeout(update, 350); };
 // Play the recording and click each note when you hear it: a few sync points (sync:) are enough, the notes between
 // follow the score's proportions; on the timeline below, a point can be dragged or removed. The page's staves and
 // noteheads are found by themselves and matched to the score's lines; Page ⋯ adjusts the staves if needed (staves:).
-const M = { open: false, smode: "audio", scan: false, vid: false, adjust: false, sys: [], detected: [], src: "", yt: null, ytId: "", follow: null, lastK: -1,
+const M = { pinMode: (store.get("radif-editor-pinmode") === "order" ? "order" : "music"), hedit: null, free: [], open: false, smode: "audio", scan: false, vid: false, adjust: false, sys: [], detected: [], src: "", yt: null, ytId: "", follow: null, lastK: -1,
   sysOf: {}, byS: [], rsx: [], steps: {}, auto: {}, match: [], staffOf: [], lineOf: [], heads: [], page: null, keyN: 0, pins: {}, adding: false };
 try { const m = JSON.parse(store.get("radif-editor-media-v2") || "{}"); M.scan = !!m.scan; M.vid = !!m.vid; } catch (e) {}
 const curRec = () => (ALIGN.recs || [])[ALIGN.cur || 0] || null;
@@ -2698,6 +2705,56 @@ function matchLine(notes, heads) {
   }
   return { ok, pins };
 }
+// Heads in order: a line's notes take its staff's heads from left to right. Where the counts differ, the heads (a stray
+// mark) or notes (a head not found) skipped are the ones that fit worst by place on the staff and across it; every
+// pair is pinned, whatever its height. Returns the pins and the heads left over.
+function orderLine(notes, heads) {
+  const n = notes.length, m = heads.length, pins = {}, used = new Set();
+  if (!n || !m) return { ok: 0, pins, free: heads.slice() };
+  const nx = notes.map((id) => geo[id].x), hx = heads.map((d) => d.x);
+  const rel = (v, arr) => (arr.length > 1 ? (v - arr[0]) / ((arr[arr.length - 1] - arr[0]) || 1) : 0);
+  const SKIP = 1, D = [], from = [];
+  for (let i = 0; i <= n; i++) { D.push(new Float64Array(m + 1)); from.push(new Uint8Array(m + 1)); }
+  for (let i = 1; i <= n; i++) { D[i][0] = i * SKIP; from[i][0] = 1; }
+  for (let j = 1; j <= m; j++) { D[0][j] = j * SKIP; from[0][j] = 2; }
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const ds = Math.abs((M.steps[notes[i - 1]] ?? 99) - heads[j - 1].step);
+    const c = Math.min(0.45, 0.06 * ds) + 0.35 * Math.abs(rel(nx[i - 1], nx) - rel(hx[j - 1], hx)); // under a skip: pairs come first
+    let best = D[i - 1][j - 1] + c - 2 * SKIP, f = 0;
+    if (D[i - 1][j] + SKIP < best) { best = D[i - 1][j] + SKIP; f = 1; }
+    if (D[i][j - 1] + SKIP < best) { best = D[i][j - 1] + SKIP; f = 2; }
+    D[i][j] = best; from[i][j] = f;
+  }
+  let i = n, j = m, ok = 0;
+  while (i > 0 && j > 0) {
+    const f = from[i][j];
+    if (f === 0) { pins[notes[i - 1]] = [Math.round(heads[j - 1].x), Math.round(heads[j - 1].y)]; used.add(j - 1); ok++; i--; j--; }
+    else if (f === 1) i--; else j--;
+  }
+  return { ok, pins, free: heads.filter((_, k) => !used.has(k)) };
+}
+// the heads of staff t: the ones found, less those removed, with those added
+function headsOf(t) {
+  const S = M.sys[t], E = M.hedit && M.hedit.src === M.src ? M.hedit : null;
+  // one melody line: marks in the same column of the staff are one head (the first found)
+  const base = [];
+  for (const h of (M.heads && M.heads[t]) || []) { const l = base[base.length - 1]; if (!(l && S && Math.abs(h.x - l.x) < S.sp * 0.45)) base.push(h); }
+  if (!E || !S) return base;
+  const near = (a, b) => Math.hypot(a.x - b[0], a.y - b[1]) < S.sp * 0.5;
+  const out = base.filter((h) => !E.del.some((d) => near(h, d)));
+  for (const [x, y] of E.add) if (staffAt(x, y) === t) out.push({ x, y, step: Math.round((botAt(S, x) - y) / (S.sp / 2)) });
+  return out.sort((a, b) => a.x - b.x);
+}
+function staffAt(x, y) {
+  let t = -1, bd = Infinity;
+  M.sys.forEach((S, i) => { const top = S.top + S.slope * (x - S.xc), bot = botAt(S, x), d = y < top ? top - y : y > bot ? y - bot : 0; if (d < bd) { bd = d; t = i; } });
+  return t >= 0 && bd <= M.sys[t].sp * 6 ? t : -1;
+}
+function setPinMode(m) {
+  M.pinMode = m; store.set("radif-editor-pinmode", m);
+  $("pinmusic").setAttribute("aria-pressed", String(m === "music")); $("pinorder").setAttribute("aria-pressed", String(m === "order"));
+  $("morelist").hidden = true; autoMatch(); syncHint();
+}
 // which staff on the page is which line of the score: every line is tried on every staff, and the lines are given
 // to staves in order (a staff can be left out, a line can find none), so that most notes match. A staff the
 // detector missed, or an extra one (a stray ruled line), shifts nothing.
@@ -2721,12 +2778,14 @@ function autoMatch() {
     const f = F[i][j];
     if (f === 0) { M.staffOf[i - 1] = j - 1; M.lineOf[j - 1] = i - 1; i--; j--; } else if (f === 1) i--; else j--;
   }
+  M.heads = heads; M.free = [];
   for (let s = 0; s < ns; s++) {
-    const t = M.staffOf[s], r = t != null ? R[s][t] : { ok: 0, pins: {} };
+    const t = M.staffOf[s];
+    let r = t != null ? R[s][t] : { ok: 0, pins: {} };
+    if (M.pinMode === "order" && t != null) { r = orderLine(lines[s], headsOf(t)); M.free[t] = r.free; }
     Object.assign(M.auto, r.pins);
-    M.match[s] = { n: lines[s].length, ok: r.ok, heads: t != null ? heads[t].length : 0, staff: t };
+    M.match[s] = { n: lines[s].length, ok: r.ok, heads: t != null ? (M.pinMode === "order" ? headsOf(t) : heads[t]).length : 0, staff: t };
   }
-  M.heads = heads;
   drawOverlay();
 }
 // the staff a score line sits on (found by autoMatch; until then, the same number)
@@ -2862,7 +2921,7 @@ function linkHl(id) { for (const g of $("score").querySelectorAll(".linkhl")) g.
 const pageSync = () => M.open && M.smode === "page";
 function drawOverlay() {
   const box = $("mscanin");
-  for (const el of box.querySelectorAll(".staffbox, .notedot, .linebadge")) el.remove();
+  for (const el of box.querySelectorAll(".staffbox, .notedot, .linebadge, .headdot")) el.remove();
   for (const g of $("score").querySelectorAll(".asktarget")) g.classList.remove("asktarget");
   const img = $("scanimg");
   if (!pageSync() || !img.naturalWidth || !img.clientWidth) return;
@@ -2877,6 +2936,15 @@ function drawOverlay() {
     Object.assign(d.style, { left: p.x * k + "px", top: p.y * k + "px", width: 2 * r * k + "px", height: 2 * r * k + "px" });
     box.appendChild(d);
   }
+  if (M.pinMode === "order" && !redo) M.sys.forEach((S, t) => {
+    const free = M.free[t] || [];
+    for (const h of headsOf(t)) {
+      const d = document.createElement("div"), r = S.sp * 0.75;
+      d.className = "headdot" + (free.some((f) => f.x === h.x && f.y === h.y) ? " free" : "");
+      Object.assign(d.style, { left: h.x * k + "px", top: h.y * k + "px", width: 2 * r * k + "px", height: 2 * r * k + "px" });
+      box.appendChild(d);
+    }
+  });
   if (redo) { const g = scoreNote(redo.notes[redo.i]); if (g) g.classList.add("asktarget"); }
   // each line: how many of its notes are on the page, and Redo line
   M.match.forEach((r, s) => {
@@ -2963,8 +3031,25 @@ $("scanimg").addEventListener("click", (e) => {
     for (const hs of M.heads || []) for (const d of hs) { const dist = Math.hypot(d.x - h.x, d.y - h.y); if (dist < best) { best = dist; x = d.x; y = d.y; } }
     M.redo.pins[M.redo.notes[M.redo.i]] = [Math.round(x), Math.round(y)]; redoNext(); return;
   }
+  if (M.pinMode === "order" && pageSync() && M.sys.length) {
+    const t = staffAt(h.x, h.y); if (t < 0) return;
+    const S = M.sys[t];
+    if (!M.hedit || M.hedit.src !== M.src) M.hedit = { src: M.src, add: [], del: [] };
+    const hit = headsOf(t).find((d) => Math.hypot(d.x - h.x, d.y - h.y) < S.sp * 0.8);
+    if (hit) {
+      const k2 = M.hedit.add.findIndex(([x, y]) => x === hit.x && y === hit.y);
+      if (k2 >= 0) M.hedit.add.splice(k2, 1); else M.hedit.del.push([hit.x, hit.y]);
+    } else M.hedit.add.push([Math.round(h.x), Math.round(h.y)]);
+    autoMatch();
+    const s = M.lineOf && M.lineOf[t] != null ? M.lineOf[t] : -1;
+    if (s >= 0) { const pins = headerPins(); for (const id of lineNotes(s)) { delete pins[id]; if (M.auto[id]) pins[id] = M.auto[id]; } writePins(pins); }
+    return;
+  }
   if (h.id && !noteClicked(h.id)) moveCursorTo(h.id);
 });
+$("pinmusic").addEventListener("click", () => setPinMode("music"));
+$("pinorder").addEventListener("click", () => setPinMode("order"));
+$("pinmusic").setAttribute("aria-pressed", String(M.pinMode === "music")); $("pinorder").setAttribute("aria-pressed", String(M.pinMode === "order"));
 function writePins(pins) { const ord = noteOrder(); setHeader("facs", Object.entries(pins).sort((a, b) => ord.indexOf(a[0]) - ord.indexOf(b[0])).map(([n, [px, py]]) => `${n}=${px},${py}`).join(" ")); }
 // ---- the recording (YouTube) and its audio line
 // While the recording plays, a click on a notehead in the score marks that note on the audio line at that moment.
@@ -3668,7 +3753,7 @@ function tools() {}
 function syncHint() {
   $("smaudio").setAttribute("aria-pressed", String(M.smode !== "page")); $("smpage").setAttribute("aria-pressed", String(M.smode === "page"));
   $("synchint").textContent = M.adding ? "Drag over the staff"
-    : M.smode === "page" ? (M.adjust ? "Drag a staff's edges · ⋯ › Done adjusting" : "Notes found per line · Redo line: click its notes in order")
+    : M.smode === "page" ? (M.adjust ? "Drag a staff's edges · ⋯ › Done adjusting" : M.pinMode === "order" ? "Heads in order · click to add a head, click a head to remove it" : "Notes found per line · Redo line: click its notes in order")
     : "Play · click each note as it sounds · drag or ← → to move a mark · Delete";
 }
 function openSync() {
