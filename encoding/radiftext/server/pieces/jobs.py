@@ -49,7 +49,7 @@ def launch(job, token, gpu):
         "securityContext": {"runAsNonRoot": True, "runAsUser": 10002},
         "imagePullSecrets": [{"name": env("WORKER_PULL_SECRET", "ghcr")}],
         "containers": [{
-            "name": "worker", "image": env("WORKER_IMAGE"), "imagePullPolicy": "IfNotPresent",
+            "name": "worker", "image": env("WORKER_IMAGE"), "imagePullPolicy": "Always",  # a new image reaches every node
             "env": [{"name": "RADIF_SERVER", "value": env("JOB_SERVER_URL", "http://radif-server")},
                     {"name": "JOB_ID", "value": job.id}, {"name": "JOB_TOKEN", "value": token},
                     {"name": "JOB_KIND", "value": job.kind}, {"name": "JOB_PARAMS", "value": json.dumps(job.params)}],
