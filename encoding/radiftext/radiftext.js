@@ -238,7 +238,7 @@
     for (const k of ALIGN_KEYS) if (ALIGN[k]) H[k] = ALIGN[k];
     const RECS = ALIGN.recs && ALIGN.recs.length ? ALIGN.recs : H.youtube ? [{ label: "", url: H.youtube, sync: H.sync || "" }] : [];
     const KNOWN = ["book", "school", "instrument", "title", "number", "page", "key", "time", "poem", "poet", "form", "lyrics",
-      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves"];
+      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves", "order"];
     for (const k of Object.keys(H)) if (!KNOWN.includes(k)) warn(HL[k] ? { line: HL[k].line, col: 1, len: k.length } : null, `unknown header "${k}:" is ignored`);
 
     const ed = H.book ? DATA.editions[H.book] : null;
