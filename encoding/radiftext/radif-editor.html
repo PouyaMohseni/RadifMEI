@@ -90,7 +90,7 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .acct [hidden] { display: none !important; }
 .acct p { margin: 0; font-size: 13px; }
 .exm-item .tag { margin-left: 8px; padding: 0 5px; border-radius: 3px; font-size: 10.5px; line-height: 16px; color: var(--muted); border: 1px solid var(--pane-line); text-transform: lowercase; }
-.exm-item .tag.new, .exm-item .tag.pending { color: var(--accent); border-color: currentColor; }
+.exm-item .tag.new, .exm-item .tag.submitted { color: var(--accent); border-color: currentColor; }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
@@ -4451,7 +4451,7 @@ async function openCloud(id) {
   setStatus(`${p.title || "Untitled"}${p.owner_name ? " · " + p.owner_name : ""}${p.editable ? "" : " · read only"}`);
 }
 // saved pieces join the menu in their own folder (dastgah / gusheh), beside the books, with a small tag
-const TAG = { private: "private", link: "link", pending: "pending", public: "public" };
+const TAG = { private: "private", link: "link", pending: "submitted", public: "public" }; // pending: public, waiting for approval
 async function loadShared() {
   let out; try { out = await call("GET", "pieces"); } catch (e) { return; }
   const sel = $("example"), mine = new Set(ACCT.mine.map((p) => p.id)), week = Date.now() - 7 * 864e5;
