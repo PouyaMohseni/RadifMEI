@@ -213,7 +213,9 @@ let CORPUS = Object.keys(EXAMPLES).map((k) => item(k, EXAMPLES[k], EXAMPLE_ALIGN
 async function loadServer() {
   if (!API) return false;
   let out;
-  try { const r = await fetch(API + "/api/corpus"); if (!r.ok) return false; out = await r.json(); } catch (e) { return false; }
+  // signed in (in the editor, same site): the pieces this person may see come too, their own, and for an editor the submitted ones and those assigned to them
+  let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+  try { const r = await fetch(API + "/api/corpus", tok ? { headers: { Authorization: "Bearer " + tok } } : {}); if (!r.ok) return false; out = await r.json(); } catch (e) { return false; }
   for (const p of out.pieces || []) {
     if (p.example) {
       const i = CORPUS.findIndex((x) => x.key === p.example);
@@ -221,7 +223,8 @@ async function loadServer() {
       if (!it.book || !it.mode) continue;
       if (i >= 0) CORPUS[i] = it; else CORPUS.push(it);
     } else {
-      const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", p.owner_name);
+      const tag = { mine: "yours, " + (p.status === "link" ? "link" : p.status === "pending" ? "submitted" : "private"), editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status }[p.access] || "";
+      const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", [p.owner_name, tag].filter(Boolean).join(" · "));
       if (it.book && it.mode) CORPUS.push(it);
     }
   }

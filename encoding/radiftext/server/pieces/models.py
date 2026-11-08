@@ -1,8 +1,10 @@
 """Accounts, saved pieces, and the corpus they make.
 
 Without an account: read only (public pieces, and a piece shared by link to whoever has the link).
-With an account: up to MAX_PIECES pieces of your own. A user may make a piece public: it waits (pending) until a
-superuser approves it. A superuser edits anything, replaces the site's examples, and is not limited.
+With an account (a user): up to MAX_PIECES pieces of your own, private until you submit one (pending: shown as
+submitted). An editor sees every submitted piece, and edits and approves the pieces a superuser assigns to them. A
+superuser edits anything, assigns editors, replaces the site's examples, and is not limited. Runs on the server (the
+cluster's GPU jobs and onset detection) are open only to the people a superuser lets run them (Profile.can_run).
 
 The tables:
 
@@ -35,10 +37,33 @@ def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def profile_of(user):
+    return getattr(user, "profile", None) if user and user.is_authenticated else None
+
+
+def is_editor(user):
+    """The editor role (a superuser is above it)."""
+    prof = profile_of(user)
+    return bool(user and user.is_authenticated and (user.is_superuser or (prof and prof.role == Profile.EDITOR)))
+
+
+def can_run(user):
+    """Runs on the server: a superuser, and the people a superuser let run them."""
+    prof = profile_of(user)
+    return bool(user and user.is_authenticated and user.is_active and (user.is_superuser or (prof and prof.can_run)))
+
+
 class Profile(models.Model):
-    """The name shown beside a public piece (never the e-mail address)."""
+    """The name shown beside a public piece (never the e-mail address), and what a superuser has let the person do:
+    the editor role (sees every submitted piece; edits and approves the pieces assigned to them), and runs on the
+    server."""
+    EDITOR = "editor"
+    ROLES = [("", "user"), (EDITOR, "editor")]
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     name = models.CharField(max_length=80, blank=True)
+    role = models.CharField(max_length=12, choices=ROLES, blank=True, default="")
+    can_run = models.BooleanField(default=False, verbose_name="may run on the server",
+                                  help_text="GPU jobs on the cluster (page detection, onsets, alignment) and onset detection.")
 
     def __str__(self):
         return self.name or self.user.email
@@ -103,6 +128,8 @@ class Piece(models.Model):
     ]
     id = models.CharField(primary_key=True, max_length=12, default=new_piece_id, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pieces")
+    editors = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="editing", blank=True,
+                                     help_text="Assigned by a superuser: they see the piece, find it in search and compare, edit it and approve it.")
     example = models.CharField(max_length=120, unique=True, null=True, blank=True,
                                help_text="The site example this piece replaces (superusers only).")
     title = models.CharField(max_length=200, blank=True)
@@ -115,6 +142,8 @@ class Piece(models.Model):
     gusheh = models.ForeignKey(Gusheh, on_delete=models.SET_NULL, null=True, blank=True, related_name="pieces", editable=False)
     number = models.CharField(max_length=20, blank=True, editable=False)
     page = models.CharField(max_length=20, blank=True, editable=False)
+    place = models.IntegerField(null=True, blank=True, editable=False,
+                                help_text="where it stands in its book: page x 100 + its order among the pieces starting there")
     review_note = models.CharField(max_length=500, blank=True, help_text="Shown to the owner when a piece is sent back.")
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
@@ -128,14 +157,25 @@ class Piece(models.Model):
     def __str__(self):
         return self.title or self.id
 
+    def edited_by(self, user):
+        """An editor a superuser assigned to this piece."""
+        return bool(user and user.is_authenticated and self.pk and is_editor(user) and self.editors.filter(pk=user.pk).exists())
+
     def readable_by(self, user):
-        """Opened by its link: public, link and pending pieces; private ones only by the owner or a superuser."""
+        """Opened by its link: public, link and pending pieces; private ones only by the owner, its editors or a
+        superuser."""
         if self.status != self.PRIVATE:
             return True
-        return bool(user and user.is_authenticated and (user.is_superuser or user.pk == self.owner_id))
+        return bool(user and user.is_authenticated and (user.is_superuser or user.pk == self.owner_id or self.edited_by(user)))
 
     def editable_by(self, user):
-        return bool(user and user.is_authenticated and (user.is_superuser or user.pk == self.owner_id))
+        """Its owner, a superuser, and the editors a superuser assigned to it (their saves are versions with their
+        name)."""
+        return bool(user and user.is_authenticated and (user.is_superuser or user.pk == self.owner_id or self.edited_by(user)))
+
+    def approvable_by(self, user):
+        """A superuser, or an editor assigned to it."""
+        return bool(user and user.is_authenticated and (user.is_superuser or self.edited_by(user)))
 
     def approve(self, by):
         self.status, self.reviewed_by, self.reviewed_at, self.review_note = self.PUBLIC, by, timezone.now(), ""

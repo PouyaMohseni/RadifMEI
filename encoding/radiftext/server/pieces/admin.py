@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils import timezone
 
@@ -37,10 +38,16 @@ class RecordingInline(admin.TabularInline):
 class PieceAdmin(admin.ModelAdmin):
     list_display = ("title", "book", "gusheh", "status", "owner", "example", "updated_at")
     list_filter = ("status", "book", "gusheh__mode", ("example", admin.EmptyFieldListFilter))
+    filter_horizontal = ("editors",)
     inlines = [RecordingInline, VersionInline]
 
     def save_model(self, request, obj, form, change):
         obj.save(by=request.user, note="edited in /admin/")
+
+    def formfield_for_manytomany(self, db_field, request, **kw):
+        if db_field.name == "editors":  # only people given the editor role
+            kw["queryset"] = get_user_model().objects.filter(profile__role=Profile.EDITOR)
+        return super().formfield_for_manytomany(db_field, request, **kw)
     formfield_overrides = {models.TextField: {"widget": forms.Textarea(attrs={"rows": 30, "cols": 110, "style": "font-family: monospace; font-size: 12px"})}}
     search_fields = ("id", "title", "folder", "owner__email", "book__name", "gusheh__name")
     readonly_fields = ("id", "book", "gusheh", "number", "page", "created_at", "updated_at", "reviewed_by", "reviewed_at")
@@ -59,7 +66,9 @@ class PieceAdmin(admin.ModelAdmin):
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ("name", "user")
+    list_display = ("name", "user", "role", "can_run")
+    list_editable = ("role", "can_run")
+    list_filter = ("role", "can_run")
     search_fields = ("name", "user__email")
 
 

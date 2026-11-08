@@ -16,6 +16,7 @@ urlpatterns = [
     path("pieces/<str:pid>/versions/<int:n>/restore", views.restore),
     path("corpus", views.corpus),
     path("catalog", views.catalog),
+    path("order", views.order),
     path("onsets", views.onsets),
     path("jobs", views.jobs_submit),
     path("jobs/<str:jid>", views.job_status),

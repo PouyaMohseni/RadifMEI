@@ -5,7 +5,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from .models import MAX_PIECES, MAX_VERSIONS, Book, Gusheh, Piece, PieceVersion, Recording
+from .models import Profile, MAX_PIECES, MAX_VERSIONS, Book, Gusheh, Piece, PieceVersion, Recording
 
 User = get_user_model()
 
@@ -116,6 +116,72 @@ class Api(TestCase):
         self.assertEqual(self.call("delete", f"pieces/{p['id']}", token=b)[0], 403)
         self.assertEqual(Piece.objects.get(id=p["id"]).rt, "x")
 
+    def test_editors(self):
+        boss, _ = self.sign_in("boss@test.org")
+        User.objects.filter(email="boss@test.org").update(is_superuser=True)
+        owner, _ = self.sign_in("owner@test.org")
+        ed, _ = self.sign_in("ed@test.org")
+        ed2, _ = self.sign_in("ed2@test.org")
+        other, _ = self.sign_in("other@test.org")
+        _, p = self.call("post", "pieces", {"title": "Talai 1995 (Haiku)", "folder": "Shur / Kereshmeh", "rt": self.RT}, owner)
+        _, q = self.call("post", "pieces", {"title": "Submitted", "folder": "Shur / Owj", "rt": self.RT, "status": "public"}, owner)
+        pid, qid = p["id"], q["id"]
+        self.assertEqual(q["status"], "pending")  # a user's piece is submitted, not public
+        # not yet an editor: cannot be assigned; and only a superuser assigns
+        self.assertEqual(self.call("patch", f"pieces/{pid}", {"editors": ["ed@test.org"]}, boss)[0], 400)
+        Profile.objects.filter(user__email__in=["ed@test.org", "ed2@test.org"]).update(role=Profile.EDITOR)
+        self.assertEqual(self.call("patch", f"pieces/{pid}", {"editors": ["ed@test.org"]}, owner)[0], 403)
+        self.assertEqual(self.call("patch", f"pieces/{pid}", {"editors": ["ed@test.org"]}, ed)[0], 404)  # not assigned: hidden
+        st, got = self.call("patch", f"pieces/{pid}", {"editors": ["ed@test.org"]}, boss)
+        self.assertEqual((st, [x["email"] for x in got["editors"]]), (200, ["ed@test.org"]))
+        # the assigned editor sees the private piece, finds it, and edits the music (a version with their name)
+        st, got = self.call("get", f"pieces/{pid}", token=ed)
+        self.assertEqual((st, got["editable"], got["editing"]), (200, True, True))
+        self.assertEqual(self.call("get", "pieces?mine=1", token=ed)[1]["editing"][0]["id"], pid)
+        st, got = self.call("patch", f"pieces/{pid}", {"rt": self.RT + "\n% checked", "title": got["title"], "status": "private"}, ed)
+        self.assertEqual(st, 200, got)
+        self.assertEqual(Piece.objects.get(id=pid).versions.order_by("-n").first().saved_by.email, "ed@test.org")
+        self.assertEqual(self.call("patch", f"pieces/{pid}", {"folder": "elsewhere"}, ed)[0], 403)
+        # every editor sees every submitted piece, but edits and approves only the assigned ones
+        for t in (ed, ed2):
+            corpus = {x["id"]: x["access"] for x in self.call("get", "corpus", token=t)[1]["pieces"]}
+            self.assertEqual(corpus.get(qid), "submitted")
+            self.assertIn(qid, [x["id"] for x in self.call("get", "review", token=t)[1]["pieces"]])
+        self.assertEqual({x["id"]: x["access"] for x in self.call("get", "corpus", token=ed)[1]["pieces"]}[pid], "editing")
+        self.assertNotIn(pid, [x["id"] for x in self.call("get", "corpus", token=ed2)[1]["pieces"]])
+        self.assertEqual(self.call("patch", f"pieces/{qid}", {"rt": "x"}, ed)[0], 403)
+        self.assertEqual(self.call("post", f"pieces/{qid}/review", {"decision": "approve"}, ed)[0], 403)
+        self.call("patch", f"pieces/{qid}", {"editors": ["ed2@test.org"]}, boss)
+        st, got = self.call("post", f"pieces/{qid}/review", {"decision": "approve"}, ed2)
+        self.assertEqual((st, got["status"]), (200, "public"))
+        # an editor who loses the role loses the pieces too
+        Profile.objects.filter(user__email="ed@test.org").update(role="")
+        self.assertEqual(self.call("get", f"pieces/{pid}", token=ed)[0], 404)
+        # a plain user: neither the private piece nor the submitted list; the owner finds it as theirs
+        self.assertEqual(self.call("get", f"pieces/{pid}", token=other)[0], 404)
+        self.assertEqual(self.call("get", "review", token=other)[0], 403)
+        self.assertNotIn(pid, [x["id"] for x in self.call("get", "corpus", token=other)[1]["pieces"]])
+        self.assertNotIn(pid, [x["id"] for x in self.call("get", "corpus")[1]["pieces"]])
+        self.assertEqual({x["id"]: x["access"] for x in self.call("get", "corpus", token=owner)[1]["pieces"]}[pid], "mine")
+        self.assertIn(pid, [x["id"] for x in self.call("get", "corpus", token=boss)[1]["pieces"]])
+        self.assertEqual(self.call("get", "me", token=ed2)[1]["role"], "editor")
+
+    def test_gusheh_order(self):
+        boss, _ = self.sign_in("boss@test.org")
+        User.objects.filter(email="boss@test.org").update(is_superuser=True)
+        def piece(book, gusheh, page, order=""):
+            rt = f"book: {book}\ndastgah: Shur\ngusheh: {gusheh}\npage: {page}\n" + (f"order: {order}\n" if order else "") + "\nG4/4 ||\n"
+            st, out = self.call("post", "pieces", {"title": book, "rt": rt, "status": "public"}, boss)
+            self.assertEqual(st, 200, out)
+        # book A: Daramad 1, Kereshmeh, Owj (Kereshmeh and Owj on one page); book B: Daramad 1, Owj, Kereshmeh
+        piece("During 1995", "Daramad 1", 86); piece("During 1995", "Kereshmeh", 87); piece("During 1995", "Owj", 87, "2")
+        piece("Talai 1995", "Daramad 1", 1); piece("Talai 1995", "Owj", 6); piece("Talai 1995", "Kereshmeh", 9)
+        self.assertEqual(Piece.objects.get(title="During 1995", gusheh__name="Owj").place, 8702)
+        modes = self.call("get", "order")[1]["modes"]
+        shur = [(x["gusheh"], x["place"]) for x in modes["Shur"]]
+        self.assertEqual(shur[0], ("Daramad 1", 0.0))
+        self.assertEqual({g: v for g, v in shur}, {"Daramad 1": 0.0, "Kereshmeh": 0.75, "Owj": 0.75})
+
     def test_examples_only_by_a_superuser(self):
         a, _ = self.sign_in("a@test.org")
         st, _ = self.call("post", "pieces", {"title": "x", "example": "during-1995-segah-daramad"}, a)
@@ -215,6 +281,8 @@ class Api(TestCase):
             f = SimpleUploadedFile("take.wav", buf.read(), content_type="audio/wav")
             r = self.client.post("/api/onsets", dict(audio=f, **extra), HTTP_AUTHORIZATION="Bearer " + a)
             return r.status_code, r.json()
+        self.assertEqual(send()[0], 403)  # an account alone does not run things on the server
+        Profile.objects.filter(user__email="a@test.org").update(can_run=True)
         st, out = send()
         self.assertEqual(st, 200, out)
         self.assertEqual(len(out["onsets"]), 4)
@@ -265,6 +333,7 @@ class Jobs(TestCase):
         self.launched = []
         r = self.client.post("/api/auth/register", json.dumps({"email": "j@test.org", "password": self.PW}), content_type="application/json")
         self.tok = r.json()["token"]
+        Profile.objects.filter(user__email="j@test.org").update(can_run=True)  # given access by the admin
 
     def tearDown(self):
         for p in self.patches:
@@ -298,7 +367,19 @@ class Jobs(TestCase):
         self.assertEqual((j2["id"], j2["status"], len(self.launched)), (jid, "done", 1))
         # someone else cannot read it by its id
         r = self.client.post("/api/auth/register", json.dumps({"email": "k@test.org", "password": self.PW}), content_type="application/json")
-        self.assertEqual(self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + r.json()["token"]).status_code, 404)
+        k = r.json()["token"]
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + k).status_code, 403)  # no access
+        Profile.objects.filter(user__email="k@test.org").update(can_run=True)
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + k).status_code, 404)
+
+    def test_runs_need_access(self):
+        r = self.client.post("/api/auth/register", json.dumps({"email": "plain@test.org", "password": self.PW}), content_type="application/json")
+        plain = r.json()["token"]
+        self.assertFalse(self.client.get("/api/me", HTTP_AUTHORIZATION="Bearer " + plain).json()["can_run"])
+        for kind in ("page", "onsets", "align"):
+            self.assertEqual(self.submit(kind, token=plain)[0], 403)
+        self.assertEqual(self.launched, [])
+        self.assertTrue(self.client.get("/api/me", HTTP_AUTHORIZATION="Bearer " + self.tok).json()["can_run"])
 
     def test_onsets_job_on_a_cpu(self):
         st, j = self.submit("onsets", b"RIFF fake audio", '{"start": 1.5, "end": 20}')

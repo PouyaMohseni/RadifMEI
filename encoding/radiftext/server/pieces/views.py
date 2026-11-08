@@ -7,18 +7,21 @@
   PATCH  /api/me              {name} or {old_password, password}
   GET    /api/pieces                               the public pieces (the menu)
   GET    /api/pieces?mine=1                        your own pieces
-  GET    /api/review                               superusers: the pieces waiting for approval
+  GET    /api/review                               editors and superusers: the submitted pieces
   GET    /api/examples                             the site examples a superuser has replaced
   POST   /api/pieces          {title, folder, rt, align, status, example?}
   GET    /api/pieces/<id>
   PATCH  /api/pieces/<id>     (any of the above)
   DELETE /api/pieces/<id>
-  POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers
+  POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers, and the piece's editors
   GET    /api/pieces/<id>/versions                 its saved states (superusers)
   GET    /api/pieces/<id>/versions/<n>             one state, in full
   POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
-  GET    /api/corpus                               every public piece and example, with its book, dastgah and gusheh
+  GET    /api/corpus                               the pieces you may see (public; yours; submitted, for an editor), with
+                              book, dastgah and gusheh
+  GET    /api/order                                the gushehs of each dastgah in the books' order (a consensus)
   GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
+  (onsets and jobs: only for the people a superuser lets run on the server)
   POST   /api/onsets          multipart: audio (a file), start?, end?, sensitivity?, url?  → {onsets, seconds}
   POST   /api/jobs            multipart: kind (page | onsets | align), file, params (JSON: page {key}, onsets {start,
                               end}, align {notes, start, end})
@@ -39,12 +42,13 @@ from django.core.exceptions import ValidationError
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, sha
+from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_editor, sha
 
 User = get_user_model()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -95,9 +99,18 @@ def need_user(request):
     return request.api_user
 
 
+def need_runner(request):
+    """Runs on the server (GPU jobs, onsets) are for the people a superuser lets run them, not every account."""
+    u = need_user(request)
+    if not can_run(u):
+        raise Problem("Runs on the server are open only to the people the admin gives access.", 403)
+    return u
+
+
 def user_json(u):
     prof, _ = Profile.objects.get_or_create(user=u)
-    return {"email": u.email, "name": prof.name, "superuser": u.is_superuser,
+    return {"email": u.email, "name": prof.name, "superuser": u.is_superuser, "role": prof.role if prof else "",
+            "editor": is_editor(u), "can_run": can_run(u),
             "pieces": u.pieces.count(), "max_pieces": None if u.is_superuser else MAX_PIECES}
 
 
@@ -110,9 +123,29 @@ def piece_json(p, user=None, full=True):
     d = {"id": p.id, "title": p.title, "folder": p.folder, "status": p.status, "example": p.example,
          "owner_name": owner_name(p), "updated_at": p.updated_at.isoformat(),
          "mine": bool(user and user.pk == p.owner_id), "review_note": p.review_note if user and user.pk == p.owner_id else ""}
+    if user and user.is_authenticated and p.pk:
+        d["editing"] = p.edited_by(user)
+        d["approvable"] = p.status == Piece.PENDING and p.approvable_by(user)
+        if user.is_superuser or user.pk == p.owner_id:  # who checks it: for its owner and a superuser
+            d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
+                            for x in p.editors.all()]
     if full:
         d.update(rt=p.rt, align=p.align, editable=p.editable_by(user))
     return d
+
+
+def set_editors(p, data, user):
+    """A superuser assigns a piece's editors (people whose role is editor), by e-mail address."""
+    if "editors" not in data:
+        return
+    if not user.is_superuser:
+        raise Problem("Only a superuser assigns editors.", 403)
+    emails = [str(e).strip().lower() for e in (data["editors"] or []) if str(e).strip()]
+    people = list(User.objects.filter(email__in=emails, profile__role=Profile.EDITOR))
+    missing = sorted(set(emails) - {x.email.lower() for x in people})
+    if missing:
+        raise Problem("Not editors here: " + ", ".join(missing) + " (give them the editor role first).")
+    p.editors.set(people)
 
 
 def notify(subject, body, to):
@@ -203,6 +236,10 @@ def me(request):
 def apply_fields(p, data, user, creating):
     """The rules a browser cannot get round."""
     su = user.is_superuser
+    if not creating and not su and p.owner_id != user.pk:  # an editor: the music and its alignment (approval: review)
+        for k in ("title", "folder", "status", "example"):
+            if k in data and str(data[k] or "") != str(getattr(p, k) or ""):
+                raise Problem("An editor changes the music and its alignment, and approves it; its owner the rest.", 403)
     for k, limit in (("title", 200), ("folder", 200)):
         if k in data:
             setattr(p, k, str(data[k] or "").strip()[:limit])
@@ -245,7 +282,9 @@ def pieces(request):
         if request.GET.get("mine"):
             u = need_user(request)
             qs = Piece.objects.filter(owner=u).order_by("-updated_at")
-            return {"pieces": [piece_json(p, u, full=False) for p in qs], "user": user_json(u)}
+            ed = u.editing.select_related("owner__profile").order_by("-updated_at") if is_editor(u) else Piece.objects.none()
+            return {"pieces": [piece_json(p, u, full=False) for p in qs],
+                    "editing": [piece_json(p, u, full=False) for p in ed], "user": user_json(u)}
         qs = Piece.objects.filter(status=Piece.PUBLIC, example__isnull=True).select_related("owner__profile")
         return {"pieces": [piece_json(p, request.api_user, full=False) for p in qs]}
     u = need_user(request)
@@ -257,6 +296,7 @@ def pieces(request):
         if p.example and Piece.objects.filter(example=p.example).exists():
             raise Problem("This example is saved already: open it and save over it.", 409)
         p.save(by=u)
+        set_editors(p, request.data, u)
     if p.status == Piece.PENDING:
         notify(f"Waiting for approval: {p.title or p.id}", f"{owner_name(p) or u.email} asks to add “{p.title}” to the menu.\n\n"
                f"{settings.EDITOR_URL.split('#')[0]}p/{p.id}", superuser_emails())
@@ -272,7 +312,7 @@ def piece(request, pid):
     if request.method == "GET":
         return piece_json(p, u)
     if not p.editable_by(u):
-        raise Problem("Only its owner or a superuser can change this piece.", 403)
+        raise Problem("Only its owner, its editors or a superuser can change this piece.", 403)
     if request.method == "DELETE":
         p.delete()
         return {"deleted": pid}
@@ -281,6 +321,7 @@ def piece(request, pid):
     if p.example and Piece.objects.filter(example=p.example).exclude(id=p.id).exists():
         raise Problem("Another piece replaces this example already.", 409)
     p.save(by=u, note=str(request.data.get("note") or "")[:200])
+    set_editors(p, request.data, u)
     if p.status == Piece.PENDING and was != Piece.PENDING:
         notify(f"Waiting for approval: {p.title or p.id}", f"{owner_name(p) or p.owner.email} asks to add “{p.title}” to the menu.\n\n"
                f"{settings.EDITOR_URL.split('#')[0]}p/{p.id}", superuser_emails())
@@ -290,11 +331,11 @@ def piece(request, pid):
 @api("POST")
 def review(request, pid):
     u = need_user(request)
-    if not u.is_superuser:
-        raise Problem("Only a superuser approves pieces.", 403)
     p = Piece.objects.select_related("owner").filter(id=pid).first()
-    if not p:
+    if not p or not p.readable_by(u):
         raise Problem("No such piece.", 404)
+    if not p.approvable_by(u):
+        raise Problem("Only its editors or a superuser approve this piece.", 403)
     decision, note = request.data.get("decision"), str(request.data.get("note") or "")
     if decision == "approve":
         p.approve(u)
@@ -312,9 +353,9 @@ def review(request, pid):
 
 @api("GET")
 def review_list(request):
-    u = need_user(request)
-    if not u.is_superuser:
-        raise Problem("Only a superuser approves pieces.", 403)
+    u = need_user(request)  # every submitted piece: for an editor (who approves the ones assigned) and a superuser
+    if not is_editor(u):
+        raise Problem("Only editors and superusers see the submitted pieces.", 403)
     qs = Piece.objects.filter(status=Piece.PENDING).select_related("owner__profile").order_by("updated_at")
     return {"pieces": [dict(piece_json(p, u, full=False), owner_email=p.owner.email) for p in qs]}
 
@@ -407,9 +448,65 @@ def public_pieces():
             .select_related("owner__profile", "book", "gusheh__mode").prefetch_related("pages", "recordings"))
 
 
+def visible_pieces(user):
+    """What search and compare go through for this person: the public pieces, their own pieces, and for an editor
+    every submitted piece and the pieces assigned to them (a superuser: every piece). Each says why it is there
+    (access: public, mine, editing, submitted, admin)."""
+    rel = ("owner__profile", "book", "gusheh__mode")
+    if not (user and user.is_authenticated):
+        return [(p, "public") for p in public_pieces()]
+    if user.is_superuser:
+        qs = Piece.objects.all().select_related(*rel).prefetch_related("pages", "recordings")
+    else:
+        q = Q(status=Piece.PUBLIC) | Q(owner=user)
+        if is_editor(user):
+            q |= Q(status=Piece.PENDING) | Q(editors=user)
+        qs = Piece.objects.filter(q).distinct().select_related(*rel).prefetch_related("pages", "recordings")
+    ed = set(user.editing.values_list("id", flat=True)) if is_editor(user) else set()
+    out = []
+    for p in qs:
+        access = ("public" if p.status == Piece.PUBLIC else "mine" if p.owner_id == user.pk
+                  else "editing" if p.id in ed else "submitted" if p.status == Piece.PENDING else "admin")
+        out.append((p, access))
+    return out
+
+
 @api("GET")
 def corpus(request):
-    return {"pieces": [corpus_json(p) for p in public_pieces()]}
+    out = []
+    for p, access in visible_pieces(request.api_user):
+        d = corpus_json(p)
+        d.update(status=p.status, access=access)
+        out.append(d)
+    return {"pieces": out}
+
+
+def gusheh_order(pieces):
+    """A consensus order of each dastgah's gushehs across the books: in every book its gushehs are put in the order the
+    book gives them (where each first appears), each at its relative place from 0 (first) to 1 (last); a gusheh's
+    place is the mean over the books that have it. {dastgah: [{gusheh, place, books}]}, earliest first."""
+    by = {}  # dastgah -> book -> gusheh -> first place in the book
+    for p in pieces:
+        if not (p.gusheh_id and p.book_id and p.place is not None):
+            continue
+        g = by.setdefault(p.gusheh.mode.name, {}).setdefault(p.book.name, {})
+        g[p.gusheh.name] = min(g.get(p.gusheh.name, p.place), p.place)
+    out = {}
+    for mode, books in by.items():
+        acc = {}
+        for gs in books.values():
+            ranked = sorted(gs, key=gs.get)
+            for i, name in enumerate(ranked):
+                acc.setdefault(name, []).append(i / (len(ranked) - 1) if len(ranked) > 1 else 0.0)
+        out[mode] = sorted(({"gusheh": g, "place": round(sum(v) / len(v), 3), "books": len(v)} for g, v in acc.items()),
+                           key=lambda x: (x["place"], -x["books"], x["gusheh"]))
+    return out
+
+
+@api("GET")
+def order(request):
+    """The consensus order of the gushehs, from the pieces this person may see."""
+    return {"modes": gusheh_order(p for p, _ in visible_pieces(request.api_user))}
 
 
 @api("GET")
@@ -438,7 +535,7 @@ def onsets(request):
     import hashlib
     import time
     from .onsets import AudioError, onsets_of_file
-    u = need_user(request)
+    u = need_runner(request)
     f = request.FILES.get("audio")
     if not f:
         raise Problem("Send the audio file as audio.")
@@ -523,7 +620,7 @@ def _start(j):
 def jobs_submit(request):
     import hashlib
     from . import jobs
-    u = need_user(request)
+    u = need_runner(request)
     kind = request.data.get("kind")
     if kind not in MAX_JOB_FILE:
         raise Problem("kind is page, onsets or align.")
@@ -571,7 +668,7 @@ def jobs_submit(request):
 @api("GET")
 def job_status(request, jid):
     from . import jobs
-    u = need_user(request)
+    u = need_runner(request)
     j = DetectJob.objects.filter(pk=jid).first()
     if not j or (j.by_id != u.pk and not u.is_superuser):
         raise Problem("No such job.", 404)

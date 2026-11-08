@@ -87,12 +87,23 @@ def count_marks(sync):
     return len(re.findall(r"=", sync or ""))
 
 
+def place_in_book(h):
+    """Where the piece stands in its book, to sort a book's pieces: its first page, then its place among the pieces
+    that start on that page (order: 2 is the second gusheh starting there; none is the first). None without a page."""
+    m = re.match(r"\s*(\d+)", h.get("page") or "")
+    if not m:
+        return None
+    o = re.match(r"\s*(\d+)", h.get("order") or "")
+    return int(m.group(1)) * 100 + (int(o.group(1)) if o else 1)
+
+
 def reindex(p):
     """Makes the piece's corpus rows from its text and alignment again."""
     from .models import PageImage, Piece, Recording
     h = header(p.rt)
     book, gusheh = book_for(h.get("book")), gusheh_for(h)
-    fields = {"book": book, "gusheh": gusheh, "number": (h.get("number") or "")[:20], "page": (h.get("page") or "")[:20]}
+    fields = {"book": book, "gusheh": gusheh, "number": (h.get("number") or "")[:20], "page": (h.get("page") or "")[:20],
+              "place": place_in_book(h)}
     if any(getattr(p, k + ("_id" if k in ("book", "gusheh") else "")) != (v.pk if hasattr(v, "pk") else v) for k, v in fields.items()):
         Piece.objects.filter(pk=p.pk).update(**fields)
         for k, v in fields.items():

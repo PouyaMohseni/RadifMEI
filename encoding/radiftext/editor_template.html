@@ -90,7 +90,7 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .acct [hidden] { display: none !important; }
 .acct p { margin: 0; font-size: 13px; }
 .exm-item .tag { margin-left: 8px; padding: 0 5px; border-radius: 3px; font-size: 10.5px; line-height: 16px; color: var(--muted); border: 1px solid var(--pane-line); text-transform: lowercase; }
-.exm-item .tag.new, .exm-item .tag.submitted { color: var(--accent); border-color: currentColor; }
+.exm-item .tag.new, .exm-item .tag.submitted, .exm-item .tag.editing { color: var(--accent); border-color: currentColor; }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
@@ -602,7 +602,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         <button type="button" role="menuitem" data-go="save">Save this piece…</button>
         <button type="button" role="menuitem" data-go="mine">My pieces…</button>
         <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions…</button>
-        <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Waiting for approval…</button>
+        <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted…</button>
         <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
         <hr>
         <button type="button" role="menuitem" data-go="pw">Change password…</button>
@@ -760,7 +760,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         <ul class="plist" id="verlist"></ul>
       </section>
       <section id="reviewsec" hidden>
-        <h3>Waiting for approval</h3>
+        <h3>Submitted</h3>
         <ul class="plist" id="reviewlist"></ul>
       </section>
     </div>
@@ -817,7 +817,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         <h3>Header</h3>
         <dl>
           <dt>book:</dt><dd>an edition of the dataset (<code>Vaziri 1922</code>). Brings its whole record and its glyphs.</dd>
-          <dt>dastgah: avaz: gusheh:</dt><dd>where the piece sits; <code>piece:</code> for something that is not a gusheh. <code>number:</code> as printed.</dd>
+          <dt>dastgah: avaz: gusheh:</dt><dd>where the piece sits; <code>piece:</code> for something that is not a gusheh. <code>number:</code> as printed. <code>order: 2</code> when it is the second gusheh starting on its page: with <code>page:</code> it gives the piece's place in its book (the folders follow the books' order).</dd>
           <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on. Likewise <code>page: 13</code> on a line of its own: the book's next page starts with the next system.</dd>
           <dt>time:</dt><dd><code>3/4</code>, or <code>none</code> for free meter.</dd>
           <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>G</code> is the default.</dd>
@@ -1112,15 +1112,21 @@ $("school").addEventListener("change", () => { schoolPinned = $("school").value 
   const count = (n) => n.items.length + [...n.kids.values()].reduce((a, k) => a + count(k), 0);
   const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); panel.querySelectorAll("li.open").forEach((li) => li.classList.remove("open")); };
   const openOnly = (li) => { for (const x of li.parentNode.children) if (x !== li) { x.classList.remove("open"); x.querySelectorAll("li.open").forEach((y) => y.classList.remove("open")); } if (li.classList.contains("sub")) li.classList.add("open"); };
-  const list = (node) => {
+  // a dastgah's gushehs in the order the books give them (the server's consensus over the books), then the rest
+  const ordered = (node, name) => {
+    const ord = (window.GUSHEH_ORDER || {})[name];
+    if (!ord) return [...node.kids];
+    return [...node.kids].sort(([a], [b]) => ((ord[a] ?? 2) - (ord[b] ?? 2)) || a.localeCompare(b));
+  };
+  const list = (node, nodeName) => {
     const u = document.createElement("ul"); u.setAttribute("role", "menu");
-    for (const [name, k] of node.kids) {
+    for (const [name, k] of ordered(node, nodeName)) {
       const li = document.createElement("li"); li.className = "sub";
       const b = document.createElement("button"); b.type = "button"; b.className = "exm-item"; b.setAttribute("role", "menuitem");
       b.innerHTML = `<span></span><span class="count">${count(k)}</span>${CHEV}`; b.firstChild.textContent = name;
       b.addEventListener("click", (e) => { e.stopPropagation(); const was = li.classList.contains("open"); openOnly(li); if (was && !canHover()) li.classList.remove("open"); });
       li.addEventListener("mouseenter", () => { if (canHover()) openOnly(li); });
-      li.append(b, list(k)); u.appendChild(li);
+      li.append(b, list(k, name)); u.appendChild(li);
     }
     if (node.kids.size && node.items.length) u.appendChild(document.createElement("hr"));
     for (const o of node.items) {
@@ -2047,19 +2053,25 @@ async function openCloud(id) {
 const TAG = { private: "private", link: "link", pending: "submitted", public: "public" }; // pending: public, waiting for approval
 async function loadShared() {
   let out; try { out = await call("GET", "pieces"); } catch (e) { return; }
+  try { // the consensus order of each dastgah's gushehs, for the folders
+    const o = await call("GET", "order"), m = {};
+    for (const [mode, gs] of Object.entries(o.modes || {})) { m[mode] = {}; for (const g of gs) m[mode][g.gusheh] = g.place; }
+    window.GUSHEH_ORDER = m;
+  } catch (e) {}
   const sel = $("example"), mine = new Set(ACCT.mine.map((p) => p.id)), week = Date.now() - 7 * 864e5;
   sel.querySelectorAll("option[data-cloud]").forEach((o) => o.remove());
   sel.querySelectorAll("optgroup[data-cloud]").forEach((g) => g.remove());
   const all = new Map();
   for (const p of out.pieces) all.set(p.id, p);
   for (const p of ACCT.mine) if (!p.example) all.set(p.id, Object.assign({}, all.get(p.id), p)); // a site example stays where it is
+  for (const p of ACCT.editing || []) if (!p.example && !all.has(p.id)) all.set(p.id, Object.assign({}, p, { editing: true })); // pieces assigned to this editor
   for (const p of all.values()) {
     const old = sel.querySelector(`option[value="@${p.id}"]`); if (old) old.remove();
     let g = [...sel.querySelectorAll("optgroup")].find((x) => x.label === p.folder);
     if (!g && p.folder) { g = document.createElement("optgroup"); g.label = p.folder; g.dataset.cloud = "1"; sel.appendChild(g); }
     const o = new Option((p.title || "Untitled") + (p.owner_name && !mine.has(p.id) ? " · " + p.owner_name : ""), "@" + p.id);
     o.dataset.cloud = "1";
-    o.dataset.tag = mine.has(p.id) ? TAG[p.status] : Date.parse(p.updated_at) > week ? "new" : "";
+    o.dataset.tag = mine.has(p.id) ? TAG[p.status] : p.editing ? "editing" : Date.parse(p.updated_at) > week ? "new" : "";
     (g || sel).appendChild(o);
   }
   if (CLOUD && store.get("radif-editor-example-v3") === "@" + CLOUD.id && !sel.querySelector(`option[value="@${CLOUD.id}"]`)) cloudOption(CLOUD);
@@ -2079,11 +2091,12 @@ async function loadExamples() {
 }
 async function loadMe() {
   if (!ACCT.token) { acctUi(); return; }
-  try { const out = await call("GET", "pieces?mine=1"); ACCT.user = out.user; ACCT.mine = out.pieces; } catch (e) {}
+  try { const out = await call("GET", "pieces?mine=1"); ACCT.user = out.user; ACCT.mine = out.pieces; ACCT.editing = out.editing || []; } catch (e) {}
   acctUi();
 }
 function acctUi() {
   $("acctwrap").hidden = !API;
+  try { rangeUi(); } catch (e) {} // the server-run buttons follow the account
   const u = ACCT.user, shown = u ? u.name || u.email : "";
   $("acctlabel").textContent = u ? shown.split(/[\s@]/)[0] : "Sign in";
   const av = $("acctav"); av.classList.toggle("anon", !u);
@@ -2092,8 +2105,8 @@ function acctUi() {
   $("acctbtn").title = u ? "Account" : "Sign in";
   $("acctin").hidden = !u;
   if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); $("livesave").hidden = true; return; }
-  $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : ""}`;
-  $("acctreview").hidden = !u.superuser; $("acctupdate").hidden = !u.superuser;
+  $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : u.editor ? " · editor" : ""}`;
+  $("acctreview").hidden = !u.editor; $("acctupdate").hidden = !u.superuser;
   liveUi();
   $("acctname").textContent = u.name || u.email; $("acctmail").textContent = u.name ? u.email : "";
   $("mycount").textContent = u.max_pieces ? `(${ACCT.mine.length} of ${u.max_pieces})` : `(${ACCT.mine.length})`;
@@ -2122,8 +2135,8 @@ function acctUi() {
     };
     $("mylist").appendChild(li);
   }
-  $("reviewsec").hidden = !u.superuser;
-  if (u.superuser) loadReview();
+  $("reviewsec").hidden = !u.editor;
+  if (u.editor) loadReview();
 }
 const pieceUrl = (id) => (WEB ? location.origin : "https://radif-editor.surge.sh") + "/p/" + id;
 function statusLine(p) {
@@ -2222,8 +2235,9 @@ async function loadReview() {
     li.querySelector("b").textContent = p.title || "Untitled"; li.querySelector("small").textContent = [p.folder, (p.owner_name || "") + " " + (p.owner_email ? "<" + p.owner_email + ">" : "")].filter((x) => x.trim()).join(" · ");
     li.querySelector("[data-open]").onclick = () => { $("acctdlg").close(); openCloud(p.id); };
     const decide = async (decision, note) => { try { await call("POST", `pieces/${p.id}/review`, { decision, note }); acctMsg(decision === "approve" ? "Approved" : "Sent back"); loadMe(); loadShared(); } catch (e) { acctMsg(e.message, true); } };
-    li.querySelector("[data-ok]").onclick = () => decide("approve");
-    li.querySelector("[data-back]").onclick = () => { li.querySelector(".note").hidden = false; li.querySelector(".note input").focus(); };
+    if (!p.approvable) { li.querySelector("[data-ok]").remove(); li.querySelector("[data-back]").remove(); } // seen, not assigned
+    else li.querySelector("[data-ok]").onclick = () => decide("approve");
+    if (p.approvable) li.querySelector("[data-back]").onclick = () => { li.querySelector(".note").hidden = false; li.querySelector(".note input").focus(); };
     li.querySelector("[data-send]").onclick = () => decide("return", li.querySelector(".note input").value);
     $("reviewlist").appendChild(li);
   }
@@ -3337,11 +3351,12 @@ function startFollow() {
 function stopFollow() { if (M.follow) cancelAnimationFrame(M.follow); M.follow = null; }
 function mediaCursor(id) { if (pageShown()) placeMark(id); }
 const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
+const canRun = () => !!(ACCT.token && ACCT.user && ACCT.user.can_run); // server runs: given by the admin
 function hint(h) { $("mhint").innerHTML = h || ""; }
 // a detection on the server's cluster (a page's staves and noteheads, a recording's onsets): sent, then asked after until
 // it is done. null when the server has no cluster (the editor keeps its own detection); an Error when it failed.
 async function clusterJob(kind, blob, name, params, onWait) {
-  if (!ACCT.token) return null;
+  if (!canRun()) return null;
   const fd = new FormData(); fd.append("kind", kind); fd.append("file", blob, name); fd.append("params", JSON.stringify(params || {}));
   const auth = { Authorization: "Bearer " + ACCT.token };
   let res = await fetch(API + "/api/jobs", { method: "POST", headers: auth, body: fd }), out = {};
@@ -3437,9 +3452,10 @@ function rangeUi() {
   $("rclear").disabled = !(r && r.range);
   $("rstart").disabled = $("rend").disabled = !r;
   $("onsetbtn").disabled = !r || long || M.finding;
-  $("alignrec").disabled = !r || long || M.finding || !ACCT.token;
+  $("alignrec").disabled = !r || long || M.finding || !canRun();
   $("onsetclear").disabled = !(r && r.onsets && r.onsets.length) || M.finding;
   $("onsetfile").disabled = !r || M.finding;
+  $("alignrec").hidden = $("onsetfile").hidden = !canRun(); // server runs: only for people the admin gave access
 }
 function setRange(which) {
   const r = curRec(); if (!r) return;
@@ -3478,6 +3494,7 @@ function scoreNotesForAlign() {
 // are the recording's times (the same release, from its start); only the range is read when one is set
 $("onsetfile").addEventListener("click", () => {
   if (!ACCT.token) { hint("Sign in first."); $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); return; }
+  if (!canRun()) { hint("No access to server runs."); return; }
   $("onsetfilein").click();
 });
 $("onsetfilein").addEventListener("change", async () => {
@@ -3509,6 +3526,7 @@ function onsetWait(j, t) { onsetPill(`${j.status === "queued" ? "In the queue" :
 async function findOnsets(mode = "onsets") {
   const r = curRec(); if (!r || !M.yt || M.finding) return;
   if (mode === "align" && !ACCT.token) { hint("Sign in first."); return; }
+  if (mode === "align" && !canRun()) { hint("No access to server runs."); return; }
   const [a, b] = lineDom();
   if (b - a > MAXRANGE + 0.5) { hint("Set a range of at most 10 minutes first."); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { hint("This browser cannot share a tab's sound (Chrome or Edge can)."); return; }
