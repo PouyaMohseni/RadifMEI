@@ -823,7 +823,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         <dl>
           <dt>book:</dt><dd>an edition of the dataset (<code>Vaziri 1922</code>). Brings its whole record and its glyphs.</dd>
           <dt>dastgah: avaz: gusheh:</dt><dd>where the piece sits; <code>piece:</code> for something that is not a gusheh. <code>number:</code> as printed.</dd>
-          <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on.</dd>
+          <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on. Likewise <code>page: 13</code> on a line of its own: the book's next page starts with the next system.</dd>
           <dt>time:</dt><dd><code>3/4</code>, or <code>none</code> for free meter.</dd>
           <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>G</code> is the default.</dd>
           <dt>poem: poet: form:</dt><dd>the poem sung, its poet and form. <code>couplet: half-line / half-line</code> for a poem printed apart.</dd>
@@ -1165,6 +1165,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
     const setKey = (list) => { for (const p of Object.keys(keyAccid)) delete keyAccid[p]; for (const k of list) keyAccid[k.pname] = k.accid; };
     setKey(keyList);
     let pendingKey = null; // a key change waiting for the next system
+    let pendingPage = null; // a page of the book starting with the next system (page: 13 on a line of its own)
     const keySigOf = (list) => list.length ? `<keySig>${list.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
     let meter = null;
     if (H.time && H.time !== "none" && H.time !== "free") {
@@ -1183,7 +1184,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
     const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []);
-    const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey }; cur.items = cur.events; pendingLeft = null; pendingKey = null; measures.push(cur); };
+    const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, page: pendingPage }; cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur); };
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
     const closeMeasure = (right, sb) => {
       if (!cur) return;
@@ -1416,6 +1417,13 @@ body.pagesync .mscan-in img { cursor: crosshair; }
         setKey(list);
         continue;
       }
+      const pm = lines[li].replace(/%.*/, "").match(/^\s*page\s*:\s*(.*?)\s*$/i);
+      if (pm) { // the book's next page starts with the next system
+        if (cur) err({ line: li + 1, col: 1, len: 4 }, "a new page comes between systems: put page: on a line of its own");
+        if (!pm[1]) err({ line: li + 1, col: 1, len: 5 }, "page: needs the page number as printed (page: 13)");
+        pendingPage = pm[1];
+        continue;
+      }
       const toks = tokenize(lines[li], li + 1);
       if (!toks.length) continue;
       for (const tok of toks) {
@@ -1575,7 +1583,8 @@ body.pagesync .mscan-in img { cursor: crosshair; }
       if (m.left) a.push(`left="${m.left}"`);
       if (m.right && m.right !== "single") a.push(`right="${m.right}"`);
       else if (!m.explicit && !meter) a.push('right="invis"');
-      const change = m.key ? `<scoreDef>${keySigOf(m.key) || "<keySig sig=\"0\"/>"}</scoreDef>\n` : "";
+      const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
+      const change = pb + (m.key ? `<scoreDef>${keySigOf(m.key) || "<keySig sig=\"0\"/>"}</scoreDef>\n` : "");
       const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
