@@ -1498,7 +1498,10 @@ ${close}</body>
     }
   }
 
-  return { convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
+  // what Verovio is given: the MEI without the notes on unresolved glyphs (symName, symProp), which it does not read
+  // and warns about on every drawing; the MEI written out keeps them
+  const forVerovio = (mei) => String(mei).replace(/<symName>[\s\S]*?<\/symName>|<symProp>[\s\S]*?<\/symProp>/g, "");
+  return { convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
 });
 
 // ------------------------------------------------------------------ command line

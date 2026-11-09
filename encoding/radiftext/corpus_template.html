@@ -376,7 +376,7 @@ async function draw(box, it, school, hits, cur) {
   tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded",
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
   let mei; try { mei = RadifText.display(r.mei, school); } catch (e) { mei = r.mei; }
-  if (!tk.loadData(mei)) { box.innerHTML = '<div class="wait">Verovio could not draw this.</div>'; return; }
+  if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = '<div class="wait">Verovio could not draw this.</div>'; return; }
   let svg = ""; for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
   const couplets = (r.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
   box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
@@ -576,7 +576,7 @@ function searchPage() {
     history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
     $("hits").innerHTML = ""; $("preview").hidden = true; $("res").classList.remove("open"); $("bybook").hidden = true;
     const Q = q ? parseQuery(q) : null;
-    if (!Q) { $("sstatus").textContent = ""; return; }
+    if (!Q) { $("sstatus").textContent = q ? "Not a melody: notes (Ak4 G4), steps (-1½ -2) or a contour (d d u)." : ""; return; }
     // what each step between two notes must be: an interval (with a tolerance), a direction, or a note
     let k, test, shown;
     if (Q.kind === "notes" && mode === "notes") {
@@ -662,7 +662,7 @@ function searchPage() {
     if ($("qmode").value === "notes") $("qmode").value = "close";
     $("fbook").value = ""; CUR = null; run(); window.scrollTo({ top: 0, behavior: "smooth" });
   });
-  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; run(); });
+  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; if (!$("q").value.trim()) $("q").value = $("q").placeholder; run(); }); // empty: the example
   for (const id of ["qmode", "fbook", "fmode", "qgrace", "qmerge"]) $(id).addEventListener("change", () => { CUR = null; run(); });
   const p = new URLSearchParams(location.search);
   fillFilters();

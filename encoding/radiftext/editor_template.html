@@ -531,6 +531,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
 .staffbox .tag { position: absolute; left: -1px; bottom: calc(100% + 2px); font: 600 10.5px/1 var(--f-body); color: var(--sheet); background: var(--accent); border-radius: 2px; padding: 2px 4px; white-space: nowrap; cursor: move; }
 .staffbox.bad .tag { background: var(--bad); }
 .staffbox .del { position: absolute; right: -1px; bottom: calc(100% + 2px); font: 700 11px/1 var(--f-body); color: var(--bad); background: var(--sheet); border: 1px solid var(--bad); border-radius: 2px; padding: 1px 4px; cursor: pointer; }
+button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 .drawbox { position: absolute; border: 1.5px dashed var(--accent); pointer-events: none; }
 @media (max-width: 860px) { .al-media.both { grid-template-columns: minmax(0, 1fr); } .mscan-in img { max-height: 22vh; } .ytwrap { max-width: calc(24vh * 16 / 9); } }
 /* the piece menu: folders that open on hover (or a tap), dastgāh › gusheh › book */
@@ -1221,7 +1222,7 @@ function render() {
   let mei;
   try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
   lastDisplay = mei;
-  if (!tk.loadData(mei)) { box.innerHTML = '<div class="placeholder">Verovio could not draw this yet.</div>'; return; }
+  if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = '<div class="placeholder">Verovio could not draw this yet.</div>'; return; }
   let svg = "";
   for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
   // Verovio does not draw a poem printed apart (<div type="lyrics">), so it is set here under the score
@@ -1340,7 +1341,7 @@ function renderPrint() {
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 0, pageMarginRight: 0, pageMarginTop: 0, pageMarginBottom: 40, lyricSize: 3.2 });
   let mei; try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
   const box = $("printbox");
-  if (!tk.loadData(mei)) { box.innerHTML = ""; return; }
+  if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = ""; return; }
   let svg = "";
   for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
   const couplets = (last.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
@@ -2210,6 +2211,12 @@ function liveUi() {
   try { alignChanged = lp.kind === "example" && JSON.stringify(RadifText.fromAlign(ALIGN)) !== JSON.stringify(RadifText.fromAlign(RadifText.toAlign(ex))); } catch (e) {}
   $("livesave").classList.toggle("dirty", src.value !== base || alignChanged);
 }
+// after a save, the page images the server took out into files: their links replace the images held in the browser
+function adoptPageFiles(p) {
+  if (!p || !p.align || !/^data:|\sdata:/.test(ALIGN.scan || "")) return;
+  const sc = RadifText.toAlign(p.align).scan || "";
+  if (sc && !/data:/.test(sc) && sc.split(/\s+/).length === String(ALIGN.scan).split(/\s+/).length) { ALIGN.scan = sc; saveAlign(); mediaAfterRender(); }
+}
 async function liveSave() {
   const lp = livePiece(); if (!lp) return;
   flushMarks();
@@ -2223,6 +2230,7 @@ async function liveSave() {
         : await call("POST", "pieces", Object.assign(b, { title: hdrOf(src.value, "book") || lp.v, folder: [hdrOf(src.value, "dastgah"), hdrOf(src.value, "gusheh")].filter(Boolean).join(" / ") }));
       ACCT.examples[lp.v] = { id: p.id, rt: p.rt, align: p.align }; EXAMPLES[lp.v] = p.rt; if (p.align) EXAMPLE_ALIGN[lp.v] = p.align;
     } else { p = await call("PATCH", "pieces/" + CLOUD.id, body); setCloud(p); }
+    adoptPageFiles(p);
     store.set("radif-editor-base-v3", p.rt);
     setStatus("Saved · live");
   } catch (e) { setStatus(e.message, "bad"); }
@@ -2274,7 +2282,7 @@ async function updateSite() {
     } catch (e) { failed.push(j.name + " (" + e.message + ")"); }
   }
   if (cur) {
-    try { const p = await call("PATCH", "pieces/" + cur.id, { rt: src.value, align: RadifText.fromAlign(ALIGN) }); setCloud(p); done.push(p.title || p.id); }
+    try { const p = await call("PATCH", "pieces/" + cur.id, { rt: src.value, align: RadifText.fromAlign(ALIGN) }); setCloud(p); adoptPageFiles(p); done.push(p.title || p.id); }
     catch (e) { failed.push((cur.title || cur.id) + " (" + e.message + ")"); }
   }
   if (EXAMPLES[v] != null) store.set("radif-editor-base-v3", src.value);
@@ -2362,6 +2370,7 @@ async function savePiece(asNew) {
   $("savebtn").disabled = $("saveasbtn").disabled = true;
   try {
     const p = target ? await call("PATCH", "pieces/" + target, body) : await call("POST", "pieces", body);
+    adoptPageFiles(p);
     if (p.example) { ACCT.examples[p.example] = { id: p.id, rt: p.rt, align: p.align }; EXAMPLES[p.example] = p.rt; store.set("radif-editor-base-v3", src.value); }
     else { cloudOption(p); $("example").value = "@" + p.id; store.set("radif-editor-example-v3", "@" + p.id); store.set("radif-editor-base-v3", src.value); setCloud(p); saveAlign(); pieceHash(); }
     await loadMe(); loadShared();
@@ -2898,6 +2907,8 @@ function loadScan() {
   if (urls.length === 1) {
     // the same image already there: the browser sends no new "loaded", so it is read now
     if (img.getAttribute("src") === url && img.complete && img.naturalWidth) { done(); return; }
+    // the server's page images come with CORS, so their pixels can be read (finding the staves)
+    if (API && url.startsWith(API + "/api/images/")) img.crossOrigin = "anonymous"; else img.removeAttribute("crossorigin");
     img.src = url; return;
   }
   Promise.all(urls.map((u) => new Promise((res, rej) => { const i = new Image(); if (/^https?:/i.test(u) && !u.startsWith(location.origin)) i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = rej; i.src = u; })))
@@ -3652,6 +3663,7 @@ function refreshMedia() {
   requestAnimationFrame(miniPad);
   $("almedia").classList.toggle("both", sc && vd && !mini); $("vsplit").hidden = !(sc && vd && !mini);
   $("scanbtn").setAttribute("aria-pressed", String(M.scan)); $("vidbtn").setAttribute("aria-pressed", String(M.vid));
+  $("scanbtn").classList.toggle("nopage", !hdr("scan")); $("vidbtn").classList.toggle("nopage", !(ALIGN.recs || []).length); // nothing yet: Add
   const noPage = sc && !hdr("scan");
   $("mscanin").hidden = noPage; $("scanempty").hidden = !noPage; if (noPage) $("fitbtn").hidden = true;
   $("pagetools").hidden = !pageSync();
