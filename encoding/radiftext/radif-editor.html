@@ -678,7 +678,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <span class="recpart"><span>The part used</span><label><input type="checkbox" id="recwhole" checked> Whole</label><input id="recstart" placeholder="Start 0:00" aria-label="Start (minutes:seconds)" spellcheck="false" disabled><input id="recend" placeholder="End 10:00" aria-label="End (minutes:seconds)" spellcheck="false" disabled></span>
         <span class="recbtns"><button type="submit" class="primary" id="recsave">Add</button><button type="button" id="reccancel" hidden>Cancel</button></span></form></div>
     <div class="vsplit" id="vsplit" role="separator" aria-orientation="vertical" aria-label="Drag to resize the recording and the page" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
-    <div class="mscan fitw" id="mscan"><span class="jobpill" id="pagejob" hidden><span class="spin"></span><span class="ok">✓</span><span id="pagejobt"></span></span><span class="pages" id="pagesbox" hidden><button type="button" id="pagesbtn" aria-haspopup="menu" aria-expanded="false" title="Pages"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h7a1 1 0 0 1 1 1v9M3.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span id="pagecount">1</span></button><span class="morelist pagelist" id="pagelist" role="menu" hidden></span></span><button type="button" class="fitbtn" id="fitbtn" aria-label="Whole page" title="Whole page"></button><span class="more" id="pagetools"><button type="button" id="morebtn" aria-haspopup="menu" aria-expanded="false" title="The staves on the page">⋯</button>
+    <div class="mscan fitw" id="mscan"><span class="jobpill" id="pagejob" hidden><span class="spin"></span><span class="ok">✓</span><span id="pagejobt"></span></span><span class="pages" id="pagesbox" hidden><button type="button" id="pagesbtn" aria-haspopup="menu" aria-expanded="false" title="Pages"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h7a1 1 0 0 1 1 1v9M3.5 4.5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span id="pagecount">1</span></button><span class="morelist pagelist" id="pagelist" role="menu" hidden></span></span><button type="button" class="fitbtn" id="fitbtn" aria-label="Whole page" title="Whole page"></button><span class="more" id="pagetools"><button type="button" id="pagefind" hidden title="Find the staves and noteheads on the page (on the server); kept with the piece">Find notes</button><button type="button" id="morebtn" aria-haspopup="menu" aria-expanded="false" title="The staves on the page">⋯</button>
       <span class="morelist" id="morelist" hidden>
         <button type="button" id="pinmusic" aria-pressed="true">Pin by the music</button>
         <button type="button" id="pinorder" aria-pressed="false">Pin heads in order</button>
@@ -1064,6 +1064,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       staves: (pg.staves || []).map((v) => v.map((x, i) => (i < 4 ? Math.round(x) : (+x).toFixed(4))).join(",")).join(" "),
       facs: Object.entries(pg.notes || {}).map(([id, [x, y]]) => `${id}=${Math.round(x)},${Math.round(y)}`).join(" "),
       recs, youtube: recs[0] ? recs[0].url : "", sync: recs[0] ? recs[0].sync : "",
+      detect: pg.detected && typeof pg.detected === "object" ? pg.detected : null, // what was found on the page, kept
     };
   }
   function fromAlign(h) {
@@ -1074,6 +1075,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       ...(String(h.scan || "").split(/\s+/).filter(Boolean).length > 1 ? { images: String(h.scan).split(/\s+/).filter(Boolean) } : {}),
       staves: String(h.staves || "").split(/\s+/).filter(Boolean).map((v) => v.split(",").map(Number)),
       notes: Object.fromEntries(pairs(h.facs).map(([id, xy]) => [id, xy.split(",").map(Number)])),
+      ...(h.detect ? { detected: h.detect } : {}),
     };
     const recs = h.recs && h.recs.length ? h.recs : h.youtube ? [{ label: "", url: h.youtube, sync: h.sync }] : [];
     const opt = (r) => Object.fromEntries(["performer", "instrument", "date", "source", "notes"].filter((k) => r[k]).map((k) => [k, r[k]]));
@@ -5353,7 +5355,14 @@ function loadScan() {
   if (M.src === url) return;
   M.src = url; M.sys = []; M.detected = []; M.page = null; M.pageDims = null; drawPages(); $("pagejob").hidden = true;
   M.unreadable = false; $("mscanin").querySelectorAll(".scanstack").forEach((x) => x.remove());
-  const done = () => { if (M.src !== url) return; if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); } M.detected = M.unreadable ? [] : findSystems(img); restage(); if (!M.unreadable) pageJob(img, url); };
+  const done = () => {
+    if (M.src !== url) return;
+    if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); }
+    const kept = keptDetection();
+    if (kept) { findSystems(img); M.detected = kept.staves; M.srvHeads = { src: url, heads: kept.heads }; } // found before: kept with the piece
+    else M.detected = M.unreadable ? [] : findSystems(img); // the browser's own quick look; the cluster only from Find notes
+    restage(); findUi();
+  };
   img.onload = done;
   // a page that failed (a dropped connection) is asked for once more; after that the next drawing tries again
   img.onerror = () => {
@@ -5401,8 +5410,23 @@ function pagesUnread(urls, url, img) {
     .catch(() => hint("One of the page images did not load."));
 }
 // the page on the cluster: homr's network at three widths, cleaned (clef and key, one melody line, notehead size), voting
+// what the cluster found on this page, kept in the alignment (page.detected) so it is not asked for again
+const bareUrls = (v) => String(v || "").replace(/\?k=[\w.-]*/g, "");
+function keptDetection() {
+  const d = ALIGN.detect;
+  if (!d || bareUrls(d.image) !== bareUrls(hdr("scan")) || !Array.isArray(d.staves)) return null;
+  return { staves: d.staves, heads: (d.heads || []).map(([x, y]) => ({ x, y })) };
+}
+// a run's result on a saved piece you may edit: saved at once (the alignment only), so it is never run again for it
+async function keepOnServer(what) {
+  if (!CLOUD || !CLOUD.editable || $("example").value !== "@" + CLOUD.id) return;
+  if (CLOUD.status === "public" && !(ACCT.user && ACCT.user.superuser)) return; // a change would send it back for approval: Save does that
+  try { const p = await call("PATCH", "pieces/" + CLOUD.id, { align: RadifText.fromAlign(ALIGN), note: what }); setCloud(p); }
+  catch (e) { setStatus(e.message, "bad"); }
+}
+function findUi() { const b = $("pagefind"); if (!b) return; b.hidden = !canRun() || !hdr("scan") || M.unreadable; b.textContent = keptDetection() ? "Find notes again" : "Find notes"; }
 function pageJob(img, url) {
-  if (!ACCT.token || !M.page) return;
+  if (!canRun() || !M.page) return;
   const keyN = String(hdr("key") || "").split(/\s+/).filter(Boolean).length;
   const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
   try { c.getContext("2d").drawImage(img, 0, 0); } catch (e) { return; }
@@ -5416,6 +5440,8 @@ function pageJob(img, url) {
       if (!r || M.src !== url) { if (M.src === url) pill(null); return; }
       if (r.staves && r.staves.length) {
         M.detected = r.staves; M.srvHeads = { src: url, heads: r.heads || [] }; restage();
+        ALIGN.detect = { image: bareUrls(hdr("scan")), staves: r.staves, heads: (r.heads || []).map((h) => [Math.round(h.x), Math.round(h.y)]) };
+        saveAlign(); findUi(); keepOnServer("notes found on the page");
         pill(`${r.heads.length} notes found`, true);
       } else pill(null);
     } catch (e) { if (M.src === url) pill("Notes not found on the server", true, true); }
@@ -5964,6 +5990,7 @@ $("onsetclear").addEventListener("click", () => { const r = curRec(); if (r) { r
 // tab's own sound. The range is played once; each moment the sound's spectrum rises (spectral flux) is an onset.
 $("onsetbtn").addEventListener("click", () => findOnsets("onsets"));
 $("alignrec").addEventListener("click", () => findOnsets("align"));
+$("pagefind").addEventListener("click", () => { if (M.src) pageJob($("scanimg"), M.src); });
 // the score's notes for an alignment: in score order, each with its pitch in cents (koron and sori a quarter tone),
 // its length in quarter notes, grace or not; rests as gaps
 function scoreNotesForAlign() {
@@ -6100,7 +6127,7 @@ async function findOnsets(mode = "onsets") {
       const hand = marks(), common = Object.keys(hand).filter((id) => algo[id] != null), errs = common.map((id) => Math.abs(algo[id] - +hand[id])).sort((p, q) => p - q);
       const copy = Object.assign({}, r, { sync: "", performer: `${r.performer || r.label || "Recording"} (aligned)` });
       delete copy.label;
-      ALIGN.recs.push(copy); ALIGN.cur = ALIGN.recs.length - 1; saveAlign();
+      ALIGN.recs.push(copy); ALIGN.cur = ALIGN.recs.length - 1; saveAlign(); keepOnServer("aligned with the recording");
       writeMarks(algo); drawRecs(); drawTimeline();
       const n = Object.keys(algo).length;
       onsetPill(`${n} notes synced`, true);
