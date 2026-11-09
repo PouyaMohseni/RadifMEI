@@ -162,6 +162,7 @@
       staves: (pg.staves || []).map((v) => v.map((x, i) => (i < 4 ? Math.round(x) : (+x).toFixed(4))).join(",")).join(" "),
       facs: Object.entries(pg.notes || {}).map(([id, [x, y]]) => `${id}=${Math.round(x)},${Math.round(y)}`).join(" "),
       recs, youtube: recs[0] ? recs[0].url : "", sync: recs[0] ? recs[0].sync : "",
+      detect: pg.detected && typeof pg.detected === "object" ? pg.detected : null, // what was found on the page, kept
     };
   }
   function fromAlign(h) {
@@ -172,6 +173,7 @@
       ...(String(h.scan || "").split(/\s+/).filter(Boolean).length > 1 ? { images: String(h.scan).split(/\s+/).filter(Boolean) } : {}),
       staves: String(h.staves || "").split(/\s+/).filter(Boolean).map((v) => v.split(",").map(Number)),
       notes: Object.fromEntries(pairs(h.facs).map(([id, xy]) => [id, xy.split(",").map(Number)])),
+      ...(h.detect ? { detected: h.detect } : {}),
     };
     const recs = h.recs && h.recs.length ? h.recs : h.youtube ? [{ label: "", url: h.youtube, sync: h.sync }] : [];
     const opt = (r) => Object.fromEntries(["performer", "instrument", "date", "source", "notes"].filter((k) => r[k]).map((k) => [k, r[k]]));
