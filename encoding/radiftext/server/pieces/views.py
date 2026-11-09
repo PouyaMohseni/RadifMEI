@@ -130,8 +130,26 @@ def piece_json(p, user=None, full=True):
             d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
                             for x in p.editors.all()]
     if full:
-        d.update(rt=p.rt, align=p.align, editable=p.editable_by(user))
+        d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user))
     return d
+
+
+def sees_unapproved(p, user):
+    """Who sees a piece's page images before it is approved: its owner, its editors, an editor (a submitted piece),
+    a superuser. Anyone else (a link, the public) sees them once it is approved."""
+    if not (user and user.is_authenticated):
+        return False
+    return (user.is_superuser or user.pk == p.owner_id or p.edited_by(user)
+            or (p.status == Piece.PENDING and is_editor(user)))
+
+
+def align_for(p, align, user):
+    """The alignment as this person gets it: the server's page images with a key when they may see them before the
+    piece is approved."""
+    from .images import keyed
+    if p.status != Piece.PUBLIC and sees_unapproved(p, user):
+        return keyed(align)
+    return align
 
 
 def set_editors(p, data, user):
@@ -259,9 +277,11 @@ def apply_fields(p, data, user, creating, base=""):
         a = data["align"]
         if a is not None and not isinstance(a, dict):
             raise Problem("The alignment must be a JSON object.")
-        if a is not None and base:
-            from .images import take_out
-            take_out(a, base)  # page images sent inside it become files
+        if a is not None:
+            from .images import take_out, unkeyed
+            a = unkeyed(a)  # the keys the server handed out are not saved
+            if base:
+                take_out(a, base)  # page images sent inside it become files
         if a is not None and len(json.dumps(a)) > MAX_ALIGN:
             raise Problem("The alignment is too big.")
         p.align = a
@@ -412,7 +432,8 @@ def version(request, pid, n):
     v = p.versions.filter(n=n).first()
     if not v:
         raise Problem("No such version.", 404)
-    return version_json(v, full=True)
+    from .images import keyed
+    return dict(version_json(v, full=True), align=keyed(v.align))  # a superuser's
 
 
 @api("POST")
@@ -427,14 +448,18 @@ def restore(request, pid, n):
 
 
 # ---------------------------------------------------------------- the corpus: for comparing and searching
-def corpus_json(p, with_text=True):
+def corpus_json(p, with_text=True, user=None):
+    from .images import keyed_url
     a = p.align if isinstance(p.align, dict) else {}
+    if a:
+        a = align_for(p, a, user)
+    key = p.status != Piece.PUBLIC and sees_unapproved(p, user)
     d = {"id": p.id, "example": p.example, "title": p.title, "folder": p.folder, "owner_name": owner_name(p),
          "book": p.book.name if p.book else "", "book_key": p.book.key if p.book else "", "year": p.book.year if p.book else None,
          "school": p.book.school if p.book else "", "instrument": p.book.instrument if p.book else "",
          "mode": p.gusheh.mode.name if p.gusheh else "", "kind": p.gusheh.mode.kind if p.gusheh else "",
          "gusheh": p.gusheh.name if p.gusheh else "", "number": p.number, "page": p.page,
-         "pages": [x.src for x in p.pages.all() if x.src],
+         "pages": [keyed_url(x.src) if key else x.src for x in p.pages.all() if x.src],
          "recordings": [{"url": r.url, "performer": r.performer, "instrument": r.instrument, "marks": r.marks} for r in p.recordings.all()],
          "updated_at": p.updated_at.isoformat()}
     if with_text:
@@ -485,7 +510,7 @@ def visible_pieces(user):
 def corpus(request):
     out = []
     for p, access in visible_pieces(request.api_user):
-        d = corpus_json(p)
+        d = corpus_json(p, user=request.api_user)
         d.update(status=p.status, access=access)
         out.append(d)
     return {"pieces": out}
@@ -587,16 +612,18 @@ def onsets(request):
 
 
 def image(request, name):
-    """A page image kept by the server (pieces/images.py): by its hash, cached for good (it never changes)."""
+    """A page image kept by the server (pieces/images.py): open once a piece showing it is approved; before that,
+    only with the key the server gives the people who may see it."""
     from django.http import FileResponse, Http404
-    from .images import NAME, TYPES, images_dir
+    from .images import NAME, TYPES, images_dir, is_public, key_ok
     if request.method not in ("GET", "HEAD") or not NAME.match(name):
         raise Http404
     path = images_dir() / name
-    if not path.exists():
-        raise Http404
+    public = is_public(name)  # a piece showing it is approved
+    if not path.exists() or not (public or key_ok(name, request.GET.get("k", ""))):
+        raise Http404  # not approved, and no key: as if it were not there
     r = FileResponse(open(path, "rb"), content_type=TYPES[name.rsplit(".", 1)[1]])
-    r["Cache-Control"] = "public, max-age=31536000, immutable"
+    r["Cache-Control"] = "public, max-age=86400" if public else "private, max-age=3600"
     r["X-Content-Type-Options"] = "nosniff"
     return r
 

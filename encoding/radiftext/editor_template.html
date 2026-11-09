@@ -461,6 +461,8 @@ button.livesave.dirty { background: var(--accent); color: var(--sheet); border-c
 .mscan[hidden], .mvid[hidden], .mscan-in[hidden], .ytwrap[hidden], .mempty[hidden], .yturl[hidden] { display: none !important; }
 .mscan-in { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
 .mscan-in img { display: block; max-width: 100%; max-height: 30vh; width: auto; height: auto; user-select: none; -webkit-user-drag: none; }
+.scanstack { position: absolute; inset: 0; pointer-events: none; }
+.scanstack img { position: absolute; left: 0; width: 100%; }
 .scanmark { position: absolute; border: 2px solid var(--accent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none; }
 .scanmark.guess { border-style: dashed; }
 .scanband { position: absolute; background: color-mix(in srgb, var(--accent) 7%, transparent); pointer-events: none; }
@@ -532,6 +534,7 @@ body.pagesync .mscan-in img { cursor: crosshair; }
 .staffbox.bad .tag { background: var(--bad); }
 .staffbox .del { position: absolute; right: -1px; bottom: calc(100% + 2px); font: 700 11px/1 var(--f-body); color: var(--bad); background: var(--sheet); border: 1px solid var(--bad); border-radius: 2px; padding: 1px 4px; cursor: pointer; }
 button.nopage:not([aria-pressed="true"]) { opacity: .5; }
+.exm-filter { border-top: 1px solid var(--btn-line); color: var(--muted, inherit); font-size: 12px; }
 .drawbox { position: absolute; border: 1.5px dashed var(--accent); pointer-events: none; }
 @media (max-width: 860px) { .al-media.both { grid-template-columns: minmax(0, 1fr); } .mscan-in img { max-height: 22vh; } .ytwrap { max-width: calc(24vh * 16 / 9); } }
 /* the piece menu: folders that open on hover (or a tap), dastgāh › gusheh › book */
@@ -1102,15 +1105,28 @@ $("school").addEventListener("change", () => { schoolPinned = $("school").value 
   const sel = $("example"), btn = $("exbtn"), panel = $("expanel");
   const CHEV = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
   const canHover = () => matchMedia("(hover: hover) and (min-width: 861px)").matches;
-  let root;
+  let root, haikuCount = 0;
+  // machine readings ("… (Haiku)", "… (Haiku, rough)"): shown or not, as this browser last chose
+  const isHaiku = (o) => /\(Haiku\b/i.test(o.textContent || "");
+  let hideHaiku = store.get("radif-editor-hide-haiku") === "1";
   const tree = () => {
-    root = { kids: new Map(), items: [] };
+    root = { kids: new Map(), items: [] }; haikuCount = 0;
+    const keep = (o) => { if (isHaiku(o)) { haikuCount++; return !hideHaiku; } return true; };
     for (const el of Array.from(sel.children)) {
-      if (el.tagName !== "OPTGROUP") { if (!el.hidden) root.items.push(el); continue; }
+      if (el.tagName !== "OPTGROUP") { if (!el.hidden && keep(el)) root.items.push(el); continue; }
+      const items = Array.from(el.children).filter(keep);
+      if (!items.length) continue;
       let node = root;
       for (const part of el.label.split(" / ")) { if (!node.kids.has(part)) node.kids.set(part, { kids: new Map(), items: [] }); node = node.kids.get(part); }
-      node.items.push(...Array.from(el.children));
+      node.items.push(...items);
     }
+  };
+  const haikuToggle = () => {
+    if (!haikuCount) return document.createDocumentFragment();
+    const b = document.createElement("button"); b.type = "button"; b.className = "exm-item exm-filter"; b.setAttribute("role", "menuitemcheckbox");
+    b.setAttribute("aria-checked", String(!hideHaiku)); b.textContent = (hideHaiku ? "Show" : "Hide") + ` Haiku readings (${haikuCount})`;
+    b.addEventListener("click", (e) => { e.stopPropagation(); hideHaiku = !hideHaiku; store.set("radif-editor-hide-haiku", hideHaiku ? "1" : "0"); window.redrawPieceMenu(); });
+    return b;
   };
   tree();
   const count = (n) => n.items.length + [...n.kids.values()].reduce((a, k) => a + count(k), 0);
@@ -1143,9 +1159,9 @@ $("school").addEventListener("change", () => { schoolPinned = $("school").value 
     }
     return u;
   };
-  panel.appendChild(list(root));
+  panel.appendChild(list(root)); panel.appendChild(haikuToggle());
   // pieces from the server (the shared ones) arrive later: the menu is drawn again
-  window.redrawPieceMenu = () => { tree(); panel.innerHTML = ""; panel.appendChild(list(root)); label(); };
+  window.redrawPieceMenu = () => { tree(); panel.innerHTML = ""; panel.appendChild(list(root)); panel.appendChild(haikuToggle()); label(); };
   const label = () => {
     const o = sel.selectedOptions[0];
     if (!o) return;
@@ -1975,6 +1991,10 @@ $("share").addEventListener("click", async () => {
   // the alignment goes too: the page image, the recordings, the marks, the onsets. A page image read from your
   // computer is too big for a link: it stays out (Sync › Export › Package keeps it).
   const al = RadifText.fromAlign(ALIGN);
+  if (al && al.page) { // a key the server gave you to see a page image before approval is yours: it stays out
+    const unkey = (x) => (typeof x === "string" ? x.replace(/\?k=[\w.-]*$/, "") : x);
+    al.page.image = unkey(al.page.image); if (al.page.images) al.page.images = al.page.images.map(unkey);
+  }
   if (al && al.page) {
     const ims = [al.page.image, ...(al.page.images || [])].filter(Boolean), local = ims.filter((x) => /^(data|blob):/.test(x));
     if (local.length) {
@@ -2211,9 +2231,19 @@ function liveUi() {
   try { alignChanged = lp.kind === "example" && JSON.stringify(RadifText.fromAlign(ALIGN)) !== JSON.stringify(RadifText.fromAlign(RadifText.toAlign(ex))); } catch (e) {}
   $("livesave").classList.toggle("dirty", src.value !== base || alignChanged);
 }
+// the keys on the server's page images last a day or two: the piece's own, asked for again
+async function rekeyPages() {
+  const id = CLOUD && CLOUD.id; if (!id) { hint("The page image did not load."); return; }
+  try {
+    const p = await call("GET", "pieces/" + encodeURIComponent(id)), sc = RadifText.toAlign(p.align).scan || "";
+    const bare = (x) => String(x || "").replace(/\?k=[\w.-]*/g, "");
+    if (sc && bare(sc) === bare(ALIGN.scan)) { ALIGN.scan = sc; saveAlign(); M.src = ""; mediaAfterRender(); return; }
+  } catch (e) {}
+  hint("The page image did not load.");
+}
 // after a save, the page images the server took out into files: their links replace the images held in the browser
 function adoptPageFiles(p) {
-  if (!p || !p.align || !/^data:|\sdata:/.test(ALIGN.scan || "")) return;
+  if (!p || !p.align || !/^data:|\sdata:/.test(ALIGN.scan || "")) return; // (keys on them change daily: same images)
   const sc = RadifText.toAlign(p.align).scan || "";
   if (sc && !/data:/.test(sc) && sc.split(/\s+/).length === String(ALIGN.scan).split(/\s+/).length) { ALIGN.scan = sc; saveAlign(); mediaAfterRender(); }
 }
@@ -2895,12 +2925,14 @@ function loadScan() {
   if (!url) { M.sys = []; M.detected = []; M.src = ""; M.page = null; M.pageDims = null; drawPages(); placeMark(null); drawOverlay(); return; }
   if (M.src === url) return;
   M.src = url; M.sys = []; M.detected = []; M.page = null; M.pageDims = null; drawPages(); $("pagejob").hidden = true;
-  const done = () => { if (M.src !== url) return; if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); } M.detected = findSystems(img); restage(); pageJob(img, url); };
+  M.unreadable = false; $("mscanin").querySelectorAll(".scanstack").forEach((x) => x.remove());
+  const done = () => { if (M.src !== url) return; if (urls.length === 1) { M.pageDims = [[img.naturalWidth, img.naturalHeight]]; drawPages(); } M.detected = M.unreadable ? [] : findSystems(img); restage(); if (!M.unreadable) pageJob(img, url); };
   img.onload = done;
   // a page that failed (a dropped connection) is asked for once more; after that the next drawing tries again
   img.onerror = () => {
     if (M.src !== url) return;
     if (!img.dataset.retried) { img.dataset.retried = "1"; setTimeout(() => { if (M.src === url) img.src = url + (url.includes("?") ? "&" : "?") + "r=" + Date.now(); }, 800); return; }
+    if (/\/api\/images\//.test(url) && !img.dataset.rekeyed) { img.dataset.rekeyed = "1"; rekeyPages(); return; } // its key ran out
     M.src = ""; hint("The page image did not load.");
   };
   delete img.dataset.retried;
@@ -2921,7 +2953,25 @@ function loadScan() {
       ims.forEach((i, k) => { const y = L.tops[k]; cx.drawImage(i, 0, y, W, hs[k]); if (k < ims.length - 1) { cx.fillStyle = "#c9d1d3"; cx.fillRect(0, y + hs[k] + gap / 2 - 1, W, 2); } });
       c.toBlob((b) => { if (M.src === url) img.src = URL.createObjectURL(b); }, "image/jpeg", 0.9);
     })
-    .catch(() => hint("One of the page images did not load (or its site does not allow it to be read)."));
+    .catch(() => pagesUnread(urls, url, img));
+}
+// pages from a site that does not let them be read (no CORS): shown as they are, over a blank page of the same size
+// (pins and the marks keep their places); the staves are not looked for
+function pagesUnread(urls, url, img) {
+  Promise.all(urls.map((u) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; })))
+    .then((ims) => {
+      if (M.src !== url) return;
+      M.unreadable = true;
+      M.pageDims = ims.map((i) => [i.naturalWidth, i.naturalHeight]); drawPages();
+      const L = pageLayout(M.pageDims), W = L.W, hs = ims.map((i, k) => Math.round(i.naturalHeight * L.s[k]));
+      const H = hs.reduce((t, h) => t + h, 0) + PAGE_GAP * (ims.length - 1);
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H);
+      const stack = document.createElement("div"); stack.className = "scanstack";
+      ims.forEach((i, k) => { const e = document.createElement("img"); e.src = i.src; e.alt = ""; e.style.top = (100 * L.tops[k] / H) + "%"; e.style.height = (100 * hs[k] / H) + "%"; stack.appendChild(e); });
+      c.toBlob((b) => { if (M.src !== url) return; img.after(stack); img.src = URL.createObjectURL(b); hint("Page found by eye only: its site does not let the staves be read."); }, "image/jpeg", 0.9);
+    })
+    .catch(() => hint("One of the page images did not load."));
 }
 // the page on the cluster: homr's network at three widths, cleaned (clef and key, one melody line, notehead size), voting
 function pageJob(img, url) {
@@ -3893,7 +3943,7 @@ function mediaAfterRender0() {
   mediaMeasure();
   if (M.src && M.src !== hdr("scan")) { M.src = ""; M.page = null; M.sys = []; M.detected = []; M.auto = {}; M.match = []; M.heads = []; }
   // a piece with another page image than the last one seen: its page shows (Page hides it again until the next one)
-  const seen = hdr("scan") ? hdr("scan").length + ":" + hdr("scan").slice(-64) : "";
+  const bareScan = hdr("scan").replace(/\?k=[\w.-]*/g, ""), seen = bareScan ? bareScan.length + ":" + bareScan.slice(-64) : ""; // keys change daily
   if (seen && seen !== store.get("radif-editor-scan-seen")) { M.scan = true; store.set("radif-editor-scan-seen", seen); } // refreshMedia keeps it
   M.pend = {};
   loadScan(); restage(); refreshMedia();
