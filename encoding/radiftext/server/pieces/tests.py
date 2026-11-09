@@ -166,6 +166,34 @@ class Api(TestCase):
         self.assertIn(pid, [x["id"] for x in self.call("get", "corpus", token=boss)[1]["pieces"]])
         self.assertEqual(self.call("get", "me", token=ed2)[1]["role"], "editor")
 
+    def test_page_images_become_files(self):
+        import base64
+        import tempfile
+        from unittest import mock
+        tmp = tempfile.mkdtemp()
+        jpg = b"\xff\xd8\xff\xe0" + b"page" * 50
+        uri = "data:image/jpeg;base64," + base64.b64encode(jpg).decode()
+        tok, _ = self.sign_in("a@test.org")
+        with mock.patch("pieces.images.images_dir", lambda: __import__("pathlib").Path(tmp)):
+            align = {"format": "radif-alignment", "version": 2, "page": {"image": uri, "images": [uri, "scans/x.jpg", "data:text/html;base64,PGI+"]}}
+            st, p = self.call("post", "pieces", {"title": "x", "rt": self.RT, "align": align}, tok)
+            self.assertEqual(st, 200, p)
+            img = p["align"]["page"]["image"]
+            self.assertRegex(img, r"^http://testserver/api/images/[0-9a-f]{64}\.jpg$")
+            self.assertEqual(p["align"]["page"]["images"][:2], [img, "scans/x.jpg"])
+            self.assertTrue(p["align"]["page"]["images"][2].startswith("data:text/html"))  # not an image: left alone
+            r = self.client.get("/api/images/" + img.rsplit("/", 1)[1])
+            self.assertEqual((r.status_code, r["Content-Type"], b"".join(r.streaming_content)), (200, "image/jpeg", jpg))
+            self.assertEqual(self.client.get("/api/images/../settings.py").status_code, 404)
+            self.assertEqual(self.client.get("/api/images/" + "0" * 64 + ".jpg").status_code, 404)
+            # pieces saved before: the command moves theirs, and their versions'
+            q = Piece.objects.create(owner=User.objects.get(email="a@test.org"), title="old", align={"page": {"image": uri}})
+            from django.core.management import call_command
+            call_command("images_to_files", base="https://radif.test", stdout=__import__("io").StringIO())
+            q.refresh_from_db()
+            self.assertEqual(q.align["page"]["image"], "https://radif.test/api/images/" + img.rsplit("/", 1)[1])
+            self.assertFalse(any("data:image" in json.dumps(v.align) for v in PieceVersion.objects.all()))
+
     def test_gusheh_order(self):
         boss, _ = self.sign_in("boss@test.org")
         User.objects.filter(email="boss@test.org").update(is_superuser=True)

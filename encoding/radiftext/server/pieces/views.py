@@ -233,7 +233,14 @@ def me(request):
 
 
 # ---------------------------------------------------------------- pieces
-def apply_fields(p, data, user, creating):
+def api_base(request=None):
+    """The server's own address, for the files it keeps (page images)."""
+    if settings.API_URL:
+        return settings.API_URL
+    return request.build_absolute_uri("/").rstrip("/") if request else ""
+
+
+def apply_fields(p, data, user, creating, base=""):
     """The rules a browser cannot get round."""
     su = user.is_superuser
     if not creating and not su and p.owner_id != user.pk:  # an editor: the music and its alignment (approval: review)
@@ -252,8 +259,11 @@ def apply_fields(p, data, user, creating):
         a = data["align"]
         if a is not None and not isinstance(a, dict):
             raise Problem("The alignment must be a JSON object.")
+        if a is not None and base:
+            from .images import take_out
+            take_out(a, base)  # page images sent inside it become files
         if a is not None and len(json.dumps(a)) > MAX_ALIGN:
-            raise Problem("The alignment is too big: a page image added from the computer is probably too large.")
+            raise Problem("The alignment is too big.")
         p.align = a
     if "example" in data:
         ex = data["example"] or None
@@ -292,7 +302,7 @@ def pieces(request):
         if not u.is_superuser and Piece.objects.select_for_update().filter(owner=u).count() >= MAX_PIECES:
             raise Problem(f"You can keep {MAX_PIECES} pieces. Delete one to save another.", 403)
         p = Piece(owner=u)
-        apply_fields(p, request.data, u, creating=True)
+        apply_fields(p, request.data, u, creating=True, base=api_base(request))
         if p.example and Piece.objects.filter(example=p.example).exists():
             raise Problem("This example is saved already: open it and save over it.", 409)
         p.save(by=u)
@@ -317,7 +327,7 @@ def piece(request, pid):
         p.delete()
         return {"deleted": pid}
     was = p.status
-    apply_fields(p, request.data, u, creating=False)
+    apply_fields(p, request.data, u, creating=False, base=api_base(request))
     if p.example and Piece.objects.filter(example=p.example).exclude(id=p.id).exists():
         raise Problem("Another piece replaces this example already.", 409)
     p.save(by=u, note=str(request.data.get("note") or "")[:200])
@@ -411,7 +421,7 @@ def restore(request, pid, n):
     v = p.versions.filter(n=n).first()
     if not v:
         raise Problem("No such version.", 404)
-    apply_fields(p, {"title": v.title, "folder": v.folder, "rt": v.rt, "align": v.align}, u, creating=False)
+    apply_fields(p, {"title": v.title, "folder": v.folder, "rt": v.rt, "align": v.align}, u, creating=False, base=api_base(request))
     p.save(by=u, note=f"restored version {v.n}")
     return piece_json(p, u)
 
@@ -574,6 +584,21 @@ def onsets(request):
     OnsetRun.objects.create(audio_sha=digest, start=start, end=end, duration=round(dur, 3), onsets=found,
                             recording_url=str(request.data.get("url") or "")[:500], by=u, seconds=took)
     return {"onsets": found, "seconds": round(dur, 3), "took": took, "cached": False}
+
+
+def image(request, name):
+    """A page image kept by the server (pieces/images.py): by its hash, cached for good (it never changes)."""
+    from django.http import FileResponse, Http404
+    from .images import NAME, TYPES, images_dir
+    if request.method not in ("GET", "HEAD") or not NAME.match(name):
+        raise Http404
+    path = images_dir() / name
+    if not path.exists():
+        raise Http404
+    r = FileResponse(open(path, "rb"), content_type=TYPES[name.rsplit(".", 1)[1]])
+    r["Cache-Control"] = "public, max-age=31536000, immutable"
+    r["X-Content-Type-Options"] = "nosniff"
+    return r
 
 
 @api("GET")
