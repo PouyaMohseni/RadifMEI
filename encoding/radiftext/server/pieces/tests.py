@@ -178,12 +178,34 @@ class Api(TestCase):
             align = {"format": "radif-alignment", "version": 2, "page": {"image": uri, "images": [uri, "scans/x.jpg", "data:text/html;base64,PGI+"]}}
             st, p = self.call("post", "pieces", {"title": "x", "rt": self.RT, "align": align}, tok)
             self.assertEqual(st, 200, p)
-            img = p["align"]["page"]["image"]
+            self.assertEqual(p["align"]["page"]["images"][:2], [p["align"]["page"]["image"], "scans/x.jpg"])
+            img = Piece.objects.get(id=p["id"]).align["page"]["image"]  # saved without a key
             self.assertRegex(img, r"^http://testserver/api/images/[0-9a-f]{64}\.jpg$")
-            self.assertEqual(p["align"]["page"]["images"][:2], [img, "scans/x.jpg"])
             self.assertTrue(p["align"]["page"]["images"][2].startswith("data:text/html"))  # not an image: left alone
-            r = self.client.get("/api/images/" + img.rsplit("/", 1)[1])
+            name = img.rsplit("/", 1)[1]
+            # not approved: the owner gets it with a key; without the key it is not there
+            self.assertEqual(self.client.get("/api/images/" + name).status_code, 404)
+            st, got = self.call("get", f"pieces/{p['id']}", token=tok)
+            keyed = got["align"]["page"]["image"]
+            self.assertIn("?k=", keyed)
+            r = self.client.get(keyed.replace("http://testserver", ""))
             self.assertEqual((r.status_code, r["Content-Type"], b"".join(r.streaming_content)), (200, "image/jpeg", jpg))
+            self.assertEqual(self.client.get("/api/images/" + name + "?k=1.abc").status_code, 404)
+            # someone with only the link: no key
+            self.call("patch", f"pieces/{p['id']}", {"status": "link"}, tok)
+            other, _ = self.sign_in("b@test.org")
+            st, got = self.call("get", f"pieces/{p['id']}", token=other)
+            self.assertNotIn("?k=", got["align"]["page"]["image"])
+            # saving the keyed address back keeps it bare
+            st, got = self.call("patch", f"pieces/{p['id']}", {"align": {"format": "radif-alignment", "version": 2, "page": {"image": keyed}}}, tok)
+            self.assertEqual(Piece.objects.get(id=p["id"]).align["page"]["image"], img)
+            # approved: open to everyone, no key
+            boss, _ = self.sign_in("boss@test.org")
+            User.objects.filter(email="boss@test.org").update(is_superuser=True)
+            self.call("patch", f"pieces/{p['id']}", {"status": "public"}, tok)
+            self.assertEqual(self.call("post", f"pieces/{p['id']}/review", {"decision": "approve"}, boss)[0], 200)
+            self.assertEqual(self.client.get("/api/images/" + name).status_code, 200)
+            self.assertNotIn("?k=", self.call("get", f"pieces/{p['id']}")[1]["align"]["page"]["image"])
             self.assertEqual(self.client.get("/api/images/../settings.py").status_code, 404)
             self.assertEqual(self.client.get("/api/images/" + "0" * 64 + ".jpg").status_code, 404)
             # pieces saved before: the command moves theirs, and their versions'
