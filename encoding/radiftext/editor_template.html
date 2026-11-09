@@ -1063,6 +1063,9 @@ $("example").addEventListener("change", () => {
 // each piece has its own address: radif-editor.surge.sh/during-1995-segah-daramad/ (a page the site builds for it, with
 // its own title and link preview); the editor's own file (opened from the computer) uses #during-1995-segah-daramad
 const WEB = /^https?:$/.test(location.protocol);
+// the address changes to the piece's own (/<piece>/) as pieces are chosen: the site's files (scans/, samples/) are
+// read from the root all the same, as the piece pages do with their own <base href="/">
+if (WEB && !document.querySelector("base") && location.pathname === "/") { const b = document.createElement("base"); b.href = "/"; document.head.prepend(b); }
 const pieceIdOf = (v) => Object.keys(PIECE_IDS.ids).find((i) => PIECE_IDS.ids[i] === v) || "";
 const pieceHash = () => {
   const v = $("example").value, piece = EXAMPLES[v] != null;
@@ -3877,6 +3880,9 @@ function mediaAfterRender0() {
   if (!last) return;
   mediaMeasure();
   if (M.src && M.src !== hdr("scan")) { M.src = ""; M.page = null; M.sys = []; M.detected = []; M.auto = {}; M.match = []; M.heads = []; }
+  // a piece with another page image than the last one seen: its page shows (Page hides it again until the next one)
+  const seen = hdr("scan") ? hdr("scan").length + ":" + hdr("scan").slice(-64) : "";
+  if (seen && seen !== store.get("radif-editor-scan-seen")) { M.scan = true; store.set("radif-editor-scan-seen", seen); } // refreshMedia keeps it
   M.pend = {};
   loadScan(); restage(); refreshMedia();
 }
