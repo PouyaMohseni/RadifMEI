@@ -1240,6 +1240,23 @@ ${close}</body>
         box.x2 = Math.max(box.x2, bb.x + bb.width); box.y2 = Math.max(box.y2, bb.y + bb.height);
         groups.set(sys, box);
       }
+      // a phrase over whole systems on one page: one box round them all, as the books print it (unless that box
+      // would take in notes that are not repeated: then one box per system)
+      if (groups.size > 1) {
+        const inRun = new Set(order.slice(a, b + 1)), sys0 = [...groups.keys()], page = sys0[0].parentNode;
+        if (sys0.every((x) => x.parentNode === page)) {
+          const u = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+          for (const bx of groups.values()) { u.x1 = Math.min(u.x1, bx.x1); u.y1 = Math.min(u.y1, bx.y1); u.x2 = Math.max(u.x2, bx.x2); u.y2 = Math.max(u.y2, bx.y2); }
+          const intruder = order.some((id) => {
+            if (inRun.has(id)) return false;
+            const g = container.querySelector(`g[id="${id}"]`);
+            if (!g || !sys0.includes(g.closest("g.system"))) return false;
+            const bb = g.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+            return cx > u.x1 && cx < u.x2 && cy > u.y1 && cy < u.y2;
+          });
+          if (!intruder) { groups.clear(); groups.set(page, u); }
+        }
+      }
       let first = true;
       for (const [sys, bx] of groups) {
         const pad = 90;
