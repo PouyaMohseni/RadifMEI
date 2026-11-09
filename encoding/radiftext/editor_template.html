@@ -3719,13 +3719,13 @@ function pageByLink() { const u = (window.prompt("Link to the page image:") || "
 const pageFile = document.createElement("input"); pageFile.type = "file"; pageFile.accept = "image/*"; pageFile.multiple = true; pageFile.hidden = true; document.body.appendChild(pageFile);
 function pageFromComputer() { pageFile.value = ""; pageFile.click(); }
 pageFile.addEventListener("change", async () => {
-  // made smaller (1800 px wide, JPEG) so the alignment stays light; several files: one page each, in order
+  // at most 2400 px wide, JPEG (the server keeps it as a file once the piece is saved); several files: one page each, in order
   for (const f of [...pageFile.files]) {
     const i = new Image(); await new Promise((res) => { i.onload = i.onerror = res; i.src = URL.createObjectURL(f); });
     if (!i.naturalWidth) { setStatus(`${f.name}: not an image`, "bad"); continue; }
-    const W = Math.min(1800, i.naturalWidth), c = document.createElement("canvas"); c.width = W; c.height = Math.round(i.naturalHeight * W / i.naturalWidth);
+    const W = Math.min(2400, i.naturalWidth), c = document.createElement("canvas"); c.width = W; c.height = Math.round(i.naturalHeight * W / i.naturalWidth);
     c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src);
-    await addPage(c.toDataURL("image/jpeg", 0.82), [c.width, c.height]);
+    await addPage(c.toDataURL("image/jpeg", 0.85), [c.width, c.height]);
   }
 });
 const PG_ICON = {
