@@ -53,6 +53,7 @@ def gpu_for(kind):
 def launch(job, token, gpu):
     """Start the worker for this job; returns the Kubernetes Job's name."""
     name = f"radif-{job.kind}-{job.id}"[:63] + ("" if gpu else "-cpu")
+    cpus = env("JOB_CPU", "4")  # a CPU job (onsets, alignment) gets this many cores, on a node that has them free
     pod = {
         "restartPolicy": "Never",
         "securityContext": {"runAsNonRoot": True, "runAsUser": 10002},
@@ -61,8 +62,9 @@ def launch(job, token, gpu):
             "name": "worker", "image": image_for(job.kind), "imagePullPolicy": "Always",  # a new image reaches every node
             "env": [{"name": "RADIF_SERVER", "value": env("JOB_SERVER_URL", "http://radif-server")},
                     {"name": "JOB_ID", "value": job.id}, {"name": "JOB_TOKEN", "value": token},
-                    {"name": "JOB_KIND", "value": job.kind}, {"name": "JOB_PARAMS", "value": json.dumps(job.params)}],
-            "resources": {"requests": {"cpu": "1", "memory": "2Gi"}, "limits": {"memory": "6Gi"}},
+                    {"name": "JOB_KIND", "value": job.kind}, {"name": "JOB_PARAMS", "value": json.dumps(job.params)}]
+                   + ([] if gpu else [{"name": k, "value": cpus} for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")]),
+            "resources": {"requests": {"cpu": "1" if gpu else cpus, "memory": "2Gi"}, "limits": {"memory": "6Gi"}},
         }],
     }
     if gpu:
@@ -70,10 +72,11 @@ def launch(job, token, gpu):
         pod["nodeSelector"] = {"gpu": "true", **({"kubernetes.io/hostname": env("JOB_GPU_NODE")} if env("JOB_GPU_NODE") else {})}
         pod["tolerations"] = [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"}]
         pod["containers"][0]["resources"]["limits"]["nvidia.com/gpu"] = 1
-    else:  # never on the control plane; beside the server when there is room (its node keeps the image)
+    else:  # never on the control plane; away from the server when there is room (the server stays quick, the job
+        # gets its cores; the image is pulled in seconds)
         pod["affinity"] = {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {"nodeSelectorTerms": [
             {"matchExpressions": [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": ["k3s-test"]}]}]}},
-            "podAffinity": {"preferredDuringSchedulingIgnoredDuringExecution": [{"weight": 100, "podAffinityTerm": {
+            "podAntiAffinity": {"preferredDuringSchedulingIgnoredDuringExecution": [{"weight": 100, "podAffinityTerm": {
                 "labelSelector": {"matchLabels": {"app": "radif-server"}}, "topologyKey": "kubernetes.io/hostname"}}]}}
     body = {"apiVersion": "batch/v1", "kind": "Job",
             "metadata": {"name": name, "labels": {"app": "radif-worker", "radif-job": job.id}},
