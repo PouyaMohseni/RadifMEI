@@ -276,9 +276,9 @@
       const m = H.time.match(/^(\d+)\/(\d+)$/);
       if (m) meter = { count: +m[1], unit: +m[2] }; else err(hdr("time"), `time "${H.time}": write a meter (3/4), or nothing for free meter`);
     }
-
     // body
     const measures = [];
+    const tempos = []; // the metronome marks, in order: { id of the note, bpm in quarter notes }
     let cur = null, nid = 0, rid = 0, lastDur = 4, lastNote = null, prevNote = null;
     const stack = []; // containers: {kind: beam|tuplet, items}
     const spans = []; // open << … >> spans
@@ -330,8 +330,16 @@
         if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
         if (S.type && na.has(S.type)) err(tok, `${name} (${S.type}) does not apply to ${instrument} (⊥)`);
         const facets = (S.facets || []).slice(), attrs = [];
-        let text = S.text, place = "", lform = "";
+        let text = S.text, place = "", lform = "", metro = null;
         for (let w of words) {
+          // a metronome mark, as printed: [tempo 4=72], a dotted quarter [tempo 4.=56]
+          if (S.el === "tempo" && /=/.test(w)) {
+            const m = w.match(/^(1|2|4|8|16)(\.{0,2})=(\d+(?:\.\d+)?)$/);
+            if (!m) { err(tok, `tempo "${w}": write the note and the number as printed, with no spaces: 4=72, a dotted quarter 4.=56`); continue; }
+            const unit = +m[1], dots = m[2].length, mm = +m[3];
+            metro = { unit, dots, mm, bpm: Math.round(mm * (4 / unit) * (2 - Math.pow(0.5, dots)) * 100) / 100 };
+            continue;
+          }
           if (S.el === "gliss" && w === "wavy") { lform = ' lform="wavy"'; continue; }
           if (w.startsWith('"')) { text = w.slice(1, -1); continue; }
           if (w === "below" || w === "above") { place = ` place="${w}"`; continue; }
@@ -377,7 +385,16 @@
         else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur };
         else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
-        else if (S.el === "tempo") cur.controls.push(`<tempo staff="1" startid="#${note.id}">${esc(text || "")}</tempo>`);
+        else if (S.el === "tempo") {
+          // the words as printed, then the note (a plain Unicode note, which every text font draws) and "= 56";
+          // midi.bpm is the speed in quarter notes, which the player follows from this note on
+          const NOTE = { 1: "𝅝", 2: "𝅗𝅥", 4: "♩", 8: "♪", 16: "𝅘𝅥𝅯" };
+          const mmText = metro ? `${NOTE[metro.unit]}${".".repeat(metro.dots)} = ${metro.mm}` : "";
+          const mmAttrs = metro ? ` mm="${metro.mm}" mm.unit="${metro.unit}"${metro.dots ? ` mm.dots="${metro.dots}"` : ""} midi.bpm="${metro.bpm}"` : "";
+          if (!text && !metro) err(tok, `tempo: give the words or the metronome mark as printed: [tempo "Lento"], [tempo 4.=56]`);
+          cur.controls.push(`<tempo xml:id="${note.id}-tempo" staff="1" startid="#${note.id}"${place || ' place="above"'}${mmAttrs}>${esc([text, mmText].filter(Boolean).join(" "))}</tempo>`);
+          if (metro) tempos.push({ id: note.id, bpm: metro.bpm });
+        }
         else if (S.el === "hairpin") err(tok, `${name} spans a passage: << … >>[${name}]`);
         else if (S.el) cur.controls.push(`<${S.el} staff="1" startid="#${note.id}"${place}/>`);
       }
@@ -795,7 +812,7 @@ ${close}</body>
     const link = (id, attr) => { const at = `<note xml:id="${id}"`; if (meiOut.includes(at)) meiOut = meiOut.replace(at, at + attr); else warn({ line: 1, col: 1 }, `${id} in facs:/sync: is not a note of this piece`); };
     if (H.scan) for (const [id] of facsAnchors) link(id, ` facs="#z.${id}"`);
     for (const [id] of syncFirst) link(id, ` when="#w.${id}"`);
-    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H };
+    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H, tempos, tempo: tempos[0] || null };
   }
 
   // ------------------------------------------------------------------ display copy for Verovio
@@ -960,6 +977,20 @@ ${close}</body>
       const v = VARIANTS.find((v) => v.tokens.every((x) => t.has(x)) && v.tokens.length === tokens.length);
       return (v && v.glyph) || P.glyphs[tokens[0]] || (tokens[0] === "tr.trill" ? "U+E566" : null);
     };
+    // a sign the profile writes as words (Western: malesh "vib.", naleh "VIB."): a <dir> over the note
+    if (P.texts) for (const el of Array.from(doc.getElementsByTagNameNS(NS, "ornam"))) {
+      const txt = P.texts[head(el)];
+      if (!txt || el.childNodes.length) continue;
+      const d = doc.createElementNS(NS, "dir");
+      for (const at of ["staff", "startid", "class", "place"]) if (el.getAttribute(at)) d.setAttribute(at, el.getAttribute(at));
+      if (!d.getAttribute("place")) d.setAttribute("place", "above");
+      if (el.getAttribute("xml:id")) d.setAttribute("xml:id", el.getAttribute("xml:id"));
+      const r = doc.createElementNS(NS, "rend");
+      r.setAttribute("fontstyle", "italic");
+      r.textContent = txt;
+      d.appendChild(r);
+      el.parentNode.replaceChild(d, el);
+    }
     for (let el of Array.from([...doc.getElementsByTagNameNS(NS, "trill"), ...doc.getElementsByTagNameNS(NS, "ornam"), ...doc.getElementsByTagNameNS(NS, "mordent")])) {
       const tk = toks(el), v = variantOf(el), covered = new Set(v ? v.tokens : []);
       const stack = [];

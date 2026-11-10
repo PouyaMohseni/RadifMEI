@@ -346,7 +346,18 @@
     // @oct is already the sounding octave (a clef with an 8 below is written into it by the converter)
     const sd = P.els(P.doc, "staffDef")[0];
     const octShift = 0;
-    const beatSec = 60 / bpm;
+    // the book's metronome marks (<tempo midi.bpm>, on their notes): the speed changes there. bpm is the speed of
+    // the first mark (the player's − / + scales every mark alike); with no marks it is the speed throughout
+    const tempoAt = {};
+    let firstMark = null;
+    if (!opts.noTempoMarks) for (const tm of P.els(P.doc, "tempo")) {
+      const b = parseFloat(tm.getAttribute("midi.bpm")), id = (tm.getAttribute("startid") || "").replace(/^#/, "");
+      if (!(b > 0) || !id) continue;
+      tempoAt[id] = b;
+      if (firstMark == null) firstMark = b;
+    }
+    const scale = firstMark ? bpm / firstMark : 1;
+    let beatSec = 60 / bpm;
     let seq = opts.expandRepeats === false ? S.seq.filter((it) => it.kind !== "repeat-sign").map((it) => ({ ...it, src: it.id, shift: 0 })) : expandRepeats(S, A);
     // ties: one sounding note
     const tiedTo = new Set(Object.values(A.ties));
@@ -400,6 +411,7 @@
     };
     for (let i = 0; i < order.length; i++) {
       const it = order[i];
+      if (tempoAt[it.src]) { beatSec = 60 / (tempoAt[it.src] * scale); ctx.beatSec = beatSec; }
       if (it.kind === "note" && tiedTo.has(it.src)) continue;
       if (it.kind !== "note") {
         alt = "rast";
@@ -494,7 +506,8 @@
   function gestureMei(mei, G, opts = {}) {
     const P = parse(mei), { doc, NS, els } = P;
     const bpm = opts.bpm || G.tempo.beats_per_minute, beatSec = 60 / bpm;
-    const R = perform(doc, G, { ...opts, bpm, expandRepeats: false });
+    // one speed here: the hidden layers are written in beats, and Verovio follows the <tempo> marks itself
+    const R = perform(doc, G, { ...opts, bpm, expandRepeats: false, noTempoMarks: true });
     const S = sequence(P);
     const toBeat = (sec) => sec / beatSec;
     const midiVel = (v) => Math.max(2, Math.min(127, Math.round(20 + 85 * (v || 0.8))));
