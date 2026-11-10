@@ -1,5 +1,5 @@
 {
- "about": "Western: each sign drawn in the nearest sign of Western staff notation; where Western notation has none, the consensus glyph is drawn hollow (font RadifWestern), as the school fonts draw signs their school never wrote. Strokes are bow marks (rast down-bow, chap up-bow, as plectrum strokes are written for mandolin and guitar), riz is a stem tremolo (three slashes; riz short two), riz long a stem tremolo on both notes under a slur, bala-payin an upper mordent, payin-bala a lower mordent, koron and sori the quarter-tone flat and sharp. Tekiyeh, payin, dorrab, vibrato and unplucked have no Western sign and are hollow consensus glyphs.",
+ "about": "Western: each sign drawn in the nearest sign of Western staff notation; where Western notation has none, the consensus glyph is drawn hollow (font RadifWestern), as the school fonts draw signs their school never wrote. Strokes are bow marks (rast down-bow, chap up-bow, as plectrum strokes are written for mandolin and guitar), riz is a stem tremolo (three slashes; riz short two), riz long a stem tremolo on both notes under a slur, bala-payin an upper mordent, payin-bala a lower mordent, koron and sori the quarter-tone flat and sharp. Malesh is written vib. and naleh VIB. (the user, 2026-11-10); tekiyeh, payin, dorrab, an unspecified vibrato and unplucked have no Western sign and are hollow consensus glyphs.",
  "font": "RadifWestern",
  "compounds": [],
  "school": "western",
@@ -17,6 +17,11 @@
   "vib.unspecified": "U+F5A8",
   "st.nostroke": "U+F5AD",
   "perf.f.thumb": "U+F5B5"
+ },
+ "texts_about": "A value whose head is listed here is written as this text over the note (a <dir>), not as a glyph.",
+ "texts": {
+  "vib.strong": "vib.",
+  "vib.light": "VIB."
  },
  "facet_glyphs": {
   "tr.c.riz": "U+F5A2",
@@ -72,20 +77,6 @@
     "cs.dorrab.inverted"
    ],
    "glyph": "U+E56D"
-  },
-  {
-   "tokens": [
-    "vib.strong",
-    "vib.d.down"
-   ],
-   "glyph": "U+F5C6"
-  },
-  {
-   "tokens": [
-    "vib.strong",
-    "vib.d.onesided"
-   ],
-   "glyph": "U+F5C7"
   },
   {
    "tokens": [

@@ -84,9 +84,11 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .mcard h3 { font-size: 13px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
 .mcard .counts { margin-top: 8px; }
 .counts th .shift { font-weight: 400; color: var(--muted); }
+.counts th .np { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
 .contours { display: grid; gap: 2px; padding: 8px 12px 10px; }
 .crow { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; }
 .crow .who { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crow .who small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
 .crow .rng { font: 11.5px/1.3 var(--f-mono); color: var(--muted); text-align: right; }
 .crow svg { display: block; width: 100%; height: 64px; }
 .crow svg .grid { stroke: var(--pane-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -404,9 +406,11 @@ function comparePage() {
     for (const m of modes) {
       const og = document.createElement("optgroup"); og.label = m;
       const nb = new Set(groups.get(m).map((it) => it.book)).size;
-      og.appendChild(new Option(`${m}, all · ${nb} book${nb > 1 ? "s" : ""}`, m));
+      const np = groups.get(m).length;
+      og.appendChild(new Option(`${m}, all · ${nb} book${nb > 1 ? "s" : ""}, ${np} piece${np > 1 ? "s" : ""}`, m));
       for (const [k, v] of [...groups].filter(([k]) => k.startsWith(m + " / ")).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])))
-        og.appendChild(new Option(`${k.slice(m.length + 3)} · ${v.length} book${v.length > 1 ? "s" : ""}`, k));
+        { const nb2 = new Set(v.map((it) => it.book)).size;
+        og.appendChild(new Option(`${k.slice(m.length + 3)} · ${nb2} book${nb2 > 1 ? "s" : ""}${v.length > nb2 ? `, ${v.length} pieces` : ""}`, k)); }
       sel.appendChild(og);
     }
     const want = decodeURIComponent(location.hash.slice(1)) || keep;
@@ -439,6 +443,7 @@ function comparePage() {
   // each book's melody on one pitch scale, which notes it uses, which intervals it moves by
   const IV = [[0, "repeat"], [1, "¼ tone"], [2, "semitone"], [3, "¾ tone"], [4, "tone"], [5, "5/4 tone"], [6, "minor 3rd"], [7, "neutral 3rd"], [8, "major 3rd"], [10, "4th"], [14, "5th"]];
   // one column per book, its pieces (a dastgah's gushehs) one after another
+  const pieces = (n) => `${n} piece${n > 1 ? "s" : ""}`;
   function byBook(list) {
     const m = new Map();
     for (const it of list) { if (!m.has(it.book)) m.set(it.book, { book: it.book, parts: [] }); m.get(it.book).parts.push(it); }
@@ -459,7 +464,7 @@ function comparePage() {
       const W = 1000, T0 = m.reduce((a, x) => a + x.t, 0), T = T0 || m.length, len = (x) => (T0 ? x.t : 1);
       let d = `M0 ${Y(m[0].q).toFixed(1)}`, at = 0; m.forEach((x) => { at += len(x); d += ` V${Y(x.q).toFixed(1)} H${(at / T * W).toFixed(1)}`; });
       const qs = m.map((x) => x.q), mn = Math.min(...qs), mx = Math.max(...qs);
-      return `<div class="crow"><span class="who" title="${esc(it.book)}">${esc(it.book)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
+      return `<div class="crow"><span class="who" title="${esc(it.book)}: ${pieces(it.parts.length)}">${esc(it.book)}<small>${pieces(it.parts.length)}</small></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
         + grid.map((q) => `<line class="grid" x1="0" x2="${W}" y1="${Y(q).toFixed(1)}" y2="${Y(q).toFixed(1)}"/>`).join("")
         + `<path class="line" d="${d}"/></svg><span class="rng">${esc(noteName(nameQ(mn)))}–${esc(noteName(nameQ(mx)))} · ${m.length}</span></div>`;
     }).join("");
@@ -469,7 +474,7 @@ function comparePage() {
     const pct = (v, n) => n ? v / n * 100 : 0;
     const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
     const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
-    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}</th>`).join("")}</tr></thead>`;
+    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}<span class="np">${pieces(it.parts.length)}</span></th>`).join("")}</tr></thead>`;
     $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${+((c.get(q) || 0) * 4).toFixed(2)} of ${+(n * 4).toFixed(2)} beats`)).join("")}</tr>`).join("") + "</tbody>";
     // intervals: by size (up and down together), then how many go up, and how many move by step
     const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
@@ -494,7 +499,7 @@ function comparePage() {
       .sort((a, b) => counts.reduce((s, c) => s + (c.get(b) || 0), 0) - counts.reduce((s, c) => s + (c.get(a) || 0), 0));
     const max = Math.max(1, ...counts.flatMap((c) => [...c.values()]));
     const cell = (v, n) => v ? `<td title="${v} of ${n} notes"><span class="bar" style="width:${Math.max(2, Math.round(v / max * 40))}px"></span>${v}</td>` : '<td class="zero">0</td>';
-    $("signtable").innerHTML = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}</th>`).join("")}</tr></thead><tbody>`
+    $("signtable").innerHTML = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}<span class="np">${pieces(it.parts.length)}</span></th>`).join("")}</tr></thead><tbody>`
       + `<tr class="sub"><td>notes</td>${notes.map((n) => `<td>${n}</td>`).join("")}</tr>`
       + `<tr class="sub"><td>grace notes</td>${graces.map((g, i) => cell(g, notes[i])).join("")}</tr>`
       + signs.map((s) => `<tr><td>${esc(s)}</td>${counts.map((c, i) => cell(c.get(s) || 0, notes[i])).join("")}</tr>`).join("") + "</tbody>";

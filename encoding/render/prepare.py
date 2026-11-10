@@ -145,6 +145,19 @@ class Preparer:
     def draw_event(self, el):
         n, h = name(el), head_of(el)
         g = self.p["glyphs"]
+        txt = self.p.get("texts", {}).get(h)
+        if txt and n == "ornam" and len(el) == 0 and not (el.text or "").strip():
+            # a sign the profile writes as words (Western: malesh "vib.", naleh "VIB."): a <dir> over the note
+            d = etree.Element(q("dir"))
+            for attr in ("staff", "startid", "class"):
+                if el.get(attr):
+                    d.set(attr, el.get(attr))
+            d.set("place", el.get("place", "above"))
+            etree.SubElement(d, q("rend"), fontstyle="italic").text = txt
+            el.addnext(d)
+            el.set("type", "radif-hidden")
+            self.log.append(f"text {txt} on {el.get('startid')}")
+            return
         v = self.variant(el)
         if v and n in ("ornam", "mordent", "trill") and not el.get("glyph.num") and not len(el):
             # one glyph for the whole value: draw it as an ornam, keep a written accidental beside it
