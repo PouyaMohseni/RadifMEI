@@ -53,7 +53,7 @@ def gpu_for(kind):
 def launch(job, token, gpu):
     """Start the worker for this job; returns the Kubernetes Job's name."""
     name = f"radif-{job.kind}-{job.id}"[:63] + ("" if gpu else "-cpu")
-    cpus = env("JOB_CPU", "4")  # a CPU job (onsets, alignment) gets this many cores, on a node that has them free
+    cpus = env("JOB_CPU", "2")  # a CPU job (onsets, alignment) gets this many cores, on a node that has them free
     pod = {
         "restartPolicy": "Never",
         "securityContext": {"runAsNonRoot": True, "runAsUser": 10002},
