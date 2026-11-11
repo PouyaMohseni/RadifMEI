@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
 <style>
-/* Compare (one gusheh in every book) and Search (notes and signs across the corpus): the editor's look */
+/* Compare (one gusheh in every book, or two dastgahs or gushehs side by side) and Search (notes and signs across the corpus): the editor's look */
 :root {
   --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
   --accent: #0d7378; --accent-soft: #dcefef; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
@@ -66,6 +66,7 @@ table.counts td.zero { color: var(--muted); opacity: .45; }
 table.counts td .bar { display: inline-block; height: 7px; background: var(--accent); opacity: .55; border-radius: 1px; margin-right: 6px; vertical-align: 0; }
 table.counts tr.sub td { color: var(--muted); }
 .pieces { display: grid; gap: 14px; }
+.pieces h2.grp { font-size: 15px; margin: 6px 0 0; }
 article.piece { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 article.piece > header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
 article.piece > header h2 { font-size: 15px; margin: 0; }
@@ -141,6 +142,7 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 <main id="comparepage" hidden>
   <div class="controls">
     <label>Dastgah / gusheh <select id="gsel"></select></label>
+    <label>Compare with <select id="gsel2"></select></label>
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Book pages</label>
     <label><input type="checkbox" id="onekey" checked> Same key</label>
@@ -410,32 +412,48 @@ function comparePage() {
       og.appendChild(new Option(`${m}, all · ${nb} book${nb > 1 ? "s" : ""}, ${np} piece${np > 1 ? "s" : ""}`, m));
       for (const [k, v] of [...groups].filter(([k]) => k.startsWith(m + " / ")).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])))
         { const nb2 = new Set(v.map((it) => it.book)).size;
-        og.appendChild(new Option(`${k.slice(m.length + 3)} · ${nb2} book${nb2 > 1 ? "s" : ""}${v.length > nb2 ? `, ${v.length} pieces` : ""}`, k)); }
+        og.appendChild(new Option(`${k} · ${nb2} book${nb2 > 1 ? "s" : ""}${v.length > nb2 ? `, ${v.length} pieces` : ""}`, k)); }
       sel.appendChild(og);
     }
-    const want = decodeURIComponent(location.hash.slice(1)) || keep;
+    const keep2 = $("gsel2").value, sel2 = $("gsel2");
+    sel2.innerHTML = sel.innerHTML; sel2.insertBefore(new Option("–", ""), sel2.firstChild);
+    const [want, want2] = decodeURIComponent(location.hash.slice(1)).split("~");
     if (groups.has(want)) sel.value = want;
+    else if (groups.has(keep)) sel.value = keep;
     else sel.value = [...groups].filter(([k]) => k.includes(" / ")).sort((a, b) => b[1].length - a[1].length)[0][0];
+    sel2.value = groups.has(want2) ? want2 : want ? "" : groups.has(keep2) ? keep2 : "";
   };
+  // the columns: one per book, or, with a second dastgah or gusheh chosen, one per choice (its books together)
+  const keyName = (k) => (k.includes(" / ") ? k : k + ", all");
+  const other = () => { const k2 = $("gsel2").value; return k2 && k2 !== $("gsel").value && groups.has(k2) ? k2 : ""; };
+  function columns() {
+    const k = $("gsel").value, k2 = other(), list = groups.get(k) || [];
+    if (!k2) return byBook(list);
+    return [k, k2].map((g) => { const parts = groups.get(g) || []; return { book: keyName(g), parts, books: new Set(parts.map((it) => it.book)).size }; });
+  }
   let gen = 0;
   const show = async () => {
-    const k = $("gsel").value, list = groups.get(k) || [], school = $("nsel").value, my = ++gen;
-    history.replaceState(null, "", "#" + encodeURIComponent(k).replace(/%20/g, " ").replace(/%2F/g, "/"));
-    document.title = `${k} | Compare | Radif Editor`;
-    const whole = !k.includes(" / ");
-    melodyView(byBook(list)); signTable(byBook(list));
+    const k = $("gsel").value, k2 = other(), school = $("nsel").value, my = ++gen;
+    const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []);
+    const hk = (x) => encodeURIComponent(x).replace(/%20/g, " ").replace(/%2F/g, "/");
+    history.replaceState(null, "", "#" + hk(k) + (k2 ? "~" + hk(k2) : ""));
+    document.title = `${k}${k2 ? " vs " + k2 : ""} | Compare | Radif Editor`;
+    const whole = !k.includes(" / ") || (k2 && !k2.includes(" / "));
+    const cols = columns(); melodyView(cols); signTable(cols);
     const box = $("pieces"); box.innerHTML = "";
     const boxes = [];
-    for (const it of list) {
+    const nA = (groups.get(k) || []).length;
+    list.forEach((it, i) => {
+      if (k2 && (i === 0 || i === nA)) { const h = document.createElement("h2"); h.className = "grp"; h.textContent = keyName(i ? k2 : k); box.appendChild(h); }
       const ed = editions(it), ims = $("pgs").checked ? pageImages(it) : [];
       const recs = ((it.align && it.align.recordings) || []).filter((r) => r && r.url);
       const a = document.createElement("article"); a.className = "piece";
-      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
+      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
         <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
         <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
       for (const src of ims) a.querySelector(".page").appendChild(pageImg(src, `${it.book}, page ${it.page}`));
       box.appendChild(a); boxes.push([a.querySelector(".score"), it]);
-    }
+    });
     $("cstatus").textContent = list.length ? "" : "Nothing here.";
     // one score at a time, letting the page paint (and the images arrive) in between
     for (const [b, it] of boxes) { if (my !== gen) return; await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); if (my !== gen) return; await draw(b, it, school); }
@@ -444,6 +462,7 @@ function comparePage() {
   const IV = [[0, "repeat"], [1, "¼ tone"], [2, "semitone"], [3, "¾ tone"], [4, "tone"], [5, "5/4 tone"], [6, "minor 3rd"], [7, "neutral 3rd"], [8, "major 3rd"], [10, "4th"], [14, "5th"]];
   // one column per book, its pieces (a dastgah's gushehs) one after another
   const pieces = (n) => `${n} piece${n > 1 ? "s" : ""}`;
+  const colNote = (c) => (c.books ? `${c.books} book${c.books > 1 ? "s" : ""}, ` : "") + pieces(c.parts.length);
   function byBook(list) {
     const m = new Map();
     for (const it of list) { if (!m.has(it.book)) m.set(it.book, { book: it.book, parts: [] }); m.get(it.book).parts.push(it); }
@@ -464,7 +483,7 @@ function comparePage() {
       const W = 1000, T0 = m.reduce((a, x) => a + x.t, 0), T = T0 || m.length, len = (x) => (T0 ? x.t : 1);
       let d = `M0 ${Y(m[0].q).toFixed(1)}`, at = 0; m.forEach((x) => { at += len(x); d += ` V${Y(x.q).toFixed(1)} H${(at / T * W).toFixed(1)}`; });
       const qs = m.map((x) => x.q), mn = Math.min(...qs), mx = Math.max(...qs);
-      return `<div class="crow"><span class="who" title="${esc(it.book)}: ${pieces(it.parts.length)}">${esc(it.book)}<small>${pieces(it.parts.length)}</small></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
+      return `<div class="crow"><span class="who" title="${esc(it.book)}: ${colNote(it)}">${esc(it.book)}<small>${colNote(it)}</small></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
         + grid.map((q) => `<line class="grid" x1="0" x2="${W}" y1="${Y(q).toFixed(1)}" y2="${Y(q).toFixed(1)}"/>`).join("")
         + `<path class="line" d="${d}"/></svg><span class="rng">${esc(noteName(nameQ(mn)))}–${esc(noteName(nameQ(mx)))} · ${m.length}</span></div>`;
     }).join("");
@@ -474,7 +493,7 @@ function comparePage() {
     const pct = (v, n) => n ? v / n * 100 : 0;
     const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
     const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
-    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}<span class="np">${pieces(it.parts.length)}</span></th>`).join("")}</tr></thead>`;
+    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}<span class="np">${colNote(it)}</span></th>`).join("")}</tr></thead>`;
     $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${+((c.get(q) || 0) * 4).toFixed(2)} of ${+(n * 4).toFixed(2)} beats`)).join("")}</tr>`).join("") + "</tbody>";
     // intervals: by size (up and down together), then how many go up, and how many move by step
     const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
@@ -499,7 +518,7 @@ function comparePage() {
       .sort((a, b) => counts.reduce((s, c) => s + (c.get(b) || 0), 0) - counts.reduce((s, c) => s + (c.get(a) || 0), 0));
     const max = Math.max(1, ...counts.flatMap((c) => [...c.values()]));
     const cell = (v, n) => v ? `<td title="${v} of ${n} notes"><span class="bar" style="width:${Math.max(2, Math.round(v / max * 40))}px"></span>${v}</td>` : '<td class="zero">0</td>';
-    $("signtable").innerHTML = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}<span class="np">${pieces(it.parts.length)}</span></th>`).join("")}</tr></thead><tbody>`
+    $("signtable").innerHTML = `<thead><tr><th></th>${list.map((it) => `<th>${esc(it.book)}<span class="np">${colNote(it)}</span></th>`).join("")}</tr></thead><tbody>`
       + `<tr class="sub"><td>notes</td>${notes.map((n) => `<td>${n}</td>`).join("")}</tr>`
       + `<tr class="sub"><td>grace notes</td>${graces.map((g, i) => cell(g, notes[i])).join("")}</tr>`
       + signs.map((s) => `<tr><td>${esc(s)}</td>${counts.map((c, i) => cell(c.get(s) || 0, notes[i])).join("")}</tr>`).join("") + "</tbody>";
@@ -519,10 +538,11 @@ function comparePage() {
   const sig = () => JSON.stringify(CORPUS.map((x) => [x.key, x.rt, x.align]));
   fill(); show();
   $("gsel").addEventListener("change", show);
+  $("gsel2").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
-  $("onekey").addEventListener("change", () => melodyView(byBook(groups.get($("gsel").value) || [])));
-  window.addEventListener("hashchange", () => { const k = decodeURIComponent(location.hash.slice(1)); if (groups.has(k) && k !== $("gsel").value) { $("gsel").value = k; show(); } });
+  $("onekey").addEventListener("change", () => melodyView(columns()));
+  window.addEventListener("hashchange", () => { const [k, k2 = ""] = decodeURIComponent(location.hash.slice(1)).split("~"); if (groups.has(k) && (k !== $("gsel").value || k2 !== $("gsel2").value)) { $("gsel").value = k; $("gsel2").value = groups.has(k2) ? k2 : ""; show(); } });
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
   // the server's copies: drawn again only when they differ from the site's own
   const before = sig();
