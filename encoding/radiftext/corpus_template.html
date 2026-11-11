@@ -511,7 +511,13 @@ function comparePage() {
       const dOf = (it) => (sh.get(it.mode).get(it.book) || { d: 0 }).d;
       mels = list.map((c) => { const ds = [...new Set(c.parts.map(dOf))];
         return Object.assign(c.parts.flatMap((it) => moveBy(melody(it, false, false), dOf(it))), { moved: ds.length === 1 ? ds[0] : null }); });
-      $("keyref").textContent = ref ? `(${ref})` : "";
+      // the main key: in each dastgah, the note held longest in the reference book's first piece
+      const tonic = (m, map) => { const rb = [...map.keys()][0]; if (!rb) return "";
+        const first = CORPUS.filter((it) => it.mode === m && it.book === rb && melody(it, false, false).length).sort((a, b) => pageNo(a) - pageNo(b))[0];
+        const mm = first ? melody(first, false, false) : [], h = new Map(); for (const x of mm) h.set(x.q, (h.get(x.q) || 0) + x.t);
+        const top = [...h].sort((a, b) => b[1] - a[1])[0], n = top ? mm.find((x) => x.q === top[0]).n : null;
+        return n ? `${m} on ${n.letter}${ACC_SHORT[n.acc] || ""}` + (rb !== ref ? ` (${rb})` : "") : ""; };
+      $("keyref").textContent = ref ? `(${[ref, ...[...sh].map(([m, map]) => tonic(m, map))].filter(Boolean).join(" · ")})` : "";
       for (const [m, map] of sh) for (const [b, v] of map) SHIFT.set(m + "\n" + b, v);
     } else { mels = list.map((c) => c.parts.flatMap((it) => melody(it, false, false))); $("keyref").textContent = ""; }
     const all = mels.flat().map((x) => x.q);
