@@ -145,7 +145,7 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
     <label>Compare with <select id="gsel2"></select></label>
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Book pages</label>
-    <label><input type="checkbox" id="onekey" checked> Same key</label>
+    <label><input type="checkbox" id="onekey" checked> Same key <span id="keyref"></span></label>
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
@@ -258,35 +258,65 @@ const ACC_SHORT = { flat: "b", sharp: "#", koron: "k", sori: "s", "double-flat":
 const qOf = (L, o, a) => (o * 12 + STEP[L]) * 2 + (ACCQ[a] || 0);
 const noteName = (n) => n.letter + (ACC_SHORT[n.acc] || "") + (n.oct != null ? n.oct : "");
 const ivName = (q) => { const v = Math.abs(q) / 2, w = Math.floor(v), h = v - w ? "½" : ""; return (q > 0 ? "+" : q < 0 ? "−" : "") + (w || !h ? w : "") + h; };
-// every book moved to the reference book (the one ending where most books end): by the shift its notes overlap the
-// reference's most, then respelled by the letter steps that need the fewest accidentals
+// every book in the key of one reference book. In each dastgah, the first gusheh a book shares with a book already
+// placed (the reference first, in its page order) sets the shift: the one by which the two readings' notes overlap
+// most. All of the book's pieces in that dastgah move by that shift. A book sharing no gusheh is matched on the whole
+// dastgah. The moved notes are respelled by the letter steps that need the fewest accidentals.
 const LETTERS = "CDEFGAB", QACC = { "-4": "double-flat", "-2": "flat", "-1": "koron", 0: null, 1: "sori", 2: "sharp", 4: "double-sharp" };
-function oneKey(mels) {
-  const hist = (m) => { const T = m.reduce((a, x) => a + x.t, 0), h = new Map(); for (const x of m) h.set(x.q, (h.get(x.q) || 0) + (T ? x.t / T : 1 / m.length)); return h; };
-  const fins = mels.map((m) => (m.length ? m[m.length - 1].q : null));
-  const votes = new Map(); for (const f of fins) if (f != null) votes.set(f, (votes.get(f) || 0) + 1);
-  const r = fins.indexOf([...votes].sort((a, b) => b[1] - a[1])[0]?.[0]);
-  if (r < 0) return mels.map((m) => Object.assign(m.slice(), { moved: 0 }));
-  const H = hist(mels[r]);
+const histOf = (m) => { const T = m.reduce((a, x) => a + x.t, 0), h = new Map(); for (const x of m) h.set(x.q, (h.get(x.q) || 0) + (T ? x.t / T : 1 / m.length)); return h; };
+function bestShift(m, ref) {
+  if (!m.length || !ref.length) return null;
+  const h = histOf(m), H = histOf(ref);
+  let moved = 0, best = -1;
+  for (let d = 0; d <= 48; d++) for (const s of d ? [d, -d] : [0]) {
+    let o = 0; for (const [q, v] of h) o += Math.min(v, H.get(q + s) || 0);
+    if (o > best + 1e-9) { best = o; moved = s; }
+  }
+  return moved;
+}
+function moveBy(m, moved) {
+  if (!moved) return m;
   const step = (n) => LETTERS.indexOf(n.letter) + 7 * (n.oct ?? 4);
-  return mels.map((m, i) => {
-    if (i === r || !m.length) return Object.assign(m.slice(), { moved: 0 });
-    const h = hist(m);
-    let moved = 0, best = -1;
-    for (let d = 0; d <= 48; d++) for (const s of d ? [d, -d] : [0]) {
-      let o = 0; for (const [q, v] of h) o += Math.min(v, H.get(q + s) || 0);
-      if (o > best + 1e-9) { best = o; moved = s; }
+  const spellBy = (t) => m.map((x) => { const k = step(x.n) + t, letter = LETTERS[((k % 7) + 7) % 7], oct = Math.floor(k / 7);
+    const acc = QACC[x.q + moved - qOf(letter, oct, null)]; return acc === undefined ? null : { letter, acc, oct }; });
+  let pick = null, cost = Infinity;
+  for (let t = -28; t <= 28; t++) {
+    const sp = spellBy(t); if (sp.some((n) => !n)) continue;
+    const c = sp.filter((n) => n.acc).length + Math.abs(t - moved * 7 / 24) / 100;
+    if (c < cost) { cost = c; pick = sp; }
+  }
+  return m.map((x, k) => ({ ...x, q: x.q + moved, n: pick ? { ...pick[k], q: x.q + moved } : { letter: "?", acc: null, oct: null } }));
+}
+const pageNo = (it) => { const p = parseFloat(it.page); return Number.isFinite(p) ? p : 1e9; };
+// the shift of each book in one dastgah: Map book -> {d, via (the gusheh it was matched on, or "" for the whole)}
+function bookShifts(mode, ref) {
+  const books = new Map();
+  for (const it of CORPUS) {
+    if (it.mode !== mode || !melody(it, false, false).length) continue;
+    if (!books.has(it.book)) books.set(it.book, new Map());
+    const g = books.get(it.book); if (!g.has(it.gusheh)) g.set(it.gusheh, []); g.get(it.gusheh).push(it);
+  }
+  const out = new Map(); if (!books.size) return out;
+  if (!books.has(ref)) ref = [...books].sort((a, b) => b[1].size - a[1].size || yearOf({ book: a[0] }) - yearOf({ book: b[0] }))[0][0];
+  out.set(ref, { d: 0, via: "" });
+  const firstOf = (book, g) => books.get(book).get(g).slice().sort((a, b) => pageNo(a) - pageNo(b))[0];
+  const order = (book) => [...books.get(book).keys()].sort((a, b) => pageNo(firstOf(book, a)) - pageNo(firstOf(book, b)));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const b of books.keys()) {
+      if (out.has(b)) continue;
+      for (const r of out.keys()) {
+        const g = order(r).find((x) => books.get(b).has(x) && x !== "(whole)");
+        if (!g) continue;
+        const d = bestShift(melody(firstOf(b, g), false, false), melody(firstOf(r, g), false, false));
+        if (d == null) continue;
+        out.set(b, { d: d + out.get(r).d, via: g }); grew = true; break;
+      }
     }
-    const spellBy = (t) => m.map((x) => { const k = step(x.n) + t, letter = LETTERS[((k % 7) + 7) % 7], oct = Math.floor(k / 7);
-      const acc = QACC[x.q + moved - qOf(letter, oct, null)]; return acc === undefined ? null : { letter, acc, oct }; });
-    let pick = null, cost = Infinity;
-    for (let t = -28; t <= 28; t++) {
-      const sp = spellBy(t); if (sp.some((n) => !n)) continue;
-      const c = sp.filter((n) => n.acc).length + Math.abs(t - moved * 7 / 24) / 100;
-      if (c < cost) { cost = c; pick = sp; }
-    }
-    return Object.assign(m.map((x, k) => ({ ...x, q: x.q + moved, n: pick ? { ...pick[k], q: x.q + moved } : { letter: "?", acc: null, oct: null } })), { moved });
-  });
+  }
+  const all = (book) => [...books.get(book).values()].flat().flatMap((it) => melody(it, false, false));
+  for (const b of books.keys()) if (!out.has(b)) out.set(b, { d: bestShift(all(b), all(ref)) || 0, via: "" });
+  return out;
 }
 // the melody: the notes in order (grace notes left out unless asked), repeated pitches as one if asked
 function melody(it, grace, merge) {
@@ -448,7 +478,7 @@ function comparePage() {
       const ed = editions(it), ims = $("pgs").checked ? pageImages(it) : [];
       const recs = ((it.align && it.align.recordings) || []).filter((r) => r && r.url);
       const a = document.createElement("article"); a.className = "piece";
-      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", it.owner].filter(Boolean).join(" · "))}</span>
+      a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", movedNote(it), it.owner].filter(Boolean).join(" · "))}</span>
         <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
         <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
       for (const src of ims) a.querySelector(".page").appendChild(pageImg(src, `${it.book}, page ${it.page}`));
@@ -462,6 +492,8 @@ function comparePage() {
   const IV = [[0, "repeat"], [1, "¼ tone"], [2, "semitone"], [3, "¾ tone"], [4, "tone"], [5, "5/4 tone"], [6, "minor 3rd"], [7, "neutral 3rd"], [8, "major 3rd"], [10, "4th"], [14, "5th"]];
   // one column per book, its pieces (a dastgah's gushehs) one after another
   const pieces = (n) => `${n} piece${n > 1 ? "s" : ""}`;
+  const SHIFT = new Map();
+  const movedNote = (it) => { const v = $("onekey").checked && SHIFT.get(it.mode + "\n" + it.book); return v && v.d ? `moved ${ivName(v.d)}${v.via ? " (by " + v.via + ")" : ""}` : ""; };
   const colNote = (c) => (c.books ? `${c.books} book${c.books > 1 ? "s" : ""}, ` : "") + pieces(c.parts.length);
   function byBook(list) {
     const m = new Map();
@@ -469,8 +501,19 @@ function comparePage() {
     return [...m.values()];
   }
   function melodyView(list) {
-    const own = list.map((c) => c.parts.flatMap((it) => melody(it, false, false)));
-    const mels = $("onekey").checked ? oneKey(own) : own;
+    let mels;
+    if ($("onekey").checked) {
+      // the reference: the book with the most pieces in these dastgahs (the oldest if two have as many)
+      const modes = [...new Set(list.flatMap((c) => c.parts.map((it) => it.mode)))];
+      const n = new Map(); for (const it of CORPUS) if (modes.includes(it.mode)) n.set(it.book, (n.get(it.book) || 0) + 1);
+      const ref = [...n].sort((a, b) => b[1] - a[1] || yearOf({ book: a[0] }) - yearOf({ book: b[0] }))[0]?.[0];
+      const sh = new Map(modes.map((m) => [m, bookShifts(m, ref)]));
+      const dOf = (it) => (sh.get(it.mode).get(it.book) || { d: 0 }).d;
+      mels = list.map((c) => { const ds = [...new Set(c.parts.map(dOf))];
+        return Object.assign(c.parts.flatMap((it) => moveBy(melody(it, false, false), dOf(it))), { moved: ds.length === 1 ? ds[0] : null }); });
+      $("keyref").textContent = ref ? `(${ref})` : "";
+      for (const [m, map] of sh) for (const [b, v] of map) SHIFT.set(m + "\n" + b, v);
+    } else { mels = list.map((c) => c.parts.flatMap((it) => melody(it, false, false))); $("keyref").textContent = ""; }
     const all = mels.flat().map((x) => x.q);
     $("melody").hidden = !all.length;
     if (!all.length) return;
@@ -493,7 +536,7 @@ function comparePage() {
     const pct = (v, n) => n ? v / n * 100 : 0;
     const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
     const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
-    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : ""}<span class="np">${colNote(it)}</span></th>`).join("")}</tr></thead>`;
+    const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : mels[i].moved === null ? ` <span class="shift">±</span>` : ""}<span class="np">${colNote(it)}</span></th>`).join("")}</tr></thead>`;
     $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${+((c.get(q) || 0) * 4).toFixed(2)} of ${+(n * 4).toFixed(2)} beats`)).join("")}</tr>`).join("") + "</tbody>";
     // intervals: by size (up and down together), then how many go up, and how many move by step
     const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
@@ -541,7 +584,7 @@ function comparePage() {
   $("gsel2").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
-  $("onekey").addEventListener("change", () => melodyView(columns()));
+  $("onekey").addEventListener("change", show);
   window.addEventListener("hashchange", () => { const [k, k2 = ""] = decodeURIComponent(location.hash.slice(1)).split("~"); if (groups.has(k) && (k !== $("gsel").value || k2 !== $("gsel2").value)) { $("gsel").value = k; $("gsel2").value = groups.has(k2) ? k2 : ""; show(); } });
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
   // the server's copies: drawn again only when they differ from the site's own
