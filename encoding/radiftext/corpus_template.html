@@ -96,6 +96,11 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .crow svg .line { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 @media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 2px; } .crow .rng { text-align: left; } }
 .melody .signs { margin: 0; }
+.mcard h3 .hk { font-weight: 400; color: var(--muted); }
+.crow svg .home { stroke: var(--hit); stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+table.counts td.home { font-weight: 700; box-shadow: inset 0 -2px 0 var(--hit); }
+table.counts td.scale { text-align: left; white-space: normal; font-family: var(--f-mono); font-size: 12px; min-width: 14em; }
+table.counts td.scale i { font-style: normal; color: var(--muted); font-size: 10.5px; padding: 0 2px; }
 /* search */
 .opts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .opts label { display: inline-flex; gap: 6px; align-items: center; }
@@ -149,8 +154,9 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
-    <div class="mcard"><h3>Melody</h3><div class="contours" id="contours"></div></div>
+    <div class="mcard"><h3>Melody <span class="hk" id="mkey"></span></h3><div class="contours" id="contours"></div></div>
     <div class="mgrid">
+      <div class="mcard"><h3>Dastgah</h3><div class="tablewrap"><table class="counts" id="dtable"></table></div></div>
       <div class="mcard"><h3>Notes</h3><div class="tablewrap"><table class="counts" id="notetable"></table></div></div>
       <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="intable"></table></div></div>
     </div>
@@ -501,7 +507,7 @@ function comparePage() {
     return [...m.values()];
   }
   function melodyView(list) {
-    let mels;
+    let mels, partMels;
     if ($("onekey").checked) {
       // the reference: the book with the most pieces in these dastgahs (the oldest if two have as many)
       const modes = [...new Set(list.flatMap((c) => c.parts.map((it) => it.mode)))];
@@ -509,8 +515,8 @@ function comparePage() {
       const ref = [...n].sort((a, b) => b[1] - a[1] || yearOf({ book: a[0] }) - yearOf({ book: b[0] }))[0]?.[0];
       const sh = new Map(modes.map((m) => [m, bookShifts(m, ref)]));
       const dOf = (it) => (sh.get(it.mode).get(it.book) || { d: 0 }).d;
-      mels = list.map((c) => { const ds = [...new Set(c.parts.map(dOf))];
-        return Object.assign(c.parts.flatMap((it) => moveBy(melody(it, false, false), dOf(it))), { moved: ds.length === 1 ? ds[0] : null }); });
+      partMels = list.map((c) => c.parts.map((it) => moveBy(melody(it, false, false), dOf(it))));
+      mels = list.map((c, i) => { const ds = [...new Set(c.parts.map(dOf))]; return Object.assign(partMels[i].flat(), { moved: ds.length === 1 ? ds[0] : null }); });
       // the main key: in each dastgah, the note held longest in the reference book's first piece
       const tonic = (m, map) => { const rb = [...map.keys()][0]; if (!rb) return "";
         const first = CORPUS.filter((it) => it.mode === m && it.book === rb && melody(it, false, false).length).sort((a, b) => pageNo(a) - pageNo(b))[0];
@@ -518,8 +524,21 @@ function comparePage() {
         const top = [...h].sort((a, b) => b[1] - a[1])[0], n = top ? mm.find((x) => x.q === top[0]).n : null;
         return n ? `${m} on ${n.letter}${ACC_SHORT[n.acc] || ""}` + (rb !== ref ? ` (${rb})` : "") : ""; };
       $("keyref").textContent = ref ? `(${[ref, ...[...sh].map(([m, map]) => tonic(m, map))].filter(Boolean).join(" · ")})` : "";
+      $("mkey").textContent = ref ? "· " + [...[...sh].map(([m, map]) => tonic(m, map)).filter(Boolean), "key of " + ref].join(" · ") : "";
       for (const [m, map] of sh) for (const [b, v] of map) SHIFT.set(m + "\n" + b, v);
-    } else { mels = list.map((c) => c.parts.flatMap((it) => melody(it, false, false))); $("keyref").textContent = ""; }
+    } else { partMels = list.map((c) => c.parts.map((it) => melody(it, false, false))); mels = partMels.map((p) => p.flat()); $("keyref").textContent = ""; $("mkey").textContent = "· as written"; }
+    // what marks the dastgah in each column: the home note (held longest), the note its pieces end on, its scale (the
+    // notes held at least 3% of the time, with the steps between them, in tones) and its range
+    const held = (m) => { const h = new Map(); for (const x of m) h.set(x.q, (h.get(x.q) || 0) + x.t); return h; };
+    const prof = mels.map((m, i) => {
+      if (!m.length) return null;
+      const h = held(m), T = [...h.values()].reduce((a, b) => a + b, 0) || 1, home = [...h].sort((a, b) => b[1] - a[1])[0][0];
+      const fins = new Map(); for (const pm of partMels[i]) if (pm.length) { const f = pm[pm.length - 1].q; fins.set(f, (fins.get(f) || 0) + 1); }
+      const fin = [...fins].sort((a, b) => b[1] - a[1] || (h.get(b[0]) || 0) - (h.get(a[0]) || 0))[0]?.[0];
+      const scale = [...h].filter(([, t]) => t / T >= 0.03).map(([q]) => q).sort((a, b) => a - b);
+      const qs = m.map((x) => x.q);
+      return { home, fin, fins: partMels[i].filter((pm) => pm.length).length, scale, lo: Math.min(...qs), hi: Math.max(...qs) };
+    });
     const all = mels.flat().map((x) => x.q);
     $("melody").hidden = !all.length;
     if (!all.length) return;
@@ -534,6 +553,7 @@ function comparePage() {
       const qs = m.map((x) => x.q), mn = Math.min(...qs), mx = Math.max(...qs);
       return `<div class="crow"><span class="who" title="${esc(it.book)}: ${colNote(it)}">${esc(it.book)}<small>${colNote(it)}</small></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
         + grid.map((q) => `<line class="grid" x1="0" x2="${W}" y1="${Y(q).toFixed(1)}" y2="${Y(q).toFixed(1)}"/>`).join("")
+        + (prof[i] ? `<line class="home" x1="0" x2="${W}" y1="${Y(prof[i].home).toFixed(1)}" y2="${Y(prof[i].home).toFixed(1)}"><title>home note ${esc(noteName(nameQ(prof[i].home)))}</title></line>` : "")
         + `<path class="line" d="${d}"/></svg><span class="rng">${esc(noteName(nameQ(mn)))}–${esc(noteName(nameQ(mx)))} · ${m.length}</span></div>`;
     }).join("");
     // notes: the share of each pitch in each book, highest first
@@ -541,9 +561,20 @@ function comparePage() {
     const share = mels.map((m) => { const c = new Map(); for (const x of m) c.set(x.q, (c.get(x.q) || 0) + x.t); return [c, m.reduce((a, x) => a + x.t, 0)]; });
     const pct = (v, n) => n ? v / n * 100 : 0;
     const maxN = Math.max(1, ...share.flatMap(([c, n]) => [...c.values()].map((v) => pct(v, n))));
-    const cell = (p, title) => p ? `<td title="${title}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
+    const cell = (p, title, home) => p ? `<td${home ? ' class="home"' : ""} title="${title}${home ? " · home note" : ""}"><span class="bar" style="width:${Math.max(2, Math.round(p / maxN * 36))}px"></span>${p.toFixed(0)}%</td>` : '<td class="zero">–</td>';
     const head = `<thead><tr><th></th>${list.map((it, i) => `<th>${esc(it.book)}${mels[i].moved ? ` <span class="shift">${esc(ivName(mels[i].moved))}</span>` : mels[i].moved === null ? ` <span class="shift">±</span>` : ""}<span class="np">${colNote(it)}</span></th>`).join("")}</tr></thead>`;
-    $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n]) => cell(pct(c.get(q) || 0, n), `${+((c.get(q) || 0) * 4).toFixed(2)} of ${+(n * 4).toFixed(2)} beats`)).join("")}</tr>`).join("") + "</tbody>";
+    $("notetable").innerHTML = head + "<tbody>" + pitches.map((q) => `<tr><td>${esc(noteName(nameQ(q)))}</td>${share.map(([c, n], i) => cell(pct(c.get(q) || 0, n), `${+((c.get(q) || 0) * 4).toFixed(2)} of ${+(n * 4).toFixed(2)} beats`, prof[i] && prof[i].home === q)).join("")}</tr>`).join("") + "</tbody>";
+    // the dastgah: home note, ending, scale, range
+    const nm = (q) => esc(noteName(nameQ(q)));
+    const tones = (d) => { const t = d / 4, w = Math.floor(t), f = { 0: "", 0.25: "¼", 0.5: "½", 0.75: "¾" }[t - w]; return (w || f == null || !f ? w : "") + (f || ""); };
+    const scaleCell = (p) => p.scale.map((q, k) => (k ? `<i>${tones(q - p.scale[k - 1])}</i>` : "") + (q === p.home ? `<b>${nm(q)}</b>` : nm(q))).join(" ");
+    const drow = (label, f) => `<tr><td>${label}</td>${prof.map((p) => (p ? f(p) : '<td class="zero">–</td>')).join("")}</tr>`;
+    $("dtable").innerHTML = head + "<tbody>"
+      + drow("home note", (p) => `<td class="home">${nm(p.home)}</td>`)
+      + drow("ends on", (p) => `<td title="the last note of most of its pieces">${p.fin != null ? nm(p.fin) : "–"}${p.fin != null && p.fin !== p.home ? ` <span class="shift">${esc(ivName(p.fin - p.home))}</span>` : ""}</td>`)
+      + drow("scale", (p) => `<td class="scale">${scaleCell(p)}</td>`)
+      + drow("range", (p) => `<td>${nm(p.lo)}–${nm(p.hi)}</td>`)
+      + "</tbody>";
     // intervals: by size (up and down together), then how many go up, and how many move by step
     const ivs = mels.map((m) => m.slice(1).map((x, k) => x.q - m[k].q));
     const bucket = (d) => { const a = Math.abs(d); const hit = IV.find(([q]) => q === a); return hit ? hit[0] : a > 14 ? 99 : -a; };
