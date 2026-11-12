@@ -149,11 +149,13 @@ table.counts .role.shahed { background: var(--hit); color: #fff; }
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Book pages</label>
     <label><input type="checkbox" id="onekey" checked> Same key <span id="keyref"></span></label>
+    <label>Theory <select id="tsel"><option value="">All sources</option></select></label>
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
     <div class="mcard"><h3>Melody <span class="hk" id="mkey"></span></h3><div class="contours" id="contours"></div></div>
     <div class="mgrid">
+      <div class="mcard" id="theory"><h3>Theory</h3><div class="tablewrap"><table class="counts" id="theorytable"></table></div></div>
       <div class="mcard"><h3>Notes</h3><div class="tablewrap"><table class="counts" id="notetable"></table></div></div>
       <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="intable"></table></div></div>
     </div>
@@ -210,6 +212,92 @@ const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</
 const hdrOf = (t, k) => (((t || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "").trim();
 const SCHOOL_NAME = (s) => (s === "consensus" ? "Consensus" : s ? s[0].toUpperCase() + s.slice(1) : "");
 const EDITIONS = (window.RADIF_DATA || {}).editions || {};
+// Each note's part in a dastgah or gusheh, from the literature: [dastgah, gusheh ("" for the dastgah), role, degree
+// (scale steps above the base note: 0 the base, 3 the 4th, 7 the octave, -1 the note below; null: none), source,
+// page, note]. The book pages are as cited in Persian Wikipedia (Shur and Segah articles, read 2026-11-11), not
+// checked against the books.
+const THEORY = {
+  sources: {
+    farhat: "Hormoz Farhat, The Dastgāh Concept in Persian Music (Cambridge, 1990; 2004 printing), as cited in Persian Wikipedia",
+    fakhreddini: "Farhad Fakhreddini, Tahlil-e radif-e musiqi-ye Iran (1394/2015), as cited in Persian Wikipedia",
+    barkeshli: "Mehdi Barkeshli (1389/2010), as cited in Persian Wikipedia",
+    farbodmanesh: "Farbodmanesh (1393/2014), as cited in Persian Wikipedia",
+    yaghoubian: "Yaghoubian (1393/2014), as cited in Persian Wikipedia",
+    fawiki: "Persian Wikipedia, with no source given",
+    enwiki: "English Wikipedia, Dastgah-e Shour, with no source given",
+    ableton: "Ableton, Persian radif tuning guide (after Farhat 1990)",
+  },
+  short: { farhat: "Farhat", fakhreddini: "Fakhreddini", barkeshli: "Barkeshli", farbodmanesh: "Farbodmanesh", yaghoubian: "Yaghoubian", fawiki: "fa.wikipedia", enwiki: "en.wikipedia", ableton: "Ableton" },
+  roles: [
+    ["Shur", "", "ist", 0, "farhat", "28", "the Daramad's ist is the dastgah's"],
+    ["Shur", "", "ist", 0, "ableton", "", "finalis"],
+    ["Shur", "", "ist", 0, "enwiki", "", "finalis"],
+    ["Shur", "", "shahed", 0, "enwiki", "", "the finalis is the most emphasized tone"],
+    ["Shur", "", "forud", 0, "farhat", "28", "a leap from the 4th down to the base (bāl-e kabutar)"],
+    ["Shur", "", "aghaz", -1, "enwiki", "", "the 2nd below"],
+    ["Shur", "", "aghaz", -1, "ableton", "", "the degree below the finalis"],
+    ["Shur", "", "moteghayyer", 4, "fawiki", "", "the 5th, lowered a quarter tone"],
+    ["Shur", "", "moteghayyer", 4, "enwiki", "", "the 5th, lowered descending"],
+    ["Shur", "", "moteghayyer", 4, "ableton", "", "the 5th above the finalis"],
+    ["Shur", "", "moteghayyer", 4, "yaghoubian", "40", "in Mirza Abdollah's radif only in Salmak and Zirkesh-e Salmak"],
+    ["Shur", "", "owj", 7, "fakhreddini", "196", "Shur-e bālā begins on the 8th"],
+    ["Shur", "Daramad", "ist", 0, "farhat", "28", ""],
+    ["Shur", "Salmak", "shahed", 3, "fakhreddini", "181", "the 4th stands out"],
+    ["Shur", "Salmak", "owj", 7, "yaghoubian", "44", "called simply owj in instrumental radifs"],
+    ["Shur", "Zirkesh-e Salmak", "shahed", 2, "farbodmanesh", "173", "B flat (on G)"],
+    ["Shur", "Zirkesh-e Salmak", "ist", 0, "farbodmanesh", "173", "G (on G)"],
+    ["Shur", "Zirkesh-e Salmak", "aghaz", 4, "farbodmanesh", "173", "D (on G)"],
+    ["Shur", "Rahab", "shahed", 1, "farbodmanesh", "168", ""],
+    ["Shur", "Rahab", "ist", 0, "farbodmanesh", "168", ""],
+    ["Shur", "Rahab", "aghaz", -1, "farbodmanesh", "168", "the note below the base"],
+    ["Shur", "Shahnaz", "shahed", 3, "fakhreddini", "190", ""],
+    ["Shur", "Shahnaz", "ist", 3, "fakhreddini", "190", ""],
+    ["Shur", "Hoseyni", "shahed", 4, "yaghoubian", "47", ""],
+    ["Shur", "Gereyli", "ist", 0, "farhat", "34", ""],
+    ["Shur", "Gereyli", "aghaz", 2, "farhat", "34", ""],
+    ["Shur", "Gereyli", "moteghayyer", 4, "farhat", "34", ""],
+    ["Shur", "Bozorg", "shahed", 7, "fakhreddini", "182, 193", ""],
+    ["Shur", "Bozorg", "aghaz", 7, "fakhreddini", "193", ""],
+    ["Shur", "Bozorg", "moteghayyer", null, "farhat", "30", "the 5th is fixed"],
+    ["Shur", "Golriz", "shahed", 7, "fakhreddini", "182", ""],
+    ["Shur", "Hashtari", "shahed", 2, "fakhreddini", "199", ""],
+    ["Shur", "Hashtari", "ist", 0, "fakhreddini", "199", ""],
+    ["Shur", "Ozzal", "ist", 7, "fakhreddini", "194", ""],
+    ["Shur", "Bayat-e Kord", "ist", 2, "farhat", "33–34", ""],
+    ["Shur", "Bayat-e Kord", "aghaz", 3, "farhat", "33–34", ""],
+    ["Shur", "Bayat-e Kord", "moteghayyer", null, "farhat", "33–34", ""],
+    ["Shur", "Abu Ata", "shahed", 3, "farhat", "35", ""],
+    ["Shur", "Abu Ata", "ist", 1, "farhat", "35", ""],
+    ["Shur", "Abu Ata", "aghaz", 1, "farhat", "35", ""],
+    ["Shur", "Abu Ata", "moteghayyer", null, "farhat", "35", ""],
+    ["Shur", "Bayat-e Tork", "shahed", 2, "fakhreddini", "227", ""],
+    ["Shur", "Afshari", "shahed", 3, "fakhreddini", "212", ""],
+    ["Shur", "Afshari", "ist", 1, "fakhreddini", "212", ""],
+    ["Shur", "Afshari", "moteghayyer", 4, "barkeshli", "51–52", ""],
+    ["Shur", "Dashti", "shahed", 4, "barkeshli", "52", "the 5th, itself variable"],
+    ["Shur", "Dashti", "ist", 0, "fakhreddini", "249", ""],
+    ["Shur", "Dashti", "aghaz", 2, "barkeshli", "52", ""],
+    ["Shur", "Dashti", "moteghayyer", 4, "fakhreddini", "249", ""],
+    ["Segah", "", "shahed", 0, "fakhreddini", "235", "the 3rd of the old maqam Rast"],
+    ["Segah", "", "ist", 0, "fakhreddini", "235", ""],
+    ["Segah", "", "ist", 0, "ableton", "", "finalis"],
+    ["Segah", "", "aghaz", 0, "fakhreddini", "236", "the same note as ist and shahed"],
+    ["Segah", "", "forud", 0, "farhat", "55", "back to the Daramad through Maghlub, often with a stop in Muye"],
+    ["Segah", "", "moteghayyer", null, "farhat", "51", "the 4th, variable in Afshari, is not in Segah"],
+    ["Segah", "Daramad", "shahed", 0, "fakhreddini", "235", ""],
+    ["Segah", "Zabol", "shahed", 2, "farhat", "52–53", ""],
+    ["Segah", "Hesar", "shahed", 4, "farhat", "53–54", "the 5th, raised a quarter tone"],
+    ["Segah", "Hesar", "aghaz", 2, "farhat", "53–54", ""],
+    ["Segah", "Mokhalef", "shahed", 5, "farhat", "54", ""],
+    ["Segah", "Mokhalef", "ist", 1, "farhat", "54", ""],
+    ["Segah", "Maghlub", "shahed", 5, "farhat", "55", ""],
+    ["Segah", "Maghlub", "ist", 5, "farhat", "55", ""],
+    ["Segah", "Maghlub", "aghaz", 5, "farhat", "55", ""],
+    ["Segah", "Muye", "ist", 2, "fakhreddini", "330", "on Zabol's shahed"],
+  ],
+};
+const ROLE_ORDER = ["aghaz", "shahed", "ist", "moteghayyer", "forud", "owj"];
+const gnorm = (g) => (g || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
 
 // ---------------------------------------------------------------- the corpus: the site's examples, then the server's
 function item(key, rt, align, href, owner) {
@@ -501,35 +589,42 @@ function comparePage() {
   const refBook = () => { const n = new Map(); for (const it of CORPUS) n.set(it.book, (n.get(it.book) || 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1] || yearOf({ book: a[0] }) - yearOf({ book: b[0] }))[0]?.[0]; };
   const shiftsOf = (m) => { if (!SHIFTS.has(m)) SHIFTS.set(m, bookShifts(m, refBook())); return SHIFTS.get(m); };
-  function dastgahRoles(m) {
+  // the dastgah's notes in the reference key: its base (the note held longest in the reference book's first piece), and
+  // each degree spelled as the pieces spell it most (the form held longest), for the literature's roles to sit on
+  function scaleOf(m) {
     if (ROLES.has(m)) return ROLES.get(m);
-    const sh = shiftsOf(m), r = new Map(), tag = (q, name, why) => { if (q == null || !Number.isFinite(q)) return; if (!r.has(q)) r.set(q, []); r.get(q).push([name, why]); };
-    const all = CORPUS.filter((it) => it.mode === m).map((it) => [it, moveBy(melody(it, false, false), (sh.get(it.book) || { d: 0 }).d)]).filter(([, pm]) => pm.length);
-    const dar = all.filter(([it]) => /^dar[aâā]mad/i.test(it.gusheh)), base = (dar.length ? dar : all).map(([, pm]) => pm), every = all.map(([, pm]) => pm);
-    const most = (c) => [...c].sort((a, b) => b[1] - a[1])[0]?.[0];
-    const held = (pms) => { const h = new Map(); for (const pm of pms) for (const x of pm) h.set(x.q, (h.get(x.q) || 0) + x.t); return h; };
-    const count = (pms, f) => { const c = new Map(); for (const pm of pms) for (const q of f(pm)) c.set(q, (c.get(q) || 0) + 1); return c; };
-    const books = (pms) => `${pms.length} piece${pms.length > 1 ? "s" : ""}`;
-    if (base.length) {
-      tag(most(held(base)), "shahed", `held longest in the Daramads (${books(base)})`);
-      const ag = count(base, (pm) => [pm[0].q]); tag(most(ag), "aghaz", `first note of ${ag.get(most(ag))} of ${base.length} Daramads`);
-      const st = count(base, (pm) => pm.slice(0, -1).filter((x, k) => x.stop || (k > 0 && x.t >= 0.25 && x.t > pm[k - 1].t && x.t > pm[k + 1].t)).map((x) => x.q));
-      const nst = [...st.values()].reduce((a, b) => a + b, 0);
-      for (const [q, c] of [...st].sort((a, b) => b[1] - a[1]).slice(0, 2)) if (c >= 2 && c >= 0.15 * nst) tag(q, "ist", `${c} of ${nst} stops in the Daramads`);
+    const sh = shiftsOf(m), rb = [...sh.keys()][0];
+    const moved = CORPUS.filter((it) => it.mode === m).map((it) => [it, moveBy(melody(it, false, false), (sh.get(it.book) || { d: 0 }).d)]).filter(([, pm]) => pm.length);
+    const first = moved.filter(([it]) => it.book === rb).sort((a, b) => pageNo(a[0]) - pageNo(b[0]))[0];
+    let out = null;
+    if (first) {
+      const h = new Map(); for (const x of first[1]) h.set(x.q, (h.get(x.q) || 0) + x.t);
+      const bq = [...h].sort((a, b) => b[1] - a[1])[0][0], base = first[1].find((x) => x.q === bq).n;
+      const held = new Map(); for (const [, pm] of moved) for (const x of pm) { const k = x.n.letter + x.n.oct; if (!held.has(k)) held.set(k, new Map()); held.get(k).set(x.q, (held.get(k).get(x.q) || 0) + x.t); }
+      const T = [...held.values()].flatMap((v) => [...v.values()]).reduce((a, b) => a + b, 0) || 1;
+      // the forms of a degree: [q, share], the most held first; a degree the pieces never reach, as a natural
+      const forms = (k) => { const L = LETTERS.indexOf(base.letter) + k, letter = LETTERS[((L % 7) + 7) % 7], oct = (base.oct ?? 4) + Math.floor(L / 7);
+        const v = held.get(letter + oct); return v ? [...v].sort((a, b) => b[1] - a[1]).map(([q, t]) => [q, t / T]) : [[qOf(letter, oct, null), 0]]; };
+      out = { base, bq, ref: rb, forms };
     }
-    if (every.length) {
-      const fo = count(every, (pm) => [pm[pm.length - 1].q]); tag(most(fo), "forud", `last note of ${fo.get(most(fo))} of ${every.length} pieces`);
-      const h = held(every), T = [...h.values()].reduce((a, b) => a + b, 0) || 1;
-      tag(Math.max(...[...h].filter(([, t]) => t / T >= 0.01).map(([q]) => q)), "owj", `highest note held at least 1% of the time (${books(every)})`);
-      const deg = new Map(); for (const pm of every) for (const x of pm) { const k = x.n.letter + x.n.oct; if (!deg.has(k)) deg.set(k, new Set()); deg.get(k).add(x.q); }
-      for (const qs of deg.values()) {
-        const used = [...qs].filter((q) => (h.get(q) || 0) / T >= 0.01); if (used.length < 2) continue;
-        for (const q of used) { let up = 0, dn = 0; for (const pm of every) pm.forEach((x, k) => { if (k && x.q === q) { if (pm[k - 1].q < q) up++; else if (pm[k - 1].q > q) dn++; } });
-          tag(q, "moteghayyer" + (up > dn * 1.5 ? " ↑" : dn > up * 1.5 ? " ↓" : ""), `reached from below ${up} times, from above ${dn}`); }
-      }
-    }
-    ROLES.set(m, r); return r;
+    ROLES.set(m, out); return out;
   }
+  // the literature's roles for a dastgah, or for one of its gushehs (the Daramad also shows the dastgah's), from one
+  // source or all: Map q -> [[role, why]]
+  function theoryRoles(m, g, src) {
+    const sc = scaleOf(m), r = new Map(); if (!sc) return r;
+    const gk = gnorm(g), own = THEORY.roles.filter((e) => e[0] === m && gk && gnorm(e[1]) === gk);
+    const rows = (own.length && gk !== "daramad" ? own.concat(THEORY.roles.filter((e) => e[0] === m && !e[1] && e[2] === "forud")) : own.concat(THEORY.roles.filter((e) => e[0] === m && !e[1])))
+      .filter((e) => !src || e[4] === src);
+    for (const [, gg, role, deg, so, pg, note] of rows) {
+      if (deg == null) continue;
+      const fs = sc.forms(deg), qs = role === "moteghayyer" ? fs.filter(([, t], k) => !k || t >= 0.005).slice(0, 2).map(([q]) => q) : [fs[0][0]];
+      const why = `${THEORY.short[so]}${pg ? " p. " + pg : ""}${gg ? " (" + gg + ")" : ""}${note ? ": " + note : ""}`;
+      for (const q of qs) { if (!r.has(q)) r.set(q, new Map()); const t = r.get(q); if (!t.has(role)) t.set(role, []); if (!t.get(role).includes(why)) t.get(role).push(why); }
+    }
+    return new Map([...r].map(([q, t]) => [q, [...t].sort((a, b) => ROLE_ORDER.indexOf(a[0]) - ROLE_ORDER.indexOf(b[0])).map(([role, whys]) => [role, whys.join("\n")])]));
+  }
+  const degName = (k) => (k < 0 ? (k === -1 ? "below the base" : `${1 - k}th below`) : ["base", "2nd", "3rd", "4th", "5th", "6th", "7th", "octave"][k] || `${k + 1}th`);
   const movedNote = (it) => { const v = $("onekey").checked && SHIFT.get(it.mode + "\n" + it.book); return v && v.d ? `moved ${ivName(v.d)}${v.via ? " (by " + v.via + ")" : ""}` : ""; };
   const colNote = (c) => (c.books ? `${c.books} book${c.books > 1 ? "s" : ""}, ` : "") + pieces(c.parts.length);
   function byBook(list) {
@@ -559,16 +654,14 @@ function comparePage() {
     const all = mels.flat().map((x) => x.q);
     $("melody").hidden = !all.length;
     if (!all.length) return;
-    // each note's part in the dastgah, fixed for the dastgah: worked out once from all its pieces in every book, moved
-    // into the reference book's key. shahed (held longest), aghaz (where most pieces start) and ist (where phrases
-    // stop: before a rest, under a fermata, or longer than both neighbours; the one or two most frequent) from its
-    // Daramad pieces, where the dastgah is set out; forud (where most pieces end), owj (the highest note held at least
-    // 1% of the time) and moteghayyer (one degree in two forms, each held at least 1% of the time; the arrow: reached
-    // mostly from below or from above) from all of them. A column shows its dastgah's, in its own key when Same key is off.
-    const nameQ = (q) => mels.flat().find((x) => x.q === q)?.n || { letter: "?", acc: null, oct: null };
+    // each note's part in the dastgah or gusheh, as the literature gives it (THEORY), on the reference key's notes;
+    // in a book's own key when Same key is off
+    const nameQ = (q) => mels.flat().find((x) => x.q === q)?.n || (() => { for (const L of LETTERS) for (let o = 0; o < 9; o++) for (const a of [null, "flat", "koron", "sharp", "sori"]) if (qOf(L, o, a) === q) return { letter: L, acc: a, oct: o }; return { letter: "?", acc: null, oct: null }; })();
+    const colKey = (c) => { const ms = [...new Set(c.parts.map((it) => it.mode))], gs = [...new Set(c.parts.map((it) => it.gusheh))]; return ms.length === 1 ? [ms[0], gs.length === 1 ? gs[0] : ""] : null; };
+    const src = $("tsel").value;
     const roleCols = list.map((c) => {
-      const ms = [...new Set(c.parts.map((it) => it.mode))]; if (ms.length !== 1) return new Map();
-      const r = dastgahRoles(ms[0]), books = [...new Set(c.parts.map((it) => it.book))];
+      const ck = colKey(c); if (!ck) return new Map();
+      const r = theoryRoles(ck[0], ck[1], src), books = [...new Set(c.parts.map((it) => it.book))], ms = [ck[0]];
       if ($("onekey").checked) return r;
       if (books.length !== 1) return new Map();
       const d = (shiftsOf(ms[0]).get(books[0]) || { d: 0 }).d, out = new Map();
@@ -578,6 +671,21 @@ function comparePage() {
     const sig = (r) => JSON.stringify([...r].sort((a, b) => a[0] - b[0]));
     const shared = roleCols.length > 1 && roleCols.every((r) => sig(r) === sig(roleCols[0])) ? roleCols[0] : null;
     const tagsOf = (r, q) => (r.get(q) || []).map(([nm, why]) => `<span class="role${nm === "shahed" ? " shahed" : ""}" title="${esc(why)}">${esc(nm)}</span>`).join("");
+    // the sources side by side: for each dastgah or gusheh shown, each role, the degree each source gives
+    const seen = new Set(), blocks = [];
+    for (const c of list) { const ck = colKey(c); if (ck && !seen.has(ck.join("/"))) { seen.add(ck.join("/")); blocks.push(ck); } }
+    const tRows = [], cited = new Set();
+    for (const [m, g] of blocks) {
+      const sc = scaleOf(m), gk = gnorm(g), own = THEORY.roles.filter((e) => e[0] === m && gk && gnorm(e[1]) === gk);
+      const es = own.length && gk !== "daramad" ? own : own.concat(THEORY.roles.filter((e) => e[0] === m && !e[1]));
+      for (const role of ROLE_ORDER) { const rs = es.filter((e) => e[2] === role); if (!rs.length) continue; rs.forEach((e) => cited.add(e[4])); tRows.push([m + (own.length && gk !== "daramad" ? " / " + g : ""), role, rs, sc]); }
+    }
+    const srcs = Object.keys(THEORY.short).filter((k) => cited.has(k));
+    const tcell = (rs, sc) => { if (!rs.length) return '<td class="zero">–</td>';
+      return `<td title="${esc(rs.map((e) => (e[6] || "")).filter(Boolean).join("; "))}">${[...new Set(rs.map((e) => e[3] == null ? "none" : `${degName(e[3])}${sc ? " · " + (e[2] === "moteghayyer" ? sc.forms(e[3]).filter(([, t], k) => !k || t >= 0.005).slice(0, 2) : sc.forms(e[3]).slice(0, 1)).map(([q]) => noteName(nameQ(q))).join(" / ") : ""}`))].map(esc).join(", ")}${rs.some((e) => e[5]) ? ` <span class="np">p. ${esc([...new Set(rs.map((e) => e[5]).filter(Boolean))].join(", "))}</span>` : ""}</td>`; };
+    $("theory").hidden = !tRows.length;
+    $("theorytable").innerHTML = tRows.length ? `<thead><tr><th></th>${srcs.map((k) => `<th title="${esc(THEORY.sources[k])}">${esc(THEORY.short[k])}</th>`).join("")}</tr></thead><tbody>`
+      + tRows.map(([lab, role, rs, sc]) => `<tr><td>${blocks.length > 1 || lab.includes(" / ") ? `<span class="np">${esc(lab)}</span>` : ""}${esc(role)}</td>${srcs.map((k) => tcell(rs.filter((e) => e[4] === k), sc)).join("")}</tr>`).join("") + "</tbody>" : "";
     const roleTags = (i, q) => (shared ? "" : tagsOf(roleCols[i], q));
     const lo = Math.min(...all), hi = Math.max(...all), H = 64, pad = 5, Y = (q) => pad + (hi - q) / Math.max(1, hi - lo) * (H - 2 * pad);
     // grid: the naturals between the lowest and highest note
@@ -643,6 +751,8 @@ function comparePage() {
   fill(); show();
   $("gsel").addEventListener("change", show);
   $("gsel2").addEventListener("change", show);
+  for (const [k, v] of Object.entries(THEORY.short)) $("tsel").add(new Option(v, k));
+  $("tsel").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
   $("onekey").addEventListener("change", show);
