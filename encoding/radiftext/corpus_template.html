@@ -9,6 +9,7 @@
   --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
   --accent: #0d7378; --accent-soft: #dcefef; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
   --score-bg: #ffffff; --hover: #f1f4f4; --bar-line: #dde2e3; --pane-line: #d9dfe0; --hit: #c2410c;
+  --r-shahed: #c2410c; --r-ist: #0d7378; --r-aghaz: #2f7d32; --r-forud: #5b4bb7; --r-moteghayyer: #9a6700; --r-owj: #b42346; --on-role: #ffffff;
   --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
@@ -18,12 +19,14 @@
     --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
     --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
     --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+    --r-shahed: #f08a5d; --r-ist: #4fc1c3; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #0f1416;
   }
 }
 :root[data-theme="dark"] {
   --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
   --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
   --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+    --r-shahed: #f08a5d; --r-ist: #4fc1c3; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #0f1416;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--f-body);
@@ -97,8 +100,34 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 @media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 2px; } .crow .rng { text-align: left; } }
 .melody .signs { margin: 0; }
 .mcard h3 .hk { font-weight: 400; color: var(--muted); }
-table.counts .role { display: inline-block; font-size: 10.5px; line-height: 14px; padding: 0 4px; margin-left: 4px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-table.counts .role.shahed { background: var(--hit); color: #fff; }
+.role { display: inline-block; font-size: 10.5px; line-height: 15px; padding: 0 5px; margin-left: 4px; border-radius: 3px; color: var(--on-role); font-weight: 600; white-space: nowrap; }
+.role.r-shahed { background: var(--r-shahed); } .role.r-ist { background: var(--r-ist); } .role.r-aghaz { background: var(--r-aghaz); }
+.role.r-forud { background: var(--r-forud); } .role.r-moteghayyer { background: var(--r-moteghayyer); } .role.r-owj { background: var(--r-owj); }
+.role.contested { outline: 1.5px dashed var(--ink); outline-offset: 1px; }
+table.counts td.cons { text-align: left; } table.counts td.cons.contested b { text-decoration: underline dotted; }
+/* dastgah */
+.dg-intro { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; padding: 4px 16px 12px; margin-bottom: 14px; max-width: 72em; }
+.dg-intro h2 { font-size: 17px; margin: 12px 0 6px; } .dg-intro h3 { font-size: 14px; margin: 14px 0 4px; }
+.dg-intro p, .dg-intro li { max-width: 68ch; line-height: 1.55; }
+.dg-intro dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0; max-width: 72ch; }
+.dg-intro dd { margin: 0; }
+.dg-intro .cite { font-size: 12.5px; color: var(--muted); }
+.dglist { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.dglist a { font-size: 13px; padding: 5px 9px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); text-decoration: none; }
+.dglist a small { color: var(--muted); }
+section.dg { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; min-width: 0; scroll-margin-top: 8px; }
+section.dg > header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
+section.dg > header h2 { font-size: 16px; margin: 0; } section.dg > header .fa { font: 17px var(--f-fa); }
+section.dg > header .meta { font-size: 12.5px; color: var(--muted); } section.dg > header .links { margin-left: auto; font-size: 12.5px; }
+table.ladder { border-collapse: collapse; margin: 10px 12px; font-size: 12px; }
+table.ladder th, table.ladder td { border: 1px solid var(--pane-line); padding: 3px 4px; text-align: center; vertical-align: middle; min-width: 3.4em; }
+table.ladder th { color: var(--muted); font-weight: 600; } table.ladder th.base { color: var(--ink); }
+table.ladder td.g, table.ladder th.g { text-align: left; white-space: nowrap; min-width: 0; padding-right: 10px; }
+table.ladder tr.top td.g { font-weight: 700; }
+table.ladder td .role { display: block; margin: 1px 0; }
+table.ladder td.none { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.legend .role { margin-left: 0; }
 /* search */
 .opts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .opts label { display: inline-flex; gap: 6px; align-items: center; }
@@ -138,6 +167,7 @@ table.counts .role.shahed { background: var(--hit); color: #fff; }
   <nav class="tabs" aria-label="Pages">
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
+    <a href="/dastgah/" id="tabdastgah">Dastgah</a>
     <a href="/">Editor</a>
   </nav>
 </header>
@@ -149,7 +179,7 @@ table.counts .role.shahed { background: var(--hit); color: #fff; }
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Book pages</label>
     <label><input type="checkbox" id="onekey" checked> Same key <span id="keyref"></span></label>
-    <label>Theory <select id="tsel"><option value="">All sources</option></select></label>
+    <label>Theory <select id="tsel"><option value="consensus">Consensus</option><option value="all">All sources</option></select></label>
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
@@ -162,6 +192,31 @@ table.counts .role.shahed { background: var(--hit); color: #fff; }
     <details class="signs" id="signs"><summary>Signs</summary><div class="tablewrap"><table class="counts" id="signtable"></table></div></details>
   </section>
   <div class="pieces" id="pieces"></div>
+</main>
+
+<main id="dastgahpage" hidden>
+  <article class="dg-intro">
+    <h2>The dastgah</h2>
+    <p>A dastgah is a modal system of Persian classical music: a scale with its own hierarchy of notes and a body of melodies (gushehs) that unfold it in a customary order, from the Daramad in the low register up to the owj and back down to the base with a forud. The gushehs of all the dastgahs, as one master taught them, make a radif; the radifs of Mirza Abdollah and of Agha Hoseyn-Qoli are the best known. A gusheh can stay in its dastgah's scale with another note at its centre, or move to another scale for a while and come back.</p>
+    <p>Most writers count seven dastgahs (Shur, Segah, Chahargah, Homayun, Nava, Mahur, Rast-Panjgah) and five avazes that hang on two of them: Abu Ata, Bayat-e Tork, Afshari and Dashti on Shur, Bayat-e Esfahan on Homayun. Farhat counts twelve modal systems, treating the avazes as dastgahs in their own right, and places Bayat-e Esfahan apart from Homayun.</p>
+    <h3>The parts of the notes</h3>
+    <dl>
+      <dt><span class="role r-shahed">shahed</span></dt><dd>the "witness": the note the melody leans on and keeps returning to, the most stressed.</dd>
+      <dt><span class="role r-ist">ist</span></dt><dd>the "stop": where phrases come to rest, for a moment or at the end. It may be the shahed or another note.</dd>
+      <dt><span class="role r-aghaz">aghaz</span></dt><dd>the "beginning": the note the dastgah or gusheh usually starts on.</dd>
+      <dt><span class="role r-moteghayyer">moteghayyer</span></dt><dd>the "variable" note: a degree played in two forms, often lowered a quarter tone descending and raised ascending, or changed in one gusheh.</dd>
+      <dt><span class="role r-forud">forud</span></dt><dd>the "descent": the cadence back to the dastgah's base, and the note it lands on.</dd>
+      <dt><span class="role r-owj">owj</span></dt><dd>the "summit": the high register the dastgah climbs to, usually around the octave.</dd>
+    </dl>
+    <h3>Where the writers differ</h3>
+    <ul id="dgdiff"></ul>
+    <p class="cite">Degrees count from the base note: 1 the base, 8 the octave, 0 the note just below the base (zir-paye). The avazes of Shur count from Shur's base. The consensus is the degree most sources give; a tie goes to Farhat, then Fakhreddini, then the others. A dashed outline marks a role the sources disagree on: hover it for each view. The book pages are as Persian Wikipedia cites them, not checked against the books.</p>
+    <h3>Sources</h3>
+    <ul class="cite" id="dgsources"></ul>
+  </article>
+  <nav class="dglist" id="dglist" aria-label="Dastgahs"></nav>
+  <div class="legend" id="dglegend"></div>
+  <div id="dgcards"></div>
 </main>
 
 <main id="searchpage" hidden>
@@ -212,92 +267,42 @@ const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</
 const hdrOf = (t, k) => (((t || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "").trim();
 const SCHOOL_NAME = (s) => (s === "consensus" ? "Consensus" : s ? s[0].toUpperCase() + s.slice(1) : "");
 const EDITIONS = (window.RADIF_DATA || {}).editions || {};
-// Each note's part in a dastgah or gusheh, from the literature: [dastgah, gusheh ("" for the dastgah), role, degree
-// (scale steps above the base note: 0 the base, 3 the 4th, 7 the octave, -1 the note below; null: none), source,
-// page, note]. The book pages are as cited in Persian Wikipedia (Shur and Segah articles, read 2026-11-11), not
-// checked against the books.
-const THEORY = {
-  sources: {
-    farhat: "Hormoz Farhat, The Dastgāh Concept in Persian Music (Cambridge, 1990; 2004 printing), as cited in Persian Wikipedia",
-    fakhreddini: "Farhad Fakhreddini, Tahlil-e radif-e musiqi-ye Iran (1394/2015), as cited in Persian Wikipedia",
-    barkeshli: "Mehdi Barkeshli (1389/2010), as cited in Persian Wikipedia",
-    farbodmanesh: "Farbodmanesh (1393/2014), as cited in Persian Wikipedia",
-    yaghoubian: "Yaghoubian (1393/2014), as cited in Persian Wikipedia",
-    fawiki: "Persian Wikipedia, with no source given",
-    enwiki: "English Wikipedia, Dastgah-e Shour, with no source given",
-    ableton: "Ableton, Persian radif tuning guide (after Farhat 1990)",
-  },
-  short: { farhat: "Farhat", fakhreddini: "Fakhreddini", barkeshli: "Barkeshli", farbodmanesh: "Farbodmanesh", yaghoubian: "Yaghoubian", fawiki: "fa.wikipedia", enwiki: "en.wikipedia", ableton: "Ableton" },
-  roles: [
-    ["Shur", "", "ist", 0, "farhat", "28", "the Daramad's ist is the dastgah's"],
-    ["Shur", "", "ist", 0, "ableton", "", "finalis"],
-    ["Shur", "", "ist", 0, "enwiki", "", "finalis"],
-    ["Shur", "", "shahed", 0, "enwiki", "", "the finalis is the most emphasized tone"],
-    ["Shur", "", "forud", 0, "farhat", "28", "a leap from the 4th down to the base (bāl-e kabutar)"],
-    ["Shur", "", "aghaz", -1, "enwiki", "", "the 2nd below"],
-    ["Shur", "", "aghaz", -1, "ableton", "", "the degree below the finalis"],
-    ["Shur", "", "moteghayyer", 4, "fawiki", "", "the 5th, lowered a quarter tone"],
-    ["Shur", "", "moteghayyer", 4, "enwiki", "", "the 5th, lowered descending"],
-    ["Shur", "", "moteghayyer", 4, "ableton", "", "the 5th above the finalis"],
-    ["Shur", "", "moteghayyer", 4, "yaghoubian", "40", "in Mirza Abdollah's radif only in Salmak and Zirkesh-e Salmak"],
-    ["Shur", "", "owj", 7, "fakhreddini", "196", "Shur-e bālā begins on the 8th"],
-    ["Shur", "Daramad", "ist", 0, "farhat", "28", ""],
-    ["Shur", "Salmak", "shahed", 3, "fakhreddini", "181", "the 4th stands out"],
-    ["Shur", "Salmak", "owj", 7, "yaghoubian", "44", "called simply owj in instrumental radifs"],
-    ["Shur", "Zirkesh-e Salmak", "shahed", 2, "farbodmanesh", "173", "B flat (on G)"],
-    ["Shur", "Zirkesh-e Salmak", "ist", 0, "farbodmanesh", "173", "G (on G)"],
-    ["Shur", "Zirkesh-e Salmak", "aghaz", 4, "farbodmanesh", "173", "D (on G)"],
-    ["Shur", "Rahab", "shahed", 1, "farbodmanesh", "168", ""],
-    ["Shur", "Rahab", "ist", 0, "farbodmanesh", "168", ""],
-    ["Shur", "Rahab", "aghaz", -1, "farbodmanesh", "168", "the note below the base"],
-    ["Shur", "Shahnaz", "shahed", 3, "fakhreddini", "190", ""],
-    ["Shur", "Shahnaz", "ist", 3, "fakhreddini", "190", ""],
-    ["Shur", "Hoseyni", "shahed", 4, "yaghoubian", "47", ""],
-    ["Shur", "Gereyli", "ist", 0, "farhat", "34", ""],
-    ["Shur", "Gereyli", "aghaz", 2, "farhat", "34", ""],
-    ["Shur", "Gereyli", "moteghayyer", 4, "farhat", "34", ""],
-    ["Shur", "Bozorg", "shahed", 7, "fakhreddini", "182, 193", ""],
-    ["Shur", "Bozorg", "aghaz", 7, "fakhreddini", "193", ""],
-    ["Shur", "Bozorg", "moteghayyer", null, "farhat", "30", "the 5th is fixed"],
-    ["Shur", "Golriz", "shahed", 7, "fakhreddini", "182", ""],
-    ["Shur", "Hashtari", "shahed", 2, "fakhreddini", "199", ""],
-    ["Shur", "Hashtari", "ist", 0, "fakhreddini", "199", ""],
-    ["Shur", "Ozzal", "ist", 7, "fakhreddini", "194", ""],
-    ["Shur", "Bayat-e Kord", "ist", 2, "farhat", "33–34", ""],
-    ["Shur", "Bayat-e Kord", "aghaz", 3, "farhat", "33–34", ""],
-    ["Shur", "Bayat-e Kord", "moteghayyer", null, "farhat", "33–34", ""],
-    ["Shur", "Abu Ata", "shahed", 3, "farhat", "35", ""],
-    ["Shur", "Abu Ata", "ist", 1, "farhat", "35", ""],
-    ["Shur", "Abu Ata", "aghaz", 1, "farhat", "35", ""],
-    ["Shur", "Abu Ata", "moteghayyer", null, "farhat", "35", ""],
-    ["Shur", "Bayat-e Tork", "shahed", 2, "fakhreddini", "227", ""],
-    ["Shur", "Afshari", "shahed", 3, "fakhreddini", "212", ""],
-    ["Shur", "Afshari", "ist", 1, "fakhreddini", "212", ""],
-    ["Shur", "Afshari", "moteghayyer", 4, "barkeshli", "51–52", ""],
-    ["Shur", "Dashti", "shahed", 4, "barkeshli", "52", "the 5th, itself variable"],
-    ["Shur", "Dashti", "ist", 0, "fakhreddini", "249", ""],
-    ["Shur", "Dashti", "aghaz", 2, "barkeshli", "52", ""],
-    ["Shur", "Dashti", "moteghayyer", 4, "fakhreddini", "249", ""],
-    ["Segah", "", "shahed", 0, "fakhreddini", "235", "the 3rd of the old maqam Rast"],
-    ["Segah", "", "ist", 0, "fakhreddini", "235", ""],
-    ["Segah", "", "ist", 0, "ableton", "", "finalis"],
-    ["Segah", "", "aghaz", 0, "fakhreddini", "236", "the same note as ist and shahed"],
-    ["Segah", "", "forud", 0, "farhat", "55", "back to the Daramad through Maghlub, often with a stop in Muye"],
-    ["Segah", "", "moteghayyer", null, "farhat", "51", "the 4th, variable in Afshari, is not in Segah"],
-    ["Segah", "Daramad", "shahed", 0, "fakhreddini", "235", ""],
-    ["Segah", "Zabol", "shahed", 2, "farhat", "52–53", ""],
-    ["Segah", "Hesar", "shahed", 4, "farhat", "53–54", "the 5th, raised a quarter tone"],
-    ["Segah", "Hesar", "aghaz", 2, "farhat", "53–54", ""],
-    ["Segah", "Mokhalef", "shahed", 5, "farhat", "54", ""],
-    ["Segah", "Mokhalef", "ist", 1, "farhat", "54", ""],
-    ["Segah", "Maghlub", "shahed", 5, "farhat", "55", ""],
-    ["Segah", "Maghlub", "ist", 5, "farhat", "55", ""],
-    ["Segah", "Maghlub", "aghaz", 5, "farhat", "55", ""],
-    ["Segah", "Muye", "ist", 2, "fakhreddini", "330", "on Zabol's shahed"],
-  ],
-};
+// each note's part in a dastgah, avaz or gusheh, from the literature (theory.json: who says what, with pages)
+const THEORY = {{THEORY_JSON}};
+const SRC_RANK = ["farhat", "fakhreddini", "barkeshli", "iranica", "safvat", "nettl", "talai", "farbodmanesh", "yaghoubian", "ableton", "enwiki", "fawiki"];
 const ROLE_ORDER = ["aghaz", "shahed", "ist", "moteghayyer", "forud", "owj"];
-const gnorm = (g) => (g || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+const gnorm = (g) => (g || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+const srcShort = (k) => (THEORY.sources[k] || {}).short || k;
+const dgOf = (m) => THEORY.dastgahs.find((d) => gnorm(d.name) === gnorm(m));
+// degrees count from the base: 1 the base, 8 the octave, 0 the note below the base
+const degName = (d) => (d == null ? "none" : d === 1 ? "base" : d === 8 ? "octave" : d === 0 ? "below the base" : d < 0 ? `${2 - d}${2 - d === 3 ? "rd" : "th"} below` : d + ({ 2: "nd", 3: "rd" }[d] || "th"));
+const whyOf = (e) => `${srcShort(e[4])}${e[5] ? " p. " + e[5] : ""}${e[1] ? " (" + e[1] + ")" : ""}${e[6] ? ": " + e[6] : ""}`;
+// what the sources say of a dastgah, or of one of its gushehs; a gusheh named as an avaz (Abu Ata filed under Shur)
+// is that avaz. A gusheh the sources name has its own roles, and the dastgah's forud; the Daramad, and a gusheh
+// the sources leave out, has the dastgah's.
+function theoryEntries(m, g) {
+  const av = g && THEORY.dastgahs.find((d) => gnorm(d.name) === gnorm(g) && gnorm(d.name) !== gnorm(m));
+  const dn = av || dgOf(m); if (!dn) return { m, g: "", rows: [] };
+  const gk = av ? "" : gnorm(g), top = THEORY.roles.filter((e) => e[0] === dn.name && !e[1]);
+  const own = gk ? THEORY.roles.filter((e) => e[0] === dn.name && gnorm(e[1]) === gk) : [];
+  if (own.length && gk !== "daramad") return { m: dn.name, g, rows: own.concat(own.some((e) => e[2] === "forud") ? [] : top.filter((e) => e[2] === "forud")) };
+  return { m: dn.name, g: own.length ? g : "", rows: own.concat(top) };
+}
+// the consensus: for each role, the degree the most sources give (a tie goes to the source ranked first in SRC_RANK);
+// contested where they differ
+function consensus(rows) {
+  const out = [];
+  for (const role of ROLE_ORDER) {
+    const by = new Map();
+    for (const e of rows.filter((x) => x[2] === role)) { const k = e[3] == null ? "none" : String(e[3]); if (!by.has(k)) by.set(k, []); if (!by.get(k).some((x) => x[4] === e[4])) by.get(k).push(e); }
+    if (!by.size) continue;
+    const opts = [...by].map(([k, es]) => ({ deg: k === "none" ? null : +k, es, rank: Math.min(...es.map((e) => SRC_RANK.indexOf(e[4]))) }))
+      .sort((a, b) => b.es.length - a.es.length || a.rank - b.rank);
+    out.push({ role, deg: opts[0].deg, es: opts[0].es, others: opts.slice(1) });
+  }
+  return out;
+}
+const consWhy = (c) => c.es.map(whyOf).join("\n") + (c.others.length ? "\nOther views: " + c.others.map((o) => `${degName(o.deg)} (${o.es.map((e) => srcShort(e[4]) + (e[5] ? " p. " + e[5] : "")).join(", ")})`).join("; ") : "");
 
 // ---------------------------------------------------------------- the corpus: the site's examples, then the server's
 function item(key, rt, align, href, owner) {
@@ -609,22 +614,21 @@ function comparePage() {
     }
     ROLES.set(m, out); return out;
   }
-  // the literature's roles for a dastgah, or for one of its gushehs (the Daramad also shows the dastgah's), from one
-  // source or all: Map q -> [[role, why]]
+  // the literature's roles on the reference key's notes: the consensus, every source, or one: Map q -> [[role, why, contested]]
   function theoryRoles(m, g, src) {
-    const sc = scaleOf(m), r = new Map(); if (!sc) return r;
-    const gk = gnorm(g), own = THEORY.roles.filter((e) => e[0] === m && gk && gnorm(e[1]) === gk);
-    const rows = (own.length && gk !== "daramad" ? own.concat(THEORY.roles.filter((e) => e[0] === m && !e[1] && e[2] === "forud")) : own.concat(THEORY.roles.filter((e) => e[0] === m && !e[1])))
-      .filter((e) => !src || e[4] === src);
-    for (const [, gg, role, deg, so, pg, note] of rows) {
+    const T = theoryEntries(m, g), dn = dgOf(T.m), r = new Map();
+    // an avaz counted from Shur's base, but filed as a dastgah of its own: its base is not known here
+    if (dn && dn.counted && gnorm(m) === gnorm(T.m)) return r;
+    const sc = scaleOf(m); if (!sc) return r;
+    const picks = (!src || src === "consensus") ? consensus(T.rows).map((c) => [c.role, c.deg, consWhy(c), c.others.length > 0])
+      : T.rows.filter((e) => src === "all" || e[4] === src).map((e) => [e[2], e[3], whyOf(e), false]);
+    for (const [role, deg, why, contested] of picks) {
       if (deg == null) continue;
-      const fs = sc.forms(deg), qs = role === "moteghayyer" ? fs.filter(([, t], k) => !k || t >= 0.005).slice(0, 2).map(([q]) => q) : [fs[0][0]];
-      const why = `${THEORY.short[so]}${pg ? " p. " + pg : ""}${gg ? " (" + gg + ")" : ""}${note ? ": " + note : ""}`;
-      for (const q of qs) { if (!r.has(q)) r.set(q, new Map()); const t = r.get(q); if (!t.has(role)) t.set(role, []); if (!t.get(role).includes(why)) t.get(role).push(why); }
+      const fs = sc.forms(deg - 1), qs = role === "moteghayyer" ? fs.filter(([, t], k) => !k || t >= 0.005).slice(0, 2).map(([q]) => q) : [fs[0][0]];
+      for (const q of qs) { if (!r.has(q)) r.set(q, new Map()); const t = r.get(q); if (!t.has(role)) t.set(role, [[], false]); const v = t.get(role); if (!v[0].includes(why)) v[0].push(why); v[1] = v[1] || contested; }
     }
-    return new Map([...r].map(([q, t]) => [q, [...t].sort((a, b) => ROLE_ORDER.indexOf(a[0]) - ROLE_ORDER.indexOf(b[0])).map(([role, whys]) => [role, whys.join("\n")])]));
+    return new Map([...r].map(([q, t]) => [q, [...t].sort((a, b) => ROLE_ORDER.indexOf(a[0]) - ROLE_ORDER.indexOf(b[0])).map(([role, [whys, c]]) => [role, whys.join("\n"), c])]));
   }
-  const degName = (k) => (k < 0 ? (k === -1 ? "below the base" : `${1 - k}th below`) : ["base", "2nd", "3rd", "4th", "5th", "6th", "7th", "octave"][k] || `${k + 1}th`);
   const movedNote = (it) => { const v = $("onekey").checked && SHIFT.get(it.mode + "\n" + it.book); return v && v.d ? `moved ${ivName(v.d)}${v.via ? " (by " + v.via + ")" : ""}` : ""; };
   const colNote = (c) => (c.books ? `${c.books} book${c.books > 1 ? "s" : ""}, ` : "") + pieces(c.parts.length);
   function byBook(list) {
@@ -670,22 +674,23 @@ function comparePage() {
     });
     const sig = (r) => JSON.stringify([...r].sort((a, b) => a[0] - b[0]));
     const shared = roleCols.length > 1 && roleCols.every((r) => sig(r) === sig(roleCols[0])) ? roleCols[0] : null;
-    const tagsOf = (r, q) => (r.get(q) || []).map(([nm, why]) => `<span class="role${nm === "shahed" ? " shahed" : ""}" title="${esc(why)}">${esc(nm)}</span>`).join("");
+    const tagsOf = (r, q) => (r.get(q) || []).map(([nm, why, c]) => `<span class="role r-${nm}${c ? " contested" : ""}" title="${esc(why)}">${esc(nm)}</span>`).join("");
     // the sources side by side: for each dastgah or gusheh shown, each role, the degree each source gives
     const seen = new Set(), blocks = [];
     for (const c of list) { const ck = colKey(c); if (ck && !seen.has(ck.join("/"))) { seen.add(ck.join("/")); blocks.push(ck); } }
     const tRows = [], cited = new Set();
     for (const [m, g] of blocks) {
-      const sc = scaleOf(m), gk = gnorm(g), own = THEORY.roles.filter((e) => e[0] === m && gk && gnorm(e[1]) === gk);
-      const es = own.length && gk !== "daramad" ? own : own.concat(THEORY.roles.filter((e) => e[0] === m && !e[1]));
-      for (const role of ROLE_ORDER) { const rs = es.filter((e) => e[2] === role); if (!rs.length) continue; rs.forEach((e) => cited.add(e[4])); tRows.push([m + (own.length && gk !== "daramad" ? " / " + g : ""), role, rs, sc]); }
+      const T = theoryEntries(m, g), sc = scaleOf(m), dn = dgOf(T.m), cs = consensus(T.rows);
+      const lab = T.m + (T.g ? " / " + T.g : ""), ownBase = !(dn && dn.counted && gnorm(m) === gnorm(T.m));
+      for (const c of cs) { T.rows.filter((e) => e[2] === c.role).forEach((e) => cited.add(e[4])); tRows.push([lab, c, T.rows.filter((e) => e[2] === c.role), ownBase ? sc : null]); }
     }
-    const srcs = Object.keys(THEORY.short).filter((k) => cited.has(k));
-    const tcell = (rs, sc) => { if (!rs.length) return '<td class="zero">–</td>';
-      return `<td title="${esc(rs.map((e) => (e[6] || "")).filter(Boolean).join("; "))}">${[...new Set(rs.map((e) => e[3] == null ? "none" : `${degName(e[3])}${sc ? " · " + (e[2] === "moteghayyer" ? sc.forms(e[3]).filter(([, t], k) => !k || t >= 0.005).slice(0, 2) : sc.forms(e[3]).slice(0, 1)).map(([q]) => noteName(nameQ(q))).join(" / ") : ""}`))].map(esc).join(", ")}${rs.some((e) => e[5]) ? ` <span class="np">p. ${esc([...new Set(rs.map((e) => e[5]).filter(Boolean))].join(", "))}</span>` : ""}</td>`; };
+    const srcs = SRC_RANK.filter((k) => cited.has(k));
+    const degNote = (deg, role, sc) => deg == null ? "none" : degName(deg) + (sc ? " · " + (role === "moteghayyer" ? sc.forms(deg - 1).filter(([, t], k) => !k || t >= 0.005).slice(0, 2) : sc.forms(deg - 1).slice(0, 1)).map(([q]) => noteName(nameQ(q))).join(" / ") : "");
+    const tcell = (rs, role, sc) => { if (!rs.length) return '<td class="zero">–</td>';
+      return `<td title="${esc(rs.map(whyOf).join("\n"))}">${[...new Set(rs.map((e) => degNote(e[3], role, sc)))].map(esc).join(", ")}${rs.some((e) => e[5]) ? ` <span class="np">p. ${esc([...new Set(rs.map((e) => e[5]).filter(Boolean))].join(", "))}</span>` : ""}</td>`; };
     $("theory").hidden = !tRows.length;
-    $("theorytable").innerHTML = tRows.length ? `<thead><tr><th></th>${srcs.map((k) => `<th title="${esc(THEORY.sources[k])}">${esc(THEORY.short[k])}</th>`).join("")}</tr></thead><tbody>`
-      + tRows.map(([lab, role, rs, sc]) => `<tr><td>${blocks.length > 1 || lab.includes(" / ") ? `<span class="np">${esc(lab)}</span>` : ""}${esc(role)}</td>${srcs.map((k) => tcell(rs.filter((e) => e[4] === k), sc)).join("")}</tr>`).join("") + "</tbody>" : "";
+    $("theorytable").innerHTML = tRows.length ? `<thead><tr><th></th><th>Consensus</th>${srcs.map((k) => `<th title="${esc(THEORY.sources[k].cite)}">${esc(srcShort(k))}</th>`).join("")}</tr></thead><tbody>`
+      + tRows.map(([lab, c, rs, sc]) => `<tr><td>${blocks.length > 1 || lab.includes(" / ") ? `<span class="np">${esc(lab)}</span>` : ""}${esc(c.role)}</td><td class="cons${c.others.length ? " contested" : ""}" title="${esc(consWhy(c))}"><b>${esc(degNote(c.deg, c.role, sc))}</b>${c.others.length ? " *" : ""}</td>${srcs.map((k) => tcell(rs.filter((e) => e[4] === k), c.role, sc)).join("")}</tr>`).join("") + "</tbody>" : "";
     const roleTags = (i, q) => (shared ? "" : tagsOf(roleCols[i], q));
     const lo = Math.min(...all), hi = Math.max(...all), H = 64, pad = 5, Y = (q) => pad + (hi - q) / Math.max(1, hi - lo) * (H - 2 * pad);
     // grid: the naturals between the lowest and highest note
@@ -751,7 +756,7 @@ function comparePage() {
   fill(); show();
   $("gsel").addEventListener("change", show);
   $("gsel2").addEventListener("change", show);
-  for (const [k, v] of Object.entries(THEORY.short)) $("tsel").add(new Option(v, k));
+  for (const k of SRC_RANK) if (THEORY.sources[k]) $("tsel").add(new Option(srcShort(k), k));
   $("tsel").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
@@ -911,5 +916,38 @@ function searchPage() {
   loadServer().then((ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; $("fmode").value = p.get("dastgah") || $("fmode").value; CUR = null; run(); } });
 }
 
-if (MODE === "compare") comparePage(); else searchPage();
+// ================================================================ Dastgah: each one's notes and their parts, from the literature
+function dastgahPage() {
+  $("dastgahpage").hidden = false; $("tabdastgah").setAttribute("aria-current", "page");
+  const chip = (role, why, contested) => `<span class="role r-${role}${contested ? " contested" : ""}" title="${esc(why)}">${esc(role)}</span>`;
+  $("dgsources").innerHTML = SRC_RANK.filter((k) => THEORY.sources[k]).map((k) => `<li><b>${esc(srcShort(k))}</b>: ${esc(THEORY.sources[k].cite)}</li>`).join("");
+  $("dglegend").innerHTML = ROLE_ORDER.map((r) => chip(r, r, false)).join("") + chip("contested", "the sources give different degrees", true).replace("r-contested", "r-ist");
+  $("dglist").innerHTML = THEORY.dastgahs.map((d) => `<a href="#${esc(gnorm(d.name))}">${esc(d.name)} <small>${esc(d.kind === "dastgah" ? "" : d.kind)}</small></a>`).join("");
+  const diffs = [];
+  const cards = THEORY.dastgahs.map((d) => {
+    const gs = [...new Set(THEORY.roles.filter((e) => e[0] === d.name && e[1]).map((e) => e[1]))];
+    const rows = [["", consensus(THEORY.roles.filter((e) => e[0] === d.name && !e[1]))], ...gs.map((g) => [g, consensus(THEORY.roles.filter((e) => e[0] === d.name && e[1] === g))])];
+    for (const [g, cs] of rows) for (const c of cs) if (c.others.length)
+      diffs.push(`<li><b>${esc(d.name)}${g ? " / " + esc(g) : ""}</b>, ${esc(c.role)}: ${[c, ...c.others].map((o) => `${esc(degName(o.deg))} (${esc(o.es.map((e) => srcShort(e[4]) + (e[5] ? " p. " + e[5] : "")).join(", "))})`).join(" against ")}.</li>`);
+    const degs = rows.flatMap(([, cs]) => cs.map((c) => c.deg)).filter((x) => x != null);
+    const lo = Math.min(0, ...degs), hi = Math.max(8, ...degs), cols = []; for (let k = lo; k <= hi; k++) cols.push(k);
+    const head = `<tr><th class="g"></th>${cols.map((k) => `<th class="${k === 1 ? "base" : ""}" title="${esc(degName(k))}">${k === 1 ? esc(d.base || "1") : k}</th>`).join("")}</tr>`;
+    const body = rows.map(([g, cs]) => {
+      const none = cs.filter((c) => c.deg == null).map((c) => `no ${c.role}`).join(", ");
+      return `<tr class="${g ? "" : "top"}"><td class="g">${esc(g || d.name)}${none ? ` <span class="np">${esc(none)}</span>` : ""}</td>${cols.map((k) => `<td>${cs.filter((c) => c.deg === k).map((c) => chip(c.role, consWhy(c), c.others.length > 0)).join("")}</td>`).join("")}</tr>`;
+    }).join("");
+    const inCorpus = CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name));
+    return `<section class="dg" id="${esc(gnorm(d.name))}"><header><h2>${esc(d.name)}</h2><span class="fa" lang="fa" dir="rtl">${esc(d.fa)}</span>
+      <span class="meta">${esc([d.kind, d.base ? "on " + d.base + " in the sources' examples" : "", d.counted ? "degrees from " + d.counted + "'s base" : ""].filter(Boolean).join(" · "))}</span>
+      ${inCorpus ? `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>` : ""}</header>
+      <div class="tablewrap"><table class="ladder"><thead>${head}</thead><tbody>${body}</tbody></table></div></section>`;
+  });
+  $("dgdiff").innerHTML = diffs.join("") + `<li>Classification: most writers hang Abu Ata, Bayat-e Tork, Afshari and Dashti on Shur and Bayat-e Esfahan on Homayun; Farhat counts all twelve as modal systems and puts Bayat-e Esfahan apart from Homayun (Farhat; English Wikipedia, Dastgāh).</li>`
+    + `<li>Shur's moteghayyer: in Mirza Abdollah's radif the 5th changes only in Salmak and Zirkesh-e Salmak (Yaghoubian p. 40).</li>`
+    + `<li>Bayat-e Tork's ending: on the shahed (the 3rd) in most radifs, on the 2nd or the base in others (Farhat pp. 43–44; Fakhreddini p. 227).</li>`;
+  $("dgcards").innerHTML = cards.join("");
+  if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+  loadServer().then(() => { /* the Compare links need the server's pieces */ for (const d of THEORY.dastgahs) { const sec = document.getElementById(gnorm(d.name)); if (sec && !sec.querySelector(".links") && CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name))) sec.querySelector("header").insertAdjacentHTML("beforeend", `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>`); } });
+}
+if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else searchPage();
 </script>
