@@ -239,14 +239,15 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
     on them, across the corpus): one template, the editor's converter and fonts."""
     brand = re.search(r'<a class="brand".*?</a>', template, re.S).group(0).replace('href="./"', 'href="/"')
     src = (HERE / "corpus_template.html").read_text()
-    for mode, title in (("compare", "Compare"), ("search", "Search")):
+    for mode, title in (("compare", "Compare"), ("search", "Search"), ("dastgah", "Dastgah")):
         page = (src.replace("{{PAGE_TITLE}}", title).replace("{{MODE}}", mode).replace("{{BRAND}}", brand)
                    .replace("{{VEROVIO_VERSION}}", VEROVIO).replace("{{DATA_JS}}", js_data)
                    .replace("{{CONVERTER_JS}}", (HERE / "radiftext.js").read_text().split("// ------------------------------------------------------------------ command line")[0])
                    .replace("{{FONTS_JSON}}", json.dumps(fonts)).replace("{{FONT_FACES}}", font_faces())
                    .replace("{{EXAMPLES_JSON}}", json.dumps(examples, ensure_ascii=False))
                    .replace("{{EXAMPLES_ALIGN_JSON}}", json.dumps(aligns, ensure_ascii=False))
-                   .replace("{{API_URL}}", API_URL))
+                   .replace("{{API_URL}}", API_URL)
+                   .replace("{{THEORY_JSON}}", json.dumps(json.loads((HERE / "theory.json").read_text()), ensure_ascii=False)))
         body = externalize(page, site / "assets", "/assets/")
         t = re.search(r"<title>.*?</title>\n?", body)
         body = body.replace(t.group(0), "", 1)
