@@ -41,6 +41,11 @@ VEROVIO = "6.3.0"
 SCHOOLS = [("consensus", "RadifEngraved", "styles"), ("vaziri", "RadifVaziri", "schools"), ("hedayat", "RadifHedayat", "schools"), ("during", "RadifDuring", "schools"), ("talai", "RadifTalai", "schools"), ("western", "RadifWestern", "schools")]
 
 
+# books that print an accidental once and let it hold for that note to the end of the system (as Western print does
+# to the barline): the notes after it sound it; every other book prints the accidental on each note that has it
+ACCID_HOLDS = {"Talai 1995"}
+
+
 def data():
     taxonomy = (ROOT / "radif-taxonomy.xml").read_text().replace(' xmlns="http://www.music-encoding.org/ns/mei"', "").strip()
     tax = etree.parse(str(ROOT / "radif-taxonomy.xml"))
@@ -55,6 +60,7 @@ def data():
         editions[e["id"]] = dict(sid=P["sid"], instrument=(P["instrument"] or "").lower(), school=edition_header.slug(tr["transcription_school"]),
                                  work=P["work"], manifestation=P["manifestation"], conventions=P["conventions"],
                                  conv=[i for k, i in ids if k == "conv"], unc=[i for k, i in ids if k == "unc"],
+                                 accid_holds=e["id"] in ACCID_HOLDS,
                                  # the grammar heads this book prints under the note (its positional_rule "below")
                                  below=sorted({t for c in edition_header.M["transcription_convention"]
                                                if c["edition"] == e["id"] and c.get("positional_rule") == "below"
