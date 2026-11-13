@@ -207,7 +207,7 @@ table.ladder td.none { color: var(--muted); }
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Book pages</label>
     <label><input type="checkbox" id="onekey" checked> Same key <span id="keyref"></span></label>
-    <label>Theory <select id="tsel"><option value="consensus">Consensus</option><option value="all">All sources</option></select></label>
+    <label hidden>Theory <select id="tsel"><option value="consensus">Consensus</option><option value="all">All sources</option></select></label>
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
@@ -308,6 +308,8 @@ const EDITIONS = (window.RADIF_DATA || {}).editions || {};
 // each note's part in a dastgah, avaz or gusheh, from the literature (theory.json: who says what, with pages)
 const THEORY = {{THEORY_JSON}};
 const SRC_RANK = ["farhat", "fakhreddini", "barkeshli", "iranica", "safvat", "nettl", "talai", "farbodmanesh", "yaghoubian", "ableton", "enwiki", "fawiki"];
+// Compare's dastgah and gusheh annotations (the tags in Notes, the Theory card): off for now; the Dastgah page keeps them
+const SHOW_THEORY = false;
 const ROLE_ORDER = ["aghaz", "shahed", "ist", "moteghayyer", "forud", "owj"];
 const gnorm = (g) => (g || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
 const srcShort = (k) => (THEORY.sources[k] || {}).short || k;
@@ -705,7 +707,7 @@ function comparePage() {
     const nameQ = (q) => mels.flat().find((x) => x.q === q)?.n || (() => { for (const L of LETTERS) for (let o = 0; o < 9; o++) for (const a of [null, "flat", "koron", "sharp", "sori"]) if (qOf(L, o, a) === q) return { letter: L, acc: a, oct: o }; return { letter: "?", acc: null, oct: null }; })();
     const colKey = (c) => { const ms = [...new Set(c.parts.map((it) => it.mode))], gs = [...new Set(c.parts.map((it) => it.gusheh))]; return ms.length === 1 ? [ms[0], gs.length === 1 ? gs[0] : ""] : null; };
     const src = $("tsel").value;
-    const roleCols = list.map((c) => {
+    const roleCols = !SHOW_THEORY ? list.map(() => new Map()) : list.map((c) => {
       const ck = colKey(c); if (!ck) return new Map();
       const r = theoryRoles(ck[0], ck[1], src), books = [...new Set(c.parts.map((it) => it.book))], ms = [ck[0]];
       if ($("onekey").checked) return r;
@@ -730,7 +732,7 @@ function comparePage() {
     const degNote = (deg, role, sc) => deg == null ? "none" : degName(deg) + (sc ? " · " + (role === "moteghayyer" ? sc.forms(deg - 1).filter(([, t], k) => !k || t >= 0.005).slice(0, 2) : sc.forms(deg - 1).slice(0, 1)).map(([q]) => noteName(nameQ(q))).join(" / ") : "");
     const tcell = (rs, role, sc) => { if (!rs.length) return '<td class="zero">–</td>';
       return `<td title="${esc(rs.map(whyOf).join("\n"))}">${[...new Set(rs.map((e) => degNote(e[3], role, sc)))].map(esc).join(", ")}${rs.some((e) => e[5]) ? ` <span class="np">p. ${esc([...new Set(rs.map((e) => e[5]).filter(Boolean))].join(", "))}</span>` : ""}</td>`; };
-    $("theory").hidden = !tRows.length;
+    $("theory").hidden = !SHOW_THEORY || !tRows.length;
     $("theorytable").innerHTML = tRows.length ? `<thead><tr><th></th><th>Consensus</th>${srcs.map((k) => `<th title="${esc(THEORY.sources[k].cite)}">${esc(srcShort(k))}</th>`).join("")}</tr></thead><tbody>`
       + tRows.map(([lab, c, rs, sc]) => `<tr><td>${blocks.length > 1 || lab.includes(" / ") ? `<span class="np">${esc(lab)}</span>` : ""}${esc(c.role)}</td><td class="cons${c.others.length ? " contested" : ""}" title="${esc(consWhy(c))}"><b>${esc(degNote(c.deg, c.role, sc))}</b>${c.others.length ? " *" : ""}</td>${srcs.map((k) => tcell(rs.filter((e) => e[4] === k), c.role, sc)).join("")}</tr>`).join("") + "</tbody>" : "";
     const roleTags = (i, q) => (shared ? "" : tagsOf(roleCols[i], q));
