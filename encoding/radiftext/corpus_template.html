@@ -1061,10 +1061,10 @@ function proofreadPage() {
         return `<tr><td class="n">${esc(pr.order || "")}</td><td>${esc(p.folder || p.title)}${pr.note ? ` <span class="muted">· ${esc(pr.note)}</span>` : ""}</td><td class="pg">${pr.pages ? "p. " + esc(pr.pages) : ""}</td>
           <td><span class="pstate ${esc(pr.status || "")}">${esc(pr.status === "approved" ? "approved" : pr.status === "flagged" ? "flagged" : "to check")}</span></td>
           <td class="pg">${x ? esc(`${x.notes_added + x.notes_removed} notes · ${x.durations} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs changed`) : ""}</td>
-          <td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/" data-q="${gi}">Open</a></td></tr>`; }).join("");
+          <td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/?proof" data-q="${gi}">Open</a></td></tr>`; }).join("");
       return `<section class="batch"><header><h2>${esc(pr0.book || "")} · batch ${esc(pr0.batch)}</h2>
         <span class="meta">${esc([pr0.reader, `${ok.length} of ${v.length} approved`, fl.length ? fl.length + " flagged" : "", st.length ? `per 100 notes: ${per100(nCh, notes)} notes, ${per100(dCh, notes)} durations, ${per100(sCh, notes)} signs changed` : ""].filter(Boolean).join(" · "))}</span>
-        <a class="go" href="/p/${esc(encodeURIComponent(next.id))}/" data-q="${gi}">${ok.length === v.length ? "Open" : ok.length ? "Go on" : "Start"}</a></header>
+        <a class="go" href="/p/${esc(encodeURIComponent(next.id))}/?proof" data-q="${gi}">${ok.length === v.length ? "Open" : ok.length ? "Go on" : "Start"}</a></header>
         <table class="contents"><tbody>${rows}</tbody></table></section>`;
     }).join("");
     // opening a piece sets the editor's queue: this batch, in order
