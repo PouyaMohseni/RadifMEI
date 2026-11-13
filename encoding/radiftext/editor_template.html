@@ -2081,14 +2081,15 @@ const hdrOf = (text, k) => ((text || "").match(new RegExp("^" + k + ":\\s*(.+)$"
 // piece with what was changed, and keeps it private; the queue (one batch, in order) comes from the Proofread page.
 function proofQueue() { try { return JSON.parse(store.get("radif-proof-queue") || "[]"); } catch (e) { return []; } }
 function proofUi() {
-  const pr = CLOUD && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr; if (!pr) return;
-  const q = proofQueue(), i = q.indexOf(CLOUD.id);
+  // only when the piece was opened from the Proofread page (?proof); opened any other way, it is a piece like any other
+  const q = proofQueue(), i = CLOUD ? q.indexOf(CLOUD.id) : -1;
+  const pr = /[?&]proof\b/.test(location.search) && i >= 0 && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr; if (!pr) return;
   $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
   $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
   $("proofprev").disabled = i <= 0; $("proofnext").disabled = i < 0 || i >= q.length - 1;
 }
-function proofGo(d) { const q = proofQueue(), id = q[q.indexOf(CLOUD && CLOUD.id) + d]; if (id) location.href = "/p/" + encodeURIComponent(id) + "/"; }
+function proofGo(d) { const q = proofQueue(), id = q[q.indexOf(CLOUD && CLOUD.id) + d]; if (id) location.href = "/p/" + encodeURIComponent(id) + "/?proof"; }
 // what the proofreader changed in the model's reading: notes added and taken out, durations changed, signs by name
 function proofStats(before, after) {
   const read = (t) => {
