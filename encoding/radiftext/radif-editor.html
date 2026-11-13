@@ -5138,7 +5138,9 @@ const noteOrder = () => (last ? Object.keys(last.positions).filter((id) => geo[i
 const tokenText = (id) => { const p = last && last.positions[id]; if (!p) return id; const l = src.value.split("\n")[p.line - 1] || ""; return l.substr(p.col - 1, p.len).replace(/^[~^]/, "").split("/")[0]; };
 const scoreNote = (id) => $("score").querySelector(`g.note[id="${id}"], g.chord[id="${id}"]`);
 const lineNotes = (s) => (M.byS[s] || []).slice().sort((a, b) => geo[a].x - geo[b].x);
-const curNote = () => (runs[cursorK] && runs[cursorK].src) || noteOrder()[0];
+// the note the cursor is on; while the text has an error (no runs) the last one, so the page does not jump to the start
+let lastCurNote = null;
+const curNote = () => { const id = runs[cursorK] && runs[cursorK].src; if (id) return (lastCurNote = id); return (!runs.length && lastCurNote) || noteOrder()[0]; };
 function setHeader(key, value) {
   if (key === "sync" || key === "youtube") {
     ALIGN.recs = ALIGN.recs || [];
