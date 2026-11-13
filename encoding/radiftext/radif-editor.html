@@ -1159,7 +1159,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     for (const k of ALIGN_KEYS) if (ALIGN[k]) H[k] = ALIGN[k];
     const RECS = ALIGN.recs && ALIGN.recs.length ? ALIGN.recs : H.youtube ? [{ label: "", url: H.youtube, sync: H.sync || "" }] : [];
     const KNOWN = ["book", "school", "instrument", "title", "number", "page", "key", "time", "poem", "poet", "form", "lyrics",
-      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves", "order"];
+      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves", "order", "accidentals"];
     for (const k of Object.keys(H)) if (!KNOWN.includes(k)) warn(HL[k] ? { line: HL[k].line, col: 1, len: k.length } : null, `unknown header "${k}:" is ignored`);
 
     const ed = H.book ? DATA.editions[H.book] : null;
@@ -1185,6 +1185,10 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       return list;
     };
     const keyAccid = {}, keyList = readKey(H.key, (k) => hdr("key", k));
+    // accidentals: system (or bar): an accidental written on a note holds for that note's later repeats, same octave, to
+    // the end of the system (or the barline), as books that print it once do; without the header each note stands alone
+    const carryMode = (H.accidentals || "").trim().toLowerCase(), carried = {};
+    if (carryMode && !["system", "bar"].includes(carryMode)) err(hdr("accidentals"), `accidentals: is "system" or "bar"`);
     const setKey = (list) => { for (const p of Object.keys(keyAccid)) delete keyAccid[p]; for (const k of list) keyAccid[k.pname] = k.accid; };
     setKey(keyList);
     let pendingKey = null; // a key change waiting for the next system
@@ -1214,6 +1218,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (stack.length) { err(null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
       if (right) { cur.right = right; cur.explicit = true; }
       cur.sb = sb;
+      if (carryMode === "bar" || sb) for (const k of Object.keys(carried)) delete carried[k];
       cur = null;
     };
 
@@ -1560,7 +1565,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (grace) attrs += grace === "~~" ? ` grace="unacc"` : ` grace="unknown"`;
       if (cue) attrs += ` cue="true"`;
       const note = { id, attrs, artics: [], verses: [], types: new Set(), accid: null, tok };
-      if (acc) note.accid = ACC[acc];
+      if (acc) { note.accid = ACC[acc]; if (carryMode && !chordPitches) carried[pname + oct] = ACC[acc]; }
+      else if (carryMode && carried[pname + oct]) note.attrs += ` accid.ges="${carried[pname + oct]}"`;
       else if (keyAccid[pname]) note.attrs += ` accid.ges="${keyAccid[pname]}"`;
       if (chordPitches) note.chord = chordPitches.map((q) => { const [, L, A, O] = q.match(/^([A-Ga-g])([#bksn])?(\d)$/); const pn = L.toLowerCase();
         return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
