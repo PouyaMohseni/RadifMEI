@@ -105,6 +105,24 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .role.r-forud { background: var(--r-forud); } .role.r-moteghayyer { background: var(--r-moteghayyer); } .role.r-owj { background: var(--r-owj); }
 .role.contested { outline: 1.5px dashed var(--ink); outline-offset: 1px; }
 table.counts td.cons { text-align: left; } table.counts td.cons.contested b { text-decoration: underline dotted; }
+/* books */
+.books { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .books { grid-template-columns: minmax(16em, 1fr) minmax(0, 3fr); } .booklist { position: sticky; top: 8px; } }
+.booklist { display: grid; gap: 6px; min-width: 0; }
+.booklist a { display: block; padding: 8px 10px; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; text-decoration: none; color: var(--ink); }
+.booklist a:hover { background: var(--hover); } .booklist a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+.booklist a b { display: block; font-size: 14px; } .booklist a span { font-size: 12px; color: var(--muted); }
+.toc { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
+.toc > header { padding: 10px 12px; border-bottom: 1px solid var(--pane-line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.toc > header h2 { margin: 0; font-size: 17px; } .toc > header .meta { font-size: 12.5px; color: var(--muted); }
+.toc h3 { font-size: 14px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); background: var(--paper); display: flex; gap: 10px; align-items: baseline; }
+.toc h3 a { font-size: 12.5px; font-weight: 400; margin-left: auto; }
+table.contents { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.contents td { padding: 5px 12px; border-bottom: 1px solid var(--pane-line); vertical-align: baseline; }
+table.contents td.n, table.contents td.pg { color: var(--muted); white-space: nowrap; width: 1%; font-variant-numeric: tabular-nums; }
+table.contents td.lk { white-space: nowrap; text-align: right; width: 1%; font-size: 12.5px; }
+table.contents td.lk a + a { margin-left: 10px; }
+table.contents .tag.priv { border-color: var(--warn); color: var(--warn); }
 /* dastgah */
 .dg-intro { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; padding: 4px 16px 12px; margin-bottom: 14px; max-width: 72em; }
 .dg-intro h2 { font-size: 17px; margin: 12px 0 6px; } .dg-intro h3 { font-size: 14px; margin: 14px 0 4px; }
@@ -167,6 +185,7 @@ table.ladder td.none { color: var(--muted); }
   <nav class="tabs" aria-label="Pages">
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
+    <a href="/books/" id="tabbooks">Books</a>
     <a href="/dastgah/" id="tabdastgah">Dastgah</a>
     <a href="/">Editor</a>
   </nav>
@@ -192,6 +211,11 @@ table.ladder td.none { color: var(--muted); }
     <details class="signs" id="signs"><summary>Signs</summary><div class="tablewrap"><table class="counts" id="signtable"></table></div></details>
   </section>
   <div class="pieces" id="pieces"></div>
+</main>
+
+<main id="bookspage" hidden>
+  <div class="status" id="bstatus"></div>
+  <div class="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
 </main>
 
 <main id="dastgahpage" hidden>
@@ -321,15 +345,19 @@ async function loadServer() {
       const i = CORPUS.findIndex((x) => x.key === p.example);
       const it = item(p.example, p.rt, p.align || (i >= 0 ? CORPUS[i].align : null), "/" + p.example + "/");
       if (!it.book || !it.mode) continue;
+      it.meta = p;
       if (i >= 0) CORPUS[i] = it; else CORPUS.push(it);
     } else {
       const tag = { mine: "yours, " + (p.status === "link" ? "link" : p.status === "pending" ? "submitted" : "private"), editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status }[p.access] || "";
       const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", [p.owner_name, tag].filter(Boolean).join(" · "));
+      it.meta = p; it.tag = tag;
       if (it.book && it.mode) CORPUS.push(it);
     }
   }
+  SIGNED_IN = !!tok;
   return true;
 }
+let SIGNED_IN = false;
 const yearOf = (it) => +((it.book.match(/(\d{4})\s*$/) || [])[1] || 9999);
 const byYear = (a, b) => yearOf(a) - yearOf(b) || a.book.localeCompare(b.book);
 function conv(it) {
@@ -949,5 +977,42 @@ function dastgahPage() {
   if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
   loadServer().then(() => { /* the Compare links need the server's pieces */ for (const d of THEORY.dastgahs) { const sec = document.getElementById(gnorm(d.name)); if (sec && !sec.querySelector(".links") && CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name))) sec.querySelector("header").insertAdjacentHTML("beforeend", `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>`); } });
 }
-if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else searchPage();
+// ================================================================ Books: each book's pieces, as far as this person may see them
+// The list comes from the server's corpus, which holds only the pieces this person may see: a book whose pieces are
+// all private shows only to whoever may see one of them.
+function booksPage() {
+  $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page");
+  const slug = (b) => gnorm(b) || "book";
+  let info = {};
+  const draw = () => {
+    const books = new Map();
+    for (const it of CORPUS) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
+    const list = [...books].sort((a, b) => yearOf({ book: a[0] }) - yearOf({ book: b[0] }) || a[0].localeCompare(b[0]));
+    $("bstatus").textContent = list.length ? (SIGNED_IN ? "With the pieces you may see that are not public." : "") : "No books yet.";
+    const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([b]) => slug(b) === want) || list[0];
+    const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
+      return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
+    $("booklist").innerHTML = list.map(([b, ps]) => { const m = metaOf(b, ps), np = ps.filter((it) => it.tag).length;
+      return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${np} not public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
+    if (!cur) { $("toc").innerHTML = ""; return; }
+    const [b, ps] = cur, m = metaOf(b, ps);
+    document.title = `${b} | Books | Radif Editor`;
+    const modes = new Map(); for (const it of ps) { if (!modes.has(it.mode)) modes.set(it.mode, []); modes.get(it.mode).push(it); }
+    const num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
+    const order = (a, c) => num(a.page) - num(c.page) || num(hdrOf(a.rt, "number")) - num(hdrOf(c.rt, "number")) || a.gusheh.localeCompare(c.gusheh) || (a.meta?.title || "").localeCompare(c.meta?.title || "");
+    const first = (v) => Math.min(...v.map((it) => num(it.page)));
+    const sections = [...modes].sort((a, c) => first(a[1]) - first(c[1])).map(([mode, v]) => `<h3>${esc(mode)} <span class="np">${v.length} piece${v.length > 1 ? "s" : ""}</span><a href="/compare/#${esc(encodeURIComponent(mode))}">Compare ${esc(mode)}</a></h3>
+      <table class="contents"><tbody>${v.sort(order).map((it) => { const t = it.meta?.title || [it.gusheh, hdrOf(it.rt, "heading")].filter(Boolean).join(" · ");
+        return `<tr><td class="n">${esc(hdrOf(it.rt, "number"))}</td><td>${esc(it.gusheh)}${t && t !== it.gusheh ? ` <span class="muted">${esc(t)}</span>` : ""}${it.tag ? `<span class="tag priv">${esc(it.tag)}</span>` : ""}</td><td class="pg">${it.page ? "p. " + esc(it.page) : ""}</td>
+          <td class="lk"><a href="${esc(it.href)}">Open</a><a href="/compare/#${esc(encodeURIComponent(it.mode + " / " + it.gusheh))}">Compare</a></td></tr>`; }).join("")}</tbody></table>`).join("");
+    const pages = ps.map((it) => num(it.page)).filter((x) => x < 1e9);
+    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">${esc([m.author, m.instrument, m.school ? SCHOOL_NAME(m.school) + " notation" : "", pages.length ? `pp. ${Math.min(...pages)}–${Math.max(...pages)}` : "", `${modes.size} dastgah${modes.size > 1 ? "s" : ""}`].filter(Boolean).join(" · "))}</span></header>${sections}</section>`;
+  };
+  draw();
+  window.addEventListener("hashchange", draw);
+  // authors from the catalog (public books only), then the pieces this person may see
+  if (API) fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c) { for (const x of c.books || []) info[x.name] = x; draw(); } }).catch(() => {});
+  loadServer().then((ok) => { if (ok) draw(); });
+}
+if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else searchPage();
 </script>

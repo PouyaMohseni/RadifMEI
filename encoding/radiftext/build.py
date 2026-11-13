@@ -239,7 +239,7 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
     on them, across the corpus): one template, the editor's converter and fonts."""
     brand = re.search(r'<a class="brand".*?</a>', template, re.S).group(0).replace('href="./"', 'href="/"')
     src = (HERE / "corpus_template.html").read_text()
-    for mode, title in (("compare", "Compare"), ("search", "Search"), ("dastgah", "Dastgah")):
+    for mode, title in (("compare", "Compare"), ("search", "Search"), ("dastgah", "Dastgah"), ("books", "Books")):
         page = (src.replace("{{PAGE_TITLE}}", title).replace("{{MODE}}", mode).replace("{{BRAND}}", brand)
                    .replace("{{VEROVIO_VERSION}}", VEROVIO).replace("{{DATA_JS}}", js_data)
                    .replace("{{CONVERTER_JS}}", (HERE / "radiftext.js").read_text().split("// ------------------------------------------------------------------ command line")[0])
