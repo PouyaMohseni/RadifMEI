@@ -4173,9 +4173,11 @@ function noteRuns(ev) {
   }
   return out;
 }
+let keptRun = null; // the note the cursor was on before the text had an error: it goes back there once the error is fixed
 function computeRuns() {
-  const keep = runs[cursorK];
-  if (!last || last.errors.length) { runs = []; total = 0; return null; }
+  const keep = runs[cursorK] || keptRun;
+  if (!last || last.errors.length) { if (runs[cursorK]) keptRun = runs[cursorK]; runs = []; total = 0; return null; }
+  keptRun = null;
   const r = RadifPerform.perform(last.mei, GESTURES, playOpts());
   runs = noteRuns(r.events); total = r.duration;
   cursorK = keep ? Math.max(0, runs.findIndex((x) => x.src === keep.src && x.occ === keep.occ)) : 0;
