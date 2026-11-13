@@ -242,7 +242,7 @@
     for (const k of ALIGN_KEYS) if (ALIGN[k]) H[k] = ALIGN[k];
     const RECS = ALIGN.recs && ALIGN.recs.length ? ALIGN.recs : H.youtube ? [{ label: "", url: H.youtube, sync: H.sync || "" }] : [];
     const KNOWN = ["book", "school", "instrument", "title", "number", "page", "key", "time", "poem", "poet", "form", "lyrics",
-      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves", "order", "accidentals"];
+      "gusheh", "dastgah", "avaz", "piece", "heading", "couplet", "scan", "ids", "clef", "youtube", "sync", "facs", "font", "staves", "order"];
     for (const k of Object.keys(H)) if (!KNOWN.includes(k)) warn(HL[k] ? { line: HL[k].line, col: 1, len: k.length } : null, `unknown header "${k}:" is ignored`);
 
     const ed = H.book ? DATA.editions[H.book] : null;
@@ -268,10 +268,9 @@
       return list;
     };
     const keyAccid = {}, keyList = readKey(H.key, (k) => hdr("key", k));
-    // accidentals: system (or bar): an accidental written on a note holds for that note's later repeats, same octave, to
-    // the end of the system (or the barline), as books that print it once do; without the header each note stands alone
-    const carryMode = (H.accidentals || "").trim().toLowerCase(), carried = {};
-    if (carryMode && !["system", "bar"].includes(carryMode)) err(hdr("accidentals"), `accidentals: is "system" or "bar"`);
+    // in a book that prints an accidental once (its edition's accid_holds), the accidental holds for that note, same
+    // octave, to the next barline or the end of the system: write it where the page prints it, the notes after sound it
+    const carried = {};
     const setKey = (list) => { for (const p of Object.keys(keyAccid)) delete keyAccid[p]; for (const k of list) keyAccid[k.pname] = k.accid; };
     setKey(keyList);
     let pendingKey = null; // a key change waiting for the next system
@@ -293,7 +292,7 @@
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
-    const declaredUnc = new Set(ed ? ed.unc : []);
+    const declaredUnc = new Set(ed ? ed.unc : []), holds = !!(ed && ed.accid_holds);
     const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, page: pendingPage }; cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur); };
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
     const closeMeasure = (right, sb) => {
@@ -301,7 +300,7 @@
       if (stack.length) { err(null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
       if (right) { cur.right = right; cur.explicit = true; }
       cur.sb = sb;
-      if (carryMode === "bar" || sb) for (const k of Object.keys(carried)) delete carried[k];
+      for (const k of Object.keys(carried)) delete carried[k];
       cur = null;
     };
 
@@ -648,8 +647,8 @@
       if (grace) attrs += grace === "~~" ? ` grace="unacc"` : ` grace="unknown"`;
       if (cue) attrs += ` cue="true"`;
       const note = { id, attrs, artics: [], verses: [], types: new Set(), accid: null, tok };
-      if (acc) { note.accid = ACC[acc]; if (carryMode && !chordPitches) carried[pname + oct] = ACC[acc]; }
-      else if (carryMode && carried[pname + oct]) note.attrs += ` accid.ges="${carried[pname + oct]}"`;
+      if (acc) { note.accid = ACC[acc]; if (holds && !chordPitches) carried[pname + oct] = ACC[acc]; }
+      else if (holds && carried[pname + oct]) note.attrs += ` accid.ges="${carried[pname + oct]}"`;
       else if (keyAccid[pname]) note.attrs += ` accid.ges="${keyAccid[pname]}"`;
       if (chordPitches) note.chord = chordPitches.map((q) => { const [, L, A, O] = q.match(/^([A-Ga-g])([#bksn])?(\d)$/); const pn = L.toLowerCase();
         return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
