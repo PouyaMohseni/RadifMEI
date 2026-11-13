@@ -194,7 +194,6 @@ table.ladder td.none { color: var(--muted); }
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/books/" id="tabbooks">Books</a>
-    <a href="/dastgah/" id="tabdastgah">Dastgah</a>
     <a href="/proofread/" id="tabproofread">Proofread</a>
     <a href="/">Editor</a>
   </nav>
@@ -962,7 +961,7 @@ function searchPage() {
 
 // ================================================================ Dastgah: each one's notes and their parts, from the literature
 function dastgahPage() {
-  $("dastgahpage").hidden = false; $("tabdastgah").setAttribute("aria-current", "page");
+  $("dastgahpage").hidden = false;
   const chip = (role, why, contested) => `<span class="role r-${role}${contested ? " contested" : ""}" title="${esc(why)}">${esc(role)}</span>`;
   $("dgsources").innerHTML = SRC_RANK.filter((k) => THEORY.sources[k]).map((k) => `<li><b>${esc(srcShort(k))}</b>: ${esc(THEORY.sources[k].cite)}</li>`).join("");
   $("dglegend").innerHTML = ROLE_ORDER.map((r) => chip(r, r, false)).join("") + chip("contested", "the sources give different degrees", true).replace("r-contested", "r-ist");

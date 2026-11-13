@@ -95,7 +95,11 @@ dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
 header.bar .row > .brand { margin-right: 6px; }
-.proofbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 0; padding: 7px 10px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent-soft); font-size: 13px; }
+.proofbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px;
+  padding: 7px max(12px, env(safe-area-inset-right, 0px)) calc(7px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--accent); background: var(--sheet); box-shadow: 0 -1px 3px rgb(0 0 0 / .08); }
+.proofbar[hidden] { display: none; }
+body.proofing { padding-bottom: 64px; }
 .proofbar input { flex: 1 1 14em; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); }
 .proofbar .ok { background: var(--accent); color: #fff; border-color: var(--accent); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
@@ -571,13 +575,13 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 10px; } .split { display: none; } textarea#src, .left .CodeMirror { min-height: 38vh; } .score { min-height: 40vh; } }
 </style>
 
-<header class="bar">
-  <div class="proofbar" id="proofbar" hidden>
+<div class="proofbar" id="proofbar" hidden>
     <b id="proofwhere"></b><span id="proofstate"></span>
     <input id="proofnote" placeholder="Note" aria-label="A note on this piece">
     <button type="button" id="proofprev">Previous</button><button type="button" id="proofflag">Flag</button><button type="button" id="proofok" class="ok">Approve</button><button type="button" id="proofnext">Next</button>
     <a href="proofread/">Queue</a>
-  </div>
+</div>
+<header class="bar">
   <div class="row">
     <a class="brand" href="./" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="l05f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient><linearGradient id="l05g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="l05r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7378" stop-opacity="0"/><stop offset="1" stop-color="#0d7378" stop-opacity=".35"/></linearGradient><filter id="l05s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#04393c" flood-opacity=".45"/></filter></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#l05r)" transform="matrix(1 0 0 -.42 0 31.3)">radif</text><text x="1" y="22" fill="url(#l05f)" filter="url(#l05s)">radif</text><text x="1" y="22" fill="url(#l05g)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
     <span id="note" role="status" aria-live="polite"></span>
@@ -611,7 +615,6 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="bklink" href="books/" title="Each book's pieces">Books</a>
       <a id="prlink" href="proofread/" title="Model readings to check and approve">Proofread</a>
-      <a id="dglink" href="dastgah/" title="Each dastgah's notes, from the literature">Dastgah</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
     </nav>
@@ -4558,7 +4561,7 @@ function proofQueue() { try { return JSON.parse(store.get("radif-proof-queue") |
 function proofUi() {
   // only when the piece was opened from the Proofread page (?proof); opened any other way, it is a piece like any other
   const q = proofQueue(), i = CLOUD ? q.indexOf(CLOUD.id) : -1;
-  const pr = /[?&]proof\b/.test(location.search) && i >= 0 && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr; if (!pr) return;
+  const pr = /[?&]proof\b/.test(location.search) && i >= 0 && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr; document.body.classList.toggle("proofing", !!pr); if (!pr) return;
   $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
   $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
