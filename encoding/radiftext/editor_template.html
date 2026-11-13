@@ -95,6 +95,9 @@ dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
 header.bar .row > .brand { margin-right: 6px; }
+.proofbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 0; padding: 7px 10px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent-soft); font-size: 13px; }
+.proofbar input { flex: 1 1 14em; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); }
+.proofbar .ok { background: var(--accent); color: #fff; border-color: var(--accent); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 6px; }
 nav.links a:hover { background: var(--hover); color: var(--accent); }
@@ -564,6 +567,12 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </style>
 
 <header class="bar">
+  <div class="proofbar" id="proofbar" hidden>
+    <b id="proofwhere"></b><span id="proofstate"></span>
+    <input id="proofnote" placeholder="Note" aria-label="A note on this piece">
+    <button type="button" id="proofprev">Previous</button><button type="button" id="proofflag">Flag</button><button type="button" id="proofok" class="ok">Approve</button><button type="button" id="proofnext">Next</button>
+    <a href="proofread/">Queue</a>
+  </div>
   <div class="row">
     <a class="brand" href="./" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="l05f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient><linearGradient id="l05g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="l05r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7378" stop-opacity="0"/><stop offset="1" stop-color="#0d7378" stop-opacity=".35"/></linearGradient><filter id="l05s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#04393c" flood-opacity=".45"/></filter></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#l05r)" transform="matrix(1 0 0 -.42 0 31.3)">radif</text><text x="1" y="22" fill="url(#l05f)" filter="url(#l05s)">radif</text><text x="1" y="22" fill="url(#l05g)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
     <span id="note" role="status" aria-live="polite"></span>
@@ -596,6 +605,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="bklink" href="books/" title="Each book's pieces">Books</a>
+      <a id="prlink" href="proofread/" title="Model readings to check and approve">Proofread</a>
       <a id="dglink" href="dastgah/" title="Each dastgah's notes, from the literature">Dastgah</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
@@ -1211,6 +1221,7 @@ function setStatus(msg, cls) {
 }
 function update() {
   stopPlay();
+  if (typeof proofUi === "function") try { proofUi(); } catch (e) {}
   store.set("radif-editor-src-v3", src.value);
   let r;
   try { r = RadifText.convert(src.value, { align: ALIGN }); } catch (e) { setStatus("converter failed: " + e.message, "bad"); return; }
@@ -2066,7 +2077,66 @@ async function call(method, path, data) {
 function setToken(t) { ACCT.token = t; store.set("radif-editor-token", t); if (!t) { ACCT.user = null; ACCT.mine = []; loadShared(); } acctUi(); }
 const STATUS_TEXT = { private: "Only you", link: "Anyone with the link", pending: "Waiting for approval", public: "In the menu" };
 const hdrOf = (text, k) => ((text || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "";
-function setCloud(p) { CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "" } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
+// proofreading: a model's reading of a book page waiting for one person to check it (align.proof). Approving saves the
+// piece with what was changed, and keeps it private; the queue (one batch, in order) comes from the Proofread page.
+function proofQueue() { try { return JSON.parse(store.get("radif-proof-queue") || "[]"); } catch (e) { return []; } }
+function proofUi() {
+  const pr = CLOUD && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr; if (!pr) return;
+  const q = proofQueue(), i = q.indexOf(CLOUD.id);
+  $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
+  $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
+  if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
+  $("proofprev").disabled = i <= 0; $("proofnext").disabled = i < 0 || i >= q.length - 1;
+}
+function proofGo(d) { const q = proofQueue(), id = q[q.indexOf(CLOUD && CLOUD.id) + d]; if (id) location.href = "/p/" + encodeURIComponent(id) + "/"; }
+// what the proofreader changed in the model's reading: notes added and taken out, durations changed, signs by name
+function proofStats(before, after) {
+  const read = (t) => {
+    const out = []; let dur = "4";
+    const body = String(t).replace(/^%.*$/gm, "").split(/\n\s*\n/).slice(1).join("\n").replace(/"[^"]*"/g, "");
+    for (const m of body.matchAll(/\[([^\]]*)\]|(~{0,2})([A-G][#bksn]?\d)(?:\/(\d+\.*))?|(?<![A-Za-z])r(?:\/(\d+\.*))?/g)) {
+      if (m[1] != null) { if (out.length) out[out.length - 1].s.push(...m[1].split(",").map((x) => x.trim().split(/\s+/)[0]).filter(Boolean)); continue; }
+      if (m[4] || m[6]) dur = m[4] || m[6];
+      out.push({ p: (m[2] || "") + (m[3] || "r"), d: dur, s: [] });
+    }
+    return out;
+  };
+  const A = read(before), B = read(after), n = A.length, k = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Int32Array(k + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--) L[i][j] = A[i].p === B[j].p ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const st = { notes: n, notes_added: 0, notes_removed: 0, durations: 0, signs_added: {}, signs_removed: {} };
+  const bump = (o, s) => { o[s] = (o[s] || 0) + 1; };
+  let i = 0, j = 0;
+  while (i < n || j < k) {
+    if (i < n && j < k && A[i].p === B[j].p) {
+      if (A[i].d !== B[j].d) st.durations++;
+      const a = A[i].s.slice(), b = B[j].s.slice();
+      for (const s of b) { const x = a.indexOf(s); if (x >= 0) a.splice(x, 1); else bump(st.signs_added, s); }
+      for (const s of a) bump(st.signs_removed, s);
+      i++; j++;
+    } else if (j < k && (i >= n || L[i][j + 1] >= L[i + 1][j])) { st.notes_added++; B[j].s.forEach((s) => bump(st.signs_added, s)); j++; }
+    else { st.notes_removed++; A[i].s.forEach((s) => bump(st.signs_removed, s)); i++; }
+  }
+  return st;
+}
+async function proofSet(status) {
+  if (!CLOUD || !ALIGN || !ALIGN.proof) return;
+  flushMarks();
+  const pr = Object.assign({}, ALIGN.proof, { status, note: $("proofnote").value.trim(), by: (ACCT.user && (ACCT.user.name || ACCT.user.email)) || "", at: new Date().toISOString() });
+  if (pr.reading) pr.stats = proofStats(pr.reading, src.value);
+  ALIGN.proof = pr; saveAlign();
+  setStatus("Saving…");
+  try {
+    const p = await call("PATCH", "pieces/" + CLOUD.id, { rt: src.value, align: RadifText.fromAlign(ALIGN), note: status === "approved" ? "approved in proofreading" : "flagged in proofreading" });
+    setCloud(p); setStatus(status === "approved" ? "Approved" : "Flagged");
+    if (status === "approved") proofGo(1);
+  } catch (e) { setStatus(e.message, "bad"); }
+}
+$("proofok").addEventListener("click", () => proofSet("approved"));
+$("proofflag").addEventListener("click", () => proofSet("flagged"));
+$("proofprev").addEventListener("click", () => proofGo(-1));
+$("proofnext").addEventListener("click", () => proofGo(1));
+function setCloud(p) { setTimeout(proofUi, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "" } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
 function cloudOption(p) {
   const sel = $("example"), v = "@" + p.id;
   let o = sel.querySelector(`option[value="${v}"]`);
