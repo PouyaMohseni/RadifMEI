@@ -32,9 +32,9 @@
     riz: { type: "CS", head: "cs.riz", fa: "ریز", set: "short | long" },
     dorrab: { type: "CS", head: "cs.dorrab", fa: "دراب", set: "inverted, 2 | 3 (finger of the last note)" },
     // Tr, trill: a <trill>
-    trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "koron | sori | flat | koron-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
+    trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "koron | sori | flat | natural | koron-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
     // Aux, eshāreh figures: <ornam>, or <mordent> for the two-neighbour figures
-    tekiyeh: { type: "Aux", head: "aux.type1", el: "ornam", accid: "accidupper", fa: "تکیه", set: "koron | sori | flat | koron-flat, trill | riz | riz-short | riz-long | dorrab" },
+    tekiyeh: { type: "Aux", head: "aux.type1", el: "ornam", accid: "accidupper", fa: "تکیه", set: "koron | sori | flat | natural | koron-flat, trill | riz | riz-short | riz-long | dorrab" },
     payin: { type: "Aux", head: "aux.type2", el: "ornam", accid: "accidlower", fa: "اشاره به پایین", set: "as tekiyeh" },
     "bala-payin": { type: "Aux", head: "aux.type3", el: "mordent", form: "upper", accid: "accidupper", fa: "اشاره به بالا و پایین", set: "as tekiyeh" },
     "payin-bala": { type: "Aux", head: "aux.type4", el: "mordent", form: "lower", accid: "accidlower", fa: "اشاره به پایین و بالا", set: "as tekiyeh" },
@@ -73,7 +73,7 @@
   for (const d of ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "sf", "sfz", "fp"]) SIGNS[d] = { type: null, el: "dynam", text: d, west: true };
 
   const ACC = { k: "koron", s: "sori", b: "f", "#": "s", n: "n" };            // in note names: Bk4, F#4
-  const ACC_WORD = { koron: "koron", sori: "sori", flat: "f" };               // as a setting of a sign
+  const ACC_WORD = { koron: "koron", sori: "sori", flat: "f", natural: "n" };               // as a setting of a sign
   const NESTED_CS = { riz: ["c.riz"], "riz-short": ["c.riz", "c.riz.short"], "riz-long": ["c.riz", "c.riz.long"],
     dorrab: ["c.dorrab"], "dorrab-inverted": ["c.dorrab", "c.dorrab.inverted"] };
   const PARAMS = {
