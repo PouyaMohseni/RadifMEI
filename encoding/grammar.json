@@ -11,6 +11,10 @@
     "Flat": {
       "mei_accid": "f"
     },
+    "Natural": {
+      "mei_accid": "n",
+      "note": "on an eshareh or trill (its auxiliary note), e.g. [payin natural]"
+    },
     "Koron+Flat": {
       "facet_suffix": "a.koron-flat",
       "note": "No MEI value yet; carried as a facet until data.ACCIDENTAL.persian gains a combined value."
