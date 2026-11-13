@@ -3586,7 +3586,7 @@ function openPieceHash() {
   if (EXAMPLES[v] == null) v = window.RADIF_PIECE || "";
   if (EXAMPLES[v] == null) {
     const seg = location.pathname.split("/").filter(Boolean);
-    if (seg[0] === "p" && seg[1] && !PIECE_IDS.ids[seg[1]]) { if ($("example").value !== "@" + seg[1]) openCloud(seg[1]); return true; } // a saved piece
+    if (seg[0] === "p" && seg[1] && !PIECE_IDS.ids[seg[1]]) { if ($("example").value !== "@" + seg[1]) openCloud(seg[1]); else refreshCloud(seg[1]); return true; } // a saved piece
     v = seg[0] === "p" ? PIECE_IDS.ids[seg[1]] || "" : PIECE_IDS.ids[PIECE_IDS.renamed[seg[0]]] || seg[0] || "";
   }
   if (EXAMPLES[v] == null) return false;
@@ -4628,10 +4628,19 @@ function cloudOption(p) {
   o.textContent = p.title || "Untitled";
   return o;
 }
-// open a saved piece: its music and its alignment replace what is showing
-async function openCloud(id) {
+// the piece this browser had open, opened again: the saved one from the server, unless there are edits not saved yet
+async function refreshCloud(id) {
   let p;
-  try { p = await call("GET", "pieces/" + encodeURIComponent(id)); }
+  try { p = await call("GET", "pieces/" + encodeURIComponent(id)); } catch (e) { return; }
+  const base = store.get("radif-editor-base-v3");
+  if (p.rt === src.value) { setCloud(p); return; }
+  if (src.value === base) return openCloud(id, p);
+  setStatus("changed since you opened it; your unsaved edits are showing", "bad");
+}
+// open a saved piece: its music and its alignment replace what is showing
+async function openCloud(id, got) {
+  let p = got;
+  if (!p) try { p = await call("GET", "pieces/" + encodeURIComponent(id)); }
   catch (e) { setStatus(e.message, "bad"); return; }
   flushMarks();
   cloudOption(p); $("example").value = "@" + p.id;
