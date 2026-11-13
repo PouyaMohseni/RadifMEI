@@ -163,6 +163,7 @@
       facs: Object.entries(pg.notes || {}).map(([id, [x, y]]) => `${id}=${Math.round(x)},${Math.round(y)}`).join(" "),
       recs, youtube: recs[0] ? recs[0].url : "", sync: recs[0] ? recs[0].sync : "",
       detect: pg.detected && typeof pg.detected === "object" ? pg.detected : null, // what was found on the page, kept
+      proof: a.proof && typeof a.proof === "object" ? a.proof : null, // proofreading: a model's reading, checked and approved
     };
   }
   function fromAlign(h) {
@@ -180,6 +181,7 @@
     if (recs.length) out.recordings = recs.map((r) => Object.assign({ url: r.url }, r.label && !r.performer ? { performer: r.label } : {}, opt(r),
       { marks: Object.fromEntries(pairs(r.sync).map(([id, t]) => [id, +t])) },
       r.range ? { range: r.range.map((x) => +(+x).toFixed(2)) } : {}, r.onsets && r.onsets.length ? { onsets: r.onsets.map((x) => +(+x).toFixed(3)) } : {}));
+    if (h.proof) out.proof = h.proof;
     return out;
   }
   // a music file that still holds alignment lines: the lines, taken out (for files written before the split)
