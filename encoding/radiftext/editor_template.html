@@ -3853,7 +3853,7 @@ $("scanbtn").addEventListener("click", () => { M.scan = !M.scan; refreshMedia();
 { // fit width (scroll) or whole page; remembered
   const ICON_PAGE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="1.5" width="9" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
     ICON_WIDTH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13M4 5.5L1.5 8 4 10.5M12 5.5L14.5 8 12 10.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const set = (w) => { $("mscan").classList.toggle("fitw", w); $("fitbtn").innerHTML = w ? ICON_PAGE : ICON_WIDTH; $("fitbtn").title = w ? "Whole page" : "Fit the width (scroll)"; $("fitbtn").setAttribute("aria-label", $("fitbtn").title); store.set("radif-editor-fit-v1", w ? "w" : "p"); requestAnimationFrame(() => { placeMark(curNote()); drawOverlay(); }); };
+  const set = (w) => { $("mscan").classList.toggle("fitw", w); $("fitbtn").innerHTML = w ? ICON_PAGE : ICON_WIDTH; $("fitbtn").title = w ? "Whole page" : "Fit the width (scroll)"; $("fitbtn").setAttribute("aria-label", $("fitbtn").title); store.set("radif-editor-fit-v1", w ? "w" : "p"); requestAnimationFrame(() => { followedNote = null; placeMark(curNote()); drawOverlay(); }); }; // switching to Fit the width finds the note again
   set(store.get("radif-editor-fit-v1") !== "p");
   $("fitbtn").addEventListener("click", () => set(!$("mscan").classList.contains("fitw")));
   // a page that (nearly) fits whole at full width looks the same both ways: no button then
