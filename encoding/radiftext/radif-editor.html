@@ -2174,9 +2174,20 @@ ${close}</body>
     const doc = new DOMParser().parseFromString(mei, "application/xml");
     const NS = "http://www.music-encoding.org/ns/mei";
     const SVGNS = "http://www.w3.org/2000/svg";
-    for (const d of doc.getElementsByTagNameNS(NS, "dir")) {
+    // what is printed on a note besides the note itself (signs, fingerings, dots, words): the box takes it in too
+    const KEEP = new Set(["ornam", "mordent", "trill", "turn", "fing", "dir", "dynam", "fermata", "harm", "artic"]);
+    const marksOn = new Map();
+    for (const el of doc.getElementsByTagNameNS(NS, "*")) {
+      const sid = el.getAttribute("startid"), id = el.getAttribute("xml:id");
+      if (!sid || !id || !KEEP.has(el.localName) || (el.getAttribute("class") || "").includes("#rep.")) continue;
+      const k = sid.slice(1); if (!marksOn.has(k)) marksOn.set(k, []); marksOn.get(k).push(id);
+    }
+    const drawn = []; // boxes drawn so far: [ids, elements], so a box round a smaller box takes in its frame and number
+    const reps = [...doc.getElementsByTagNameNS(NS, "dir")].filter((d) => (d.getAttribute("class") || "").includes("#rep.repeat"))
+      .map((d) => ({ d, len: order.indexOf((d.getAttribute("endid") || "").slice(1)) - order.indexOf((d.getAttribute("startid") || "").slice(1)) }))
+      .sort((x, y) => x.len - y.len).map((x) => x.d); // inner boxes first
+    for (const d of reps) {
       const c = d.getAttribute("class") || "";
-      if (!c.includes("#rep.repeat")) continue;
       const mark = (c.match(/#rep\.mark\.(\w+)/) || [, "box"])[1];
       if (mark === "bracket") { bracketRepeat(d, doc, container, order); continue; }
       if (mark === "letter") { letterRepeat(d, doc, container, order); continue; }
@@ -2187,16 +2198,24 @@ ${close}</body>
       const printed = (d.textContent || "").trim();
       const label = (printed || n || "") + (c.includes("rep.p.higher") ? " ↑" : c.includes("rep.p.lower") ? " ↓" : "");
       const groups = new Map();
-      for (const id of order.slice(a, b + 1)) {
-        const g = container.querySelector(`g[id="${id}"]`);
-        if (!g) continue;
-        const sys = g.closest("g.system") || g.parentNode;
-        const bb = g.getBBox();
+      const ids = order.slice(a, b + 1), idSet = new Set(ids);
+      const grow = (sys, el) => {
+        let bb; try { bb = el.getBBox(); } catch (e) { return; }
+        if (!bb || (!bb.width && !bb.height)) return;
         const box = groups.get(sys) || { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
         box.x1 = Math.min(box.x1, bb.x); box.y1 = Math.min(box.y1, bb.y);
         box.x2 = Math.max(box.x2, bb.x + bb.width); box.y2 = Math.max(box.y2, bb.y + bb.height);
         groups.set(sys, box);
+      };
+      for (const id of ids) {
+        const g = container.querySelector(`g[id="${id}"]`);
+        if (!g) continue;
+        const sys = g.closest("g.system") || g.parentNode;
+        grow(sys, g);
+        for (const m of marksOn.get(id) || []) { const mg = container.querySelector(`g[id="${m}"]`); if (mg && (mg.closest("g.system") || sys) === sys) grow(sys, mg); }
       }
+      for (const [inner, els] of drawn) if (inner.every((x) => idSet.has(x))) for (const el of els) grow(el.closest("g.system") || el.parentNode, el);
+      const mine = [];
       // a phrase over whole systems on one page: one box round them all, as the books print it (unless that box
       // would take in notes that are not repeated: then one box per system)
       if (groups.size > 1) {
@@ -2222,16 +2241,17 @@ ${close}</body>
         r.setAttribute("width", bx.x2 - bx.x1 + 2 * pad); r.setAttribute("height", bx.y2 - bx.y1 + 2 * pad);
         r.setAttribute("fill", "none"); r.setAttribute("stroke", "currentColor"); r.setAttribute("stroke-width", "18");
         r.setAttribute("class", "radif-repeat-box");
-        sys.appendChild(r);
+        sys.appendChild(r); mine.push(r);
         if (first && label) {
           const t = document.createElementNS(SVGNS, "text");
           t.setAttribute("x", bx.x2 + pad + 50); t.setAttribute("y", bx.y1 - pad + 260); // beside the box, at its top right
           t.setAttribute("text-anchor", "start"); t.setAttribute("font-size", "360"); t.setAttribute("font-family", "Times, serif");
           t.setAttribute("font-weight", "bold"); t.textContent = label;
-          sys.appendChild(t);
+          sys.appendChild(t); mine.push(t);
         }
         first = false;
       }
+      drawn.push([ids, mine]);
     }
   }
 
