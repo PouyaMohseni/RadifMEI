@@ -2156,8 +2156,16 @@ async function refreshCloud(id) {
   try { p = await call("GET", "pieces/" + encodeURIComponent(id)); } catch (e) { return; }
   const base = store.get("radif-editor-base-v3");
   if (p.rt === src.value) { setCloud(p); return; }
-  if (src.value === base) return openCloud(id, p);
-  setStatus("changed since you opened it; your unsaved edits are showing", "bad");
+  // unsaved edits win only while they are of this piece and the saved one has not changed since they began
+  const mine = store.get("radif-editor-example-v3") === "@" + id && src.value.trim();
+  if (src.value === base || !mine) return openCloud(id, p);
+  if (p.rt !== base) {  // a newer version was saved (another reading, another device): it is shown; the edits are kept aside
+    store.set("radif-editor-unsaved-" + id, src.value);
+    await openCloud(id, p);
+    setStatus("newer saved version loaded; your unsaved edits are kept aside", "bad");
+    return;
+  }
+  setStatus("unsaved edits", "bad");
 }
 // open a saved piece: its music and its alignment replace what is showing
 async function openCloud(id, got) {
