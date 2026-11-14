@@ -1253,14 +1253,16 @@ ${close}</body>
   // ------------------------------------------------------------------ repeat boxes on the engraved SVG
   // Verovio has no frame around notes, so after engraving, each repeated phrase gets a box drawn
   // around its notes (one per system it crosses) with the count above: the square notation of the paper.
-  function frameRepeats(mei, container, order) {
+  function frameRepeats(mei, container, order, drawnMei) {
     const doc = new DOMParser().parseFromString(mei, "application/xml");
+    // the marks as drawn: a combined sign may be drawn as several parts with ids of their own
+    const ddoc = drawnMei && drawnMei !== mei ? new DOMParser().parseFromString(drawnMei, "application/xml") : doc;
     const NS = "http://www.music-encoding.org/ns/mei";
     const SVGNS = "http://www.w3.org/2000/svg";
     // what is printed on a note besides the note itself (signs, fingerings, dots, words): the box takes it in too
     const KEEP = new Set(["ornam", "mordent", "trill", "turn", "fing", "dir", "dynam", "fermata", "harm", "artic"]);
     const marksOn = new Map();
-    for (const el of doc.getElementsByTagNameNS(NS, "*")) {
+    for (const el of ddoc.getElementsByTagNameNS(NS, "*")) {
       const sid = el.getAttribute("startid"), id = el.getAttribute("xml:id");
       if (!sid || !id || !KEEP.has(el.localName) || (el.getAttribute("class") || "").includes("#rep.")) continue;
       const k = sid.slice(1); if (!marksOn.has(k)) marksOn.set(k, []); marksOn.get(k).push(id);
@@ -1282,9 +1284,25 @@ ${close}</body>
       const label = (printed || n || "") + (c.includes("rep.p.higher") ? " ↑" : c.includes("rep.p.lower") ? " ↓" : "");
       const groups = new Map();
       const ids = order.slice(a, b + 1), idSet = new Set(ids);
+      // a sign drawn as music-font text measures as tall as the font's whole line: take the glyph's own height from
+      // its size and baseline instead (a music glyph sits on or just above its baseline)
+      const inkBox = (el) => {
+        let bb; try { bb = el.getBBox(); } catch (e) { return null; }
+        if (!bb || (!bb.width && !bb.height)) return null;
+        const texts = el.tagName === "text" ? [el] : [...el.querySelectorAll("text")];
+        if (!texts.length || el.querySelector("path, use, rect, polygon, ellipse")) return bb;
+        let y1 = Infinity, y2 = -Infinity;
+        for (const t of texts) {
+          const fs = Math.max(0, ...[t, ...t.querySelectorAll("tspan")].map((x) => parseFloat(x.getAttribute("font-size")) || 0));
+          const y = parseFloat(t.getAttribute("y"));
+          if (!fs || isNaN(y)) return bb;
+          y1 = Math.min(y1, y - 0.6 * fs); y2 = Math.max(y2, y + 0.15 * fs);
+        }
+        return { x: bb.x, y: Math.max(bb.y, y1), width: bb.width, height: Math.min(bb.y + bb.height, y2) - Math.max(bb.y, y1) };
+      };
       const grow = (sys, el) => {
-        let bb; try { bb = el.getBBox(); } catch (e) { return; }
-        if (!bb || (!bb.width && !bb.height)) return;
+        const bb = inkBox(el);
+        if (!bb) return;
         const box = groups.get(sys) || { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
         box.x1 = Math.min(box.x1, bb.x); box.y1 = Math.min(box.y1, bb.y);
         box.x2 = Math.max(box.x2, bb.x + bb.width); box.y2 = Math.max(box.y2, bb.y + bb.height);
@@ -1298,6 +1316,16 @@ ${close}</body>
         for (const m of marksOn.get(id) || []) { const mg = container.querySelector(`g[id="${m}"]`); if (mg && (mg.closest("g.system") || sys) === sys) grow(sys, mg); }
       }
       for (const [inner, els] of drawn) if (inner.every((x) => idSet.has(x))) for (const el of els) grow(el.closest("g.system") || el.parentNode, el);
+      // and any sign drawn over the boxed notes that no id ties to them (a part of a combined sign, a string number)
+      for (const [sys, bx] of [...groups]) {
+        const x1 = bx.x1, x2 = bx.x2;
+        for (const el of sys.querySelectorAll("g.ornam, g.mordent, g.trill, g.turn, g.fing, g.dir, g.artic, g.fermata, g.dynam, g.harm")) {
+          if (el.closest("g.note") || /rep/.test(el.getAttribute("class") || "")) continue;
+          const bb = inkBox(el); if (!bb) continue;
+          const cx = bb.x + bb.width / 2;
+          if (bb.width && cx > x1 && cx < x2) grow(sys, el);
+        }
+      }
       const mine = [];
       // a phrase over whole systems on one page: one box round them all, as the books print it (unless that box
       // would take in notes that are not repeated: then one box per system)

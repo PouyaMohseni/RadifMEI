@@ -1261,8 +1261,8 @@ function render() {
   // Verovio does not draw a poem printed apart (<div type="lyrics">), so it is set here under the score
   const couplets = (last.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
   box.innerHTML = (svg || '<div class="placeholder">Nothing to draw.</div>') + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
-  try { RadifText.frameRepeats(last.mei, box, Object.keys(last.positions)); } catch (e) { console.warn(e); }
   try { RadifText.drawStrings(last.mei, box); } catch (e) { console.warn(e); }
+  try { RadifText.frameRepeats(last.mei, box, Object.keys(last.positions), mei); } catch (e) { console.warn(e); }
   try { RadifText.fixPersian(box); } catch (e) { console.warn(e); }
   try { RadifText.spaceRows(box); } catch (e) { console.warn(e); }
   fitScore();
@@ -1380,8 +1380,8 @@ function renderPrint() {
   const couplets = (last.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
   box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
   box.style.cssText = "display:block;position:absolute;left:-10000px;top:0;width:186mm"; // measurable while the helpers run
-  try { RadifText.frameRepeats(last.mei, box, Object.keys(last.positions)); } catch (e) { console.warn(e); }
   try { RadifText.drawStrings(last.mei, box); } catch (e) { console.warn(e); }
+  try { RadifText.frameRepeats(last.mei, box, Object.keys(last.positions), mei); } catch (e) { console.warn(e); }
   try { RadifText.fixPersian(box); } catch (e) { console.warn(e); }
   try { RadifText.spaceRows(box); } catch (e) { console.warn(e); }
   box.style.cssText = "";
