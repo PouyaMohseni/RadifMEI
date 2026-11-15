@@ -59,6 +59,8 @@ class Api(TestCase):
         self.assertEqual(st, 403)  # proofread: a superuser only
         st, out = self.call("get", "pieces/" + p["id"], token=own)
         self.assertEqual((out["editable"], out["proof"]["transcription"]), (False, "C4"))
+        st, vs = self.call("get", f"pieces/{p['id']}/versions", token=su)
+        self.assertEqual([(v["saved_by"], v["note"]) for v in vs["versions"]][:2], [("Boss", "proofread"), ("Owner", "")])
 
     def test_weak_password(self):
         st, out = self.call("post", "auth/register", {"email": "w@test.org", "password": "12345678"})

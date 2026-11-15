@@ -205,16 +205,18 @@ class Piece(models.Model):
         super().save(*args, **kw)
         from .index import reindex
         reindex(self)
-        self.keep_version(by, note)
+        event = getattr(self, "_proof_event", "")  # proofread (or taken back): a step in the history of its own
+        self._proof_event = ""
+        self.keep_version(by, ("; ".join(x for x in (note, event) if x)) if event else note, force=bool(event))
 
     def content_hash(self):
         import json
         return sha(json.dumps([self.title, self.folder, self.rt, self.align], sort_keys=True, ensure_ascii=False))
 
-    def keep_version(self, by=None, note=""):
+    def keep_version(self, by=None, note="", force=False):
         h = self.content_hash()
         prev = self.versions.order_by("-n").first()
-        if prev and prev.content_hash == h:
+        if prev and prev.content_hash == h and not force:
             if prev.status != self.status:
                 PieceVersion.objects.filter(pk=prev.pk).update(status=self.status)
             return prev
