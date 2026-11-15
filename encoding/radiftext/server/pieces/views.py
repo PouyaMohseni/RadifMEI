@@ -129,9 +129,58 @@ def piece_json(p, user=None, full=True):
         if user.is_superuser or user.pk == p.owner_id:  # who checks it: for its owner and a superuser
             d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
                             for x in p.editors.all()]
+    d["proof"] = proof_json(p, full)
     if full:
         d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user))
     return d
+
+
+def proof_json(p, full=True):
+    """Proofreading, for anyone who sees the piece: transcriber, proofread (by whom, when), the note and the changes;
+    the transcription itself with the full piece."""
+    by = p.proofread_by
+    d = {"transcriber": p.transcriber, "proofread": p.proofread,
+         "by": ((getattr(getattr(by, "profile", None), "name", "") or "") if by else "") or (by.email.split("@")[0] if by else ""),
+         "at": p.proofread_at.isoformat() if p.proofread_at else None, "note": p.proof_note, "changes": p.proof_changes}
+    if full:
+        d["transcription"] = p.transcription
+    return d
+
+
+def apply_proof(p, data, user):
+    """Transcriber, transcription and the note: whoever may edit the piece. Proofread: a superuser only, who becomes its
+    proofreader (now); the model's reading in align.proof follows, so the proofreading tools see it."""
+    pd = data.get("proof")
+    if not isinstance(pd, dict):
+        return
+    if "transcriber" in pd:
+        p.transcriber = str(pd["transcriber"] or "").strip()[:300]
+    if "transcription" in pd:
+        t = str(pd["transcription"] or "")
+        if len(t) > MAX_RT:
+            raise Problem("The transcription is too long.")
+        p.transcription = t
+    if "note" in pd:
+        p.proof_note = str(pd["note"] or "").strip()[:1000]
+    if "changes" in pd:
+        c = pd["changes"]
+        if c is not None and (not isinstance(c, dict) or len(json.dumps(c)) > 20000):
+            raise Problem("The changes must be a small JSON object.")
+        p.proof_changes = c
+    if "proofread" in pd and bool(pd["proofread"]) != p.proofread:
+        if not user.is_superuser:
+            raise Problem("Only a superuser marks a piece proofread.", 403)
+        p.proofread = bool(pd["proofread"])
+        p.proofread_by, p.proofread_at = (user, timezone.now()) if p.proofread else (None, None)
+        pr = (p.align or {}).get("proof") if isinstance(p.align, dict) else None
+        if p.proofread and pr:
+            p.transcriber = p.transcriber or (pr.get("reader") or "")[:300]
+            p.transcription = p.transcription or pr.get("reading") or ""
+        if pr is not None:
+            pr = dict(pr, status="approved" if p.proofread else "todo")
+            if p.proofread:
+                pr.update(by=(getattr(getattr(user, "profile", None), "name", "") or user.email), at=p.proofread_at.isoformat())
+            p.align = dict(p.align, proof=pr)
 
 
 def sees_unapproved(p, user):
@@ -290,6 +339,7 @@ def apply_fields(p, data, user, creating, base=""):
         if ex != p.example and not su:
             raise Problem("Only a superuser edits the site's examples.", 403)
         p.example = ex
+    apply_proof(p, data, user)
     changed_music = not creating and ("rt" in data or "align" in data)
     if "status" in data:
         st = data["status"]
