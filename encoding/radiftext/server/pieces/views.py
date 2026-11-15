@@ -173,6 +173,7 @@ def apply_proof(p, data, user):
             raise Problem("Only a superuser marks a piece proofread.", 403)
         p.proofread = bool(pd["proofread"])
         p.proofread_by, p.proofread_at = (user, timezone.now()) if p.proofread else (None, None)
+        p._proof_event = "proofread" if p.proofread else "proofread taken back"
         pr = (p.align or {}).get("proof") if isinstance(p.align, dict) else None
         if p.proofread and pr:
             p.transcriber = p.transcriber or (pr.get("reader") or "")[:300]
