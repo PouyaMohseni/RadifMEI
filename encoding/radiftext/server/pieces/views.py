@@ -21,6 +21,8 @@
   POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
   GET    /api/corpus                               the pieces you may see (public; yours; submitted, for an editor), with
                               book, dastgah and gusheh
+  GET    /api/assignments                         superusers: every piece with its proofreaders; POST {pieces, email,
+                              assign} gives pieces to an editor or agent (or takes them away)
   GET    /api/order                                the gushehs of each dastgah in the books' order (a consensus)
   GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
   (onsets and jobs: only for the people a superuser lets run on the server)
@@ -858,3 +860,37 @@ def job_result(request, jid):
         except OSError:
             pass
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- who proofreads what (superusers)
+def people_json(u):
+    prof = getattr(u, "profile", None)
+    return {"email": u.email, "name": (prof.name if prof else "") or u.email.split("@")[0], "role": prof.role if prof else ""}
+
+
+@api("GET", "POST")
+def assignments(request):
+    """GET: every piece with its book, dastgah and gusheh and the proofreaders (editors and agents) given it, and the
+    people who can be given pieces. POST {pieces: [ids], email, assign: true | false}: gives or takes them away."""
+    u = need_user(request)
+    if not u.is_superuser:
+        raise Problem("Only a superuser assigns proofreaders.", 403)
+    User = get_user_model()
+    if request.method == "POST":
+        ids, email, on = request.data.get("pieces") or [], str(request.data.get("email") or ""), bool(request.data.get("assign"))
+        who = User.objects.filter(email=email, profile__role__in=[Profile.EDITOR, Profile.AGENT]).first()
+        if not who:
+            raise Problem("No editor or agent with that address.")
+        if not isinstance(ids, list) or len(ids) > 5000:
+            raise Problem("Send a list of piece ids.")
+        qs = Piece.objects.filter(id__in=ids)
+        for p in qs:
+            (p.editors.add if on else p.editors.remove)(who)
+        return {"changed": qs.count()}
+    people = [people_json(x) for x in User.objects.filter(profile__role__in=[Profile.EDITOR, Profile.AGENT]).select_related("profile").order_by("email")]
+    qs = (Piece.objects.filter(book__isnull=False).select_related("book", "gusheh__mode").prefetch_related("editors"))
+    out = [{"id": p.id, "title": p.title, "book": p.book.name, "mode": p.gusheh.mode.name if p.gusheh else "",
+            "gusheh": p.gusheh.name if p.gusheh else "", "page": p.page, "number": p.number, "place": p.place,
+            "status": p.status, "proofread": p.proofread, "transcriber": p.transcriber,
+            "editors": [x.email for x in p.editors.all()]} for p in qs]
+    return {"people": people, "pieces": out}
