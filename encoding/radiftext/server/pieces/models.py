@@ -148,6 +148,15 @@ class Piece(models.Model):
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
     reviewed_at = models.DateTimeField(null=True, blank=True)
+    # proofreading, apart from who sees the piece (status): who or what transcribed it, its text as transcribed, and
+    # whether a superuser has proofread it (then only a superuser changes it)
+    transcriber = models.CharField(max_length=300, blank=True, help_text="Who or what transcribed it (free text: a person, a model).")
+    transcription = models.TextField(blank=True, help_text="The music as the transcriber wrote it, before proofreading.")
+    proofread = models.BooleanField(default=False, db_index=True)
+    proofread_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    proofread_at = models.DateTimeField(null=True, blank=True)
+    proof_note = models.CharField(max_length=1000, blank=True, help_text="About the proofreading: what was changed and why.")
+    proof_changes = models.JSONField(null=True, blank=True, help_text="What proofreading changed: notes, durations, signs.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -170,7 +179,9 @@ class Piece(models.Model):
 
     def editable_by(self, user):
         """Its owner, a superuser, and the editors a superuser assigned to it (their saves are versions with their
-        name)."""
+        name); once proofread, a superuser only."""
+        if self.proofread and not (user and user.is_authenticated and user.is_superuser):
+            return False
         return bool(user and user.is_authenticated and (user.is_superuser or user.pk == self.owner_id or self.edited_by(user)))
 
     def approvable_by(self, user):

@@ -133,6 +133,9 @@ nav.links #helpbtn { margin-left: 4px; }
 .acct .seg button { border: 0; border-radius: 0; padding: 5px 12px; }
 .acct .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .acctform label.check { display: flex; align-items: center; gap: 6px; }
+.credits { margin: 6px 12px 10px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.credits[hidden] { display: none; }
+.credits b { font-weight: 600; color: var(--ink); }
 .acctform input:not([type=checkbox]), .acctform select { font: 13px var(--f-body); color: var(--ink); background: var(--code-bg); border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 7px; width: 100%; }
 .acctform .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .accttop { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -722,6 +725,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     </div>
     <div class="hsplit" id="hsplit" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the page and recording against the score" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
     <div class="score" id="score"><div class="placeholder">Loading Verovio…</div></div>
+    <p class="credits" id="credits" hidden></p>
     <pre class="mei" id="mei" hidden></pre>
   </section>
 </div>
@@ -772,6 +776,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
               <option value="public">Everyone (after approval)</option>
             </select></label>
           <label class="wide check" id="saveexrow" hidden><input type="checkbox" id="saveex"> Site example</label>
+          <label class="wide">Transcriber<input id="savetranscriber" maxlength="300"></label>
+          <label class="wide">Proofreading note<input id="saveproofnote" maxlength="1000"></label>
+          <label class="wide check" id="saveproofrow" hidden><input type="checkbox" id="saveproof"> Proofread <span id="saveproofwho" class="muted"></span></label>
           <span class="row wide"><button type="submit" class="primary" id="savebtn">Save</button><button type="button" id="saveasbtn" hidden>Save as new</button><span id="savemsg" class="muted"></span></span>
         </form>
       </section>
@@ -4613,6 +4620,13 @@ const hdrOf = (text, k) => ((text || "").match(new RegExp("^" + k + ":\\s*(.+)$"
 // proofreading: a model's reading of a book page waiting for one person to check it (align.proof). Approving saves the
 // piece with what was changed, and keeps it private; the queue (one batch, in order) comes from the Proofread page.
 function proofQueue() { try { return JSON.parse(store.get("radif-proof-queue") || "[]"); } catch (e) { return []; } }
+// the pieces of the batch not proofread yet: Previous and Next go only to these
+function proofTodo() { try { return JSON.parse(store.get("radif-proof-todo") || "null"); } catch (e) { return null; } }
+function proofStep(d) {
+  const q = proofQueue(), todo = proofTodo(), cur = CLOUD && CLOUD.id;
+  for (let i = q.indexOf(cur) + d; i >= 0 && i < q.length; i += d) if (!todo || todo.includes(q[i])) return q[i];
+  return null;
+}
 function proofUi() {
   // only when the piece was opened from the Proofread page (?proof); opened any other way, it is a piece like any other
   const q = proofQueue(), i = CLOUD ? q.indexOf(CLOUD.id) : -1;
@@ -4620,9 +4634,16 @@ function proofUi() {
   $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
   $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
-  $("proofprev").disabled = i <= 0; $("proofnext").disabled = i < 0 || i >= q.length - 1;
+  $("proofprev").disabled = !proofStep(-1); $("proofnext").disabled = !proofStep(1);
+  const su = !!(ACCT.user && ACCT.user.superuser), done = !!(CLOUD.proof && CLOUD.proof.proofread);
+  $("proofok").disabled = !su;
+  if (done) $("proofstate").textContent = "proofread" + (CLOUD.proof.by ? " by " + CLOUD.proof.by : "");
 }
-function proofGo(d) { const q = proofQueue(), id = q[q.indexOf(CLOUD && CLOUD.id) + d]; if (id) location.href = "/p/" + encodeURIComponent(id) + "/?proof"; }
+function proofGo(d) {
+  const todo = proofTodo();
+  if (todo && CLOUD && d > 0) { const t = todo.filter((x) => x !== CLOUD.id || !(CLOUD.proof && CLOUD.proof.proofread)); store.set("radif-proof-todo", JSON.stringify(t)); }
+  const id = proofStep(d); if (id) location.href = "/p/" + encodeURIComponent(id) + "/?proof";
+}
 // what the proofreader changed in the model's reading: notes added and taken out, durations changed, signs by name
 function proofStats(before, after) {
   const read = (t) => {
@@ -4661,7 +4682,9 @@ async function proofSet(status) {
   ALIGN.proof = pr; saveAlign();
   setStatus("Saving…");
   try {
-    const p = await call("PATCH", "pieces/" + CLOUD.id, { rt: src.value, align: RadifText.fromAlign(ALIGN), note: status === "approved" ? "approved in proofreading" : "flagged in proofreading" });
+    const body = { rt: src.value, align: RadifText.fromAlign(ALIGN), note: status === "approved" ? "approved in proofreading" : "flagged in proofreading" };
+    if (ACCT.user && ACCT.user.superuser) body.proof = { proofread: status === "approved", note: pr.note, changes: pr.stats || null };
+    const p = await call("PATCH", "pieces/" + CLOUD.id, body);
     setCloud(p); setStatus(status === "approved" ? "Approved" : "Flagged");
     if (status === "approved") proofGo(1);
   } catch (e) { setStatus(e.message, "bad"); }
@@ -4670,7 +4693,19 @@ $("proofok").addEventListener("click", () => proofSet("approved"));
 $("proofflag").addEventListener("click", () => proofSet("flagged"));
 $("proofprev").addEventListener("click", () => proofGo(-1));
 $("proofnext").addEventListener("click", () => proofGo(1));
-function setCloud(p) { setTimeout(proofUi, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "" } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
+// who transcribed the open piece and who proofread it, for anyone who sees it
+function creditsUi() {
+  const el = $("credits"), pf = CLOUD && CLOUD.proof;
+  if (!pf || !(pf.transcriber || pf.proofread || pf.note)) { el.hidden = true; return; }
+  const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), x = pf.changes;
+  const parts = [];
+  if (pf.transcriber) parts.push(`<span>Transcriber <b>${esc(pf.transcriber)}</b></span>`);
+  parts.push(pf.proofread ? `<span>Proofread <b>${esc(pf.by || "")}</b>${pf.at ? " · " + esc(pf.at.slice(0, 10)) : ""}</span>` : "<span>Not proofread</span>");
+  if (x) parts.push(`<span>Changes ${esc(`${(x.notes_added || 0) + (x.notes_removed || 0)} notes · ${x.durations || 0} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs`)}</span>`);
+  if (pf.note) parts.push(`<span>${esc(pf.note)}</span>`);
+  el.innerHTML = parts.join(""); el.hidden = false;
+}
+function setCloud(p) { setTimeout(proofUi, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null } : null; creditsUi(); store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
 function cloudOption(p) {
   const sel = $("example"), v = "@" + p.id;
   let o = sel.querySelector(`option[value="${v}"]`);
@@ -4684,8 +4719,16 @@ async function refreshCloud(id) {
   try { p = await call("GET", "pieces/" + encodeURIComponent(id)); } catch (e) { return; }
   const base = store.get("radif-editor-base-v3");
   if (p.rt === src.value) { setCloud(p); return; }
-  if (src.value === base) return openCloud(id, p);
-  setStatus("changed since you opened it; your unsaved edits are showing", "bad");
+  // unsaved edits win only while they are of this piece and the saved one has not changed since they began
+  const mine = store.get("radif-editor-example-v3") === "@" + id && src.value.trim();
+  if (src.value === base || !mine) return openCloud(id, p);
+  if (p.rt !== base) {  // a newer version was saved (another reading, another device): it is shown; the edits are kept aside
+    store.set("radif-editor-unsaved-" + id, src.value);
+    await openCloud(id, p);
+    setStatus("newer saved version loaded; your unsaved edits are kept aside", "bad");
+    return;
+  }
+  setStatus("unsaved edits", "bad");
 }
 // open a saved piece: its music and its alignment replace what is showing
 async function openCloud(id, got) {
@@ -4767,6 +4810,10 @@ function acctUi() {
   $("savefolder").value = own ? cur.folder : [hdrOf(src.value, "dastgah"), hdrOf(src.value, "gusheh")].filter(Boolean).join(" / ");
   $("savestatus").value = own ? (cur.status === "pending" ? "public" : cur.status) : "private";
   $("saveexrow").hidden = !(u.superuser && (ex || (cur && cur.example)));
+  const pf = (own && cur.proof) || {};
+  $("savetranscriber").value = pf.transcriber || ""; $("saveproofnote").value = pf.note || "";
+  $("saveproofrow").hidden = !u.superuser; $("saveproof").checked = !!pf.proofread;
+  $("saveproofwho").textContent = pf.proofread ? [pf.by, pf.at ? pf.at.slice(0, 10) : ""].filter(Boolean).join(", ") : "";
   $("saveex").checked = !!((cur && cur.example) || (u.superuser && ex)); // a superuser on an example edits the example
   $("savebtn").textContent = own ? "Save" : "Save as my piece";
   $("saveasbtn").hidden = !own;
@@ -5018,7 +5065,9 @@ $("pwform").addEventListener("submit", async (e) => {
 async function savePiece(asNew) {
   flushMarks();
   const v = $("example").value, cur = CLOUD && v === "@" + CLOUD.id ? CLOUD : null;
-  const body = { title: $("savetitle").value.trim(), folder: $("savefolder").value.trim(), status: $("savestatus").value, rt: src.value, align: RadifText.fromAlign(ALIGN) };
+  const body = { title: $("savetitle").value.trim(), folder: $("savefolder").value.trim(), status: $("savestatus").value, rt: src.value, align: RadifText.fromAlign(ALIGN),
+    proof: { transcriber: $("savetranscriber").value.trim(), note: $("saveproofnote").value.trim() } };
+  if (!$("saveproofrow").hidden) body.proof.proofread = $("saveproof").checked;
   const exName = !$("saveexrow").hidden && $("saveex").checked ? (EXAMPLES[v] != null ? v : cur && cur.example) : null;
   if (exName) body.example = exName;
   let target = !asNew && cur && cur.editable ? cur.id : null;

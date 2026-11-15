@@ -43,6 +43,23 @@ class Api(TestCase):
         self.assertEqual(st, 200)
         self.assertEqual(self.call("get", "me")[0], 401)
 
+    def test_proofreading_apart_from_visibility(self):
+        from django.contrib.auth import get_user_model
+        own, _ = self.sign_in("o@test.org", "Owner")
+        su, _ = self.sign_in("s@test.org", "Boss")
+        get_user_model().objects.filter(email="s@test.org").update(is_superuser=True)
+        st, p = self.call("post", "pieces", {"title": "t", "rt": "C4", "status": "private",
+                                             "proof": {"transcriber": "homr + Haiku", "transcription": "C4"}}, token=own)
+        self.assertEqual((st, p["proof"]["transcriber"], p["proof"]["proofread"], p["status"]), (200, "homr + Haiku", False, "private"))
+        st, out = self.call("patch", "pieces/" + p["id"], {"proof": {"proofread": True}}, token=own)
+        self.assertEqual(st, 403)  # only a superuser proofreads
+        st, out = self.call("patch", "pieces/" + p["id"], {"rt": "D4", "proof": {"proofread": True, "note": "one note"}}, token=su)
+        self.assertEqual((st, out["proof"]["proofread"], out["proof"]["by"], out["proof"]["note"], out["status"]), (200, True, "Boss", "one note", "private"))
+        st, out = self.call("patch", "pieces/" + p["id"], {"rt": "E4"}, token=own)
+        self.assertEqual(st, 403)  # proofread: a superuser only
+        st, out = self.call("get", "pieces/" + p["id"], token=own)
+        self.assertEqual((out["editable"], out["proof"]["transcription"]), (False, "C4"))
+
     def test_weak_password(self):
         st, out = self.call("post", "auth/register", {"email": "w@test.org", "password": "12345678"})
         self.assertEqual(st, 400)

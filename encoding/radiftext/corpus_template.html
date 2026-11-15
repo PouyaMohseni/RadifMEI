@@ -1044,6 +1044,7 @@ function proofreadPage() {
     const full = [];
     for (let i = 0; i < cand.length; i += 6) full.push(...(await Promise.all(cand.slice(i, i + 6).map((p) => get("pieces/" + encodeURIComponent(p.id)).catch(() => null)))).filter(Boolean));
     const ps = full.filter((p) => p.align && p.align.proof);
+    const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");
     if (!ps.length) { $("pstatus").textContent = "Nothing to check."; return; }
     $("pstatus").textContent = "";
     const groups = new Map();
@@ -1055,7 +1056,7 @@ function proofreadPage() {
       const pr0 = v[0].align.proof, ok = v.filter((p) => p.align.proof.status === "approved"), fl = v.filter((p) => p.align.proof.status === "flagged");
       const st = ok.map((p) => p.align.proof.stats).filter(Boolean), notes = st.reduce((a, x) => a + (x.notes || 0), 0);
       const nCh = st.reduce((a, x) => a + x.notes_added + x.notes_removed, 0), dCh = st.reduce((a, x) => a + x.durations, 0), sCh = st.reduce((a, x) => a + sum(x.signs_added) + sum(x.signs_removed), 0);
-      const next = v.find((p) => p.align.proof.status !== "approved") || v[0];
+      const next = v.find((p) => !isDone(p)) || v[0];
       const rows = v.map((p) => { const pr = p.align.proof, x = pr.stats;
         return `<tr><td class="n">${esc(pr.order || "")}</td><td>${esc(p.folder || p.title)}${pr.note ? ` <span class="muted">· ${esc(pr.note)}</span>` : ""}</td><td class="pg">${pr.pages ? "p. " + esc(pr.pages) : ""}</td>
           <td><span class="pstate ${esc(pr.status || "")}">${esc(pr.status === "approved" ? "approved" : pr.status === "flagged" ? "flagged" : "to check")}</span></td>
@@ -1068,7 +1069,8 @@ function proofreadPage() {
     }).join("");
     // opening a piece sets the editor's queue: this batch, in order
     const queues = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.map((p) => p.id));
-    $("batches").addEventListener("click", (e) => { const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); } catch (err) {} });
+    const todos = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.filter((p) => !isDone(p)).map((p) => p.id));
+    $("batches").addEventListener("click", (e) => { const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); localStorage.setItem("radif-proof-todo", JSON.stringify(todos[+a.dataset.q])); } catch (err) {} });
   })();
 }
 if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else searchPage();
