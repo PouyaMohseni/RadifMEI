@@ -23,7 +23,8 @@
   GET    /api/corpus                               the pieces you may see (public; yours; submitted, for an editor), with
                               book, dastgah and gusheh
   GET    /api/assignments                         superusers: every piece with its proofreaders; POST {pieces, email,
-                              assign} gives pieces to an editor or agent (or takes them away)
+                              assign} gives pieces to an editor or agent (or takes them away); POST {pieces, status}
+                              publishes them (public), shares them by link, or makes them private
   GET    /api/order                                the gushehs of each dastgah in the books' order (a consensus)
   GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
   (onsets and jobs: only for the people a superuser lets run on the server)
@@ -879,6 +880,17 @@ def assignments(request):
     if not u.is_superuser:
         raise Problem("Only a superuser assigns proofreaders.", 403)
     User = get_user_model()
+    if request.method == "POST" and "status" in request.data:  # publishing: {pieces, status: public | link | private}
+        ids, st = request.data.get("pieces") or [], request.data.get("status")
+        if st not in (Piece.PUBLIC, Piece.LINK, Piece.PRIVATE) or not isinstance(ids, list) or len(ids) > 5000:
+            raise Problem("Send a list of piece ids and a status: public, link or private.")
+        n = 0
+        for p in Piece.objects.filter(id__in=ids).exclude(status=st):
+            p.status = st
+            if st == Piece.PUBLIC:
+                p.reviewed_by, p.reviewed_at, p.review_note = u, timezone.now(), ""
+            p.save(by=u, note={"public": "published", "link": "shared by link", "private": "made private"}[st]); n += 1
+        return {"changed": n}
     if request.method == "POST":
         ids, email, on = request.data.get("pieces") or [], str(request.data.get("email") or ""), bool(request.data.get("assign"))
         who = User.objects.filter(email=email, profile__role__in=[Profile.EDITOR, Profile.AGENT]).first()

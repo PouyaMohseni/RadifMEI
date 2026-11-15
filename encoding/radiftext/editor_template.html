@@ -361,6 +361,7 @@ li.CodeMirror-hint-active { background: var(--accent-soft); color: var(--accent)
 .mscan { position: relative; }
 /* a detection running on the server: a turning ring and a word */
 .jobpill { position: absolute; top: 6px; left: 6px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; font-size: 12px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; }
+.jobpill[hidden], .onsetjob[hidden] { display: none; }  /* their display above would show them otherwise: an empty spinner */
 .jobpill.done .spin, .onsetjob.done .spin { display: none; }
 .jobpill .ok, .onsetjob .ok { display: none; color: var(--accent); font-weight: 600; }
 .jobpill.done .ok, .onsetjob.done .ok { display: inline; }

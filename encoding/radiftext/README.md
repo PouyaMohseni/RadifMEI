@@ -58,6 +58,9 @@ grammar get no name of their own: a book's glyph without a grammar value is `mar
 Signs with no radif meaning use MEI's own English names: `staccato`, `fermata`, `p`, `cresc`, `glissando`,
 and `mark@glyph` for a book's glyph that has no grammar value.
 
+An **8 under (or over) a note** is written `[8 below]` (`[8 above]`): the note is written as printed and sounds an
+octave lower (higher). It is drawn as a small 8 and played at the octave it sounds (MEI `<octave dis="8">`, `@oct.ges`).
+
 ## Playback
 
 **▶ Play** in the editor (or Space outside the text) plays the score; a selected note plays from there.

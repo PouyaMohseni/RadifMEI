@@ -89,6 +89,9 @@ class Api(TestCase):
         st, out = self.call("get", "pieces?mine=1&todo=1", token=g)
         self.assertEqual([x["id"] for x in out["editing"]], [p["id"]])
         self.assertEqual(self.call("get", "assignments", token=g)[0], 403)
+        st, out = self.call("post", "assignments", {"pieces": [p["id"]], "status": "public"}, s)
+        self.assertEqual((st, out["changed"], Piece.objects.get(pk=p["id"]).status), (200, 1, "public"))
+        self.assertEqual(self.call("post", "assignments", {"pieces": [p["id"]], "status": "private"}, g)[0], 403)
         self.call("post", "assignments", {"pieces": [p["id"]], "email": "gem@test.org", "assign": False}, s)
         self.assertEqual(self.call("get", "pieces?mine=1&todo=1", token=g)[1]["editing"], [])
 

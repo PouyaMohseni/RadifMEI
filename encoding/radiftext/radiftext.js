@@ -330,6 +330,14 @@
           if (words.length && /^\d+$/.test(words[0])) n = words.shift();
           repeatSign(isSpan, n, words, tok); keepRep = true; continue;
         }
+        // [8 below] / [8 above]: the note as printed, sounding an octave lower / higher (an 8 under or over it)
+        if (name === "8") {
+          const side = words[0];
+          if (side !== "below" && side !== "above") { err(tok, `write [8 below] (an octave lower) or [8 above] (an octave higher)`); continue; }
+          note.attrs = note.attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
+          (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${note.id}" endid="#${note.id}" dis="8" dis.place="${side}" extender="false"/>`);
+          continue;
+        }
         const S = strOnly ? { type: "Perf", head: "perf.fing" } : SIGNS[name];
         if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
         if (!S) { const near = nearest(name, Object.keys(SIGNS)); err(tok, near ? `unknown sign "${name}": ${near}?` : `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
