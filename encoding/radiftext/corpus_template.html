@@ -130,6 +130,18 @@ table.contents td.lk a + a, table.contents td.lk a + button { margin-left: 10px;
 table.contents td.wh { width: 22em; }
 h3 .who, header .who { display: inline-flex; margin-left: 12px; font-weight: 400; }
 .pdone { font-size: 11.5px; color: var(--accent); }
+.fold { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 18px 0 6px; }
+.fold h3 { margin: 0; }
+.twist { border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; padding: 2px 4px 2px 0; display: inline-flex; align-items: center; gap: 6px; }
+.twist::before { content: "▸"; display: inline-block; width: 1em; color: var(--muted); transition: transform .12s; }
+.twist[aria-expanded="true"]::before { transform: rotate(90deg); }
+.fold .np { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.pub { display: inline-flex; gap: 6px; align-items: center; }
+.pub button, .pub select { font: inherit; font-size: 12px; }
+.vis { font-size: 11.5px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--rule); white-space: nowrap; }
+.vis.public { color: var(--accent); border-color: var(--accent); }
+.batch.closed > table { display: none; }
+.batch > header .twist { font-size: 15px; }
 .morebtn { border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0 2px; }
 dialog.credits { border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); padding: 14px 16px; max-width: min(92vw, 30em); font-size: 13px; }
 dialog.credits::backdrop { background: rgba(0, 0, 0, .3); }
@@ -1036,6 +1048,7 @@ function assignPage() {
   const req = async (method, path, body) => { const r = await fetch(API + "/api/" + path, { method, headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The server did not answer."); return j; };
   let DATA = null;
+  const OPEN = new Set();  // dastgahs opened (all start closed)
   const slug = (b) => gnorm(b) || "book", num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
   const nameOf = (email) => (DATA.people.find((x) => x.email === email) || { name: email }).name;
   // the people on a group of pieces: on all of them (a chip), on some (a dashed chip); a menu adds someone to all
@@ -1058,9 +1071,13 @@ function assignPage() {
     for (const p of ps) { if (!modes.has(p.mode)) modes.set(p.mode, []); modes.get(p.mode).push(p); }
     const order = (x, y) => num(x.place ?? x.page) - num(y.place ?? y.page) || num(x.number) - num(y.number);
     const first = (v) => Math.min(...v.map((p) => num(p.place ?? p.page)));
-    const sections = [...modes].sort((x, y) => first(x[1]) - first(y[1])).map(([mode, v]) => `<h3>${esc(mode || "(no dastgah)")} <span class="np">${v.length}</span>${who(v)}</h3>
-      <table class="contents"><tbody>${v.sort(order).map((p) => `<tr><td class="n">${esc(p.number || "")}</td><td>${esc(p.gusheh || p.title)}${p.proofread ? ' <span class="pdone">proofread</span>' : ""}</td><td class="pg">${p.page ? "p. " + esc(p.page) : ""}</td><td class="wh">${who([p])}</td><td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/">Open</a></td></tr>`).join("")}</tbody></table>`).join("");
-    $("atoc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2>${who(ps)}</header>${sections}</section>`;
+    // publishing a group publishes only what is proofread in it; a piece's own menu sets it to anything
+    const pubAll = (v) => { const done = v.filter((p) => p.proofread && p.status !== "public"); return `<span class="pub"><button type="button" data-pub="${esc(done.map((p) => p.id).join(","))}"${done.length ? "" : " disabled"} title="Make the proofread pieces here public">Publish proofread (${done.length})</button></span>`; };
+    const visSel = (p) => `<select data-vis="${esc(p.id)}" aria-label="Who sees it">${[["private", "private"], ["link", "by link"], ["public", "public"]].map(([v, t]) => `<option value="${v}"${(p.status === "pending" ? "public" : p.status) === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+    const sections = [...modes].sort((x, y) => first(x[1]) - first(y[1])).map(([mode, v]) => { const key = b + "|" + mode, open = OPEN.has(key), np = v.filter((p) => p.proofread).length, pub = v.filter((p) => p.status === "public").length;
+      return `<div class="fold"><button type="button" class="twist" data-fold="${esc(key)}" aria-expanded="${open}">${esc(mode || "(no dastgah)")}</button><span class="np">${v.length} · ${np} proofread · ${pub} public</span>${who(v)}${pubAll(v)}</div>
+      <table class="contents"${open ? "" : " hidden"}><tbody>${v.sort(order).map((p) => `<tr><td class="n">${esc(p.number || "")}</td><td>${esc(p.gusheh || p.title)}${p.proofread ? ' <span class="pdone">proofread</span>' : ""}</td><td class="pg">${p.page ? "p. " + esc(p.page) : ""}</td><td class="wh">${who([p])}</td><td class="pg">${visSel(p)}</td><td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/">Open</a></td></tr>`).join("")}</tbody></table>`; }).join("");
+    $("atoc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2>${who(ps)}${pubAll(ps)}</header>${sections}</section>`;
   };
   const load = async () => { try { DATA = await req("GET", "assignments"); draw(); } catch (e) { $("astatus").textContent = e.message; } };
   const change = async (ids, email, assign) => {
@@ -1070,7 +1087,17 @@ function assignPage() {
       $("astatus").textContent = ""; draw(); } catch (e) { $("astatus").textContent = e.message; }
   };
   $("atoc").addEventListener("change", (e) => { const s = e.target.closest("select[data-ids]"); if (s && s.value) change(s.dataset.ids, s.value, true); });
-  $("atoc").addEventListener("click", (e) => { const b = e.target.closest("button[data-off]"); if (b) change(b.dataset.ids, b.dataset.off, false); });
+  const publish = async (ids, status) => {
+    $("astatus").textContent = "Saving…";
+    try { await req("POST", "assignments", { pieces: ids, status }); for (const p of DATA.pieces) if (ids.includes(p.id)) p.status = status; $("astatus").textContent = ""; draw(); }
+    catch (e) { $("astatus").textContent = e.message; }
+  };
+  $("atoc").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-off]"); if (b) return change(b.dataset.ids, b.dataset.off, false);
+    const f = e.target.closest("button[data-fold]"); if (f) { const k = f.dataset.fold; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); return draw(); }
+    const pb = e.target.closest("button[data-pub]"); if (pb && pb.dataset.pub) return publish(pb.dataset.pub.split(","), "public");
+  });
+  $("atoc").addEventListener("change", (e) => { const v = e.target.closest("select[data-vis]"); if (v) publish([v.dataset.vis], v.value); });
   window.addEventListener("hashchange", () => DATA && draw());
   $("astatus").textContent = "Loading…"; load();
 }
@@ -1126,6 +1153,7 @@ function proofreadPage() {
     for (let i = 0; i < cand.length; i += 6) full.push(...(await Promise.all(cand.slice(i, i + 6).map((p) => get("pieces/" + encodeURIComponent(p.id)).catch(() => null)))).filter(Boolean));
     const ps = full.filter((p) => p.align && p.align.proof);
     const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");
+    const FOLD = new Map();  // batches opened or closed by hand; a batch all proofread starts closed
     if (!ps.length) { $("pstatus").textContent = "Nothing to check."; return; }
     $("pstatus").textContent = "";
     const groups = new Map();
@@ -1143,7 +1171,8 @@ function proofreadPage() {
           <td><span class="pstate ${esc(pr.status || "")}">${esc(pr.status === "approved" ? "approved" : pr.status === "flagged" ? "flagged" : "to check")}</span></td>
           <td class="pg">${x ? esc(`${x.notes_added + x.notes_removed} notes · ${x.durations} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs changed`) : ""}</td>
           <td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/?proof" data-q="${gi}">Open</a></td></tr>`; }).join("");
-      return `<section class="batch"><header><h2>${esc(pr0.book || "")} · batch ${esc(pr0.batch)}</h2>
+      const done = v.every(isDone), key = (pr0.book || "") + "|" + pr0.batch, open = FOLD.has(key) ? FOLD.get(key) : !done;
+      return `<section class="batch${open ? "" : " closed"}"><header><button type="button" class="twist" data-fold="${esc(key)}" aria-expanded="${open}">${esc(pr0.book || "")} · batch ${esc(pr0.batch)}</button>
         <span class="meta">${esc([pr0.reader, `${ok.length} of ${v.length} approved`, fl.length ? fl.length + " flagged" : "", st.length ? `per 100 notes: ${per100(nCh, notes)} notes, ${per100(dCh, notes)} durations, ${per100(sCh, notes)} signs changed` : ""].filter(Boolean).join(" · "))}</span>
         <a class="go" href="/p/${esc(encodeURIComponent(next.id))}/?proof" data-q="${gi}">${ok.length === v.length ? "Open" : ok.length ? "Go on" : "Start"}</a></header>
         <table class="contents"><tbody>${rows}</tbody></table></section>`;
@@ -1151,6 +1180,7 @@ function proofreadPage() {
     // opening a piece sets the editor's queue: this batch, in order
     const queues = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.map((p) => p.id));
     const todos = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.filter((p) => !isDone(p)).map((p) => p.id));
+    $("batches").addEventListener("click", (e) => { const f = e.target.closest("button[data-fold]"); if (f) { const sec = f.closest(".batch"), open = sec.classList.toggle("closed") === false; f.setAttribute("aria-expanded", String(open)); FOLD.set(f.dataset.fold, open); return; } });
     $("batches").addEventListener("click", (e) => { const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); localStorage.setItem("radif-proof-todo", JSON.stringify(todos[+a.dataset.q])); } catch (err) {} });
   })();
 }

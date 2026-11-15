@@ -366,6 +366,7 @@ li.CodeMirror-hint-active { background: var(--accent-soft); color: var(--accent)
 .mscan { position: relative; }
 /* a detection running on the server: a turning ring and a word */
 .jobpill { position: absolute; top: 6px; left: 6px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; font-size: 12px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; }
+.jobpill[hidden], .onsetjob[hidden] { display: none; }  /* their display above would show them otherwise: an empty spinner */
 .jobpill.done .spin, .onsetjob.done .spin { display: none; }
 .jobpill .ok, .onsetjob .ok { display: none; color: var(--accent); font-weight: 600; }
 .jobpill.done .ok, .onsetjob.done .ok { display: inline; }
@@ -1284,6 +1285,14 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           let n = "";
           if (words.length && /^\d+$/.test(words[0])) n = words.shift();
           repeatSign(isSpan, n, words, tok); keepRep = true; continue;
+        }
+        // [8 below] / [8 above]: the note as printed, sounding an octave lower / higher (an 8 under or over it)
+        if (name === "8") {
+          const side = words[0];
+          if (side !== "below" && side !== "above") { err(tok, `write [8 below] (an octave lower) or [8 above] (an octave higher)`); continue; }
+          note.attrs = note.attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
+          (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${note.id}" endid="#${note.id}" dis="8" dis.place="${side}" extender="false"/>`);
+          continue;
         }
         const S = strOnly ? { type: "Perf", head: "perf.fing" } : SIGNS[name];
         if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
