@@ -161,7 +161,7 @@ class Piece(models.Model):
     proofread = models.BooleanField(default=False, db_index=True)
     proofread_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     proofread_at = models.DateTimeField(null=True, blank=True)
-    proof_note = models.CharField(max_length=1000, blank=True, help_text="About the proofreading: what was changed and why.")
+    proof_note = models.TextField(blank=True, help_text="About the proofreading: what was changed and why (readers', agents' and people's notes).")
     proof_changes = models.JSONField(null=True, blank=True, help_text="What proofreading changed: notes, durations, signs.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
