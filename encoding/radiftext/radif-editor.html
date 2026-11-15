@@ -188,6 +188,39 @@ td .fa, .fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cm-s-default .cm-string { color: #f2b56b; } :root:not([data-theme="light"]) .cm-s-default .cm-atom { color: #c6a4f0; } :root:not([data-theme="light"]) .cm-s-default .cm-variable-2, :root:not([data-theme="light"]) .cm-s-default .cm-variable-3 { color: #ff8f78; } }
 :root[data-theme="dark"] .cm-s-default .cm-string { color: #f2b56b; } :root[data-theme="dark"] .cm-s-default .cm-atom { color: #c6a4f0; } :root[data-theme="dark"] .cm-s-default .cm-variable-2, :root[data-theme="dark"] .cm-s-default .cm-variable-3 { color: #ff8f78; }
 .score g.note.hit, .score g.note.hit * { fill: #c2410c; color: #c2410c; }
+.score g.note.vdiffn > :not(.artic), .score g.note.vdiffn > :not(.artic) * { fill: #d97706; color: #d97706; }
+.score g.vdiff, .score g.vdiff * { fill: #d97706; color: #d97706; }
+.score rect.radif-repeat-box.vdiff { stroke: #d97706; fill: none; } .score text.radif-repeat-n.vdiff { fill: #d97706; }
+.cm-vdiff { background: rgba(217, 119, 6, .28); border-radius: 2px; }
+.cm-vgone { color: #b45309; text-decoration: line-through; font-size: 90%; margin: 0 2px; }
+.left.hasver { grid-template-rows: auto minmax(0, 1fr) auto; }
+.verstrip { position: relative; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--rule); font-size: 12.5px; min-width: 0; height: 30px; box-sizing: border-box; }
+.verstrip[hidden] { display: none; }
+.verstrip #versum { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.verpanel { position: absolute; left: 6px; top: calc(100% + 2px); z-index: 30; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 4px 14px rgb(0 0 0 / .14); max-height: 60vh; overflow: auto; max-width: calc(100% - 12px); }
+.verpanel[hidden] { display: none; }
+.verpanel table { border-collapse: collapse; font-size: 12.5px; }
+.verpanel td { padding: 4px 8px; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.verpanel tr { cursor: pointer; }
+.verpanel tr:hover td { background: var(--hover, rgba(0,0,0,.04)); }
+.verpanel tr.draft td { color: var(--muted); font-style: italic; }
+.verpanel .d .a { color: #2f7d32; } .verpanel .d .r { color: #b42346; }
+.verpanel .box { display: inline-block; width: 13px; height: 13px; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -2px; text-align: center; line-height: 12px; font-size: 10px; }
+.verpanel .box.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.verpanel { width: 38em; }
+.verhead { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--sheet); }
+.verhead span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.verhead #verhc { text-align: right; }
+.verpanel table { table-layout: fixed; width: 100%; }
+.verpanel col.cn { width: 4.6em; } .verpanel col.cw { width: auto; } .verpanel col.ct { width: 10.5em; } .verpanel col.cd { width: 5.5em; } .verpanel col.cr { width: 2.2em; }
+.verpanel td { overflow: hidden; text-overflow: ellipsis; }
+.verpanel td[data-col] { text-overflow: clip; padding: 4px; text-align: center; }
+.verpanel tr.empty td { color: transparent; }
+.verpanel tr.empty .rad { visibility: hidden; }
+.verpanel th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--rule); }
+.verpanel .rad { display: inline-block; width: 13px; height: 13px; border: 1px solid var(--muted); border-radius: 50%; vertical-align: -2px; }
+.verpanel .rad.on { border: 4px solid var(--accent); }
+.verpanel .tag { font: 600 11px var(--f-mono, monospace); color: var(--accent); width: 2.4em; display: inline-block; }
 .score g.note.play, .score g.note.play *, .score g.chord.play * { fill: #1f5fd6; color: #1f5fd6; }
 .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 8px; background: var(--paper); border-bottom: 1px solid var(--bar-line); min-width: 0; }
 .transport button { padding: 6px 8px; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; white-space: nowrap; }
@@ -615,6 +648,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="bklink" href="books/" title="Each book's pieces">Books</a>
       <a id="prlink" href="proofread/" title="Model readings to check and approve">Proofread</a>
+      <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
     </nav>
@@ -638,6 +672,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 
 <div class="wrap">
   <section class="pane left" aria-label="RadifText">
+    <div class="verstrip" id="verstrip" hidden><button type="button" id="verbtn" aria-expanded="false">Versions</button><span id="versum"></span><div class="verpanel" id="verpanel" hidden><div class="verhead"><span id="verhb"></span><button type="button" id="verswap" title="Swap [b] and [c]: the other one goes into the editor" disabled>⇄</button><span id="verhc"></span></div><table><colgroup><col class="cn"><col class="cw"><col class="ct"><col class="cd"><col class="cr"><col class="cr"></colgroup><thead><tr><th></th><th>by</th><th>saved</th><th>change</th><th title="Base: in the editor; Save makes it the piece">b</th><th title="Compare: what differs from it is marked">c</th></tr></thead><tbody id="vertable"></tbody></table></div></div>
     <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="RadifText"></textarea>
     <ul class="msgs" id="msgs"></ul>
   </section>
@@ -2271,13 +2306,13 @@ ${close}</body>
         r.setAttribute("x", bx.x1 - pad); r.setAttribute("y", bx.y1 - pad);
         r.setAttribute("width", bx.x2 - bx.x1 + 2 * pad); r.setAttribute("height", bx.y2 - bx.y1 + 2 * pad);
         r.setAttribute("fill", "none"); r.setAttribute("stroke", "currentColor"); r.setAttribute("stroke-width", "18");
-        r.setAttribute("class", "radif-repeat-box");
+        r.setAttribute("class", "radif-repeat-box"); r.setAttribute("data-from", ids[0]); r.setAttribute("data-to", ids[ids.length - 1]);
         sys.appendChild(r); mine.push(r);
         if (first && label) {
           const t = document.createElementNS(SVGNS, "text");
           t.setAttribute("x", bx.x2 + pad + 50); t.setAttribute("y", bx.y1 - pad + 260); // beside the box, at its top right
           t.setAttribute("text-anchor", "start"); t.setAttribute("font-size", "360"); t.setAttribute("font-family", "Times, serif");
-          t.setAttribute("font-weight", "bold"); t.textContent = label;
+          t.setAttribute("font-weight", "bold"); t.textContent = label; t.setAttribute("class", "radif-repeat-n"); t.setAttribute("data-from", ids[0]); t.setAttribute("data-to", ids[ids.length - 1]);
           sys.appendChild(t); mine.push(t);
         }
         first = false;
@@ -3631,6 +3666,7 @@ const pieceHash = () => {
   } catch (e) {}
 };
 $("example").addEventListener("change", pieceHash);
+$("example").addEventListener("change", () => setTimeout(() => { if (typeof verbarUi === "function") verbarUi(); }, 0));
 function openPieceHash() {
   // the page's own piece (/<name>/), or an older link: #<name>, /p/<id>, a renamed piece's old name
   let v = decodeURIComponent(location.hash.slice(1));
@@ -3768,6 +3804,7 @@ function update() {
   ];
   $("msgs").innerHTML = items.join("");
   markErrors(r.errors, r.warnings);
+  if (typeof VS !== "undefined" && VS.id) { clearTimeout(VS.t); VS.t = setTimeout(() => { try { verRender(); } catch (e) {} }, 300); }
   try { liveUi(); } catch (e) {}
   // the errors are marked on their lines (and listed under the text): no notice for them
   render();
@@ -3781,7 +3818,7 @@ function render() {
   const box = $("score");
   const width = Math.max(320, box.clientWidth - 16);
   const scale = width < 560 ? 36 : 48;
-  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded",
+  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
   let mei;
   try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
@@ -3799,6 +3836,7 @@ function render() {
   fitScore();
   layoutPlayer();
   mediaAfterRender();
+  if (VDIFF.on) vdiffApply();
 }
 // the score: as wide as the pane (and scrolled), or made smaller so the whole of it shows at once; a small icon on hover
 const SCOREFIT = { whole: store.get("radif-editor-scorefit-v1") === "whole", btn: null, h: 0, t: null };
@@ -4689,7 +4727,7 @@ $("proofok").addEventListener("click", () => proofSet("approved"));
 $("proofflag").addEventListener("click", () => proofSet("flagged"));
 $("proofprev").addEventListener("click", () => proofGo(-1));
 $("proofnext").addEventListener("click", () => proofGo(1));
-function setCloud(p) { setTimeout(proofUi, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
+function setCloud(p) { setTimeout(proofUi, 0); setTimeout(() => { if (typeof verbarUi === "function") { VS.id = ""; verbarUi(); } }, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null, version: p.version || null } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
 function cloudOption(p) {
   const sel = $("example"), v = "@" + p.id;
   let o = sel.querySelector(`option[value="${v}"]`);
@@ -4783,8 +4821,8 @@ function acctUi() {
   $("acctin").hidden = !u;
   if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); $("livesave").hidden = true; return; }
   $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : u.editor ? " · editor" : ""}`;
-  $("acctreview").hidden = !u.editor; $("acctupdate").hidden = !u.superuser;
-  liveUi();
+  $("acctreview").hidden = !u.editor; $("acctupdate").hidden = !u.superuser; $("aslink").hidden = !u.superuser;
+  liveUi(); verbarUi();
   $("acctname").textContent = u.name || u.email; $("acctmail").textContent = u.name ? u.email : "";
   $("mycount").textContent = u.max_pieces ? `(${ACCT.mine.length} of ${u.max_pieces})` : `(${ACCT.mine.length})`;
   // this piece: saving over it, or a new one
@@ -4838,6 +4876,164 @@ function curPieceId() {
   if (EXAMPLES[v] != null && ACCT.examples[v] && ACCT.examples[v].id) return ACCT.examples[v].id;
   return "";
 }
+// versions, over the text (superusers, a saved piece open): a table of every version (who, when, what it changed). [b] is
+// the version in the editor (Save makes it the piece again), [c] the one it is compared with: what differs is marked in
+// the text and in the score. Edits not saved yet are a gray row of their own.
+const VDIFF = { on: false, rt: "", marks: [] };
+const VS = { id: "", list: [], texts: {}, b: null, c: null, t: null };
+const vtoks = (line) => { const out = [], re = /\[[^\]]*\]|<<|>>\[[^\]]*\]|[{}()]|[^\s\[{}()]+/g; let m; while ((m = re.exec(line))) out.push({ t: m[0], a: m.index, b: m.index + m[0].length }); return out; };
+function lcs(a, b, eq) {  // matched index pairs of two sequences
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = eq(a[i], b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (eq(a[i], b[j])) { out.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return out;
+}
+// [{line, a, b}] changed or added in the current text, and [{line, ch, text}] taken out (shown where they were)
+function vdiff(oldRt, newRt) {
+  const A = oldRt.split("\n"), B = newRt.split("\n"), changed = [], gone = [];
+  const pairs = lcs(A, B, (x, y) => x === y);
+  let pi = 0, pj = 0;
+  const block = (i0, i1, j0, j1) => {
+    for (let k = 0; k < Math.max(i1 - i0, j1 - j0); k++) {
+      const i = i0 + k, j = j0 + k, ta = i < i1 ? vtoks(A[i]) : [], tb = j < j1 ? vtoks(B[j]) : [];
+      if (j >= j1) { if (j1 > j0 || j0 < B.length) gone.push({ line: Math.min(j1, B.length - 1), ch: 0, text: A[i] }); continue; }
+      const m = lcs(ta, tb, (x, y) => x.t === y.t), keptB = new Set(m.map(([, y]) => y)), keptA = new Set(m.map(([x]) => x));
+      tb.forEach((t, y) => { if (!keptB.has(y)) changed.push({ line: j, a: t.a, b: t.b }); });
+      ta.forEach((t, x) => { if (!keptA.has(x)) { const before = m.filter(([xa]) => xa < x).pop(); gone.push({ line: j, ch: before ? tb[before[1]].b : 0, text: t.t }); } });
+    }
+  };
+  for (const [i, j] of [...pairs, [A.length, B.length]]) { if (i > pi || j > pj) block(pi, i, pj, j); pi = i + 1; pj = j + 1; }
+  return { changed, gone };
+}
+function vdiffClear() {
+  for (const m of VDIFF.marks) m.clear(); VDIFF.marks = [];
+  for (const g of document.querySelectorAll("#score .vdiff, #score .vdiffn")) g.classList.remove("vdiff", "vdiffn");
+}
+// what a sign is called in the drawing (its MEI class), found by converting a note with that sign alone
+const SIGNCLS = {};
+function signClass(name) {
+  const book = hdrOf(src.value, "book") || "", k = book + "|" + name;
+  if (!(k in SIGNCLS)) {
+    let c = "";
+    try { const r = RadifText.convert(`book: ${book}\nclef: G\n\nC5/4 [${name}] ||\n`, {}); const m = (r.mei || "").match(/<(?:artic|ornam|fing|dir)\b[^>]*class="([^"]+)"/); c = m ? m[1] : ""; } catch (e) {}
+    SIGNCLS[k] = c;
+  }
+  return SIGNCLS[k];
+}
+const signNames = (t) => t.replace(/^\[|\]$/g, "").split(",").map((x) => x.trim()).filter(Boolean);
+function vdiffApply() {
+  vdiffClear();
+  if (!VDIFF.on) return;
+  const d = vdiff(VDIFF.rt, src.value), lines = src.value.split("\n"), pos = last ? last.positions : {};
+  const isSign = (t) => t.startsWith("["), isNote = (t) => /^[~^]*([A-G]|r\/|r$)/.test(t);
+  const noteAt = (line, ch) => { for (const [id, p] of Object.entries(pos)) if (p.line === line + 1 && p.col - 1 === ch) return id; return null; };
+  const noteAfter = (line, ch) => { let best = null; for (const [id, p] of Object.entries(pos)) if (p.line === line + 1 && p.col - 1 >= ch && (!best || p.col < best.p.col)) best = { id, p }; return best && best.id; };
+  const signsOf = (id) => [...document.querySelectorAll(`#score g.note[id="${id}"] g.artic`), ...document.querySelectorAll(`#score [data-startid="#${id}"]`)];
+  const mark = (el, cls) => el && el.classList.add(cls || "vdiff");
+  const noteHead = (id) => mark(document.querySelector(`#score g.note[id="${id}"]`), "vdiffn");
+  const box = (attr, id) => document.querySelectorAll(`#score [data-${attr}="${id}"]`).forEach((e) => mark(e));
+  for (const c of d.changed) {
+    const t = lines[c.line].slice(c.a, c.b);
+    if (cm) VDIFF.marks.push(cm.markText({ line: c.line, ch: c.a }, { line: c.line, ch: c.b }, { className: "cm-vdiff" }));
+    if (isNote(t)) { const id = noteAt(c.line, c.a); if (id) noteHead(id); }
+    else if (t === "<<") { const id = noteAfter(c.line, c.b); if (id) box("from", id); }
+    else if (t.startsWith(">>")) { const id = noteAtText(c.line + 1, c.a); if (id) box("to", id); }
+    else if (isSign(t)) {
+      const id = noteAtText(c.line + 1, c.a); if (!id) continue;
+      const old = d.gone.filter((g) => g.line === c.line && isSign(g.text) && g.ch <= c.a).pop(), was = new Set(old ? signNames(old.text) : []);
+      const added = signNames(t).filter((n) => !was.has(n)), all = signsOf(id);
+      let found = false;
+      for (const n of added) { const cls = signClass(n); for (const e of all) if (cls && e.getAttribute("data-class") === cls) { mark(e); found = true; } }
+      if (!found && added.length) all.forEach((e) => mark(e));
+      if (old && signNames(old.text).some((n) => !signNames(t).includes(n)) && !added.length) noteHead(id);  // only taken out: its note
+    }
+  }
+  for (const g of d.gone) {
+    if (cm) { const w = document.createElement("span"); w.className = "cm-vgone"; w.textContent = g.text; VDIFF.marks.push(cm.setBookmark({ line: g.line, ch: g.ch }, { widget: w })); }
+    if (isSign(g.text) && g.ch > 0 && !d.changed.some((c) => c.line === g.line && c.a >= g.ch && isSign(lines[c.line].slice(c.a, c.b)))) { const id = noteAtText(g.line + 1, g.ch - 1); if (id) noteHead(id); }
+  }
+}
+const vcount = (o, n) => { const d = vdiff(o || "", n || ""); return { a: d.changed.length, r: d.gone.length }; };
+const vshort = (x) => (x || "").split("@")[0];
+async function vtext(n) { if (VS.texts[n] == null) { const v = await call("GET", `pieces/${VS.id}/versions/${n}`); VS.texts[n] = v.rt || ""; VS.aligns = VS.aligns || {}; VS.aligns[n] = v.align; } return VS.texts[n]; }
+async function verbarUi() {
+  const id = CLOUD && $("example").value === "@" + CLOUD.id ? CLOUD.id : "", su = !!(ACCT.user && ACCT.user.superuser);
+  // the bar stays for a superuser whatever is open (a piece, an example, nothing saved), so the text never moves
+  $("verstrip").hidden = !su; document.querySelector(".pane.left").classList.toggle("hasver", su);
+  $("verbtn").disabled = !id;
+  if (!id || !su) { VDIFF.on = false; vdiffClear(); VS.id = ""; $("versum").textContent = ""; $("verpanel").hidden = true; return; }
+  if (VS.id === id) return verRender();
+  Object.assign(VS, { id, list: [], texts: {}, aligns: {}, b: null, c: null }); VDIFF.on = false; vdiffClear();
+  $("versum").textContent = "";
+  let out; try { out = await call("GET", `pieces/${id}/versions`); } catch (e) { $("verbtn").disabled = true; return; }
+  VS.list = out.versions;  // newest first
+  const cur = VS.list.find((x) => x.current) || VS.list[0]; VS.b = cur ? cur.n : null;
+  if (VS.b != null) await vtext(VS.b).catch(() => "");  // the other texts only when picked
+  verRender();
+}
+// [b]: the saved version in the editor, or the edits not saved yet (then they are [b], its saved one is not ticked);
+// [c]: a version, or edits kept aside, it is compared with. Never more than these two.
+function verRender() {
+  const draft = VS.b != null && VS.texts[VS.b] != null && src.value !== VS.texts[VS.b];
+  const pm = (d) => `<span class="a">+${d.a}</span> <span class="r">−${d.r}</span>`;
+  const row = (key, n, who, at, dd, isB, isC, title, cls) => `<tr${cls ? ` class="${cls}"` : ""} data-n="${key}"${title ? ` title="${esc(title)}"` : ""}><td><span class="tag">${isB ? "[b]" : isC ? "[c]" : ""}</span>${n}</td><td title="${who}">${who}</td><td title="${at}">${at}</td><td class="d">${dd}</td><td data-col="b"><span class="rad${isB ? " on" : ""}"></span></td><td data-col="c"><span class="rad${isC ? " on" : ""}"></span></td></tr>`;
+  const rows = [];
+  rows.push(draft ? row("draft", "", "not saved", "now", pm(vcount(VS.texts[VS.b], src.value)), true, false, `edits on version ${VS.b}`, "draft")
+    : row("draft", "", "not saved", "", "", false, false, "", "draft empty"));  // always there, so the rows never move
+  if (VS.stash != null) rows.push(row("stash", "", "edits kept aside", `on ${VS.stashBase}`, pm(vcount(VS.texts[VS.stashBase], VS.stash)), false, VS.c === "stash", "", "draft"));
+  VS.list.forEach((x, i) => {
+    const prev = VS.list[i + 1];
+    rows.push(row(x.n, x.n, esc(vshort(x.saved_by)), esc(when(x.saved_at)), prev ? pm({ a: x.added || 0, r: x.removed || 0 }) : "", !draft && x.n === VS.b, x.n === VS.c, x.note || ""));
+  });
+  $("vertable").innerHTML = rows.join("");
+  $("verswap").disabled = VS.c == null;
+  const bx = VS.list.find((x) => x.n === VS.b), cx = VS.list.find((x) => x.n === VS.c);
+  const bt = draft ? `[b] not saved (on ${VS.b})` : bx ? `[b] ${bx.n} · ${vshort(bx.saved_by)}${bx.current ? "" : " (Save to make it the piece)"}` : "";
+  const ct = VS.c === "stash" ? "[c] edits kept aside" : cx ? `[c] ${cx.n} · ${vshort(cx.saved_by)}` : "[c] none";
+  $("verhb").textContent = $("verhb").title = bt; $("verhc").textContent = $("verhc").title = ct;
+  $("versum").textContent = $("versum").title = [bt, VS.c != null ? ct : ""].filter(Boolean).join("   ");
+}
+const vctext = () => (VS.c === "stash" ? VS.stash || "" : VS.texts[VS.c] || "");
+async function verCompare() { if (VS.c != null && VS.c !== "stash") await vtext(VS.c).catch(() => ""); VDIFF.rt = vctext(); VDIFF.on = VS.c != null; vdiffApply(); verRender(); }
+async function verSwap() {
+  if (VS.c == null) return;
+  if (VS.c !== "stash") await vtext(VS.c).catch(() => "");
+  const draft = src.value !== VS.texts[VS.b], oldB = VS.b;
+  if (VS.c === "stash") {  // the edits kept aside come back into the editor; what was there becomes [c]
+    const t = VS.stash, base = VS.stashBase;
+    if (draft) { VS.stash = src.value; VS.stashBase = oldB; VS.c = "stash"; } else { VS.stash = null; VS.c = oldB; }
+    VS.b = base; showVersionText(t, VS.aligns[base]);
+  } else {
+    const nb = VS.c;
+    if (draft) { VS.stash = src.value; VS.stashBase = oldB; VS.c = "stash"; } else VS.c = oldB;
+    VS.b = nb; showVersionText(VS.texts[nb], VS.aligns[nb]);
+  }
+  verCompare();
+}
+async function verBase(n) {  // a version (or the edits kept aside) into the editor as [b]; unsaved edits are kept aside first
+  const draft = src.value !== VS.texts[VS.b];
+  if (n === "draft" || (n === VS.b && !draft)) return;
+  if (n === "stash") return VS.c === "stash" ? verSwap() : (VS.c = "stash", verSwap());
+  n = +n; await vtext(n).catch(() => "");
+  if (draft) { VS.stash = src.value; VS.stashBase = VS.b; }
+  if (VS.c === n) VS.c = null;
+  VS.b = n; showVersionText(VS.texts[n], VS.aligns[n]); verCompare();
+}
+function verPick(n, col) {
+  if (col === "b") return verBase(n);
+  const draft = src.value !== VS.texts[VS.b];
+  if (n === "draft") return;
+  if (n !== "stash") n = +n;
+  if (n === VS.c) VS.c = null;                                   // untick [c]
+  else if (n === VS.b && !draft) return;                         // the base is not compared with itself
+  else VS.c = n;                                                 // the new [c] (a later pick takes its place)
+  verCompare();
+}
+$("verswap").addEventListener("click", (e) => { e.stopPropagation(); verSwap(); });
+$("verbtn").addEventListener("click", (e) => { e.stopPropagation(); const p = $("verpanel"); p.hidden = !p.hidden; $("verbtn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) verRender(); });
+$("vertable").addEventListener("click", (e) => { e.stopPropagation(); const tr = e.target.closest("tr[data-n]"), td = e.target.closest("td[data-col]"); if (tr) verPick(tr.dataset.n, td ? td.dataset.col : "c"); });
+document.addEventListener("click", (e) => { if (!e.target.closest("#verstrip")) { $("verpanel").hidden = true; $("verbtn").setAttribute("aria-expanded", "false"); } });
 function showVersionText(rt, align) {
   flushMarks();
   src.value = rt || ""; ALIGN = RadifText.toAlign(align || null); ALIGN.cur = 0; saveAlign();
@@ -4908,6 +5104,7 @@ async function liveSave() {
   const lp = livePiece(); if (!lp) return;
   flushMarks();
   const body = { rt: src.value, align: RadifText.fromAlign(ALIGN) };
+  if (lp.kind !== "example" && CLOUD && CLOUD.version) body.base = CLOUD.version;  // refused if someone saved since
   $("livesave").disabled = true; setStatus("Saving…");
   try {
     let p;
@@ -4920,7 +5117,7 @@ async function liveSave() {
     adoptPageFiles(p);
     store.set("radif-editor-base-v3", p.rt);
     setStatus("Saved · live");
-  } catch (e) { setStatus(e.message, "bad"); }
+  } catch (e) { setStatus(e.message, "bad"); if (typeof VS !== "undefined") { VS.id = ""; verbarUi(); } }
   finally { $("livesave").disabled = false; liveUi(); }
 }
 $("livesave").addEventListener("click", liveSave);
@@ -5055,6 +5252,7 @@ async function savePiece(asNew) {
   const exName = !$("saveexrow").hidden && $("saveex").checked ? (EXAMPLES[v] != null ? v : cur && cur.example) : null;
   if (exName) body.example = exName;
   let target = !asNew && cur && cur.editable ? cur.id : null;
+  if (target && cur && cur.version) body.base = cur.version;
   if (exName && !target && ACCT.examples[exName]) target = ACCT.examples[exName].id; // the example saved before: over it
   $("savebtn").disabled = $("saveasbtn").disabled = true;
   try {

@@ -1351,13 +1351,13 @@ ${close}</body>
         r.setAttribute("x", bx.x1 - pad); r.setAttribute("y", bx.y1 - pad);
         r.setAttribute("width", bx.x2 - bx.x1 + 2 * pad); r.setAttribute("height", bx.y2 - bx.y1 + 2 * pad);
         r.setAttribute("fill", "none"); r.setAttribute("stroke", "currentColor"); r.setAttribute("stroke-width", "18");
-        r.setAttribute("class", "radif-repeat-box");
+        r.setAttribute("class", "radif-repeat-box"); r.setAttribute("data-from", ids[0]); r.setAttribute("data-to", ids[ids.length - 1]);
         sys.appendChild(r); mine.push(r);
         if (first && label) {
           const t = document.createElementNS(SVGNS, "text");
           t.setAttribute("x", bx.x2 + pad + 50); t.setAttribute("y", bx.y1 - pad + 260); // beside the box, at its top right
           t.setAttribute("text-anchor", "start"); t.setAttribute("font-size", "360"); t.setAttribute("font-family", "Times, serif");
-          t.setAttribute("font-weight", "bold"); t.textContent = label;
+          t.setAttribute("font-weight", "bold"); t.textContent = label; t.setAttribute("class", "radif-repeat-n"); t.setAttribute("data-from", ids[0]); t.setAttribute("data-to", ids[ids.length - 1]);
           sys.appendChild(t); mine.push(t);
         }
         first = false;

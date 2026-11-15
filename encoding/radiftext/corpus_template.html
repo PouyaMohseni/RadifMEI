@@ -122,6 +122,14 @@ table.contents td { padding: 5px 12px; border-bottom: 1px solid var(--pane-line)
 table.contents td.n, table.contents td.pg { color: var(--muted); white-space: nowrap; width: 1%; font-variant-numeric: tabular-nums; }
 table.contents td.lk { white-space: nowrap; text-align: right; width: 1%; font-size: 12.5px; }
 table.contents td.lk a + a, table.contents td.lk a + button { margin-left: 10px; }
+.who { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--rule); border-radius: 3px; padding: 1px 3px 1px 7px; font-size: 12px; background: var(--accent-soft); white-space: nowrap; }
+.chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; padding: 0 3px; line-height: 1; }
+.chip.part { background: none; border-style: dashed; }
+.who select { font: inherit; font-size: 12px; max-width: 11em; }
+table.contents td.wh { width: 22em; }
+h3 .who, header .who { display: inline-flex; margin-left: 12px; font-weight: 400; }
+.pdone { font-size: 11.5px; color: var(--accent); }
 .morebtn { border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0 2px; }
 dialog.credits { border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); padding: 14px 16px; max-width: min(92vw, 30em); font-size: 13px; }
 dialog.credits::backdrop { background: rgba(0, 0, 0, .3); }
@@ -201,6 +209,7 @@ table.ladder td.none { color: var(--muted); }
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/books/" id="tabbooks">Books</a>
     <a href="/proofread/" id="tabproofread">Proofread</a>
+    <a href="/assign/" id="tabassign" hidden>Assign</a>
     <a href="/">Editor</a>
   </nav>
 </header>
@@ -230,6 +239,11 @@ table.ladder td.none { color: var(--muted); }
 <main id="bookspage" hidden>
   <div class="status" id="bstatus"></div>
   <div class="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
+</main>
+
+<main id="assignpage" hidden>
+  <div class="status" id="astatus"></div>
+  <div class="books"><nav class="booklist" id="abooklist" aria-label="Books"></nav><div id="atoc"></div></div>
 </main>
 
 <main id="proofreadpage" hidden>
@@ -1013,6 +1027,53 @@ function showCredits(it) {
   d.innerHTML = `<b>${esc(it.gusheh || it.meta.title || "")}</b><dl>${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><button type="button" data-close>Close</button>`;
   d.showModal();
 }
+// ================================================================ Assign: who proofreads what. A superuser gives pieces to
+// a proofreader (an editor or an agent such as a model) a book, a dastgah or a piece at a time.
+function assignPage() {
+  $("assignpage").hidden = false; $("tabassign").hidden = false; $("tabassign").setAttribute("aria-current", "page");
+  let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+  if (!API || !tok) { $("astatus").innerHTML = 'Sign in <a href="/">in the editor</a> first.'; return; }
+  const req = async (method, path, body) => { const r = await fetch(API + "/api/" + path, { method, headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The server did not answer."); return j; };
+  let DATA = null;
+  const slug = (b) => gnorm(b) || "book", num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
+  const nameOf = (email) => (DATA.people.find((x) => x.email === email) || { name: email }).name;
+  // the people on a group of pieces: on all of them (a chip), on some (a dashed chip); a menu adds someone to all
+  const who = (ps, key) => {
+    const ids = ps.map((p) => p.id).join(","), count = {};
+    for (const p of ps) for (const e of p.editors) count[e] = (count[e] || 0) + 1;
+    const chips = Object.keys(count).sort().map((e) => `<span class="chip${count[e] < ps.length ? " part" : ""}" title="${esc(e)}${count[e] < ps.length ? ` · ${count[e]} of ${ps.length}` : ""}">${esc(nameOf(e))}<button type="button" data-off="${esc(e)}" data-ids="${esc(ids)}" aria-label="Take away">×</button></span>`).join("");
+    const opts = DATA.people.filter((x) => count[x.email] !== ps.length).map((x) => `<option value="${esc(x.email)}">${esc(x.name)}${x.role === "agent" ? " (agent)" : ""}</option>`).join("");
+    return `<span class="who">${chips}${opts ? `<select data-ids="${esc(ids)}" aria-label="Give to"><option value="">+ proofreader</option>${opts}</select>` : ""}</span>`;
+  };
+  const draw = () => {
+    const books = new Map();
+    for (const p of DATA.pieces) { if (!books.has(p.book)) books.set(p.book, []); books.get(p.book).push(p); }
+    const list = [...books].sort((a, b) => a[0].localeCompare(b[0]));
+    $("astatus").textContent = list.length ? "" : "No pieces in books yet.";
+    const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([b]) => slug(b) === want) || list[0];
+    $("abooklist").innerHTML = list.map(([b, ps]) => `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${ps.length} piece${ps.length > 1 ? "s" : ""} · ${ps.filter((p) => p.proofread).length} proofread</span></a>`).join("");
+    if (!cur) { $("atoc").innerHTML = ""; return; }
+    const [b, ps] = cur, modes = new Map();
+    for (const p of ps) { if (!modes.has(p.mode)) modes.set(p.mode, []); modes.get(p.mode).push(p); }
+    const order = (x, y) => num(x.place ?? x.page) - num(y.place ?? y.page) || num(x.number) - num(y.number);
+    const first = (v) => Math.min(...v.map((p) => num(p.place ?? p.page)));
+    const sections = [...modes].sort((x, y) => first(x[1]) - first(y[1])).map(([mode, v]) => `<h3>${esc(mode || "(no dastgah)")} <span class="np">${v.length}</span>${who(v)}</h3>
+      <table class="contents"><tbody>${v.sort(order).map((p) => `<tr><td class="n">${esc(p.number || "")}</td><td>${esc(p.gusheh || p.title)}${p.proofread ? ' <span class="pdone">proofread</span>' : ""}</td><td class="pg">${p.page ? "p. " + esc(p.page) : ""}</td><td class="wh">${who([p])}</td><td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/">Open</a></td></tr>`).join("")}</tbody></table>`).join("");
+    $("atoc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2>${who(ps)}</header>${sections}</section>`;
+  };
+  const load = async () => { try { DATA = await req("GET", "assignments"); draw(); } catch (e) { $("astatus").textContent = e.message; } };
+  const change = async (ids, email, assign) => {
+    $("astatus").textContent = "Saving…";
+    try { await req("POST", "assignments", { pieces: ids.split(","), email, assign });
+      for (const p of DATA.pieces) if (ids.split(",").includes(p.id)) p.editors = assign ? [...new Set([...p.editors, email])] : p.editors.filter((e) => e !== email);
+      $("astatus").textContent = ""; draw(); } catch (e) { $("astatus").textContent = e.message; }
+  };
+  $("atoc").addEventListener("change", (e) => { const s = e.target.closest("select[data-ids]"); if (s && s.value) change(s.dataset.ids, s.value, true); });
+  $("atoc").addEventListener("click", (e) => { const b = e.target.closest("button[data-off]"); if (b) change(b.dataset.ids, b.dataset.off, false); });
+  window.addEventListener("hashchange", () => DATA && draw());
+  $("astatus").textContent = "Loading…"; load();
+}
 function booksPage() {
   $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page");
   const slug = (b) => gnorm(b) || "book";
@@ -1093,5 +1154,5 @@ function proofreadPage() {
     $("batches").addEventListener("click", (e) => { const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); localStorage.setItem("radif-proof-todo", JSON.stringify(todos[+a.dataset.q])); } catch (err) {} });
   })();
 }
-if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else searchPage();
+if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage();
 </script>
