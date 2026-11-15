@@ -121,7 +121,13 @@ table.contents { border-collapse: collapse; width: 100%; font-size: 13px; }
 table.contents td { padding: 5px 12px; border-bottom: 1px solid var(--pane-line); vertical-align: baseline; }
 table.contents td.n, table.contents td.pg { color: var(--muted); white-space: nowrap; width: 1%; font-variant-numeric: tabular-nums; }
 table.contents td.lk { white-space: nowrap; text-align: right; width: 1%; font-size: 12.5px; }
-table.contents td.lk a + a { margin-left: 10px; }
+table.contents td.lk a + a, table.contents td.lk a + button { margin-left: 10px; }
+.morebtn { border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0 2px; }
+dialog.credits { border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); padding: 14px 16px; max-width: min(92vw, 30em); font-size: 13px; }
+dialog.credits::backdrop { background: rgba(0, 0, 0, .3); }
+dialog.credits dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 8px 0 12px; }
+dialog.credits dt { color: var(--muted); }
+dialog.credits dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 table.contents .tag.priv { border-color: var(--warn); color: var(--warn); }
 /* proofread */
 .batch { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; min-width: 0; }
@@ -995,6 +1001,18 @@ function dastgahPage() {
 // ================================================================ Books: each book's pieces, as far as this person may see them
 // The list comes from the server's corpus, which holds only the pieces this person may see: a book whose pieces are
 // all private shows only to whoever may see one of them.
+// who transcribed a piece and who proofread it, in a box from the "…" beside it
+function hasCredits(it) { const pf = it.meta && it.meta.proof; return !!(pf && (pf.transcriber || pf.proofread || pf.note)); }
+function showCredits(it) {
+  const pf = it.meta.proof, x = pf.changes, sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const rows = [["Transcriber", pf.transcriber], ["Proofread", pf.proofread ? [pf.by, pf.at ? pf.at.slice(0, 10) : ""].filter(Boolean).join(" · ") : "no"],
+    ["Changes", x ? `${(x.notes_added || 0) + (x.notes_removed || 0)} notes · ${x.durations || 0} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs` : ""], ["Note", pf.note]];
+  let d = $("creditsdlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "creditsdlg"; d.className = "credits"; document.body.appendChild(d);
+    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }); }
+  d.innerHTML = `<b>${esc(it.gusheh || it.meta.title || "")}</b><dl>${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><button type="button" data-close>Close</button>`;
+  d.showModal();
+}
 function booksPage() {
   $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page");
   const slug = (b) => gnorm(b) || "book";
@@ -1019,12 +1037,14 @@ function booksPage() {
     const sections = [...modes].sort((a, c) => first(a[1]) - first(c[1])).map(([mode, v]) => `<h3>${esc(mode)} <span class="np">${v.length} piece${v.length > 1 ? "s" : ""}</span><a href="/compare/#${esc(encodeURIComponent(mode))}">Compare ${esc(mode)}</a></h3>
       <table class="contents"><tbody>${v.sort(order).map((it) => { const t = it.meta?.title || [it.gusheh, hdrOf(it.rt, "heading")].filter(Boolean).join(" · ");
         return `<tr><td class="n">${esc(hdrOf(it.rt, "number"))}</td><td>${esc(it.gusheh)}${t && t !== it.gusheh ? ` <span class="muted">${esc(t)}</span>` : ""}${it.tag ? `<span class="tag priv">${esc(it.tag)}</span>` : ""}</td><td class="pg">${it.page ? "p. " + esc(it.page) : ""}</td>
-          <td class="lk"><a href="${esc(it.href)}">Open</a><a href="/compare/#${esc(encodeURIComponent(it.mode + " / " + it.gusheh))}">Compare</a></td></tr>`; }).join("")}</tbody></table>`).join("");
+          <td class="lk"><a href="${esc(it.href)}">Open</a><a href="/compare/#${esc(encodeURIComponent(it.mode + " / " + it.gusheh))}">Compare</a>${hasCredits(it) ? `<button type="button" class="morebtn" data-credits="${esc(it.key || it.href)}" aria-label="Transcription and proofreading">…</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`).join("");
     const pages = ps.map((it) => num(it.page)).filter((x) => x < 1e9);
     $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">${esc([m.author, m.instrument, m.school ? SCHOOL_NAME(m.school) + " notation" : "", pages.length ? `pp. ${Math.min(...pages)}–${Math.max(...pages)}` : "", `${modes.size} dastgah${modes.size > 1 ? "s" : ""}`].filter(Boolean).join(" · "))}</span></header>${sections}</section>`;
   };
   draw();
   window.addEventListener("hashchange", draw);
+  $("toc").addEventListener("click", (e) => { const b = e.target.closest("button[data-credits]"); if (!b) return;
+    const it = CORPUS.find((x) => (x.key || x.href) === b.dataset.credits); if (it) showCredits(it); });
   // authors from the catalog (public books only), then the pieces this person may see
   if (API) fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c) { for (const x of c.books || []) info[x.name] = x; draw(); } }).catch(() => {});
   loadServer().then((ok) => { if (ok) draw(); });

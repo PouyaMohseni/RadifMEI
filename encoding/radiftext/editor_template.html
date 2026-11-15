@@ -133,9 +133,6 @@ nav.links #helpbtn { margin-left: 4px; }
 .acct .seg button { border: 0; border-radius: 0; padding: 5px 12px; }
 .acct .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .acctform label.check { display: flex; align-items: center; gap: 6px; }
-.credits { margin: 6px 12px 10px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.credits[hidden] { display: none; }
-.credits b { font-weight: 600; color: var(--ink); }
 .acctform input:not([type=checkbox]), .acctform select { font: 13px var(--f-body); color: var(--ink); background: var(--code-bg); border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 7px; width: 100%; }
 .acctform .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .accttop { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -720,7 +717,6 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     </div>
     <div class="hsplit" id="hsplit" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the page and recording against the score" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
     <div class="score" id="score"><div class="placeholder">Loading Verovio…</div></div>
-    <p class="credits" id="credits" hidden></p>
     <pre class="mei" id="mei" hidden></pre>
   </section>
 </div>
@@ -2165,19 +2161,7 @@ $("proofok").addEventListener("click", () => proofSet("approved"));
 $("proofflag").addEventListener("click", () => proofSet("flagged"));
 $("proofprev").addEventListener("click", () => proofGo(-1));
 $("proofnext").addEventListener("click", () => proofGo(1));
-// who transcribed the open piece and who proofread it, for anyone who sees it
-function creditsUi() {
-  const el = $("credits"), pf = CLOUD && CLOUD.proof;
-  if (!pf || !(pf.transcriber || pf.proofread || pf.note)) { el.hidden = true; return; }
-  const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), x = pf.changes;
-  const parts = [];
-  if (pf.transcriber) parts.push(`<span>Transcriber <b>${esc(pf.transcriber)}</b></span>`);
-  parts.push(pf.proofread ? `<span>Proofread <b>${esc(pf.by || "")}</b>${pf.at ? " · " + esc(pf.at.slice(0, 10)) : ""}</span>` : "<span>Not proofread</span>");
-  if (x) parts.push(`<span>Changes ${esc(`${(x.notes_added || 0) + (x.notes_removed || 0)} notes · ${x.durations || 0} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs`)}</span>`);
-  if (pf.note) parts.push(`<span>${esc(pf.note)}</span>`);
-  el.innerHTML = parts.join(""); el.hidden = false;
-}
-function setCloud(p) { setTimeout(proofUi, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null } : null; creditsUi(); store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
+function setCloud(p) { setTimeout(proofUi, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
 function cloudOption(p) {
   const sel = $("example"), v = "@" + p.id;
   let o = sel.querySelector(`option[value="${v}"]`);

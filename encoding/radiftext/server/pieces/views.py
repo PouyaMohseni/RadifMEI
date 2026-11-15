@@ -511,7 +511,7 @@ def corpus_json(p, with_text=True, user=None):
          "gusheh": p.gusheh.name if p.gusheh else "", "number": p.number, "page": p.page,
          "pages": [keyed_url(x.src) if key else x.src for x in p.pages.all() if x.src],
          "recordings": [{"url": r.url, "performer": r.performer, "instrument": r.instrument, "marks": r.marks} for r in p.recordings.all()],
-         "updated_at": p.updated_at.isoformat()}
+         "updated_at": p.updated_at.isoformat(), "proof": proof_json(p, full=False)}
     if with_text:
         d["rt"] = p.rt
         # the alignment without page images added from a computer (they can be megabytes)
