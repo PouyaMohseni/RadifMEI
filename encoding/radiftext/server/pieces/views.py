@@ -162,7 +162,10 @@ def apply_proof(p, data, user):
             raise Problem("The transcription is too long.")
         p.transcription = t
     if "note" in pd:
-        p.proof_note = str(pd["note"] or "").strip()[:1000]
+        n = str(pd["note"] or "").strip()
+        if len(n) > 20000:
+            raise Problem("The proofreading note is too long (over 20 thousand characters).")
+        p.proof_note = n
     if "changes" in pd:
         c = pd["changes"]
         if c is not None and (not isinstance(c, dict) or len(json.dumps(c)) > 20000):
