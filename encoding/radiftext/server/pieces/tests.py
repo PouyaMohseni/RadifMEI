@@ -347,7 +347,7 @@ class Api(TestCase):
         self.assertEqual((st, out["rt"]), (200, "agent's fix"))
         self.assertEqual(self.call("patch", f"pieces/{p['id']}", {"proof": {"proofread": True}}, g)[0], 403)
         self.assertEqual(self.call("patch", f"pieces/{p['id']}", {"status": "public"}, g)[0], 403)
-        self.assertEqual(self.call("get", f"pieces/{p['id']}/versions", token=g)[0], 403)  # history: superusers
+        self.assertEqual(self.call("get", f"pieces/{p['id']}/versions", token=g)[0], 200)  # its proofreaders see the history
         User.objects.filter(email="a@test.org").update(is_superuser=True)
         st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
         self.assertEqual((vs["versions"][0]["note"], vs["versions"][0]["saved_by"]), ("gemini: fixed a duration", "Gemini agent"))

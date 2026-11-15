@@ -4958,7 +4958,7 @@ const vcount = (o, n) => { const d = vdiff(o || "", n || ""); return { a: d.chan
 const vshort = (x) => (x || "").split("@")[0];
 async function vtext(n) { if (VS.texts[n] == null) { const v = await call("GET", `pieces/${VS.id}/versions/${n}`); VS.texts[n] = v.rt || ""; VS.aligns = VS.aligns || {}; VS.aligns[n] = v.align; } return VS.texts[n]; }
 async function verbarUi() {
-  const id = CLOUD && $("example").value === "@" + CLOUD.id ? CLOUD.id : "", su = !!(ACCT.user && ACCT.user.superuser);
+  const id = CLOUD && $("example").value === "@" + CLOUD.id ? CLOUD.id : "", su = !!(ACCT.user && (ACCT.user.superuser || ACCT.user.editor || ACCT.user.agent));  // who may see histories (the server says which)
   // the bar stays for a superuser whatever is open (a piece, an example, nothing saved), so the text never moves
   $("verstrip").hidden = !su; document.querySelector(".pane.left").classList.toggle("hasver", su);
   $("verbtn").disabled = !id;
