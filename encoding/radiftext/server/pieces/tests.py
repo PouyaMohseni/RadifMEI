@@ -76,6 +76,22 @@ class Api(TestCase):
         st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
         self.assertEqual([(v["n"], v["added"], v["removed"]) for v in vs["versions"]], [(3, 1, 1), (2, 1, 1), (1, 2, 0)])
 
+    def test_assigning_proofreaders(self):
+        s, _ = self.sign_in("boss@test.org")
+        User.objects.filter(email="boss@test.org").update(is_superuser=True)
+        g, _ = self.sign_in("gem@test.org", "Gemini agent")
+        Profile.objects.filter(user__email="gem@test.org").update(role=Profile.AGENT)
+        _, p = self.call("post", "pieces", {"title": "During", "rt": self.RT, "align": self.AL}, s)
+        st, out = self.call("get", "assignments", token=s)
+        self.assertEqual((st, [x["email"] for x in out["people"]]), (200, ["gem@test.org"]))
+        st, out = self.call("post", "assignments", {"pieces": [p["id"]], "email": "gem@test.org", "assign": True}, s)
+        self.assertEqual(out["changed"], 1)
+        st, out = self.call("get", "pieces?mine=1&todo=1", token=g)
+        self.assertEqual([x["id"] for x in out["editing"]], [p["id"]])
+        self.assertEqual(self.call("get", "assignments", token=g)[0], 403)
+        self.call("post", "assignments", {"pieces": [p["id"]], "email": "gem@test.org", "assign": False}, s)
+        self.assertEqual(self.call("get", "pieces?mine=1&todo=1", token=g)[1]["editing"], [])
+
     def test_weak_password(self):
         st, out = self.call("post", "auth/register", {"email": "w@test.org", "password": "12345678"})
         self.assertEqual(st, 400)

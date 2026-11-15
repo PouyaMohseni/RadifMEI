@@ -23,6 +23,7 @@ urlpatterns = [
     path("jobs/<str:jid>/input", views.job_input),
     path("jobs/<str:jid>/result", views.job_result),
     path("review", views.review_list),
+    path("assignments", views.assignments),
     path("examples", views.examples),
     path("images/<str:name>", views.image),
 ]
