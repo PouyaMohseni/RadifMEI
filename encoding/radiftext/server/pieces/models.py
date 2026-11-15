@@ -33,6 +33,21 @@ MAX_RT = 200_000
 MAX_ALIGN = 2_000_000  # bytes of JSON: room for a page image or two until images get their own storage
 
 
+def tokens(rt):
+    """A piece's text as the history compares it: notes, signs [..], beams, slurs and box marks apart."""
+    import re
+    return re.findall(r"\[[^\]]*\]|<<|>>\[[^\]]*\]|[{}()]|[^\s\[{}()]+", rt or "")
+
+
+def changes(old, new):
+    """(tokens added, tokens taken out) from one text to the next, as `git diff --numstat` counts lines."""
+    import difflib
+    a, b = tokens(old), tokens(new)
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    same = sum(n for _, _, n in sm.get_matching_blocks())
+    return len(b) - same, len(a) - same
+
+
 def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -220,9 +235,10 @@ class Piece(models.Model):
             if prev.status != self.status:
                 PieceVersion.objects.filter(pk=prev.pk).update(status=self.status)
             return prev
+        add, rem = changes(prev.rt, self.rt) if prev else (len(tokens(self.rt)), 0)
         v = PieceVersion.objects.create(piece=self, n=(prev.n + 1 if prev else 1), title=self.title, folder=self.folder,
                                         rt=self.rt, align=self.align, status=self.status, content_hash=h,
-                                        saved_by=by if by and by.pk else None, note=note[:200])
+                                        saved_by=by if by and by.pk else None, note=note[:200], added=add, removed=rem)
         if MAX_VERSIONS:
             old = list(self.versions.order_by("-n").values_list("pk", flat=True)[MAX_VERSIONS:])
             first = self.versions.order_by("n").values_list("pk", flat=True).first()
@@ -243,6 +259,8 @@ class PieceVersion(models.Model):
     saved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     saved_at = models.DateTimeField(auto_now_add=True)
     note = models.CharField(max_length=200, blank=True)
+    added = models.PositiveIntegerField(default=0, help_text="Tokens added since the version before.")
+    removed = models.PositiveIntegerField(default=0, help_text="Tokens taken out since the version before.")
 
     class Meta:
         ordering = ["piece", "-n"]

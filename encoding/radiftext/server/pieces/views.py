@@ -12,7 +12,8 @@
   GET    /api/examples                             the site examples a superuser has replaced
   POST   /api/pieces          {title, folder, rt, align, status, example?}
   GET    /api/pieces/<id>
-  PATCH  /api/pieces/<id>     (any of the above)
+  PATCH  /api/pieces/<id>     (any of the above; with "base": the version you started from, a save is refused with
+                              409 when someone saved after it)
   DELETE /api/pieces/<id>
   POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers, and the piece's editors
   GET    /api/pieces/<id>/versions                 its saved states, every one kept, with who saved each (superusers)
@@ -131,6 +132,8 @@ def piece_json(p, user=None, full=True):
             d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
                             for x in p.editors.all()]
     d["proof"] = proof_json(p, full)
+    last_v = p.versions.order_by("-n").values_list("n", flat=True).first() if p.pk else None
+    d["version"] = last_v  # the latest version: send it back as "base" when saving, so a newer save is not overwritten
     if full:
         d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user))
     return d
@@ -404,6 +407,12 @@ def piece(request, pid):
         p.delete()
         return {"deleted": pid}
     was = p.status
+    base = request.data.get("base")
+    if base is not None and ("rt" in request.data or "align" in request.data):
+        latest, start = p.versions.order_by("-n").first(), p.versions.filter(n=int(base) if str(base).isdigit() else -1).first()
+        if latest and start and latest.content_hash != start.content_hash:  # the text changed since that version (a proofread mark alone does not count)
+            who = version_json(latest)["saved_by"]
+            raise Problem(f"Saved since you opened it: version {latest.n} by {who}. Compare with it, then save again.", 409)
     apply_fields(p, request.data, u, creating=False, base=api_base(request))
     if p.example and Piece.objects.filter(example=p.example).exclude(id=p.id).exists():
         raise Problem("Another piece replaces this example already.", 409)
@@ -459,7 +468,7 @@ def version_json(v, full=False):
     who = v.saved_by
     d = {"n": v.n, "saved_at": v.saved_at.isoformat(), "note": v.note, "status": v.status, "title": v.title,
          "saved_by": ((getattr(who, "profile", None) and who.profile.name) or who.email) if who else "",
-         "size": len(v.rt or ""), "recordings": len((v.align or {}).get("recordings") or []) if isinstance(v.align, dict) else 0}
+         "size": len(v.rt or ""), "added": v.added, "removed": v.removed, "recordings": len((v.align or {}).get("recordings") or []) if isinstance(v.align, dict) else 0}
     if full:
         d.update(rt=v.rt, align=v.align, folder=v.folder)
     return d
