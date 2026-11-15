@@ -26,7 +26,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-MAX_VERSIONS = 40  # kept per piece (the first is always kept)
+MAX_VERSIONS = None  # every version is kept (people and agents edit; any state can be gone back to)
 
 MAX_PIECES = 10
 MAX_RT = 200_000
@@ -39,6 +39,12 @@ def sha(text):
 
 def profile_of(user):
     return getattr(user, "profile", None) if user and user.is_authenticated else None
+
+
+def is_agent(user):
+    """An agent account: a program (a model) that reads and edits the pieces a superuser assigned to it, through the API."""
+    prof = profile_of(user)
+    return bool(user and user.is_authenticated and prof and prof.role == Profile.AGENT)
 
 
 def is_editor(user):
@@ -57,8 +63,8 @@ class Profile(models.Model):
     """The name shown beside a public piece (never the e-mail address), and what a superuser has let the person do:
     the editor role (sees every submitted piece; edits and approves the pieces assigned to them), and runs on the
     server."""
-    EDITOR = "editor"
-    ROLES = [("", "user"), (EDITOR, "editor")]
+    EDITOR, AGENT = "editor", "agent"
+    ROLES = [("", "user"), (EDITOR, "editor"), (AGENT, "agent (a program: edits the pieces assigned to it, approves nothing)")]
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     name = models.CharField(max_length=80, blank=True)
     role = models.CharField(max_length=12, choices=ROLES, blank=True, default="")
@@ -168,7 +174,7 @@ class Piece(models.Model):
 
     def edited_by(self, user):
         """An editor a superuser assigned to this piece."""
-        return bool(user and user.is_authenticated and self.pk and is_editor(user) and self.editors.filter(pk=user.pk).exists())
+        return bool(user and user.is_authenticated and self.pk and (is_editor(user) or is_agent(user)) and self.editors.filter(pk=user.pk).exists())
 
     def readable_by(self, user):
         """Opened by its link: public, link and pending pieces; private ones only by the owner, its editors or a
@@ -186,7 +192,7 @@ class Piece(models.Model):
 
     def approvable_by(self, user):
         """A superuser, or an editor assigned to it."""
-        return bool(user and user.is_authenticated and (user.is_superuser or self.edited_by(user)))
+        return bool(user and user.is_authenticated and (user.is_superuser or (self.edited_by(user) and not is_agent(user))))
 
     def approve(self, by):
         self.status, self.reviewed_by, self.reviewed_at, self.review_note = self.PUBLIC, by, timezone.now(), ""
@@ -215,9 +221,10 @@ class Piece(models.Model):
         v = PieceVersion.objects.create(piece=self, n=(prev.n + 1 if prev else 1), title=self.title, folder=self.folder,
                                         rt=self.rt, align=self.align, status=self.status, content_hash=h,
                                         saved_by=by if by and by.pk else None, note=note[:200])
-        old = list(self.versions.order_by("-n").values_list("pk", flat=True)[MAX_VERSIONS:])
-        first = self.versions.order_by("n").values_list("pk", flat=True).first()
-        PieceVersion.objects.filter(pk__in=[x for x in old if x != first]).delete()
+        if MAX_VERSIONS:
+            old = list(self.versions.order_by("-n").values_list("pk", flat=True)[MAX_VERSIONS:])
+            first = self.versions.order_by("n").values_list("pk", flat=True).first()
+            PieceVersion.objects.filter(pk__in=[x for x in old if x != first]).delete()
         return v
 
 

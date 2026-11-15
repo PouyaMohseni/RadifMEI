@@ -6,7 +6,8 @@
   GET    /api/me                                   who is signed in
   PATCH  /api/me              {name} or {old_password, password}
   GET    /api/pieces                               the public pieces (the menu)
-  GET    /api/pieces?mine=1                        your own pieces
+  GET    /api/pieces?mine=1                        your own pieces, and the ones assigned to you (editing); &todo=1: not
+                              proofread yet (an agent's queue: see AGENTS.md)
   GET    /api/review                               editors and superusers: the submitted pieces
   GET    /api/examples                             the site examples a superuser has replaced
   POST   /api/pieces          {title, folder, rt, align, status, example?}
@@ -14,7 +15,7 @@
   PATCH  /api/pieces/<id>     (any of the above)
   DELETE /api/pieces/<id>
   POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers, and the piece's editors
-  GET    /api/pieces/<id>/versions                 its saved states (superusers)
+  GET    /api/pieces/<id>/versions                 its saved states, every one kept, with who saved each (superusers)
   GET    /api/pieces/<id>/versions/<n>             one state, in full
   POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
   GET    /api/corpus                               the pieces you may see (public; yours; submitted, for an editor), with
@@ -48,7 +49,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_editor, sha
+from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_agent, is_editor, sha
 
 User = get_user_model()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -109,7 +110,7 @@ def need_runner(request):
 
 def user_json(u):
     prof, _ = Profile.objects.get_or_create(user=u)
-    return {"email": u.email, "name": prof.name, "superuser": u.is_superuser, "role": prof.role if prof else "",
+    return {"email": u.email, "name": prof.name, "superuser": u.is_superuser, "role": prof.role if prof else "", "agent": is_agent(u),
             "editor": is_editor(u), "can_run": can_run(u),
             "pieces": u.pieces.count(), "max_pieces": None if u.is_superuser else MAX_PIECES}
 
@@ -362,7 +363,9 @@ def pieces(request):
         if request.GET.get("mine"):
             u = need_user(request)
             qs = Piece.objects.filter(owner=u).order_by("-updated_at")
-            ed = u.editing.select_related("owner__profile").order_by("-updated_at") if is_editor(u) else Piece.objects.none()
+            ed = u.editing.select_related("owner__profile").order_by("-updated_at") if (is_editor(u) or is_agent(u)) else Piece.objects.none()
+            if request.GET.get("todo"):  # not proofread yet
+                qs, ed = qs.filter(proofread=False), ed.filter(proofread=False)
             return {"pieces": [piece_json(p, u, full=False) for p in qs],
                     "editing": [piece_json(p, u, full=False) for p in ed], "user": user_json(u)}
         qs = Piece.objects.filter(status=Piece.PUBLIC, example__isnull=True).select_related("owner__profile")
@@ -458,8 +461,9 @@ def version_json(v, full=False):
     return d
 
 
-def own_piece(request, pid):
-    """A piece's history is for superusers; everyone else sees its latest state only."""
+def own_piece(request, pid, restoring=False):
+    """A piece's history (every version is kept) is for superusers, who can go back to any of them; everyone else sees
+    its latest state only."""
     u = need_user(request)
     if not u.is_superuser:
         raise Problem("Only a superuser sees a piece's versions.", 403)
@@ -483,12 +487,12 @@ def version(request, pid, n):
     if not v:
         raise Problem("No such version.", 404)
     from .images import keyed
-    return dict(version_json(v, full=True), align=keyed(v.align))  # a superuser's
+    return dict(version_json(v, full=True), align=keyed(v.align))
 
 
 @api("POST")
 def restore(request, pid, n):
-    u, p = own_piece(request, pid)
+    u, p = own_piece(request, pid, restoring=True)
     v = p.versions.filter(n=n).first()
     if not v:
         raise Problem("No such version.", 404)
