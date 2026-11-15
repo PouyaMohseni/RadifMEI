@@ -28,10 +28,12 @@ a superuser does that after checking your work. A piece already proofread cannot
 4. **Save:** `PATCH /api/pieces/<id>` with
 
        {"rt": "<the whole corrected text>",
+        "base": <the "version" number the GET gave you>,
         "note": "<model name>: <what you changed, briefly>",
         "proof": {"note": "<anything a person should check>"}}
 
-   `note` is the version's note (who and what). Send the whole text, not a part. Do not send `status`, `title`,
+   `note` is the version's note (who and what). Send the whole text, not a part. With `base`, the server refuses
+   the save (409) if someone saved a different text after the version you read: GET the piece again and redo it. Do not send `status`, `title`,
    `folder` or `proof.proofread`.
 
 ## Rules

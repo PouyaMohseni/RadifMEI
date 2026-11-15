@@ -62,6 +62,20 @@ class Api(TestCase):
         st, vs = self.call("get", f"pieces/{p['id']}/versions", token=su)
         self.assertEqual([(v["saved_by"], v["note"]) for v in vs["versions"]][:2], [("Boss", "proofread"), ("Owner", "")])
 
+    def test_a_save_after_someone_elses_is_refused(self):
+        a, _ = self.sign_in("a@test.org")
+        _, p = self.call("post", "pieces", {"title": "T", "rt": "C4 D4"}, a)
+        self.assertEqual(p["version"], 1)
+        st, q = self.call("patch", f"pieces/{p['id']}", {"rt": "C4 E4", "base": 1}, a)
+        self.assertEqual((st, q["version"]), (200, 2))
+        st, out = self.call("patch", f"pieces/{p['id']}", {"rt": "C4 F4", "base": 1}, a)  # started from 1: 2 is newer
+        self.assertEqual(st, 409)
+        st, out = self.call("patch", f"pieces/{p['id']}", {"rt": "C4 F4", "base": 2}, a)
+        self.assertEqual(st, 200)
+        User.objects.filter(email="a@test.org").update(is_superuser=True)
+        st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
+        self.assertEqual([(v["n"], v["added"], v["removed"]) for v in vs["versions"]], [(3, 1, 1), (2, 1, 1), (1, 2, 0)])
+
     def test_weak_password(self):
         st, out = self.call("post", "auth/register", {"email": "w@test.org", "password": "12345678"})
         self.assertEqual(st, 400)
