@@ -16,7 +16,8 @@
                               409 when someone saved after it)
   DELETE /api/pieces/<id>
   POST   /api/pieces/<id>/review {decision: approve | return, note?}   superusers, and the piece's editors
-  GET    /api/pieces/<id>/versions                 its saved states, every one kept, with who saved each (superusers)
+  GET    /api/pieces/<id>/versions                 its saved states, every one kept, with who saved each (superusers and
+                              the editors and agents it is assigned to)
   GET    /api/pieces/<id>/versions/<n>             one state, in full
   POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
   GET    /api/corpus                               the pieces you may see (public; yours; submitted, for an editor), with
@@ -477,14 +478,16 @@ def version_json(v, full=False):
 
 
 def own_piece(request, pid, restoring=False):
-    """A piece's history (every version is kept) is for superusers, who can go back to any of them; everyone else sees
-    its latest state only."""
+    """A piece's history (every version is kept): superusers, and the editors and agents it is assigned to; going back
+    to a version is a save, so it needs the right to change the piece (a proofread one: superusers only)."""
     u = need_user(request)
-    if not u.is_superuser:
-        raise Problem("Only a superuser sees a piece's versions.", 403)
     p = Piece.objects.filter(id=pid).first()
     if not p:
         raise Problem("No such piece.", 404)
+    if not (u.is_superuser or p.edited_by(u)):
+        raise Problem("Only a superuser or the piece's proofreaders see its versions.", 403)
+    if restoring and not p.editable_by(u):
+        raise Problem("A proofread piece: only a superuser changes it.", 403)
     return u, p
 
 
