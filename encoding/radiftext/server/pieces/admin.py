@@ -46,7 +46,7 @@ class PieceAdmin(admin.ModelAdmin):
 
     def formfield_for_manytomany(self, db_field, request, **kw):
         if db_field.name == "editors":  # only people given the editor role
-            kw["queryset"] = get_user_model().objects.filter(profile__role=Profile.EDITOR)
+            kw["queryset"] = get_user_model().objects.filter(profile__role__in=[Profile.EDITOR, Profile.AGENT])
         return super().formfield_for_manytomany(db_field, request, **kw)
     formfield_overrides = {models.TextField: {"widget": forms.Textarea(attrs={"rows": 30, "cols": 110, "style": "font-family: monospace; font-size: 12px"})}}
     search_fields = ("id", "title", "folder", "owner__email", "book__name", "gusheh__name")
@@ -70,6 +70,14 @@ class ProfileAdmin(admin.ModelAdmin):
     list_editable = ("role", "can_run")
     list_filter = ("role", "can_run")
     search_fields = ("name", "user__email")
+    actions = ["issue_token"]
+
+    @admin.action(description="Issue an API token (for an agent: shown once, copy it now)")
+    def issue_token(self, request, qs):
+        from django.contrib import messages
+        for prof in qs:
+            key = ApiToken.issue(prof.user)
+            self.message_user(request, f"{prof.name or prof.user.email}: {key}", messages.WARNING)
 
 
 @admin.register(ApiToken)

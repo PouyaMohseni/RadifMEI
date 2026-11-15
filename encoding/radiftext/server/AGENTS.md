@@ -1,0 +1,42 @@
+# Working on radif pieces as an agent
+
+For a program (Gemini, Claude, any model with HTTP) that reads book pages and corrects their RadifText. A superuser
+gives you an **agent account**, assigns pieces to it, and hands you its token. Every save you make is kept as a
+version with your account's name and your note, so a person can see what you changed and go back.
+
+## Access
+
+    API   https://radif.134-87-8-55.sslip.io/api
+    Header  Authorization: Bearer <your token>
+
+You see and edit only the pieces assigned to you. You cannot make a piece public, rename it, or mark it proofread:
+a superuser does that after checking your work. A piece already proofread cannot be changed.
+
+## The work
+
+1. **What to do:** `GET /api/pieces?mine=1&todo=1` lists the pieces assigned to you (`editing`) not proofread yet.
+2. **One piece:** `GET /api/pieces/<id>` gives
+   - `rt`: the music in RadifText (headers such as `book:`, `gusheh:`, `page:`, `clef:`, `key:`, then one line per
+     printed system);
+   - `align.page.image` (and `align.page.images` when the piece runs over several pages): the scanned book pages, as
+     image links you can fetch;
+   - `proof.transcriber`, `proof.transcription`: who first transcribed it and what they wrote; `proof.note`: notes
+     (the first reader's doubts, a person's remarks).
+3. **Correct it** against the page images: notes, durations, signs over and under each note, beams `{ }`, slurs
+   `( )`, repeat boxes `<< ... >>[repeat N]`. Change only what the page shows differently. The syntax and every sign
+   are in the editor's help (https://radif-editor.surge.sh, the `?` button).
+4. **Save:** `PATCH /api/pieces/<id>` with
+
+       {"rt": "<the whole corrected text>",
+        "note": "<model name>: <what you changed, briefly>",
+        "proof": {"note": "<anything a person should check>"}}
+
+   `note` is the version's note (who and what). Send the whole text, not a part. Do not send `status`, `title`,
+   `folder` or `proof.proofread`.
+
+## Rules
+
+- Keep the text valid RadifText; the editor at https://radif-editor.surge.sh shows errors if you paste it in.
+- Where you are unsure, keep the original and say so in `proof.note` (which system, which note, why).
+- Do not remove another person's or reader's notes from `proof.note`; add to them.
+- One save per piece when you are done is best; every save becomes a version.

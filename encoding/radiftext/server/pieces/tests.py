@@ -5,7 +5,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from .models import Profile, MAX_PIECES, MAX_VERSIONS, Book, Gusheh, Piece, PieceVersion, Recording
+from .models import Profile, MAX_PIECES, Book, Gusheh, Piece, PieceVersion, Recording
 
 User = get_user_model()
 
@@ -298,14 +298,29 @@ class Api(TestCase):
         self.assertEqual(self.call("post", f"pieces/{p['id']}/versions/2/restore", {}, b)[0], 403)
         self.assertEqual(PieceVersion.objects.filter(piece_id=q["id"]).count(), 2)  # kept all the same
 
-    def test_versions_are_capped_but_the_first_stays(self):
+    def test_every_version_is_kept_and_an_agent_edits_what_it_is_given(self):
         a, _ = self.sign_in("a@test.org")
         _, p = self.call("post", "pieces", {"title": "Many", "rt": "v0"}, a)
-        for i in range(1, MAX_VERSIONS + 5):
+        for i in range(1, 60):
             self.call("patch", f"pieces/{p['id']}", {"rt": f"v{i}"}, a)
         ns = list(PieceVersion.objects.filter(piece_id=p["id"]).order_by("n").values_list("n", flat=True))
-        self.assertEqual(len(ns), MAX_VERSIONS + 1)
-        self.assertEqual(ns[0], 1)
+        self.assertEqual(ns, list(range(1, 61)))
+        g, _ = self.sign_in("gemini@test.org", "Gemini agent")
+        Profile.objects.filter(user__email="gemini@test.org").update(role=Profile.AGENT)
+        self.assertEqual(self.call("patch", f"pieces/{p['id']}", {"rt": "x"}, g)[0], 404)  # not assigned to it: not even seen
+        Piece.objects.get(pk=p["id"]).editors.add(User.objects.get(email="gemini@test.org"))
+        st, out = self.call("get", "pieces?mine=1&todo=1", token=g)
+        self.assertEqual([x["id"] for x in out["editing"]], [p["id"]])
+        st, out = self.call("patch", f"pieces/{p['id']}", {"rt": "agent's fix", "note": "gemini: fixed a duration"}, g)
+        self.assertEqual((st, out["rt"]), (200, "agent's fix"))
+        self.assertEqual(self.call("patch", f"pieces/{p['id']}", {"proof": {"proofread": True}}, g)[0], 403)
+        self.assertEqual(self.call("patch", f"pieces/{p['id']}", {"status": "public"}, g)[0], 403)
+        self.assertEqual(self.call("get", f"pieces/{p['id']}/versions", token=g)[0], 403)  # history: superusers
+        User.objects.filter(email="a@test.org").update(is_superuser=True)
+        st, vs = self.call("get", f"pieces/{p['id']}/versions", token=a)
+        self.assertEqual((vs["versions"][0]["note"], vs["versions"][0]["saved_by"]), ("gemini: fixed a duration", "Gemini agent"))
+        st, out = self.call("post", f"pieces/{p['id']}/versions/60/restore", {}, a)
+        self.assertEqual((st, out["rt"]), (200, "v59"))
 
     def test_corpus_tables(self):
         s, _ = self.sign_in("boss@test.org")
