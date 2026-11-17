@@ -884,6 +884,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on. Likewise <code>page: 13</code> on a line of its own: the book's next page starts with the next system.</dd>
           <dt>time:</dt><dd><code>3/4</code>, or <code>none</code> for free meter.</dd>
           <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>G</code> is the default.</dd>
+          <dt>[8 below]</dt><dd>An 8 under one note: written as printed, sounds an octave lower (<code>[8 above]</code>: higher). Over a passage with a dotted line: <code>&lt;&lt; … &gt;&gt;[8 below]</code>, one on each printed line it runs over.</dd>
           <dt>poem: poet: form:</dt><dd>the poem sung, its poet and form. <code>couplet: half-line / half-line</code> for a poem printed apart.</dd>
           <dt>lyrics:</dt><dd>language and transliteration system: <code>fa-Latn vaziri-1922</code>. Persian-script syllables are recognised by themselves.</dd>
           <dt>heading: page: instrument: school:</dt><dd>printed titles (one per line), page number, staff instrument, school (sets the font).</dd>
@@ -1290,6 +1291,12 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         if (name === "8") {
           const side = words[0];
           if (side !== "below" && side !== "above") { err(tok, `write [8 below] (an octave lower) or [8 above] (an octave higher)`); continue; }
+          if (isSpan) { // << … >>[8 below]: a passage under an 8va bassa (8va) line, every note of it at the octave it sounds
+            const ids = Object.keys(notesById), a = ids.indexOf(isSpan.start), b = ids.indexOf(isSpan.end);
+            for (const id of ids.slice(a, b + 1)) notesById[id].attrs = notesById[id].attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
+            (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" dis="8" dis.place="${side}" extender="true"/>`);
+            continue;
+          }
           note.attrs = note.attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
           (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${note.id}" endid="#${note.id}" dis="8" dis.place="${side}" extender="false"/>`);
           continue;
