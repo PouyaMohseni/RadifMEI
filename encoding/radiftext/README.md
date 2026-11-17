@@ -60,6 +60,9 @@ and `mark@glyph` for a book's glyph that has no grammar value.
 
 An **8 under (or over) a note** is written `[8 below]` (`[8 above]`): the note is written as printed and sounds an
 octave lower (higher). It is drawn as a small 8 and played at the octave it sounds (MEI `<octave dis="8">`, `@oct.ges`).
+A **passage under an 8 with a dotted line** (8va bassa / 8va) is `<< … >>[8 below]` (`<< … >>[8 above]`): every note in it is
+written as printed and sounds an octave lower (higher); it is drawn as one 8 with its line. A passage that runs over several
+printed lines gets one `<< … >>[8 below]` on each line, as the print starts its line again on each.
 
 ## Playback
 

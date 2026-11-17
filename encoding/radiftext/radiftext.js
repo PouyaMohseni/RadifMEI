@@ -334,6 +334,12 @@
         if (name === "8") {
           const side = words[0];
           if (side !== "below" && side !== "above") { err(tok, `write [8 below] (an octave lower) or [8 above] (an octave higher)`); continue; }
+          if (isSpan) { // << … >>[8 below]: a passage under an 8va bassa (8va) line, every note of it at the octave it sounds
+            const ids = Object.keys(notesById), a = ids.indexOf(isSpan.start), b = ids.indexOf(isSpan.end);
+            for (const id of ids.slice(a, b + 1)) notesById[id].attrs = notesById[id].attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
+            (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" dis="8" dis.place="${side}" extender="true"/>`);
+            continue;
+          }
           note.attrs = note.attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
           (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${note.id}" endid="#${note.id}" dis="8" dis.place="${side}" extender="false"/>`);
           continue;
