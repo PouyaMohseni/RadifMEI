@@ -85,7 +85,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": env("DB_PATH", str(BASE_DIR / "db.sqlite3"))}}
+# SQLite in WAL mode with synchronous=NORMAL: a commit appends to the log instead of waiting on the disk (a save took ~5 s on
+# the cluster's volume, ~1 s per commit); safe on the local-path volume, and the nightly backup uses SQLite's backup API.
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": env("DB_PATH", str(BASE_DIR / "db.sqlite3")),
+                         "OPTIONS": {"init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;",
+                                     "transaction_mode": "IMMEDIATE"}}}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LANGUAGE_CODE = "en"

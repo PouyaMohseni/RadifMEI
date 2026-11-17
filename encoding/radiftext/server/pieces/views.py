@@ -377,8 +377,16 @@ def pieces(request):
             ed = u.editing.select_related("owner__profile").order_by("-updated_at") if (is_editor(u) or is_agent(u)) else Piece.objects.none()
             if request.GET.get("todo"):  # not proofread yet
                 qs, ed = qs.filter(proofread=False), ed.filter(proofread=False)
-            return {"pieces": [piece_json(p, u, full=False) for p in qs],
-                    "editing": [piece_json(p, u, full=False) for p in ed], "user": user_json(u)}
+            qs, ed = qs.select_related("owner__profile", "proofread_by__profile").prefetch_related("editors__profile"), \
+                ed.select_related("proofread_by__profile").prefetch_related("editors__profile")
+            withproof = bool(request.GET.get("proof"))  # the Proofread page: each piece's align.proof (its reading left out) in this one answer
+
+            def item(p):
+                d = piece_json(p, u, full=False)
+                if withproof and (p.align or {}).get("proof"):
+                    d["align"] = {"proof": {k: v for k, v in p.align["proof"].items() if k != "reading"}}
+                return d
+            return {"pieces": [item(p) for p in qs], "editing": [item(p) for p in ed], "user": user_json(u)}
         qs = Piece.objects.filter(status=Piece.PUBLIC, example__isnull=True).select_related("owner__profile")
         return {"pieces": [piece_json(p, request.api_user, full=False) for p in qs]}
     u = need_user(request)

@@ -216,13 +216,16 @@ class Piece(models.Model):
         self.status, self.reviewed_by, self.reviewed_at, self.review_note = self.LINK, by, timezone.now(), note[:500]
 
     def save(self, *args, by=None, note="", **kw):
-        """Saves, indexes, and keeps the state as a new version when the music, alignment or name changed."""
-        super().save(*args, **kw)
+        """Saves, indexes, and keeps the state as a new version when the music, alignment or name changed: all in one
+        transaction, so one commit (each commit waits on the disk)."""
+        from django.db import transaction
         from .index import reindex
-        reindex(self)
-        event = getattr(self, "_proof_event", "")  # proofread (or taken back): a step in the history of its own
-        self._proof_event = ""
-        self.keep_version(by, ("; ".join(x for x in (note, event) if x)) if event else note, force=bool(event))
+        with transaction.atomic():
+            super().save(*args, **kw)
+            reindex(self)
+            event = getattr(self, "_proof_event", "")  # proofread (or taken back): a step in the history of its own
+            self._proof_event = ""
+            self.keep_version(by, ("; ".join(x for x in (note, event) if x)) if event else note, force=bool(event))
 
     def content_hash(self):
         import json
