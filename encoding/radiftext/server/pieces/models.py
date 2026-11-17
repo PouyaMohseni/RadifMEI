@@ -139,6 +139,13 @@ def new_piece_id():
             return pid
 
 
+def same_text(a, b):
+    """The same music: equal once runs of spaces and the ends of lines are evened out."""
+    import re
+    norm = lambda t: "\n".join(re.sub(r"[ \t]+", " ", l).strip() for l in (t or "").strip().splitlines())
+    return norm(a) == norm(b)
+
+
 class Piece(models.Model):
     PRIVATE, LINK, PENDING, PUBLIC = "private", "link", "pending", "public"
     STATUS = [
@@ -234,7 +241,8 @@ class Piece(models.Model):
     def keep_version(self, by=None, note="", force=False):
         h = self.content_hash()
         prev = self.versions.order_by("-n").first()
-        if prev and prev.content_hash == h and not force:
+        if prev and not force and (prev.content_hash == h or ((prev.title, prev.folder, prev.align) == (self.title, self.folder, self.align)
+                                                         and same_text(prev.rt, self.rt))):  # spaces or line ends alone are no change
             if prev.status != self.status:
                 PieceVersion.objects.filter(pk=prev.pk).update(status=self.status)
             return prev

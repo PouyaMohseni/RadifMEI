@@ -516,3 +516,18 @@ class Jobs(TestCase):
         self.assertEqual((st, out.get("jobs")), (503, False))
         st, out = self.submit(kind="video")
         self.assertEqual(st, 400)
+
+
+class NoEmptyVersions(TestCase):
+    def test_spaces_alone_make_no_version(self):
+        from django.contrib.auth import get_user_model
+        u = get_user_model().objects.create_user("w@x.y", "w@x.y", "pw-123456")
+        p = Piece(owner=u, title="t", rt="clef: G\n\nC5/4 D5/4 ||\n")
+        p.save(by=u, note="first")
+        p.rt = "clef: G\n\nC5/4  D5/4 || \n\n"
+        p.save(by=u, note="spaces")
+        self.assertEqual(p.versions.count(), 1)
+        p.rt = "clef: G\n\nC5/4 E5/4 ||\n"
+        p.save(by=u, note="a note")
+        self.assertEqual(p.versions.count(), 2)
+
