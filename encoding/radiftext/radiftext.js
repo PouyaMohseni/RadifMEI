@@ -291,7 +291,7 @@
     // body
     const measures = [];
     const tempos = []; // the metronome marks, in order: { id of the note, bpm in quarter notes }
-    let cur = null, nid = 0, rid = 0, lastDur = 4, lastNote = null, prevNote = null;
+    let cur = null, nid = 0, rid = 0, restN = 0, lastRest = null, lastDur = 4, lastNote = null, prevNote = null;
     const stack = []; // containers: {kind: beam|tuplet, items}
     const spans = []; // open << … >> spans
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
@@ -631,6 +631,13 @@
           }
           case "signs": {
             if (lastSpanTok && lastSpan) { addSign(notesById[lastSpan.end], tok, lastSpan); lastSpanTok = false; if (keepRep) { keepRep = false; prevTok = tok; continue; } openRep = null; continue; }
+            if (lastRest) { // over a rest: a tempo, words, a dynamic; a sign of the note itself (riz, chap…) has no note here
+              const r = lastRest, n0 = r.artics.length, c0 = cur.controls.length;
+              addSign(r, tok, null);
+              if (r.artics.length > n0 || r.attrs) { err(tok, "this sign belongs on a note, not on a rest; a tempo, words or a dynamic can stand over a rest"); r.artics.length = n0; r.attrs = ""; }
+              for (const c of cur.controls.slice(c0)) if (/^<(ornam|trill|mordent|turn|fing|octave)\b/.test(c)) err(tok, "this sign belongs on a note, not on a rest");
+              break;
+            }
             if (!lastNote) { err(tok, "a sign must follow a note"); break; }
             addSign(lastNote, tok, null); break;
           }
@@ -658,7 +665,9 @@
         const d = +(m[2] || m[1] || lastDur);
         if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
         lastDur = d;
-        container().push(`<rest dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
+        const id = "rest" + ++restN; // an id, so that a tempo, words or a dynamic printed over a rest can stand on it
+        container().push(`<rest xml:id="${id}" dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
+        lastRest = { id, attrs: "", artics: [], verses: [], types: new Set() };
         addTime(d, m[3].length, false);
         return;
       }
@@ -692,7 +701,7 @@
         return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
       container().push(note);
       notesById[id] = note;
-      prevNote = lastNote; lastNote = note;
+      prevNote = lastNote; lastNote = note; lastRest = null;
       if (glissFrom) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
       while (pendingSlur > 0) { openSlurs.push({ start: id, tok }); pendingSlur--; }
       if (pendingTie) { cur.controls.push(`<tie staff="1" startid="#${pendingTie}" endid="#${id}"/>`); pendingTie = null; }
