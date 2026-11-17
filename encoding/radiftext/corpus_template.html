@@ -51,6 +51,7 @@ button:hover, select:hover { border-color: var(--accent); }
 .score { background: var(--score-bg); color: #000; padding: 6px; border-radius: 3px; overflow-x: auto; min-height: 60px; }
 .score svg { display: block; max-width: 100%; height: auto; }
 .score .wait { color: #5a6670; font-size: 13px; padding: 12px; }
+.clip1 { display: inline-block; max-width: 46ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; }
 .score g.note.hit, .score g.note.hit * { fill: var(--hit); color: var(--hit); }
 .score g.note.cur, .score g.note.cur * { fill: #0d7378; color: #0d7378; }
 .poem { font: 16px/1.9 var(--f-fa); color: #000; display: grid; gap: 2px; justify-content: center; padding: 6px 0 12px; }
@@ -148,6 +149,7 @@ dialog.credits::backdrop { background: rgba(0, 0, 0, .3); }
 dialog.credits dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 8px 0 12px; }
 dialog.credits dt { color: var(--muted); }
 dialog.credits dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+dialog.credits dd:last-of-type { max-height: 12em; overflow-y: auto; white-space: pre-line; }
 table.contents .tag.priv { border-color: var(--warn); color: var(--warn); }
 /* proofread */
 .batch { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; min-width: 0; }
@@ -1032,7 +1034,7 @@ function hasCredits(it) { const pf = it.meta && it.meta.proof; return !!(pf && (
 function showCredits(it) {
   const pf = it.meta.proof, x = pf.changes, sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
   const rows = [["Transcriber", pf.transcriber], ["Proofread", pf.proofread ? [pf.by, pf.at ? pf.at.slice(0, 10) : ""].filter(Boolean).join(" · ") : "no"],
-    ["Changes", x ? `${(x.notes_added || 0) + (x.notes_removed || 0)} notes · ${x.durations || 0} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs` : ""], ["Note", pf.note]];
+    ["Changes", x ? `${(x.notes_added || 0) + (x.notes_removed || 0)} notes · ${x.durations || 0} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs` : ""], ["Note", pf.note]];  // a long note scrolls in its own box (.credits dd)
   let d = $("creditsdlg");
   if (!d) { d = document.createElement("dialog"); d.id = "creditsdlg"; d.className = "credits"; document.body.appendChild(d);
     d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }); }
@@ -1147,10 +1149,10 @@ function proofreadPage() {
   $("pstatus").textContent = "Loading…";
   (async () => {
     let list;
-    try { const out = await get("pieces?mine=1"); list = [...out.pieces, ...(out.editing || [])]; } catch (e) { $("pstatus").textContent = e.message; return; }
+    try { const out = await get("pieces?mine=1&proof=1"); list = [...out.pieces, ...(out.editing || [])]; } catch (e) { $("pstatus").textContent = e.message; return; }
     const cand = list.filter((p) => /\(batch \d+/i.test(p.title || ""));
-    const full = [];
-    for (let i = 0; i < cand.length; i += 6) full.push(...(await Promise.all(cand.slice(i, i + 6).map((p) => get("pieces/" + encodeURIComponent(p.id)).catch(() => null)))).filter(Boolean));
+    const full = cand.filter((p) => p.align && p.align.proof), more = cand.filter((p) => !(p.align && p.align.proof));  // an older server sends no align: fetch those one by one
+    for (let i = 0; i < more.length; i += 6) full.push(...(await Promise.all(more.slice(i, i + 6).map((p) => get("pieces/" + encodeURIComponent(p.id)).catch(() => null)))).filter(Boolean));
     const ps = full.filter((p) => p.align && p.align.proof);
     const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");
     const FOLD = new Map();  // batches opened or closed by hand; a batch all proofread starts closed
@@ -1167,7 +1169,7 @@ function proofreadPage() {
       const nCh = st.reduce((a, x) => a + x.notes_added + x.notes_removed, 0), dCh = st.reduce((a, x) => a + x.durations, 0), sCh = st.reduce((a, x) => a + sum(x.signs_added) + sum(x.signs_removed), 0);
       const next = v.find((p) => !isDone(p)) || v[0];
       const rows = v.map((p) => { const pr = p.align.proof, x = pr.stats;
-        return `<tr><td class="n">${esc(pr.order || "")}</td><td>${esc(p.folder || p.title)}${pr.note ? ` <span class="muted">· ${esc(pr.note)}</span>` : ""}</td><td class="pg">${pr.pages ? "p. " + esc(pr.pages) : ""}</td>
+        return `<tr><td class="n">${esc(pr.order || "")}</td><td>${esc(p.folder || p.title)}${pr.note ? ` <span class="muted clip1" title="${esc(pr.note)}">· ${esc(pr.note)}</span>` : ""}</td><td class="pg">${pr.pages ? "p. " + esc(pr.pages) : ""}</td>
           <td><span class="pstate ${esc(pr.status || "")}">${esc(pr.status === "approved" ? "approved" : pr.status === "flagged" ? "flagged" : "to check")}</span></td>
           <td class="pg">${x ? esc(`${x.notes_added + x.notes_removed} notes · ${x.durations} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs changed`) : ""}</td>
           <td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/?proof" data-q="${gi}">Open</a></td></tr>`; }).join("");

@@ -804,7 +804,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
             </select></label>
           <label class="wide check" id="saveexrow" hidden><input type="checkbox" id="saveex"> Site example</label>
           <label class="wide">Transcriber<input id="savetranscriber" maxlength="300"></label>
-          <label class="wide">Proofreading note<input id="saveproofnote" maxlength="1000"></label>
+          <label class="wide">Proofreading note<input id="saveproofnote"></label>
           <label class="wide check" id="saveproofrow" hidden><input type="checkbox" id="saveproof"> Proofread <span id="saveproofwho" class="muted"></span></label>
           <span class="row wide"><button type="submit" class="primary" id="savebtn">Save</button><button type="button" id="saveasbtn" hidden>Save as new</button><span id="savemsg" class="muted"></span></span>
         </form>
@@ -2142,6 +2142,7 @@ function proofUi() {
   $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
   $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
+  $("proofnote").title = pr.note || "";
   $("proofprev").disabled = !proofStep(-1); $("proofnext").disabled = !proofStep(1);
   const su = !!(ACCT.user && ACCT.user.superuser), done = !!(CLOUD.proof && CLOUD.proof.proofread);
   $("proofok").disabled = !su;
@@ -2307,7 +2308,7 @@ function acctUi() {
   $("savestatus").value = own ? (cur.status === "pending" ? "public" : cur.status) : "private";
   $("saveexrow").hidden = !(u.superuser && (ex || (cur && cur.example)));
   const pf = (own && cur.proof) || {};
-  $("savetranscriber").value = pf.transcriber || ""; $("saveproofnote").value = pf.note || "";
+  $("savetranscriber").value = pf.transcriber || ""; $("saveproofnote").value = pf.note || ""; $("saveproofnote").title = pf.note || "";
   $("saveproofrow").hidden = !u.superuser; $("saveproof").checked = !!pf.proofread;
   $("saveproofwho").textContent = pf.proofread ? [pf.by, pf.at ? pf.at.slice(0, 10) : ""].filter(Boolean).join(", ") : "";
   $("saveex").checked = !!((cur && cur.example) || (u.superuser && ex)); // a superuser on an example edits the example
