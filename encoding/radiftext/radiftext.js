@@ -129,6 +129,7 @@
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
       // ~{ … } and ~~{ … }: every note of the group is a grace note (~~ slashed)
       if (line[j] === "{" && /^~~?$/.test(word)) { push("{", word + "{", i); i = j + 1; continue; }
+      if (/^\d+\/\d+$/.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 after a barline: the meter from this measure on
       push("word", word, i); i = j;
     }
     return out;
@@ -276,11 +277,17 @@
     let pendingKey = null; // a key change waiting for the next system
     let pendingPage = null; // a page of the book starting with the next system (page: 13 on a line of its own)
     const keySigOf = (list) => list.length ? `<keySig>${list.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
-    let meter = null;
-    if (H.time && H.time !== "none" && H.time !== "free") {
-      const m = H.time.match(/^(\d+)\/(\d+)$/);
-      if (m) meter = { count: +m[1], unit: +m[2] }; else err(hdr("time"), `time "${H.time}": write a meter (3/4), or nothing for free meter`);
-    }
+    // time: 4/4 (a meter), or none / free / nothing (free meter). The barlines are always the ones written with |: the
+    // meter is drawn and checked (a measure that does not hold it is a warning), never used to move a barline.
+    const readMeter = (v, where) => {
+      v = (v || "").trim();
+      if (!v || /^(none|free)$/i.test(v)) return null;
+      const m = v.match(/^(\d+)\/(\d+)$/);
+      if (m) return { count: +m[1], unit: +m[2] };
+      err(where, `time "${v}": write a meter (3/4), or none for free meter`); return null;
+    };
+    let meter = readMeter(H.time, hdr("time"));
+    let pendingMeter; // a change of meter waiting for the next system (undefined: none)
     // body
     const measures = [];
     const tempos = []; // the metronome marks, in order: { id of the note, bpm in quarter notes }
@@ -293,7 +300,11 @@
     const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []), holds = !!(ed && ed.accid_holds);
-    const newMeasure = () => { cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, page: pendingPage }; cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur); };
+    const newMeasure = () => {
+      cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, page: pendingPage, meter, meterChange: false };
+      if (pendingMeter !== undefined) { meter = pendingMeter; cur.meter = meter; cur.meterChange = true; pendingMeter = undefined; }
+      cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur);
+    };
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
     const closeMeasure = (right, sb) => {
       if (!cur) return;
@@ -558,6 +569,13 @@
         setKey(list);
         continue;
       }
+      const tm = lines[li].replace(/%.*/, "").match(/^(\s*time\s*:\s*)(.*?)\s*$/i);
+      if (tm) { // a change of meter: from the next system on (before any music, it is the opening meter)
+        if (cur) err({ line: li + 1, col: 1, len: 4 }, "a change of meter comes between systems: put time: on a line of its own");
+        const v = readMeter(tm[2], { line: li + 1, col: tm[1].length + 1, len: Math.max(1, tm[2].length) });
+        if (!measures.length) meter = v; else pendingMeter = v;
+        continue;
+      }
       const pm = lines[li].replace(/%.*/, "").match(/^\s*page\s*:\s*(.*?)\s*$/i);
       if (pm) { // the book's next page starts with the next system
         if (cur) err({ line: li + 1, col: 1, len: 4 }, "a new page comes between systems: put page: on a line of its own");
@@ -571,6 +589,12 @@
         if (tok.kind === "error") { err(tok, tok.text); continue; }
         if (!cur && !["bar"].includes(tok.kind)) newMeasure();
         switch (tok.kind) {
+          case "meter": { // a time signature printed at the start of this measure: the meter from here on (the barlines stay as written)
+            if (cur.events.length) { err(tok, `a time signature goes right after a barline: | ${tok.text} …`); break; }
+            const v = readMeter(tok.text, tok);
+            meter = v; cur.meter = v; cur.meterChange = measures.length > 1;
+            break;
+          }
           case "bar": {
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
             if (!cur) break;
@@ -690,9 +714,10 @@
     }
 
     // ---------------------------------------------------------------- measure checks
-    measures.forEach((m, i) => {
-      if (meter && m.time && Math.abs(m.time - meter.count / meter.unit) > 1e-6 && i > 0 && i < measures.length - 1)
-        warn(null, `measure ${i + 1} holds ${+(m.time * meter.unit).toFixed(3)} beats, not ${meter.count}`);
+    measures.forEach((m, i) => { // the first and last measure may be short (an upbeat, an ending)
+      const M = m.meter, edge = i === 0 || i === measures.length - 1;
+      if (M && m.time && Math.abs(m.time - M.count / M.unit) > 1e-6 && !edge)
+        warn(null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
     });
 
     // ---------------------------------------------------------------- write MEI
@@ -721,12 +746,13 @@
     }
     const mParts = measures.map((m, i) => {
       const a = [`n="${i + 1}"`];
-      if (!meter) a.push('metcon="false"');
+      if (!m.meter) a.push('metcon="false"');
       if (m.left) a.push(`left="${m.left}"`);
       if (m.right && m.right !== "single") a.push(`right="${m.right}"`);
-      else if (!m.explicit && !meter) a.push('right="invis"');
+      else if (!m.explicit && !m.meter) a.push('right="invis"');
       const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
-      const change = pb + (m.key ? `<scoreDef>${keySigOf(m.key) || "<keySig sig=\"0\"/>"}</scoreDef>\n` : "");
+      const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig form="invis" count="4" unit="4"/>`) : "";
+      const change = pb + (m.key || sig ? `<scoreDef>${m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : ""}${sig}</scoreDef>\n` : "");
       const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
@@ -766,7 +792,8 @@
     const headings = [[side(false), "left", lyrLang], [side(true), "right", "fa"]].filter(([l]) => l.length)
       .map(([l, al, lang]) => `<rend halign="${al}" valign="top" xml:lang="${lang}">${l.map(esc).join("<lb/>")}</rend>`).join("");
     const keySig = keySigOf(keyList);
-    const meterSig = meter ? `<meterSig count="${meter.count}" unit="${meter.unit}"/>` : "";
+    const meter0 = measures.length ? measures[0].meter : meter; // the opening meter (later changes are scoreDefs in the measures)
+    const meterSig = meter0 ? `<meterSig count="${meter0.count}" unit="${meter0.unit}"/>` : "";
     const title = H.title || [H.book, H.number ? "no. " + H.number : "", H.gusheh || H.piece || ""].filter(Boolean).join(", ") || "RadifText";
     // the page image and a recording, linked note by note: facs: n1=512,330 … (a notehead on the image, in its
     // pixels) and sync: n1=12.4 … (the note's time in the recording, in seconds). Only these anchors are stored; the

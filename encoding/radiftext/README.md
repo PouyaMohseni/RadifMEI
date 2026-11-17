@@ -60,6 +60,11 @@ and `mark@glyph` for a book's glyph that has no grammar value.
 
 An **8 under (or over) a note** is written `[8 below]` (`[8 above]`): the note is written as printed and sounds an
 octave lower (higher). It is drawn as a small 8 and played at the octave it sounds (MEI `<octave dis="8">`, `@oct.ges`).
+A **time signature** is `time: 4/4` among the headers (none, or no `time:`, for free meter). Where the book changes it,
+write the new meter right after the barline where it is printed, `| 6/4 C5/4 …`, or as `time: 6/4` on a line of its own
+before the system it starts. The barlines are always the ones you write with `|`: a measure that does not hold its meter
+is a warning, never moved.
+
 A **passage under an 8 with a dotted line** (8va bassa / 8va) is `<< … >>[8 below]` (`<< … >>[8 above]`): every note in it is
 written as printed and sounds an octave lower (higher); it is drawn as one 8 with its line. A passage that runs over several
 printed lines gets one `<< … >>[8 below]` on each line, as the print starts its line again on each.
