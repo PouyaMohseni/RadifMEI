@@ -246,6 +246,15 @@ class Piece(models.Model):
             if prev.status != self.status:
                 PieceVersion.objects.filter(pk=prev.pk).update(status=self.status)
             return prev
+        # approving (or taking it back), or the proofreading's own notes, with the music unchanged: no new version (it
+        # would change nothing); the last one takes the new state and says so
+        bare = lambda a: {k: v for k, v in a.items() if k != "proof"} if isinstance(a, dict) else a
+        if prev and (prev.title, prev.folder, bare(prev.align)) == (self.title, self.folder, bare(self.align)) and same_text(prev.rt, self.rt):
+            upd = {"align": self.align, "status": self.status, "content_hash": h}
+            if force and note and note not in prev.note:
+                upd["note"] = ((prev.note + "; " if prev.note else "") + note)[:200]
+            PieceVersion.objects.filter(pk=prev.pk).update(**upd)
+            return prev
         add, rem = changes(prev.rt, self.rt) if prev else (len(tokens(self.rt)), 0)
         v = PieceVersion.objects.create(piece=self, n=(prev.n + 1 if prev else 1), title=self.title, folder=self.folder,
                                         rt=self.rt, align=self.align, status=self.status, content_hash=h,

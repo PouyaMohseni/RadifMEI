@@ -61,6 +61,14 @@ class Api(TestCase):
         self.assertEqual((out["editable"], out["proof"]["transcription"]), (False, "C4"))
         st, vs = self.call("get", f"pieces/{p['id']}/versions", token=su)
         self.assertEqual([(v["saved_by"], v["note"]) for v in vs["versions"]][:2], [("Boss", "proofread"), ("Owner", "")])
+        # taken back and approved again with the music unchanged: no new versions, the last one says so
+        n = len(vs["versions"])
+        self.call("patch", "pieces/" + p["id"], {"rt": "D4", "proof": {"proofread": False}}, token=su)
+        st, out = self.call("patch", "pieces/" + p["id"], {"rt": "D4", "proof": {"proofread": True}}, token=su)
+        self.assertEqual((st, out["proof"]["proofread"]), (200, True))
+        st, vs = self.call("get", f"pieces/{p['id']}/versions", token=su)
+        self.assertEqual(len(vs["versions"]), n)
+        self.assertIn("proofread taken back", vs["versions"][0]["note"])
 
     def test_a_save_after_someone_elses_is_refused(self):
         a, _ = self.sign_in("a@test.org")
