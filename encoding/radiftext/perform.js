@@ -145,7 +145,34 @@
       for (let k = 1; k < r.n; k++) for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + k * r.dir * r.d });
       seq.splice(e + 1, 0, ...add);
     }
-    return seq;
+    return playMeasures(S, seq);
+  }
+  // |: … :| plays twice; [1 … :| [2 …: the first ending the first time, the second the second time
+  function playMeasures(S, seq) {
+    const M = S.measures, right = (m) => m.el.getAttribute("right") || "", left = (m) => m.el.getAttribute("left") || "";
+    if (!M.some((m) => /rptend|rptboth/.test(right(m)))) return seq;
+    const endingOf = (m) => { const p = m.el.parentNode; return p && p.localName === "ending" ? +p.getAttribute("n") || 1 : 0; };
+    // each item to the measure it sounds in (a copy made by a repeat sign sounds where the one before it does)
+    const at = new Map(M.map((m, i) => [m, i])), by = M.map(() => []);
+    let k = 0;
+    for (const it of seq) { if (!it.copy && at.has(it.measure)) k = at.get(it.measure); by[k].push(it); }
+    const order = [], done = new Set();
+    let start = 0, pass = 1, i = 0, inEndings = false;
+    while (i < M.length && order.length < 20 * M.length) {
+      const m = M[i], e = endingOf(m);
+      if (pass === 1 && /rptstart/.test(left(m))) start = i;
+      if (e && pass > 1) inEndings = true;
+      if (!e && inEndings) { pass = 1; inEndings = false; start = i; } // past the endings: on as written
+      if (e && e !== pass) { i++; continue; } // not this time's ending
+      order.push(i);
+      const rpt = /rptend|rptboth/.test(right(m));
+      if (rpt && !done.has(i)) { done.add(i); pass++; i = start; continue; }
+      if (rpt) { pass = 1; inEndings = false; start = i + 1; }
+      i++;
+    }
+    const seen = new Set(), out = [];
+    for (const j of order) { const again = seen.has(j); seen.add(j); for (const it of by[j]) out.push(again ? { ...it, copy: true } : it); }
+    return out;
   }
 
   // ------------------------------------------------------------------ gestures

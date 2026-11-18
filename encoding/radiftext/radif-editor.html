@@ -926,6 +926,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>{ … }  3{ … }  6:4{ … }</dt><dd>a beam; a tuplet (3 in the time of 2, 6 in the time of 4).</dd>
           <dt>( … )  )(  B4-</dt><dd>a slur; <code>)(</code> ends one slur and starts the next on the same note; <code>-</code> after a note ties it to the next.</dd>
           <dt>|  ||  |:  :|  |.</dt><dd>barlines. In free meter a line is one unmeasured block.</dd>
+          <dt>[1  [2  ]</dt><dd>first and second endings, right after a barline: <code>|: … | [1 g4 a4 :| [2 b4 c5 ] | …</code>. The first runs to its <code>:|</code>; the second to a <code>]</code> on its own, or to the next <code>||</code>, <code>|.</code> or <code>|:</code>. Played as printed: the repeat with the first ending, then the second.</dd>
         </dl>
         <h3>Lyrics, after the note</h3>
         <dl>
@@ -1089,6 +1090,11 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         if (j < 0) { push("error", "a lyric is opened with \" but never closed", i); break; }
         push("lyric", line.slice(i + 1, j), i); i = j + 1; continue;
       }
+      // [1 [2 …: a first, second … ending, right after a barline (or at the start of a line); a ] on its own ends it with its measure
+      const lastK = out.length ? out[out.length - 1].kind : "bar";
+      const E = c === "[" && lastK === "bar" && line.slice(i).match(/^\[(\d)(?=\s|$)/);
+      if (E) { push("ending", E[1], i); i += 2; continue; }
+      if (c === "]" && out.length && (lastK === "bar" || /\s/.test(line[i - 1] || ""))) { push("endingclose", "]", i); i++; continue; } // a ] on its own
       if (c === "[") {
         let j = i + 1, inq = false;
         while (j < line.length && (line[j] !== "]" || inq)) { if (line[j] === '"') inq = !inq; j++; }
@@ -1282,6 +1288,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     const spans = []; // open << … >> spans
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
     const notesById = {};
+    let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
@@ -1289,6 +1296,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     const newMeasure = () => {
       cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, page: pendingPage, meter, meterChange: false };
       if (pendingMeter !== undefined) { meter = pendingMeter; cur.meter = meter; cur.meterChange = true; pendingMeter = undefined; }
+      if (ending) { cur.ending = ending; cur.endingRun = endingRun; }
       cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur);
     };
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
@@ -1602,10 +1610,22 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
             break;
           }
           case "bar": {
-            if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
+            if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; ending = null; break; }
             if (!cur) break;
             if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
             closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
+            if (tok.text !== "|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
+            break;
+          }
+          case "ending": {
+            if (cur.events.length) { err(tok, `an ending starts right after a barline: | [${tok.text} …`); break; }
+            ending = +tok.text; endingRun++; cur.ending = ending; cur.endingRun = endingRun; cur.endingTok = tok;
+            break;
+          }
+          case "endingclose": {
+            if (!ending) { warn(tok, "] closes no ending ([1, [2 …)"); break; }
+            ending = null;
+            if (cur && !cur.events.length) { delete cur.ending; delete cur.endingRun; }
             break;
           }
           case "(":
@@ -1762,7 +1782,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         return kids.length ? `${ind}<note xml:id="${n.id}"${attrs}>${kids.join("")}</note>` : `${ind}<note xml:id="${n.id}"${attrs}/>`;
       }).join("\n");
     }
-    const mParts = measures.map((m, i) => {
+    const mParts0 = measures.map((m, i) => {
       const a = [`n="${i + 1}"`];
       if (!m.meter) a.push('metcon="false"');
       if (m.left) a.push(`left="${m.left}"`);
@@ -1774,6 +1794,15 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
+    // [1 … :| [2 …: the measures of each ending inside <ending n>
+    const mParts = [];
+    for (let i = 0; i < measures.length; i++) {
+      const m = measures[i];
+      if (!m.ending) { mParts.push(mParts0[i]); continue; }
+      let j = i; while (j + 1 < measures.length && measures[j + 1].endingRun === m.endingRun) j++;
+      mParts.push(`<ending xml:id="ending${m.endingRun}" n="${m.ending}" label="${m.ending}.">\n${mParts0.slice(i, j + 1).join("\n")}\n</ending>`);
+      i = j;
+    }
 
     const ps = slug(H.poem || "").split("-").slice(0, 3).join("-");
     const poemId = H.poem ? `poem.${slug(H.poet || "anon") || "anon"}${ps ? "." + ps : ""}` : null;
@@ -2806,7 +2835,34 @@ ${close}</body>
       for (let k = 1; k < r.n; k++) for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + k * r.dir * r.d });
       seq.splice(e + 1, 0, ...add);
     }
-    return seq;
+    return playMeasures(S, seq);
+  }
+  // |: … :| plays twice; [1 … :| [2 …: the first ending the first time, the second the second time
+  function playMeasures(S, seq) {
+    const M = S.measures, right = (m) => m.el.getAttribute("right") || "", left = (m) => m.el.getAttribute("left") || "";
+    if (!M.some((m) => /rptend|rptboth/.test(right(m)))) return seq;
+    const endingOf = (m) => { const p = m.el.parentNode; return p && p.localName === "ending" ? +p.getAttribute("n") || 1 : 0; };
+    // each item to the measure it sounds in (a copy made by a repeat sign sounds where the one before it does)
+    const at = new Map(M.map((m, i) => [m, i])), by = M.map(() => []);
+    let k = 0;
+    for (const it of seq) { if (!it.copy && at.has(it.measure)) k = at.get(it.measure); by[k].push(it); }
+    const order = [], done = new Set();
+    let start = 0, pass = 1, i = 0, inEndings = false;
+    while (i < M.length && order.length < 20 * M.length) {
+      const m = M[i], e = endingOf(m);
+      if (pass === 1 && /rptstart/.test(left(m))) start = i;
+      if (e && pass > 1) inEndings = true;
+      if (!e && inEndings) { pass = 1; inEndings = false; start = i; } // past the endings: on as written
+      if (e && e !== pass) { i++; continue; } // not this time's ending
+      order.push(i);
+      const rpt = /rptend|rptboth/.test(right(m));
+      if (rpt && !done.has(i)) { done.add(i); pass++; i = start; continue; }
+      if (rpt) { pass = 1; inEndings = false; start = i + 1; }
+      i++;
+    }
+    const seen = new Set(), out = [];
+    for (const j of order) { const again = seen.has(j); seen.add(j); for (const it of by[j]) out.push(again ? { ...it, copy: true } : it); }
+    return out;
   }
 
   // ------------------------------------------------------------------ gestures

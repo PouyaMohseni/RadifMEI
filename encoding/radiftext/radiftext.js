@@ -104,6 +104,11 @@
         if (j < 0) { push("error", "a lyric is opened with \" but never closed", i); break; }
         push("lyric", line.slice(i + 1, j), i); i = j + 1; continue;
       }
+      // [1 [2 …: a first, second … ending, right after a barline (or at the start of a line); a ] on its own ends it with its measure
+      const lastK = out.length ? out[out.length - 1].kind : "bar";
+      const E = c === "[" && lastK === "bar" && line.slice(i).match(/^\[(\d)(?=\s|$)/);
+      if (E) { push("ending", E[1], i); i += 2; continue; }
+      if (c === "]" && out.length && (lastK === "bar" || /\s/.test(line[i - 1] || ""))) { push("endingclose", "]", i); i++; continue; } // a ] on its own
       if (c === "[") {
         let j = i + 1, inq = false;
         while (j < line.length && (line[j] !== "]" || inq)) { if (line[j] === '"') inq = !inq; j++; }
@@ -297,6 +302,7 @@
     const spans = []; // open << … >> spans
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
     const notesById = {};
+    let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
@@ -304,6 +310,7 @@
     const newMeasure = () => {
       cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, page: pendingPage, meter, meterChange: false };
       if (pendingMeter !== undefined) { meter = pendingMeter; cur.meter = meter; cur.meterChange = true; pendingMeter = undefined; }
+      if (ending) { cur.ending = ending; cur.endingRun = endingRun; }
       cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur);
     };
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
@@ -617,10 +624,22 @@
             break;
           }
           case "bar": {
-            if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
+            if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; ending = null; break; }
             if (!cur) break;
             if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
             closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
+            if (tok.text !== "|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
+            break;
+          }
+          case "ending": {
+            if (cur.events.length) { err(tok, `an ending starts right after a barline: | [${tok.text} …`); break; }
+            ending = +tok.text; endingRun++; cur.ending = ending; cur.endingRun = endingRun; cur.endingTok = tok;
+            break;
+          }
+          case "endingclose": {
+            if (!ending) { warn(tok, "] closes no ending ([1, [2 …)"); break; }
+            ending = null;
+            if (cur && !cur.events.length) { delete cur.ending; delete cur.endingRun; }
             break;
           }
           case "(":
@@ -777,7 +796,7 @@
         return kids.length ? `${ind}<note xml:id="${n.id}"${attrs}>${kids.join("")}</note>` : `${ind}<note xml:id="${n.id}"${attrs}/>`;
       }).join("\n");
     }
-    const mParts = measures.map((m, i) => {
+    const mParts0 = measures.map((m, i) => {
       const a = [`n="${i + 1}"`];
       if (!m.meter) a.push('metcon="false"');
       if (m.left) a.push(`left="${m.left}"`);
@@ -789,6 +808,15 @@
       const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
+    // [1 … :| [2 …: the measures of each ending inside <ending n>
+    const mParts = [];
+    for (let i = 0; i < measures.length; i++) {
+      const m = measures[i];
+      if (!m.ending) { mParts.push(mParts0[i]); continue; }
+      let j = i; while (j + 1 < measures.length && measures[j + 1].endingRun === m.endingRun) j++;
+      mParts.push(`<ending xml:id="ending${m.endingRun}" n="${m.ending}" label="${m.ending}.">\n${mParts0.slice(i, j + 1).join("\n")}\n</ending>`);
+      i = j;
+    }
 
     const ps = slug(H.poem || "").split("-").slice(0, 3).join("-");
     const poemId = H.poem ? `poem.${slug(H.poet || "anon") || "anon"}${ps ? "." + ps : ""}` : null;
