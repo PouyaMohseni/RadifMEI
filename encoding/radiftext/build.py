@@ -312,6 +312,11 @@ def editor(js_data):
     piece_pages(site, examples)
     corpus_pages(site, js_data, fonts, examples, {p.name[:-len(".align.json")]: json.loads(p.read_text()) for p in sorted((HERE / "examples").glob("*.align.json"))},
                  (HERE / "editor_template.html").read_text())
+    # the editor at /editor/ (reading its files from the root, as the piece pages do); the front page at /
+    editor = (site / "index.html").read_text()
+    (site / "editor").mkdir(exist_ok=True)
+    (site / "editor" / "index.html").write_text(editor.replace("</head>", '<base href="/">\n</head>', 1))
+    (site / "index.html").write_text((HERE / "landing.html").read_text())
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():

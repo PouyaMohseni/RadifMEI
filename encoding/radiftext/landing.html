@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radif Editor</title>
+<meta name="description" content="Persian classical music (radif) in notation: read it, write it, hear it, and check it against the book.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#109097">
+<script>
+  // an old link to the editor (/?proof, /#…) still opens the editor
+  if (location.search || location.hash) location.replace("/editor/" + location.search + location.hash);
+</script>
+<style>
+  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e3ecee; --muted: #93a3a8; --teal: #3fb9bf; --teal-dk: #63cdd2; --rule: #2c3a3d; --bg: #131b1d; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px)); }
+  main { width: 100%; max-width: 34rem; display: grid; gap: 22px; }
+  .logo { width: 220px; height: auto; display: block; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  p { margin: 0; font-size: 18px; color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; }
+  nav a { text-decoration: none; padding: 9px 16px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); font-weight: 500; }
+  nav a:hover, nav a:focus-visible { border-color: var(--teal); color: var(--teal-dk); outline: none; }
+  nav a.go { background: var(--teal); border-color: var(--teal); color: #fff; }
+  nav a.go:hover, nav a.go:focus-visible { background: var(--teal-dk); color: #fff; }
+  footer { font-size: 13px; color: var(--muted); }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Radif Editor</h1>
+  <svg class="logo" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg>
+  <p>Persian classical music (radif) in notation: read it, write it, hear it, and check it against the book.</p>
+  <nav aria-label="Main">
+    <a class="go" href="/editor/">Open the editor</a>
+    <a href="/books/">Books</a>
+    <a href="/primer/">Primer</a>
+    <a href="/about/">About</a>
+  </nav>
+</main>
+</body>
+</html>

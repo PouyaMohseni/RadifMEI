@@ -3714,7 +3714,7 @@ const pieceHash = () => {
     const g = (k) => hdrOf(src.value, k), dg = g("dastgah") || g("avaz");
     $("cmplink").href = dg ? "compare/#" + encodeURI(dg + " / " + (g("gusheh") || "(whole)")) : "compare/";
     if (v[0] === "@") { document.title = ($("example").selectedOptions[0] || {}).textContent + " | Radif Editor"; if (WEB) history.replaceState(null, "", "/p/" + v.slice(1) + "/" + (/[?&]proof\b/.test(location.search) ? "?proof" : "")); return; }  // proofreading stays on while the piece is edited
-    if (WEB) history.replaceState(null, "", piece ? "/" + v + "/" : "/");
+    if (WEB) history.replaceState(null, "", piece ? "/" + v + "/" : "/editor/");
     else if (piece) history.replaceState(null, "", location.pathname + location.search + "#" + v);
   } catch (e) {}
 };
