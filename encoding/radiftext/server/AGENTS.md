@@ -23,7 +23,7 @@ a superuser does that after checking your work. A piece already proofread cannot
    - `proof.transcriber`, `proof.transcription`: who first transcribed it and what they wrote; `proof.note`: notes
      (the first reader's doubts, a person's remarks).
 3. **Correct it** against the page images: notes, durations, signs over and under each note, beams `{ }`, slurs
-   `( )`, repeat boxes `<< ... >>[repeat N]`, time signatures (`time: 4/4` among the headers; a change printed later is
+   `( )`, repeat boxes `<< ... >>[repeat N]`, measure repeats (`| ./. |` one bar, `| .//. |` two bars: the sign on the barline between two empty bars), time signatures (`time: 4/4` among the headers; a change printed later is
    written right after its barline, `| 6/4 …`; barlines as printed), octave marks (an 8 under a note: `[8 below]`; an 8 with a dotted line
    over a passage: `<< ... >>[8 below]` on each line it covers, notes written as printed). Change only what the page
    shows differently. The syntax and every sign

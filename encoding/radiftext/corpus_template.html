@@ -585,7 +585,7 @@ async function draw(box, it, school, hits, cur) {
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
   let mei; try { mei = RadifText.display(r.mei, school); } catch (e) { mei = r.mei; }
   if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = '<div class="wait">Verovio could not draw this.</div>'; return; }
-  let svg = ""; for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
+  let svg = ""; for (let p = 1; p <= tk.getPageCount(); p++) svg += RadifText.fixSVG(tk.renderToSVG(p));
   const couplets = (r.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
   box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
   for (const f of ["frameRepeats", "drawStrings", "fixPersian", "spaceRows"]) {
