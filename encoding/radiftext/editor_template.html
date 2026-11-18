@@ -633,7 +633,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 <div class="proofbar" id="proofbar" hidden>
     <b id="proofwhere"></b><span id="proofstate"></span>
     <input id="proofnote" placeholder="Note" aria-label="A note on this piece">
-    <button type="button" id="proofprev">Previous</button><button type="button" id="proofflag">Flag</button><button type="button" id="proofok" class="ok">Approve</button><button type="button" id="proofnext">Next</button>
+    <button type="button" id="proofprev">Previous</button><button type="button" id="proofsave">Save</button><button type="button" id="proofflag">Flag</button><button type="button" id="proofok" class="ok">Approve</button><button type="button" id="proofnext">Next</button>
     <a href="proofread/">Queue</a>
 </div>
 <header class="bar">
@@ -2268,20 +2268,24 @@ function proofStats(before, after) {
 async function proofSet(status) {
   if (!CLOUD || !ALIGN || !ALIGN.proof) return;
   flushMarks();
+  // Save keeps the piece where it is in the queue (to check, or flagged): only the text and the note are saved
+  const keep = status === "saved";
+  if (keep) status = ALIGN.proof.status || "";
   const pr = Object.assign({}, ALIGN.proof, { status, note: $("proofnote").value.trim(), by: (ACCT.user && (ACCT.user.name || ACCT.user.email)) || "", at: new Date().toISOString() });
   if (pr.reading) pr.stats = proofStats(pr.reading, src.value);
   ALIGN.proof = pr; saveAlign();
   setStatus("Saving…");
   try {
-    const body = { rt: src.value, align: RadifText.fromAlign(ALIGN), note: status === "approved" ? "approved in proofreading" : "flagged in proofreading" };
-    if (ACCT.user && ACCT.user.superuser) body.proof = { proofread: status === "approved", note: pr.note, changes: pr.stats || null };
+    const body = { rt: src.value, align: RadifText.fromAlign(ALIGN), note: keep ? "saved in proofreading" : status === "approved" ? "approved in proofreading" : "flagged in proofreading" };
+    if (ACCT.user && ACCT.user.superuser) body.proof = keep ? { note: pr.note, changes: pr.stats || null } : { proofread: status === "approved", note: pr.note, changes: pr.stats || null };
     const p = await call("PATCH", "pieces/" + CLOUD.id, body);
-    setCloud(p); setStatus(status === "approved" ? "Approved" : "Flagged");
-    if (status === "approved") proofGo(1);
+    setCloud(p); setStatus(keep ? "Saved" : status === "approved" ? "Approved" : "Flagged");
+    if (!keep && status === "approved") proofGo(1);
   } catch (e) { setStatus(e.message, "bad"); }
 }
 $("proofok").addEventListener("click", () => proofSet("approved"));
 $("proofflag").addEventListener("click", () => proofSet("flagged"));
+$("proofsave").addEventListener("click", () => proofSet("saved"));
 $("proofprev").addEventListener("click", () => proofGo(-1));
 $("proofnext").addEventListener("click", () => proofGo(1));
 function setCloud(p) { setTimeout(proofUi, 0); setTimeout(() => { if (typeof verbarUi === "function") { VS.id = ""; verbarUi(); } }, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null, version: p.version || null } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
