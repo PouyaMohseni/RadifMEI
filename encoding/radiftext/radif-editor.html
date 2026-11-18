@@ -4941,7 +4941,7 @@ function proofUi() {
   $("proofnote").title = pr.note || "";
   $("proofprev").disabled = !proofStep(-1); $("proofnext").disabled = !proofStep(1);
   const su = !!(ACCT.user && ACCT.user.superuser), done = !!(CLOUD.proof && CLOUD.proof.proofread);
-  $("proofok").disabled = !su;
+  $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser approves" : "Sign in to approve";
   if (done) $("proofstate").textContent = "proofread" + (CLOUD.proof.by ? " by " + CLOUD.proof.by : "");
 }
 function proofGo(d) {
@@ -5098,6 +5098,7 @@ async function loadMe() {
   acctUi();
 }
 function acctUi() {
+  setTimeout(() => { try { proofUi(); } catch (e) {} }, 0); // Approve waits for who is signed in
   $("acctwrap").hidden = !API;
   try { rangeUi(); } catch (e) {} // the server-run buttons follow the account
   const u = ACCT.user, shown = u ? u.name || u.email : "";
