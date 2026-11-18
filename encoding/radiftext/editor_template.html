@@ -1368,32 +1368,76 @@ function update() {
 }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
+// Verovio draws in a worker, so the text can be edited while a long piece is drawn; only the newest drawing is shown.
+// Without a worker (or if it fails to start) it draws here, as before.
+const VW = { w: undefined, seq: 0, failed: false };
+function verovioWorker() {
+  if (VW.w !== undefined) return VW.failed ? null : VW.w;
+  VW.w = null;
+  try {
+    const url = (document.querySelector('script[src*="verovio-toolkit"]') || {}).src;
+    if (!url || typeof Worker === "undefined") return null;
+    const code = `importScripts(${JSON.stringify(url)});
+let tk = null, fonts = null, want = null, busy = false;
+function ready() { if (tk || !fonts) return; try { tk = new verovio.toolkit(); tk.setOptions({ fontAddCustom: fonts }); } catch (e) { tk = null; return; } postMessage({ ready: true }); go(); }
+function go() { if (!tk || !want || busy) return; busy = true; setTimeout(() => { const d = want; want = null;
+  let ok = false, pages = [];
+  try { tk.setOptions(d.opts); ok = tk.loadData(d.mei); if (ok) for (let p = 1; p <= tk.getPageCount(); p++) pages.push(tk.renderToSVG(p)); } catch (e) { ok = false; }
+  postMessage({ id: d.id, ok, pages }); busy = false; go(); }, 0); }
+onmessage = (e) => { const d = e.data; if (d.fonts) { fonts = d.fonts; verovio.module.onRuntimeInitialized = ready; if (verovio.module.calledRun) ready(); const iv = setInterval(() => { if (tk) clearInterval(iv); else ready(); }, 500); return; } want = d; go(); };`;
+    const w = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+    w.onmessage = (e) => { const d = e.data; if (d.ready) return; if (d.id === VW.seq && VW.ctx) drawn(d.ok, d.pages, VW.ctx); };
+    w.onerror = () => { VW.failed = true; render(); };
+    w.postMessage({ fonts: FONTS.map((f) => f.zip) });
+    VW.w = w;
+  } catch (e) { VW.failed = true; }
+  return VW.failed ? null : VW.w;
+}
+function mainToolkit() { // for printing, and when there is no worker
+  if (!tk && typeof verovio !== "undefined") try { const t = new verovio.toolkit(); t.setOptions({ fontAddCustom: FONTS.map((f) => f.zip) }); tk = t; } catch (e) { /* not ready yet */ }
+  return tk;
+}
 function render() {
-  if (!tk || !last) return;
+  if (!last) return;
   const school = schoolPinned || last.school;
   const font = (FONTS.find((f) => f.school === school) || FONTS[0]);
   const box = $("score");
   const width = Math.max(320, box.clientWidth - 16);
   const scale = width < 560 ? 36 : 48;
-  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0, svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
-    header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
+  const opts = { font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0, svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
+    header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 };
   let mei;
   try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
+  const ctx = { last, mei };
+  const w = verovioWorker();
+  if (w) { VW.ctx = ctx; w.postMessage({ id: ++VW.seq, opts, mei: RadifText.forVerovio(mei) }); return; }
+  const t = mainToolkit(); if (!t) return;
+  t.setOptions(opts);
+  const ok = t.loadData(RadifText.forVerovio(mei)), pages = [];
+  if (ok) for (let p = 1; p <= t.getPageCount(); p++) pages.push(t.renderToSVG(p));
+  drawn(ok, pages, ctx);
+}
+function drawn(ok, pages, ctx) {
+  const box = $("score"), L = ctx.last, mei = ctx.mei;
+  if (L !== last) return; // the text changed meanwhile: its own drawing follows
   lastDisplay = mei;
-  if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = '<div class="placeholder">Verovio could not draw this yet.</div>'; return; }
-  let svg = "";
-  for (let p = 1; p <= tk.getPageCount(); p++) svg += RadifText.fixSVG(tk.renderToSVG(p));
+  if (!ok) { box.innerHTML = '<div class="placeholder">Verovio could not draw this yet.</div>'; return; }
+  const svg = pages.map(RadifText.fixSVG).join("");
   // Verovio does not draw a poem printed apart (<div type="lyrics">), so it is set here under the score
   const couplets = (last.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
-  box.innerHTML = (svg || '<div class="placeholder">Nothing to draw.</div>') + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
-  try { RadifText.drawStrings(last.mei, box); } catch (e) { console.warn(e); }
-  try { RadifText.frameRepeats(last.mei, box, Object.keys(last.positions), mei); } catch (e) { console.warn(e); }
-  try { RadifText.fixPersian(box); } catch (e) { console.warn(e); }
-  try { RadifText.spaceRows(box); } catch (e) { console.warn(e); }
-  fitScore();
-  layoutPlayer();
-  mediaAfterRender();
-  if (VDIFF.on) vdiffApply();
+  // in short steps, so typing goes on between them; a newer text stops the rest (its own drawing follows)
+  const steps = [
+    () => { box.innerHTML = (svg || '<div class="placeholder">Nothing to draw.</div>') + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
+      try { RadifText.drawStrings(L.mei, box); } catch (e) { console.warn(e); } },
+    () => { try { RadifText.frameRepeats(L.mei, box, Object.keys(L.positions), mei); } catch (e) { console.warn(e); }
+      try { RadifText.fixPersian(box); } catch (e) { console.warn(e); } },
+    () => { try { RadifText.spaceRows(box); } catch (e) { console.warn(e); } },
+    () => { fitScore(); layoutPlayer(); },
+    () => { mediaAfterRender(); if (VDIFF.on) vdiffApply(); },
+  ];
+  if (!VW.w) { steps.forEach((f) => f()); return; } // drawn here at once (the old way, and printing's)
+  const run = (i) => { if (L !== last || i >= steps.length) return; steps[i](); setTimeout(() => run(i + 1), 0); };
+  run(0);
 }
 // the score: as wide as the pane (and scrolled), or made smaller so the whole of it shows at once; a small icon on hover
 const SCOREFIT = { whole: store.get("radif-editor-scorefit-v1") === "whole", btn: null, h: 0, t: null };
@@ -1492,7 +1536,8 @@ else ta.addEventListener("dblclick", () => { const before = ta.value.slice(0, ta
 // printing is laid out for an A4 page, whatever the screen (a phone's narrow score would print tiny):
 // the score is drawn again at a fixed page width into #printbox, which only the printout shows
 function renderPrint() {
-  if (!tk || !last) return;
+  if (!last) return;
+  const tk = mainToolkit(); if (!tk) return;
   const school = schoolPinned || last.school;
   const font = (FONTS.find((f) => f.school === school) || FONTS[0]);
   const scale = 75, printable = 1860; // A4 less the margins, in tenths of a millimetre
@@ -1853,7 +1898,7 @@ function measureGeo() {
       staffBox.set(st, { top: top + sy, h: bot - top });
     }
     const sb = staffBox.get(st), ms = g.closest("g.measure");
-    geo[g.id] = { x: r.left + r.width / 2 + sx, top: sb.top, h: sb.h, sys: g.closest("g.system"), ms: ms ? ms.id : "" };
+    geo[g.id] = { x: r.left + r.width / 2 + sx, y: r.top + r.height / 2 + sy, top: sb.top, h: sb.h, sys: g.closest("g.system"), ms: ms ? ms.id : "" };
   }
 }
 function placeHead(x, g) {
@@ -3305,12 +3350,11 @@ function mediaMeasure() { // which drawn system each note is on, and where each 
     M.rsx[s] = rs.length ? { L: Math.min(...rs.map((r) => r.left)) + sx, R: Math.max(...rs.map((r) => r.right)) + sx } : null;
   });
   M.steps = {};
-  const sy = box.scrollTop - br.top;
+  const sysAt = new Map(sys.map((el, s) => [el, s])); // (a long piece has thousands of notes: no search per note)
   for (const id of noteOrder()) {
-    const s = sys.indexOf(geo[id].sys); if (s < 0) continue; M.sysOf[id] = s; (M.byS[s] = M.byS[s] || []).push(id);
-    // the note's place on the staff, in steps above the bottom line (as the page's heads are measured)
-    const el = scoreNote(id), nh = el && (el.querySelector(".notehead") || el), r = nh && nh.getBoundingClientRect(), g = geo[id];
-    if (r) M.steps[id] = Math.round((g.top + g.h - (r.top + r.height / 2 + sy)) / (g.h / 8));
+    const g = geo[id], s = sysAt.get(g.sys); if (s == null) continue; M.sysOf[id] = s; (M.byS[s] = M.byS[s] || []).push(id);
+    // the note's place on the staff, in steps above the bottom line (as the page's heads are measured), from where measureGeo found its head
+    M.steps[id] = Math.round((g.top + g.h - g.y) / (g.h / 8));
   }
 }
 function pointOf(id) { // where a note is on the page: pinned, or between the pins of its system
@@ -4431,7 +4475,8 @@ if (LINK_NOTE) {
 }
 
 function start() {
-  if (tk) return;
+  if (tk || VW.started) return;
+  if (verovioWorker()) { VW.started = true; render(); return; } // the worker loads its own Verovio
   try {
     tk = new verovio.toolkit();
     tk.setOptions({ fontAddCustom: FONTS.map((f) => f.zip) });
@@ -4445,7 +4490,7 @@ else {
   if (verovio.module.calledRun) start();
   let tries = 0;
   const poll = setInterval(() => {
-    if (tk || ++tries > 120) { clearInterval(poll); return; }
+    if (tk || VW.started || ++tries > 120) { clearInterval(poll); return; }
     try { const t = new verovio.toolkit(); t.setOptions({ fontAddCustom: FONTS.map((f) => f.zip) }); tk = t; render(); clearInterval(poll); } catch (e) { /* not ready yet */ }
   }, 1000);
 }
