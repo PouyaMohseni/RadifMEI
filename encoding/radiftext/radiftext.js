@@ -535,7 +535,16 @@
         cur.events.push(`<mRpt2 xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`);
         cur.time = (cur.time || 0) + half;
         closeMeasure("single"); newMeasure();
-        cur.events.push(`<mSpace/>`); cur.time = half; cur.rpt2 = tok;
+        // the second bar: unseen space as long as a bar (an <mSpace/> would leave it almost no width), marked as the
+        // repeat's so playback does not wait on it
+        { let left = half, k = 0;
+          while (left > 1e-9 && k++ < 12) { // the longest written value (1 to 64, up to two dots) that fits what is left
+            let pick = null;
+            for (const d of [1, 2, 4, 8, 16, 32, 64]) { for (const dots of [2, 1, 0]) { const len = (1 / d) * (2 - 0.5 ** dots); if (len <= left + 1e-9) { pick = [d, dots, len]; break; } } if (pick) break; }
+            if (!pick) break;
+            cur.events.push(`<space dur="${pick[0]}"${pick[1] ? ` dots="${pick[1]}"` : ""} type="radif-repeat-sign"/>`); left -= pick[2]; }
+          if (!half) cur.events.push(`<mSpace/>`); }
+        cur.time = half; cur.rpt2 = tok; cur.rpt2n = cur.events.length;
         keepRep = true;
         return;
       }
@@ -620,7 +629,7 @@
           case "bar": {
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
             if (!cur) break;
-            if (cur.rpt2 && cur.events.length > 1) err(cur.rpt2, ".//. fills two measures: a barline comes right after it (| .//. |)");
+            if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. fills two measures: a barline comes right after it (| .//. |)");
             closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
             break;
           }
