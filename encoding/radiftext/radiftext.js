@@ -309,7 +309,7 @@
     const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
     const closeMeasure = (right, sb) => {
       if (!cur) return;
-      if (stack.length) { err(null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
+      if (stack.length) { err(stack[stack.length - 1].tok || null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
       if (right) { cur.right = right; cur.explicit = true; }
       cur.sb = sb;
       for (const k of Object.keys(carried)) delete carried[k];
@@ -608,6 +608,7 @@
       for (const tok of toks) {
         if (tok.kind === "error") { err(tok, tok.text); continue; }
         if (!cur && !["bar"].includes(tok.kind)) newMeasure();
+        if (cur && !cur.at && tok.kind !== "bar" && tok.line) cur.at = tok; // where the measure begins in the text, for its messages
         switch (tok.kind) {
           case "meter": { // a time signature printed at the start of this measure: the meter from here on (the barlines stay as written)
             if (cur.events.length) { err(tok, `a time signature goes right after a barline: | ${tok.text} …`); break; }
@@ -749,7 +750,7 @@
       const M = m.meter, edge = i === 0 || i === measures.length - 1;
       const bars = m.rpt2 ? 2 : 1; // a .//. measure stands for two bars
       if (M && m.time && Math.abs(m.time - bars * M.count / M.unit) > 1e-6 && !edge)
-        warn(null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${bars * M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
+        warn(m.at || null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${bars * M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
     });
 
     // ---------------------------------------------------------------- write MEI
