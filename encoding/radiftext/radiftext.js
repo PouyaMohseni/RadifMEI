@@ -491,7 +491,7 @@
         if (nn && !fs.some((f) => f.startsWith("rep.n."))) fs.push("rep.n." + nn);
         fs.push("rep.mark." + r.mark);
         const text = r.mark === "letter" ? (r.first ? r.label : "") : r.mark === "box" ? r.printed : "";
-        return `<dir xml:id="${r.id}" staff="1" startid="#${r.span.start}" endid="#${r.span.end}" class="${fs.map((t) => "#" + t).join(" ")}"${r.mark === "letter" ? ` place="below" label="${r.label}"` : ""}>${esc(text)}</dir>`;
+        return `<dir xml:id="${r.id}" staff="1" startid="#${r.span.from || r.span.start}" endid="#${r.span.end}" class="${fs.map((t) => "#" + t).join(" ")}"${r.mark === "letter" ? ` place="below" label="${r.label}"` : ""}>${esc(text)}</dir>`;
       };
       cur.controls.push(r);
       reps.push(r);
@@ -710,6 +710,7 @@
         const id = "rest" + ++restN; // an id, so that a tempo, words or a dynamic printed over a rest can stand on it
         container().push(`<rest xml:id="${id}" dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
         lastRest = { id, attrs: "", artics: [], verses: [], types: new Set() };
+        for (const sp of spans) if (sp.startIndex === nid + 1 && !sp.from) sp.from = id; // << r/4 …: the phrase starts with its rest
         addTime(d, m[3].length, false);
         return;
       }
@@ -1370,8 +1371,16 @@ ${close}</body>
       const k = sid.slice(1); if (!marksOn.has(k)) marksOn.set(k, []); marksOn.get(k).push(id);
     }
     const drawn = []; // boxes drawn so far: [ids, elements], so a box round a smaller box takes in its frame and number
+    // a phrase may start with a rest (<< r/4 …): its box starts there, at the first note after it in the order
+    const all = [...doc.getElementsByTagNameNS(NS, "*")], posOf = new Map(all.map((e, i) => [e.getAttribute("xml:id"), i]));
+    const firstAt = (d) => {
+      const sid = (d.getAttribute("startid") || "").slice(1), k = order.indexOf(sid);
+      if (k >= 0 || !posOf.has(sid)) return { k, lead: [] };
+      for (let i = posOf.get(sid) + 1; i < all.length; i++) { const j = order.indexOf(all[i].getAttribute("xml:id")); if (j >= 0) return { k: j, lead: [sid] }; }
+      return { k: -1, lead: [] };
+    };
     const reps = [...doc.getElementsByTagNameNS(NS, "dir")].filter((d) => (d.getAttribute("class") || "").includes("#rep.repeat"))
-      .map((d) => ({ d, len: order.indexOf((d.getAttribute("endid") || "").slice(1)) - order.indexOf((d.getAttribute("startid") || "").slice(1)) }))
+      .map((d) => ({ d, len: order.indexOf((d.getAttribute("endid") || "").slice(1)) - firstAt(d).k }))
       .sort((x, y) => x.len - y.len).map((x) => x.d); // inner boxes first
     for (const d of reps) {
       const c = d.getAttribute("class") || "";
@@ -1379,13 +1388,13 @@ ${close}</body>
       if (mark === "bracket") { bracketRepeat(d, doc, container, order); continue; }
       if (mark === "letter") { letterRepeat(d, doc, container, order); continue; }
       if (mark !== "box") continue;
-      const a = order.indexOf((d.getAttribute("startid") || "").slice(1)), b = order.indexOf((d.getAttribute("endid") || "").slice(1));
+      const { k: a, lead } = firstAt(d), b = order.indexOf((d.getAttribute("endid") || "").slice(1));
       if (a < 0 || b < a) continue;
       const n = (c.match(/#rep\.n\.(\d+)/) || [])[1];
       const printed = (d.textContent || "").trim();
       const label = (printed || n || "") + (c.includes("rep.p.higher") ? " ↑" : c.includes("rep.p.lower") ? " ↓" : "");
       const groups = new Map();
-      const ids = order.slice(a, b + 1), idSet = new Set(ids);
+      const ids = [...lead, ...order.slice(a, b + 1)], idSet = new Set(ids);
       // a sign drawn as music-font text measures as tall as the font's whole line: take the glyph's own height from
       // its size and baseline instead (a music glyph sits on or just above its baseline)
       const inkBox = (el) => {
@@ -1508,8 +1517,13 @@ ${close}</body>
     sys.appendChild(c); sys.appendChild(t);
   }
   const phraseIds = (d, order) => {
-    const a = order.indexOf((d.getAttribute("startid") || "").slice(1)), b = order.indexOf((d.getAttribute("endid") || "").slice(1));
-    return a < 0 || b < a ? [] : order.slice(a, b + 1);
+    const sid = (d.getAttribute("startid") || "").slice(1), b = order.indexOf((d.getAttribute("endid") || "").slice(1));
+    let a = order.indexOf(sid), lead = [];
+    if (a < 0) { // a phrase that starts with a rest: from the rest, then the notes after it
+      const all = Array.from(d.ownerDocument.getElementsByTagNameNS(d.namespaceURI, "*")), i0 = all.findIndex((e) => e.getAttribute("xml:id") === sid);
+      if (i0 >= 0) for (let i = i0 + 1; i < all.length; i++) { const j = order.indexOf(all[i].getAttribute("xml:id")); if (j >= 0) { a = j; lead = [sid]; break; } }
+    }
+    return a < 0 || b < a ? [] : [...lead, ...order.slice(a, b + 1)];
   };
   const signsOf = (d, doc) => Array.from(doc.getElementsByTagNameNS(d.namespaceURI, "*")).filter((x) => x.getAttribute("corresp") === "#" + d.getAttribute("xml:id"));
   // bracket under the phrase and under each of its / signs
