@@ -10,6 +10,7 @@
   --accent: #0d7378; --accent-soft: #dcefef; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
   --score-bg: #ffffff; --hover: #f1f4f4; --bar-line: #dde2e3; --pane-line: #d9dfe0; --hit: #c2410c;
   --r-shahed: #c2410c; --r-ist: #0d7378; --r-aghaz: #2f7d32; --r-forud: #5b4bb7; --r-moteghayyer: #9a6700; --r-owj: #b42346; --on-role: #ffffff;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
   --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
@@ -19,6 +20,7 @@
     --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
     --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
     --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --r-shahed: #f08a5d; --r-ist: #4fc1c3; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #0f1416;
   }
 }
@@ -26,6 +28,7 @@
   --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
   --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
   --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --r-shahed: #f08a5d; --r-ist: #4fc1c3; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #0f1416;
 }
 * { box-sizing: border-box; }
@@ -91,12 +94,39 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .counts th .shift { font-weight: 400; color: var(--muted); }
 .counts th .np { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
 .contours { display: grid; gap: 2px; padding: 8px 12px 10px; }
+.mcard h3, .signs summary { position: relative; display: flex; align-items: baseline; gap: 6px; }
+.qh { margin-left: auto; width: 20px; height: 20px; padding: 0; border-radius: 50%; font: 600 11.5px/18px var(--f-body); color: var(--muted); text-align: center; flex: none; }
+.qh[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.qpop { position: absolute; right: 8px; top: calc(100% + 4px); z-index: 50; width: min(380px, calc(100vw - 40px)); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .14); padding: 10px 12px; font: 400 12.5px/1.5 var(--f-body); color: var(--ink); text-align: left; }
+.qpop p { margin: 0 0 6px; } .qpop p:last-child { margin: 0; }
+.seyir { padding: 6px 0 8px; overflow-x: auto; min-width: 0; }
+.contours.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+.seyir .sh { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seyir .sh { font-size: 12.5px; padding-bottom: 2px; } .seyir .sh span { color: var(--muted); }
+.seyir svg { display: block; }
+.seyir .row { stroke: var(--pane-line); stroke-width: .7; }
+.seyir .gb { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; }
+.seyir .nm { font: 9px var(--f-mono); fill: var(--muted); text-anchor: end; }
+.seyir .dot { fill: var(--muted); opacity: .45; }
+.seyir .top { fill: var(--accent); }
+.seyir .hist { fill: var(--ink); opacity: .75; }
+.seyir .mean { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.seyir .sd { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .45; }
+.seyir .own { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .35; }
+.seyir .own:hover { opacity: 1; stroke: var(--accent); stroke-width: 2; }
+.seyir .role-dot.r-shahed { fill: var(--r-shahed); } .seyir .role-dot.r-ist { fill: var(--r-ist); } .seyir .role-dot.r-aghaz { fill: var(--r-aghaz); }
+.seyir .role-dot.r-forud { fill: var(--r-forud); } .seyir .role-dot.r-moteghayyer { fill: var(--r-moteghayyer); } .seyir .role-dot.r-owj { fill: var(--r-owj); }
+.seyir .sx { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 .crow { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; }
 .crow .who { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crow .who small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
 .crow .rng { font: 11.5px/1.3 var(--f-mono); color: var(--muted); text-align: right; }
 .crow svg { display: block; width: 100%; height: 64px; }
 .crow svg .grid { stroke: var(--pane-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.crow svg .rbar { fill: var(--accent); opacity: .22; }
+.crow svg .mark { stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.crow svg .line.thin { stroke-width: 1; opacity: .7; }
 .crow svg .line { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 @media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 2px; } .crow .rng { text-align: left; } }
 .melody .signs { margin: 0; }
@@ -106,6 +136,36 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .role.r-forud { background: var(--r-forud); } .role.r-moteghayyer { background: var(--r-moteghayyer); } .role.r-owj { background: var(--r-owj); }
 .role.contested { outline: 1.5px dashed var(--ink); outline-offset: 1px; }
 table.counts td.cons { text-align: left; } table.counts td.cons.contested b { text-decoration: underline dotted; }
+/* the dastgah / gusheh picker (as the editor's piece menu): a button, then dastgah | gusheh side by side, with a search */
+.pick { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.pick > button { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); max-width: min(70vw, 340px); }
+.pick > button .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pick > button .c { color: var(--muted); font-weight: 400; white-space: nowrap; }
+.pick > button svg { width: 10px; height: 10px; flex: none; color: var(--muted); }
+.pick-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; width: min(620px, calc(100vw - 32px)); height: min(400px, 70vh);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, .14); overflow: hidden; }
+.pick-panel[hidden] { display: none; }
+.pick-panel input { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 12px; font: 13px var(--f-body); color: var(--ink); background: var(--sheet); outline: none; }
+.pick-cols { display: grid; grid-template-columns: max-content minmax(0, 1fr); min-height: 0; }
+.pick-cols > .pick-col:first-child button .nm { overflow: visible; text-overflow: clip; }
+.pick-col { list-style: none; margin: 0; padding: 4px; overflow-y: auto; min-width: 0; border-right: 1px solid var(--rule); }
+.pick-col:last-child { border-right: 0; } .pick-col.all { grid-column: 1 / -1; border-right: 0; }
+.pick-col button { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; border-radius: 3px; background: none; padding: 8px 10px; text-align: left; font: 500 13px/1.2 var(--f-body); color: var(--ink); cursor: pointer; }
+.pick-col button .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-col button .fa { font: 13px var(--f-fa); color: var(--muted); white-space: nowrap; }
+.pick-col button .n { color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
+.pick-col button:hover, .pick-col button:focus-visible, .pick-col button[aria-current="true"] { background: var(--hover); color: var(--accent); outline: none; }
+.pick-col button.cur { color: var(--accent); font-weight: 700; }
+.books-panel { width: min(280px, calc(100vw - 32px)); height: auto; max-height: 70vh; display: block; overflow-y: auto; padding: 4px; }
+.books-panel[hidden] { display: none; }
+.books-panel label { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 3px; font: 500 13px/1.2 var(--f-body); color: var(--ink); cursor: pointer; }
+.books-panel label:hover { background: var(--hover); }
+.books-panel label small { margin-left: auto; color: var(--muted); font-weight: 400; }
+.books-panel .only { margin-left: 6px; border: 0; background: none; padding: 0 4px; font-size: 12px; color: var(--accent); visibility: hidden; }
+.books-panel label:hover .only { visibility: visible; }
+.pick-col hr { border: 0; border-top: 1px solid var(--rule); margin: 4px 2px; }
+.pick-col .none { color: var(--muted); font-size: 13px; padding: 8px 10px; }
+@media (max-width: 600px) { .pick { flex-wrap: wrap; } .pick-panel { position: fixed; left: 8px; right: 8px; top: 8px; width: auto; } }
 /* books */
 .books { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 900px) { .books { grid-template-columns: minmax(16em, 1fr) minmax(0, 3fr); } .booklist { position: sticky; top: 8px; } }
@@ -116,6 +176,40 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .toc { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 .toc > header { padding: 10px 12px; border-bottom: 1px solid var(--pane-line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .toc > header h2 { margin: 0; font-size: 17px; } .toc > header .meta { font-size: 12.5px; color: var(--muted); }
+.toc > header input[type="search"] { order: 3; margin-left: auto; width: 14rem; max-width: 100%; }
+.toc .fa { font-family: var(--f-fa); margin-left: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; background: var(--sheet); }
+.seg button { border: 0; border-radius: 0; background: none; padding: 7px 18px; font: 500 13px/1 var(--f-body); color: var(--ink); }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button:hover { background: var(--hover); }
+.seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.books.one { grid-template-columns: minmax(0, 1fr); } .books.one .booklist { display: none; }
+/* each book's contents, set like the fehrest at the back of the book: the gusheh, its name in the book, a dotted
+   leader to the page */
+table.contents.fehrest td { border-bottom: 0; padding-block: 4px; }
+table.contents.fehrest td.ent { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+table.contents.fehrest .ent a { color: var(--ink); text-decoration: none; } table.contents.fehrest .ent a:hover { color: var(--accent); text-decoration: underline; }
+table.contents.fehrest .ent .fa { margin: 0; font-size: 15px; color: var(--muted); }
+table.contents.fehrest .ent .dots { flex: 1 1 2em; min-width: 2em; border-bottom: 1.5px dotted var(--rule); transform: translateY(-4px); }
+table.contents.fehrest .ent .pg { color: var(--ink); font-variant-numeric: tabular-nums; }
+table.contents.fehrest tr:hover td { background: var(--hover); }
+table.contents.fehrest td.lk { opacity: .0; } table.contents.fehrest tr:hover td.lk, table.contents.fehrest tr:focus-within td.lk { opacity: 1; }
+@media (hover: none) { table.contents.fehrest td.lk { opacity: 1; } }
+.toc h3 .fa { font-weight: 400; color: var(--muted); }
+/* gusheh by gusheh: one table, books across */
+.wide { overflow-x: auto; }
+table.counts.map { margin: 0; width: 100%; }
+table.counts.map thead th { position: sticky; top: 0; background: var(--sheet); text-align: center; }
+table.counts.map td, table.counts.map th { text-align: center; }
+table.counts.map td:first-child, table.counts.map th:first-child { text-align: left; }
+table.counts.map .fa { font-family: var(--f-fa); color: var(--muted); font-weight: 400; margin-left: 8px; }
+table.counts.map .no { color: var(--muted); opacity: .45; }
+table.counts.map td.lk { text-align: right; font-size: 12.5px; }
+nav.modes { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
+nav.modes a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 10px; border-radius: 6px; border: 1px solid transparent; }
+nav.modes a:hover { background: var(--hover); }
+nav.modes a[aria-current] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
+.toc [hidden] { display: none; }
 .toc h3 { font-size: 14px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); background: var(--paper); display: flex; gap: 10px; align-items: baseline; }
 .toc h3 a { font-size: 12.5px; font-weight: 400; margin-left: auto; }
 table.contents { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -222,7 +316,7 @@ table.ladder td.none { color: var(--muted); }
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/books/" id="tabbooks">Books</a>
-    <a href="/proofread/" id="tabproofread">Proofread</a>
+    <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
     <a href="/editor/">Editor</a>
   </nav>
@@ -230,29 +324,32 @@ table.ladder td.none { color: var(--muted); }
 
 <main id="comparepage" hidden>
   <div class="controls">
-    <label>Dastgah / gusheh <select id="gsel"></select></label>
-    <label>Compare with <select id="gsel2"></select></label>
+    <span class="pick" data-for="gsel"><span class="pl">Dastgah / gusheh</span></span><select id="gsel" hidden></select>
+    <span class="pick" data-for="gsel2"><span class="pl">Compare with</span></span><select id="gsel2" hidden></select>
+    <span class="pick" id="bookpick"><span class="pl">Books</span><button type="button" aria-haspopup="true" aria-expanded="false"><span class="v">All</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><div class="pick-panel books-panel" hidden></div></span>
     <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
     <label><input type="checkbox" id="pgs" checked> Book pages</label>
-    <label><input type="checkbox" id="onekey" checked> Same key <span id="keyref"></span></label>
+    <label><input type="checkbox" id="onekey" checked> Same key as</label><select id="keybook" aria-label="The book whose key the others move to"></select><span id="keyref" class="muted"></span>
+    <label><input type="checkbox" id="crep"> Repeats as played</label>
     <label hidden>Theory <select id="tsel"><option value="consensus">Consensus</option><option value="all">All sources</option></select></label>
     <span class="status" id="cstatus"></span>
   </div>
   <section class="melody" id="melody">
-    <div class="mcard"><h3>Melody <span class="hk" id="mkey"></span></h3><div class="contours" id="contours"></div></div>
+    <div class="mcard"><h3>Seyir <span class="hk" id="mkey"></span><button type="button" class="qh" data-help="seyir" aria-label="What this shows" aria-expanded="false">?</button></h3><div class="contours" id="contours"></div></div>
     <div class="mgrid">
-      <div class="mcard" id="theory"><h3>Theory</h3><div class="tablewrap"><table class="counts" id="theorytable"></table></div></div>
-      <div class="mcard"><h3>Notes</h3><div class="tablewrap"><table class="counts" id="notetable"></table></div></div>
-      <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="intable"></table></div></div>
+      <div class="mcard" id="theory"><h3>Theory<button type="button" class="qh" data-help="theory" aria-label="What this shows" aria-expanded="false">?</button></h3><div class="tablewrap"><table class="counts" id="theorytable"></table></div></div>
+      <div class="mcard"><h3>Notes<button type="button" class="qh" data-help="notes" aria-label="What this shows" aria-expanded="false">?</button></h3><div class="tablewrap"><table class="counts" id="notetable"></table></div></div>
+      <div class="mcard"><h3>Intervals<button type="button" class="qh" data-help="intervals" aria-label="What this shows" aria-expanded="false">?</button></h3><div class="tablewrap"><table class="counts" id="intable"></table></div></div>
     </div>
-    <details class="signs" id="signs"><summary>Signs</summary><div class="tablewrap"><table class="counts" id="signtable"></table></div></details>
+    <details class="signs" id="signs"><summary>Signs<button type="button" class="qh" data-help="signs" aria-label="What this shows" aria-expanded="false">?</button></summary><div class="tablewrap"><table class="counts" id="signtable"></table></div></details>
   </section>
   <div class="pieces" id="pieces"></div>
 </main>
 
 <main id="bookspage" hidden>
+  <div class="controls"><span class="seg" role="tablist" aria-label="View"><button type="button" role="tab" data-v="contents" aria-selected="true">Books</button><button type="button" role="tab" data-v="gusheh" aria-selected="false">Gushehs</button></span></div>
   <div class="status" id="bstatus"></div>
-  <div class="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
+  <div class="books" id="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
 </main>
 
 <main id="assignpage" hidden>
@@ -294,16 +391,16 @@ table.ladder td.none { color: var(--muted); }
   <form class="qrow" id="qform" role="search">
     <input type="search" id="q" placeholder="Ak4 G4 F4" aria-label="Notes, intervals or contour" autocomplete="off" spellcheck="false">
     <select id="qmode" aria-label="Match">
-      <option value="close">Close intervals (± ¼ tone)</option>
-      <option value="int">Same intervals</option>
       <option value="notes">Same notes</option>
+      <option value="int">Same intervals</option>
       <option value="contour">Same contour</option>
+      <option value="close">Close intervals (± ¼ tone)</option>
     </select>
     <select id="fbook" aria-label="Book"><option value="">All books</option></select>
     <select id="fmode" aria-label="Dastgah"><option value="">All dastgahs</option></select>
     <button type="submit">Search</button>
   </form>
-  <div class="opts"><label><input type="checkbox" id="qgrace"> Grace notes</label><label><input type="checkbox" id="qmerge"> Repeated notes as one</label></div>
+  <div class="opts"><label><input type="checkbox" id="qgrace"> Grace notes</label><label><input type="checkbox" id="qmerge"> Repeated notes as one</label><label><input type="checkbox" id="qrep"> Repeats as played</label></div>
   <div class="status" id="sstatus"></div>
   <details class="signs" id="bybook" hidden open>
     <summary>By book</summary>
@@ -324,6 +421,9 @@ table.ladder td.none { color: var(--muted); }
 </script>
 <script>
 {{CONVERTER_JS}}
+</script>
+<script>
+{{PERFORM_JS}}
 </script>
 <script>
 const FONTS = {{FONTS_JSON}};
@@ -397,7 +497,7 @@ async function loadServer() {
       it.meta = p;
       if (i >= 0) CORPUS[i] = it; else CORPUS.push(it);
     } else {
-      const tag = { mine: "yours, " + (p.status === "link" ? "link" : p.status === "pending" ? "submitted" : "private"), editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status }[p.access] || "";
+      const tag = { mine: p.status === "link" ? "link" : p.status === "pending" ? "submitted" : p.status === "public" ? "" : "private", editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status === "public" ? "" : p.status }[p.access] || "";
       const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", [p.owner_name, tag].filter(Boolean).join(" · "));
       it.meta = p; it.tag = tag;
       if (it.book && it.mode) CORPUS.push(it);
@@ -406,6 +506,11 @@ async function loadServer() {
   SIGNED_IN = !!tok;
   return true;
 }
+// the Proofread tab: for editors only (signed in, in the editor, on this site)
+(() => { let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+  if (!API || !tok) return;
+  fetch(API + "/api/me", { headers: { Authorization: "Bearer " + tok } }).then((r) => (r.ok ? r.json() : null))
+    .then((u) => { if (u && (u.editor || u.superuser)) $("tabproofread").hidden = false; }).catch(() => {}); })();
 let SIGNED_IN = false;
 const yearOf = (it) => +((it.book.match(/(\d{4})\s*$/) || [])[1] || 9999);
 const byYear = (a, b) => yearOf(a) - yearOf(b) || a.book.localeCompare(b.book);
@@ -491,10 +596,34 @@ function bookShifts(mode, ref) {
   for (const b of books.keys()) if (!out.has(b)) out.set(b, { d: bestShift(all(b), all(ref)) || 0, via: "" });
   return out;
 }
+// repeats as played (a switch on Compare and Search, kept in this browser): each repeated phrase written out, its
+// notes pointing back to the written ones; a repeat higher or lower moves them by scale steps in the key
+let REPEATS_PLAYED = false;
+try { REPEATS_PLAYED = localStorage.getItem("radif-repeats-played") === "1"; } catch (e) {}
+const STEP_LETTERS = "CDEFGAB";
+function notesFor(it) {
+  const base = notesOf(it);
+  if (!REPEATS_PLAYED || !base.length || typeof RadifPerform === "undefined") return base;
+  if (it.played) return it.played;
+  let o; try { o = RadifPerform.playedOrder(conv(it).mei); } catch (e) { return (it.played = base); }
+  const byId = new Map(base.map((n) => [n.id, n]));
+  it.played = o.seq.map((x) => {
+    const n = byId.get(x.src); if (!n) return null;
+    if (!x.shift && !x.copy) return n;
+    if (!x.shift) return { ...n, copy: true };
+    let i = STEP_LETTERS.indexOf(n.letter) + x.shift, oct = n.oct;
+    while (i < 0) { i += 7; oct--; } while (i > 6) { i -= 7; oct++; }
+    const letter = STEP_LETTERS[i], acc = ACC[o.key[letter.toLowerCase()] || ""] || "";
+    return { ...n, copy: true, letter, oct, acc, q: qOf(letter, oct, acc) };
+  }).filter(Boolean);
+  return it.played;
+}
+const repeatsSwitch = (id, then) => { const c = $(id); if (!c) return; c.checked = REPEATS_PLAYED;
+  c.addEventListener("change", () => { REPEATS_PLAYED = c.checked; try { localStorage.setItem("radif-repeats-played", c.checked ? "1" : "0"); } catch (e) {} then(); }); };
 // the melody: the notes in order (grace notes left out unless asked), repeated pitches as one if asked
 function melody(it, grace, merge) {
   const out = [];
-  for (const n of notesOf(it)) {
+  for (const n of notesFor(it)) {
     if (n.q == null || (!grace && n.isGrace)) continue;
     const last = out[out.length - 1];
     if (merge && last && last.q === n.q) { last.ids.push(n.id); last.t += n.dur ? (2 - 0.5 ** n.dots) / n.dur : 0; continue; }
@@ -556,7 +685,9 @@ function notesOf(it) {
     if (grace) { words.add("grace"); if (grace === "~~" || el.getAttribute("grace") === "unacc") words.add("slash"); }
     const meas = el.closest ? el.closest("measure") : null;
     const letter = (m[3] || el.getAttribute("pname") || "").toUpperCase(), oct = m[5] ? +m[5] : el.getAttribute("oct") ? +el.getAttribute("oct") : null;
-    const acc = ACC[el.getAttribute("accid") || el.getAttribute("accid.ges") || ""] || "";
+    // the accidental written on the note (an <accid> inside it), else the one the key or the measure gives (@accid.ges)
+    const wa = [...el.children].find((c) => c.localName === "accid");
+    const acc = ACC[el.getAttribute("accid") || (wa && (wa.getAttribute("accid") || wa.getAttribute("accid.ges"))) || el.getAttribute("accid.ges") || ""] || "";
     it.notes.push({ id, line: pos.line, col: pos.col, len: pos.len, measure: meas ? meas.getAttribute("n") : "",
       letter, oct, acc, q: letter in STEP && oct != null ? qOf(letter, oct, acc) : null, isGrace: !!grace,
       dur: +(m[6] || el.getAttribute("dur") || 0), dots: (m[7] || "").length, words,
@@ -597,10 +728,41 @@ async function draw(box, it, school, hits, cur) {
 }
 const editions = (it) => EDITIONS[it.book] || {};
 
+// the ? on each card: what the card shows
+const HELP = {
+  seyir: ["The path the music takes through its notes (seyir), drawn as Bozkurt draws it for makam.",
+    "Notes run down the side; the piece runs left to right in 40 equal parts. Each circle is a note in that part, bigger the longer it is held; the note held most in each part is coloured.",
+    "The dark line is the average pitch. On the right, each note's share of the whole. A whole dastgah runs through its gushehs in the book's order (dotted lines where a gusheh starts).",
+    "With Same key on, the books are added together in one key: the dark line is their average path, dashed lines one standard deviation either side, each book's own path faint behind it."],
+  theory: ["Each note's part in the dastgah or gusheh (shahed, ist, aghaz, forud, owj, moteghayyer) as the literature gives it, by source, with the consensus first."],
+  notes: ["How long each book stays on each note, as a share of the whole (written lengths).", "With Same key on, every book is moved to the key of the chosen book first (the shift is next to its name)."],
+  intervals: ["How the melody moves from note to note: each interval's share of all steps, up and down together, then how many go up, how many move by step (a tone or less), and the widest range."],
+  signs: ["How many notes in each book carry each sign (riz, tekiyeh, dorrab…) in these pieces, as written, with the number of notes and grace notes first. Hover a number for its share of the notes."],
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".qh"), open = document.querySelector(".qpop");
+  if (b) { e.preventDefault(); e.stopPropagation(); }
+  if (open) { const was = open.previousElementSibling === b; open.previousElementSibling && open.previousElementSibling.setAttribute("aria-expanded", "false"); open.remove(); if (was) return; }
+  if (!b || e.target.closest(".qpop")) return;
+  const d = document.createElement("div"); d.className = "qpop"; d.setAttribute("role", "note");
+  d.innerHTML = (HELP[b.dataset.help] || []).map((t) => `<p>${esc(t)}</p>`).join("");
+  b.after(d); b.setAttribute("aria-expanded", "true");
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const o = document.querySelector(".qpop"); if (o) { o.previousElementSibling && o.previousElementSibling.setAttribute("aria-expanded", "false"); o.remove(); } } });
+
+// the notation menus follow the model: each book's own (its edition), then a transcription school, then the fonts
+// shared by all (Consensus holds every book's shapes; Western the nearest Western signs)
+const SCHOOL_ORDER = ["hedayat", "vaziri", "during", "talai"];
+function fontMenu(sel) {
+  const has = new Set(FONTS.map((f) => f.school)), og = (label, ks) => { const ks2 = ks.filter((k) => has.has(k)); if (!ks2.length) return;
+    const g = document.createElement("optgroup"); g.label = label; for (const k of ks2) g.appendChild(new Option(SCHOOL_NAME(k), k)); sel.appendChild(g); };
+  og("Schools", [...SCHOOL_ORDER, ...[...has].filter((k) => !SCHOOL_ORDER.includes(k) && k !== "consensus" && k !== "western")]);
+  og("Shared", ["consensus", "western"]);
+}
 // ================================================================ Compare: one gusheh in every book
 function comparePage() {
   $("comparepage").hidden = false; $("tabcompare").setAttribute("aria-current", "page");
-  for (const f of FONTS) $("nsel").add(new Option(SCHOOL_NAME(f.school), f.school));
+  fontMenu($("nsel"));
   let groups = new Map();
   const fill = () => {
     groups = new Map(); SHIFTS.clear(); ROLES.clear();
@@ -630,10 +792,13 @@ function comparePage() {
   // the columns: one per book, or, with a second dastgah or gusheh chosen, one per choice (its books together)
   const keyName = (k) => (k.includes(" / ") ? k : k + ", all");
   const other = () => { const k2 = $("gsel2").value; return k2 && k2 !== $("gsel").value && groups.has(k2) ? k2 : ""; };
+  // the books left out of the comparison (none: every book), kept while you move between gushehs
+  const OFF = new Set();
+  const kept = (v) => { const k = (v || []).filter((it) => !OFF.has(it.book)); return k.length ? k : v || []; }; // none of its books left on: all of them
   function columns() {
-    const k = $("gsel").value, k2 = other(), list = groups.get(k) || [];
+    const k = $("gsel").value, k2 = other(), list = kept(groups.get(k));
     if (!k2) return byBook(list);
-    return [k, k2].map((g) => { const parts = groups.get(g) || []; return { book: keyName(g), parts, books: new Set(parts.map((it) => it.book)).size }; });
+    return [k, k2].map((g) => { const parts = kept(groups.get(g)); return { book: keyName(g), parts, books: new Set(parts.map((it) => it.book)).size }; });
   }
   let gen = 0;
   const show = async () => {
@@ -668,9 +833,10 @@ function comparePage() {
   const pieces = (n) => `${n} piece${n > 1 ? "s" : ""}`;
   const SHIFT = new Map(), SHIFTS = new Map(), ROLES = new Map();
   // the reference book: the one with the most pieces (the oldest if two have as many)
-  const refBook = () => { const n = new Map(); for (const it of CORPUS) n.set(it.book, (n.get(it.book) || 0) + 1);
+  const refBook = (m) => { const want = $("keybook").value; if (want && CORPUS.some((it) => it.book === want)) return want; return autoRef(m); };
+  const autoRef = (m) => { const n = new Map(); for (const it of CORPUS) if (!m || it.mode === m) n.set(it.book, (n.get(it.book) || 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1] || yearOf({ book: a[0] }) - yearOf({ book: b[0] }))[0]?.[0]; };
-  const shiftsOf = (m) => { if (!SHIFTS.has(m)) SHIFTS.set(m, bookShifts(m, refBook())); return SHIFTS.get(m); };
+  const shiftsOf = (m) => { if (!SHIFTS.has(m)) SHIFTS.set(m, bookShifts(m, refBook(m))); return SHIFTS.get(m); };
   // the dastgah's notes in the reference key: its base (the note held longest in the reference book's first piece), and
   // each degree spelled as the pieces spell it most (the form held longest), for the literature's roles to sit on
   function scaleOf(m) {
@@ -715,9 +881,13 @@ function comparePage() {
   }
   function melodyView(list) {
     let mels, partMels;
+    { const ks = $("keybook"), here = [...new Set(list.flatMap((c) => c.parts.map((it) => it.book)))].sort((a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b));
+      let want = ks.value; try { want = localStorage.getItem("radif-key-book") || ""; } catch (e) {}
+      ks.innerHTML = ""; ks.add(new Option("Most pieces", "")); for (const b of here) ks.add(new Option(b, b));
+      ks.value = here.includes(want) ? want : ""; }
     if ($("onekey").checked) {
       const modes = [...new Set(list.flatMap((c) => c.parts.map((it) => it.mode)))];
-      const ref = refBook();
+      const ref = refBook(modes[0]);
       const sh = new Map(modes.map((m) => [m, shiftsOf(m)]));
       const dOf = (it) => (sh.get(it.mode).get(it.book) || { d: 0 }).d;
       partMels = list.map((c) => c.parts.map((it) => moveBy(melody(it, false, false), dOf(it))));
@@ -728,7 +898,7 @@ function comparePage() {
         const mm = first ? melody(first, false, false) : [], h = new Map(); for (const x of mm) h.set(x.q, (h.get(x.q) || 0) + x.t);
         const top = [...h].sort((a, b) => b[1] - a[1])[0], n = top ? mm.find((x) => x.q === top[0]).n : null;
         return n ? `${m} on ${n.letter}${ACC_SHORT[n.acc] || ""}` + (rb !== ref ? ` (${rb})` : "") : ""; };
-      $("keyref").textContent = ref ? `(${[ref, ...[...sh].map(([m, map]) => tonic(m, map))].filter(Boolean).join(" · ")})` : "";
+      $("keyref").textContent = ref ? [...sh].map(([m, map]) => tonic(m, map)).filter(Boolean).join(" · ") : "";
       $("mkey").textContent = ref ? "· " + [...[...sh].map(([m, map]) => tonic(m, map)).filter(Boolean), "key of " + ref].join(" · ") : "";
       for (const [m, map] of sh) for (const [b, v] of map) SHIFT.set(m + "\n" + b, v);
     } else { partMels = list.map((c) => c.parts.map((it) => melody(it, false, false))); mels = partMels.map((p) => p.flat()); $("keyref").textContent = ""; $("mkey").textContent = "· as written"; }
@@ -772,15 +942,74 @@ function comparePage() {
     const lo = Math.min(...all), hi = Math.max(...all), H = 64, pad = 5, Y = (q) => pad + (hi - q) / Math.max(1, hi - lo) * (H - 2 * pad);
     // grid: the naturals between the lowest and highest note
     const grid = []; for (let q = lo - (lo % 2); q <= hi; q += 2) { const pc = (q / 2) % 12; if ([0, 2, 4, 5, 7, 9, 11].includes(pc)) grid.push(q); }
-    $("contours").innerHTML = list.map((it, i) => {
-      const m = mels[i]; if (!m.length) return "";
-      const W = 1000, T0 = m.reduce((a, x) => a + x.t, 0), T = T0 || m.length, len = (x) => (T0 ? x.t : 1);
-      let d = `M0 ${Y(m[0].q).toFixed(1)}`, at = 0; m.forEach((x) => { at += len(x); d += ` V${Y(x.q).toFixed(1)} H${(at / T * W).toFixed(1)}`; });
-      const qs = m.map((x) => x.q), mn = Math.min(...qs), mx = Math.max(...qs);
-      return `<div class="crow"><span class="who" title="${esc(it.book)}: ${colNote(it)}">${esc(it.book)}<small>${colNote(it)}</small></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(it.book)}: the melody">`
-        + grid.map((q) => `<line class="grid" x1="0" x2="${W}" y1="${Y(q).toFixed(1)}" y2="${Y(q).toFixed(1)}"/>`).join("")
-        + `<path class="line" d="${d}"/></svg><span class="rng">${esc(noteName(nameQ(mn)))}–${esc(noteName(nameQ(mx)))} · ${m.length}</span></div>`;
+    // the seyir, as Bozkurt draws it for makam (Computational analysis of overall melodic progression, 2015): the notes
+    // down, the piece in 40 equal parts across; a circle for each note in each part, its area the note's share of that
+    // part, the most used note of each part in the accent colour; a dark line for the average pitch; on the right, each
+    // note's share of the whole. A book's seyir runs through its pieces in page order (a whole dastgah: its gushehs in
+    // the book's order). With Same key on, the books of a column are added together, each counting the same: the dark
+    // line is their average path, dashed one standard deviation either side, each book's own path faint behind it.
+    const rowsQ = [...new Set(all)].sort((a, b) => b - a), NP = 40, rh = rowsQ.length > 24 ? 9 : 11, top = 5;
+    const yQ = (q) => {
+      for (let k = 0; k < rowsQ.length - 1; k++) if (q <= rowsQ[k] && q >= rowsQ[k + 1]) { const f = (rowsQ[k] - q) / Math.max(1, rowsQ[k] - rowsQ[k + 1]); return top + (k + f) * rh + rh / 2; }
+      return top + (q > rowsQ[0] ? 0 : rowsQ.length - 1) * rh + rh / 2; };
+    const nm = (q) => noteName(nameQ(q));
+    // one book's seyir in 40 parts: [{q: share}] per part, the mean pitch per part, the share of the whole, gusheh starts
+    const seyirOf = (parts) => {
+      const m = parts.flatMap(([, pm]) => pm), T0 = m.reduce((a, x) => a + x.t, 0), T = T0 || m.length, len = (x) => (T0 ? x.t : 1), wl = T / NP;
+      const cells = Array.from({ length: NP }, () => new Map()), whole = new Map(), bounds = [];
+      let at = 0;
+      parts.forEach(([pt, pm]) => { bounds.push([at / T, pt]);
+        for (const x of pm) { const a0 = at, a1 = at + len(x); at = a1; whole.set(x.q, (whole.get(x.q) || 0) + (a1 - a0));
+          for (let w = Math.floor(a0 / wl); w < NP && w * wl < a1; w++) { const o = Math.min(a1, (w + 1) * wl) - Math.max(a0, w * wl); if (o > 0) cells[w].set(x.q, (cells[w].get(x.q) || 0) + o); } } });
+      const share = cells.map((c) => { const tot = [...c.values()].reduce((a, b) => a + b, 0); return tot ? new Map([...c].map(([q, t]) => [q, t / tot])) : null; });
+      const mean = share.map((c) => (c ? [...c].reduce((a, [q, t]) => a + q * t, 0) : null));
+      const wt = [...whole.values()].reduce((a, b) => a + b, 0) || 1;
+      return { share, mean, whole: new Map([...whole].map(([q, t]) => [q, t / wt])), bounds, lo: Math.min(...m.map((x) => x.q)), hi: Math.max(...m.map((x) => x.q)) };
+    };
+    const partsOf = (it, i, book) => (it.parts || [it]).map((pt, k) => [pt, (partMels[i] || [])[k] || []]).filter(([pt, pm]) => pm.length && (!book || pt.book === book)).sort((a, b) => pageNo(a[0]) - pageNo(b[0]));
+    // the panels: per book (Same key off), or each column's books added together (Same key on)
+    const combine = $("onekey").checked, panels = [];
+    list.forEach((it, i) => {
+      const books = [...new Set((it.parts || [it]).map((pt) => pt.book))];
+      if (combine && books.length > 1) panels.push({ i, title: null, seys: books.map((b) => [b, seyirOf(partsOf(it, i, b))]).filter(([, y]) => y.share.some(Boolean)), it });
+      else { const y = seyirOf(partsOf(it, i)); if (y.share.some(Boolean)) panels.push({ i, title: it.book, seys: [[it.book, y]], it }); }
+    });
+    // Same key on, one book per column (one gusheh in several books): all of them in one panel
+    if (combine && panels.length > 1 && list.every((c) => !c.books)) { const seys = panels.flatMap((p) => p.seys); panels.length = 0; panels.push({ i: -1, title: null, seys, it: null }); }
+    const cw0 = ($("contours").clientWidth || 900) - 24, two = panels.length > 1 && cw0 >= 1000;
+    const Wc = Math.max(320, two ? Math.floor((cw0 - 16) / 2) : cw0), LW = 52, HW = 26, PW = Wc - LW - HW, HH = top * 2 + rowsQ.length * rh;
+    const px = (w) => LW + (w + 0.5) * PW / NP, R = Math.min(rh / 2 - 0.5, PW / NP / 2 - 0.5), rowY = (q) => top + rowsQ.indexOf(q) * rh + rh / 2;
+    $("contours").innerHTML = panels.map((P) => {
+      const n = P.seys.length, roles = P.i >= 0 ? roleCols[P.i] : shared;
+      const share = Array.from({ length: NP }, (_, w) => { const c = new Map(); let k = 0;
+        for (const [, y] of P.seys) if (y.share[w]) { k++; for (const [q, t] of y.share[w]) c.set(q, (c.get(q) || 0) + t); }
+        return k ? new Map([...c].map(([q, t]) => [q, t / k])) : null; });
+      const whole = new Map(); for (const [, y] of P.seys) for (const [q, t] of y.whole) whole.set(q, (whole.get(q) || 0) + t / n);
+      let svg = rowsQ.map((q, k) => `<line class="row" x1="${LW}" x2="${LW + PW}" y1="${top + k * rh + rh / 2}" y2="${top + k * rh + rh / 2}"/><text class="nm" x="${LW - 6}" y="${top + k * rh + rh / 2 + 3}">${esc(nm(q))}</text>`).join("");
+      if (n === 1 && P.seys[0][1].bounds.length > 1) svg += P.seys[0][1].bounds.map(([f, pt]) => `<g><title>${esc(pt.gusheh)}${pt.page ? " · p. " + esc(pt.page) : ""}</title><line class="gb" x1="${(LW + f * PW).toFixed(1)}" x2="${(LW + f * PW).toFixed(1)}" y1="${top}" y2="${HH - top}"/><rect x="${(LW + f * PW).toFixed(1)}" y="0" width="6" height="${HH}" fill="transparent"/></g>`).join("");
+      // each book's own path, faint, when several are added together
+      if (n > 1) for (const [b, y] of P.seys) { const pts = y.mean.map((v, w) => (v == null ? null : `${px(w).toFixed(1)},${yQ(v).toFixed(1)}`)).filter(Boolean);
+        if (pts.length > 1) svg += `<polyline class="own" points="${pts.join(" ")}"><title>${esc(b)}</title></polyline>`; }
+      share.forEach((c, w) => { if (!c) return; const best = [...c].sort((a, b) => b[1] - a[1])[0][0];
+        for (const [q, t] of c) svg += `<circle class="${q === best ? "top" : "dot"}" cx="${px(w).toFixed(1)}" cy="${rowY(q).toFixed(1)}" r="${(0.8 + (R - 0.8) * Math.sqrt(t)).toFixed(2)}"><title>${esc(nm(q))} · ${Math.round(t * 100)}% of part ${w + 1}/${NP}${n > 1 ? ` (${n} books)` : ""}</title></circle>`; });
+      // the average path, and one standard deviation either side of it across the books
+      const mu = [], up = [], dn = [];
+      for (let w = 0; w < NP; w++) { const v = P.seys.map(([, y]) => y.mean[w]).filter((x) => x != null); if (!v.length) continue;
+        const a = v.reduce((s2, x) => s2 + x, 0) / v.length, sd = Math.sqrt(v.reduce((s2, x) => s2 + (x - a) ** 2, 0) / v.length);
+        mu.push(`${px(w).toFixed(1)},${yQ(a).toFixed(1)}`); if (n > 1) { up.push(`${px(w).toFixed(1)},${yQ(a + sd).toFixed(1)}`); dn.push(`${px(w).toFixed(1)},${yQ(a - sd).toFixed(1)}`); } }
+      if (up.length > 1) svg += `<polyline class="sd" points="${up.join(" ")}"/><polyline class="sd" points="${dn.join(" ")}"/>`;
+      if (mu.length > 1) svg += `<polyline class="mean" points="${mu.join(" ")}"/>`;
+      const wmax = Math.max(...whole.values());
+      for (const [q, t] of whole) svg += `<circle class="hist" cx="${LW + PW + HW / 2}" cy="${rowY(q)}" r="${(0.8 + (rh / 2 - 1) * Math.sqrt(t / wmax)).toFixed(2)}"><title>${esc(nm(q))} · ${Math.round(t * 100)}% of all</title></circle>`;
+      for (const [q, r] of roles || []) { const k = rowsQ.indexOf(q); if (k < 0) continue;
+        svg += r.map(([nmR], j) => `<circle class="role-dot r-${nmR}" cx="${4 + j * 7}" cy="${top + k * rh + rh / 2}" r="2.6"><title>${esc(nmR)}</title></circle>`).join(""); }
+      const lo = Math.min(...P.seys.map(([, y]) => y.lo)), hi = Math.max(...P.seys.map(([, y]) => y.hi));
+      const head = n === 1 ? `<b>${esc(P.seys[0][0])}</b> <span>${P.it ? colNote(P.it) : ""}${P.seys[0][1].bounds.length > 1 ? ` · ${P.seys[0][1].bounds.length} gushehs in the book's order` : ""} · ${esc(nm(lo))}–${esc(nm(hi))}</span>`
+        : `<b>${P.it && P.it.book ? esc(P.it.book) : n + " books together"}</b> <span>${P.seys.map(([b]) => esc(b)).join(", ")} · ${esc(nm(lo))}–${esc(nm(hi))}</span>`;
+      return `<div class="seyir"><div class="sh">${head}</div><svg width="${Wc}" height="${HH}" viewBox="0 0 ${Wc} ${HH}" role="img" aria-label="The seyir">${svg}</svg>`
+        + `<div class="sx" style="margin-left:${LW}px;width:${PW}px"><span>beginning</span><span>end</span></div></div>`;
     }).join("");
+    $("contours").classList.toggle("two", two);
     // notes: the share of each pitch in each book, highest first
     const pitches = [...new Set(all)].sort((a, b) => b - a);
     const share = mels.map((m) => { const c = new Map(); for (const x of m) c.set(x.q, (c.get(x.q) || 0) + x.t); return [c, m.reduce((a, x) => a + x.t, 0)]; });
@@ -830,19 +1059,107 @@ function comparePage() {
     return i;
   }
   const sig = () => JSON.stringify(CORPUS.map((x) => [x.key, x.rt, x.align]));
-  fill(); show();
-  $("gsel").addEventListener("change", show);
-  $("gsel2").addEventListener("change", show);
+  fill();
+  // the two pickers: a button over each (hidden) select; dastgahs as the radif gives them, a dastgah's gushehs in the
+  // books' order (each book's rank by page, averaged), "all of it" first
+  const place = (() => { const acc = new Map(), per = new Map(), num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
+    for (const it of CORPUS) { const k = it.book + "|" + it.mode; if (!per.has(k)) per.set(k, []); per.get(k).push(it); }
+    for (const v of per.values()) { const gs = [...new Set(v.sort((a, c) => num(a.page) - num(c.page)).map((it) => it.gusheh))];
+      gs.forEach((g, i) => { const k = v[0].mode + "|" + g; if (!acc.has(k)) acc.set(k, []); acc.get(k).push(gs.length > 1 ? i / (gs.length - 1) : 0); }); }
+    return (m, g) => { const v = acc.get(m + "|" + g) || [1]; return v.reduce((a, x) => a + x, 0) / v.length; }; })();
+  const CHEV = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  const books = (v) => new Set(v.map((it) => it.book)).size;
+  const counted = (v) => { const nb = books(v); return `${nb} book${nb > 1 ? "s" : ""}${v.length > nb ? ` · ${v.length} pieces` : ""}`; };
+  const pickers = [...document.querySelectorAll("#comparepage .pick[data-for]")].map((wrap) => {
+    const sel = $(wrap.dataset.for), none = sel.id === "gsel2";
+    const btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
+    const panel = document.createElement("div"); panel.className = "pick-panel"; panel.hidden = true;
+    wrap.append(btn, panel);
+    const S = { m: null, q: "" };
+    const label = () => { const k = sel.value, v = groups.get(k) || [];
+      btn.innerHTML = `<span class="v"></span>${k ? `<span class="c">${counted(v)}</span>` : ""}${CHEV}`;
+      btn.firstChild.textContent = !k ? "Nothing" : k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all"; };
+    const choose = (k) => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); if (sel.value !== k) { sel.value = k; sel.dispatchEvent(new Event("change")); } label(); };
+    const item = (html, k, cur) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html; if (k === sel.value) b.classList.add("cur"); if (cur) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (typeof k === "function") k(); else choose(k); }); const li = document.createElement("li"); li.appendChild(b); return li; };
+    const modes = () => [...new Set([...groups.keys()].map((k) => k.split(" / ")[0]))].sort((a, b) => dastgahAt(a) - dastgahAt(b) || a.localeCompare(b));
+    const gushehs = (m) => [...groups].filter(([k]) => k.startsWith(m + " / ")).map(([k, v]) => [k.slice(m.length + 3), v]).sort((a, b) => place(m, a[0]) - place(m, b[0]) || a[0].localeCompare(b[0]));
+    const draw = () => {
+      panel.innerHTML = "";
+      const q = document.createElement("input"); q.type = "search"; q.placeholder = "Find a dastgah or gusheh"; q.value = S.q; q.setAttribute("aria-label", "Find a dastgah or gusheh");
+      q.addEventListener("input", () => { S.q = q.value; const pos = q.selectionStart; draw(); const n = panel.querySelector("input"); n.focus(); n.setSelectionRange(pos, pos); });
+      q.addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = panel.querySelector(".pick-col button"); if (f) f.click(); } });
+      const cols = document.createElement("div"); cols.className = "pick-cols"; panel.append(q, cols);
+      const w = gnorm(S.q);
+      if (w) { const ul = document.createElement("ul"); ul.className = "pick-col all";
+        const hits = [...groups].filter(([k]) => gnorm(k).includes(w)).sort((a, b) => dastgahAt(a[0].split(" / ")[0]) - dastgahAt(b[0].split(" / ")[0]) || a[0].localeCompare(b[0]));
+        if (!hits.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "Nothing found"; ul.appendChild(li); }
+        for (const [k, v] of hits.slice(0, 200)) ul.appendChild(item(`<span class="nm"></span><span class="n">${counted(v)}</span>`.replace('<span class="nm"></span>', `<span class="nm">${esc(k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all")}</span>`), k));
+        cols.appendChild(ul); return; }
+      const c0 = document.createElement("ul"), c1 = document.createElement("ul"); c0.className = c1.className = "pick-col";
+      if (none) { c0.appendChild(item(`<span class="nm">Nothing</span>`, "")); c0.appendChild(document.createElement("hr")); }
+      // a dastgah: click compares all of it; hover (or a first tap on a phone) shows its gushehs beside it
+      const hover = matchMedia("(hover: hover)").matches;
+      for (const m of modes()) { const li = item(`<span class="nm">${esc(m)}</span>${DASTGAH_FA[m] ? `<span class="fa" lang="fa">${DASTGAH_FA[m]}</span>` : ""}<span class="n" title="${counted(groups.get(m))}">${books(groups.get(m))}</span>`,
+          () => { if (!hover && S.m !== m) { S.m = m; draw(); } else choose(m); }, S.m === m);
+        if (sel.value === m) li.firstChild.classList.add("cur");
+        if (hover) li.addEventListener("mouseenter", () => { if (S.m !== m) { S.m = m; gcol(); c0.querySelectorAll("button[aria-current]").forEach((x) => x.removeAttribute("aria-current")); li.firstChild.setAttribute("aria-current", "true"); } });
+        c0.appendChild(li); }
+      const gcol = () => { c1.innerHTML = ""; if (S.m && groups.has(S.m)) for (const [g, v] of gushehs(S.m)) c1.appendChild(item(`<span class="nm">${esc(g)}</span><span class="n">${counted(v)}</span>`, S.m + " / " + g)); };
+      gcol();
+      cols.append(c0, c1);
+    };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); const open = panel.hidden;
+      for (const p of document.querySelectorAll(".pick-panel")) p.hidden = true;
+      if (!open) { btn.setAttribute("aria-expanded", "false"); return; }
+      S.m = (sel.value || $("gsel").value).split(" / ")[0]; S.q = ""; draw(); panel.hidden = false; btn.setAttribute("aria-expanded", "true");
+      const c = panel.querySelector("button.cur"); if (c) c.scrollIntoView({ block: "nearest" }); if (matchMedia("(hover: hover)").matches) panel.querySelector("input").focus(); });
+    panel.addEventListener("click", (e) => e.stopPropagation());
+    sel.addEventListener("change", label);
+    return { label, close: () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); } };
+  });
+  // Books: the books of this comparison, each on or off ("only" keeps one)
+  const bp = $("bookpick"), bbtn = bp.querySelector("button"), bpanel = bp.querySelector(".books-panel");
+  const here = () => { const v = [...(groups.get($("gsel").value) || []), ...(groups.get(other()) || [])]; const n = new Map(); for (const it of v) n.set(it.book, (n.get(it.book) || 0) + 1);
+    return [...n].sort((a, b) => yearOf({ book: a[0] }) - yearOf({ book: b[0] }) || a[0].localeCompare(b[0])); };
+  const bookLabel = () => { const bs = here(), on = bs.filter(([b]) => !OFF.has(b));
+    bbtn.querySelector(".v").textContent = on.length === bs.length ? "All" : on.length === 1 ? on[0][0] : `${on.length} of ${bs.length}`; };
+  const bookDraw = () => {
+    const bs = here(), all = bs.every(([b]) => !OFF.has(b));
+    bpanel.innerHTML = `<label><input type="checkbox" data-all ${all ? "checked" : ""}> All books</label>` + bs.map(([b, n]) => `<label><input type="checkbox" data-b="${esc(b)}" ${OFF.has(b) ? "" : "checked"}> ${esc(b)}<button type="button" class="only" data-only="${esc(b)}">only</button><small>${n}</small></label>`).join("");
+  };
+  bbtn.addEventListener("click", (e) => { e.stopPropagation(); const open = bpanel.hidden; pickers.forEach((p) => p.close()); bpanel.hidden = !open; bbtn.setAttribute("aria-expanded", String(open)); if (open) bookDraw(); });
+  bpanel.addEventListener("click", (e) => { e.stopPropagation(); const o = e.target.closest("[data-only]"); if (!o) return; e.preventDefault();
+    for (const [b] of here()) (b === o.dataset.only ? OFF.delete(b) : OFF.add(b)); bookDraw(); bookLabel(); show(); });
+  bpanel.addEventListener("change", (e) => { const c = e.target;
+    if (c.dataset.all != null) { for (const [b] of here()) (c.checked ? OFF.delete(b) : OFF.add(b)); }
+    else if (c.dataset.b) { c.checked ? OFF.delete(c.dataset.b) : OFF.add(c.dataset.b); if (here().every(([b]) => OFF.has(b))) { OFF.delete(c.dataset.b); c.checked = true; } } // one stays
+    bookDraw(); bookLabel(); show(); });
+  document.addEventListener("click", () => { bpanel.hidden = true; bbtn.setAttribute("aria-expanded", "false"); });
+  const syncPickers = () => { pickers.forEach((p) => p.label()); bookLabel(); };
+  document.addEventListener("click", () => pickers.forEach((p) => p.close()));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") pickers.forEach((p) => p.close()); });
+  syncPickers(); show();
+  $("gsel").addEventListener("change", () => { bookLabel(); show(); });
+  $("gsel2").addEventListener("change", () => { bookLabel(); show(); });
   for (const k of SRC_RANK) if (THEORY.sources[k]) $("tsel").add(new Option(srcShort(k), k));
   $("tsel").addEventListener("change", show);
   $("nsel").addEventListener("change", show);
   $("pgs").addEventListener("change", show);
-  $("onekey").addEventListener("change", show);
-  window.addEventListener("hashchange", () => { const [k, k2 = ""] = decodeURIComponent(location.hash.slice(1)).split("~"); if (groups.has(k) && (k !== $("gsel").value || k2 !== $("gsel2").value)) { $("gsel").value = k; $("gsel2").value = groups.has(k2) ? k2 : ""; show(); } });
+  $("onekey").addEventListener("change", () => { $("keybook").disabled = !$("onekey").checked; show(); });
+  // the reference book: any book, kept in this browser; the default is the book with the most pieces
+  const fillKeyBooks = () => { const ks = $("keybook"), cur = ks.value || (() => { try { return localStorage.getItem("radif-key-book") || ""; } catch (e) { return ""; } })();
+    const bs = [...new Set(CORPUS.map((it) => it.book))].sort((a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b));
+    ks.innerHTML = ""; ks.add(new Option("Most pieces", "")); for (const b of bs) ks.add(new Option(b, b));
+    ks.value = bs.includes(cur) ? cur : ""; };
+  fillKeyBooks();
+  $("keybook").addEventListener("change", () => { try { localStorage.setItem("radif-key-book", $("keybook").value); } catch (e) {} SHIFT.clear(); SHIFTS.clear(); ROLES.clear(); show(); });
+  repeatsSwitch("crep", () => { SHIFT.clear(); SHIFTS.clear(); ROLES.clear(); show(); });
+  window.addEventListener("hashchange", () => { const [k, k2 = ""] = decodeURIComponent(location.hash.slice(1)).split("~"); if (groups.has(k) && (k !== $("gsel").value || k2 !== $("gsel2").value)) { $("gsel").value = k; $("gsel2").value = groups.has(k2) ? k2 : ""; syncPickers(); show(); } });
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
   // the server's copies: drawn again only when they differ from the site's own
   const before = sig();
-  loadServer().then((ok) => { if (ok && sig() !== before) { fill(); show(); } });
+  loadServer().then((ok) => { if (ok && sig() !== before) { fill(); fillKeyBooks(); syncPickers(); show(); } });
 }
 
 // ================================================================ Search: a melody (notes, intervals or contour) in every piece
@@ -985,9 +1302,10 @@ function searchPage() {
   });
   $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; if (!$("q").value.trim()) $("q").value = $("q").placeholder; run(); }); // empty: the example
   for (const id of ["qmode", "fbook", "fmode", "qgrace", "qmerge"]) $(id).addEventListener("change", () => { CUR = null; run(); });
+  repeatsSwitch("qrep", () => { CUR = null; run(); });
   const p = new URLSearchParams(location.search);
   fillFilters();
-  $("q").value = p.get("q") || ""; $("qmode").value = p.get("match") || "close"; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
+  $("q").value = p.get("q") || ""; $("qmode").value = ["notes", "int", "contour", "close"].includes(p.get("match")) ? p.get("match") : "notes"; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
   $("qgrace").checked = p.get("grace") === "1"; $("qmerge").checked = p.get("merge") === "1";
   run();
   loadServer().then((ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; $("fmode").value = p.get("dastgah") || $("fmode").value; CUR = null; run(); } });
@@ -1103,37 +1421,106 @@ function assignPage() {
   window.addEventListener("hashchange", () => DATA && draw());
   $("astatus").textContent = "Loading…"; load();
 }
+// the dastgahs as the radif gives them, with their Persian names
+const DASTGAHS = [["Shur", "شور"], ["Abu Ata", "ابوعطا"], ["Bayat-e Tork", "بیات ترک"], ["Afshari", "افشاری"], ["Dashti", "دشتی"], ["Bayat-e Kord", "بیات کرد"],
+  ["Homayun", "همایون"], ["Bayat-e Esfahan", "بیات اصفهان"], ["Segah", "سه‌گاه"], ["Chahargah", "چهارگاه"], ["Mahur", "ماهور"], ["Rast-Panjgah", "راست‌پنجگاه"], ["Nava", "نوا"]];
+const DASTGAH_FA = Object.fromEntries(DASTGAHS);
+const dastgahAt = (m) => { const i = DASTGAHS.findIndex(([n]) => n === m); return i < 0 ? 99 : i; };
 function booksPage() {
   $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page");
   const slug = (b) => gnorm(b) || "book";
   let info = {};
+  let VIEW = "contents";
+  const seg = () => document.querySelectorAll("#bookspage .seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === VIEW)));
+  seg();
+  const num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
+  // the book's own heading of a piece (the Persian one), without its number ("۱۰ – مثنوی مخالف" is "مثنوی مخالف")
+  const faOf = (it) => ((it.rt.match(/^heading:\s*(.*[؀-ۿ].*)$/m) || [])[1] || "").replace(/^[\s\d۰-۹٠-٩.\-–—)]+/, "").trim();
+  const byYear = (a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b);
+  const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
+    return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
+  const cmp = (mode, g) => `/compare/#${esc(encodeURIComponent(g ? mode + " / " + g : mode))}`;
+  const credits = (it) => (hasCredits(it) ? `<button type="button" class="morebtn" data-credits="${esc(it.key || it.href)}" aria-label="Transcription and proofreading">…</button>` : "");
+  // every dastgah's gushehs in the books' order: each book's place for a gusheh (its rank by page in that dastgah, 0 to 1), averaged
+  const gushehOrder = () => {
+    const acc = new Map();
+    const per = new Map(); for (const it of CORPUS) { const k = it.book + "|" + it.mode; if (!per.has(k)) per.set(k, []); per.get(k).push(it); }
+    for (const v of per.values()) {
+      const gs = [...new Set(v.sort((a, c) => num(a.page) - num(c.page) || num(hdrOf(a.rt, "number")) - num(hdrOf(c.rt, "number"))).map((it) => it.gusheh))];
+      gs.forEach((g, i) => { const k = v[0].mode + "|" + g; if (!acc.has(k)) acc.set(k, []); acc.get(k).push(gs.length > 1 ? i / (gs.length - 1) : 0); });
+    }
+    return (mode, g) => { const v = acc.get(mode + "|" + g) || [1]; return v.reduce((a, x) => a + x, 0) / v.length; };
+  };
+  // the corpus as dastgah -> gusheh -> book -> pieces, with the gusheh's Persian name from any book
+  const grid = () => {
+    const at = gushehOrder(), modes = new Map(), books = [...new Set(CORPUS.map((it) => it.book))].sort(byYear);
+    for (const it of CORPUS) {
+      if (!modes.has(it.mode)) modes.set(it.mode, new Map());
+      const gs = modes.get(it.mode); if (!gs.has(it.gusheh)) gs.set(it.gusheh, { fa: "", by: new Map() });
+      const g = gs.get(it.gusheh); g.fa = g.fa || faOf(it);
+      if (!g.by.has(it.book)) g.by.set(it.book, []); g.by.get(it.book).push(it);
+    }
+    for (const g of modes.values()) for (const x of g.values()) for (const v of x.by.values()) v.sort((a, c) => num(a.page) - num(c.page));
+    const list = [...modes].sort(([a], [c]) => dastgahAt(a) - dastgahAt(c) || a.localeCompare(c))
+      .map(([m, gs]) => [m, [...gs].sort(([a], [c]) => at(m, a) - at(m, c) || a.localeCompare(c))]);
+    return { books, list };
+  };
   const draw = () => {
+    const view = VIEW;
+    $("books").classList.toggle("one", view !== "contents");
+    $("bstatus").textContent = CORPUS.length ? "" : "No books yet.";
+    if (view === "gusheh") return drawGusheh();
+    drawContents();
+  };
+  // 1. each book's contents, as printed
+  const drawContents = () => {
     const books = new Map();
     for (const it of CORPUS) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
-    const list = [...books].sort((a, b) => yearOf({ book: a[0] }) - yearOf({ book: b[0] }) || a[0].localeCompare(b[0]));
-    $("bstatus").textContent = list.length ? (SIGNED_IN ? "With the pieces you may see that are not public." : "") : "No books yet.";
+    const list = [...books].sort((a, b) => byYear(a[0], b[0]));
     const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([b]) => slug(b) === want) || list[0];
-    const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
-      return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
     $("booklist").innerHTML = list.map(([b, ps]) => { const m = metaOf(b, ps), np = ps.filter((it) => it.tag).length;
       return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${np} not public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [b, ps] = cur, m = metaOf(b, ps);
     document.title = `${b} | Books | Radif Editor`;
     const modes = new Map(); for (const it of ps) { if (!modes.has(it.mode)) modes.set(it.mode, []); modes.get(it.mode).push(it); }
-    const num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
     const order = (a, c) => num(a.page) - num(c.page) || num(hdrOf(a.rt, "number")) - num(hdrOf(c.rt, "number")) || a.gusheh.localeCompare(c.gusheh) || (a.meta?.title || "").localeCompare(c.meta?.title || "");
     const first = (v) => Math.min(...v.map((it) => num(it.page)));
-    const sections = [...modes].sort((a, c) => first(a[1]) - first(c[1])).map(([mode, v]) => `<h3>${esc(mode)} <span class="np">${v.length} piece${v.length > 1 ? "s" : ""}</span><a href="/compare/#${esc(encodeURIComponent(mode))}">Compare ${esc(mode)}</a></h3>
-      <table class="contents"><tbody>${v.sort(order).map((it) => { const t = it.meta?.title || [it.gusheh, hdrOf(it.rt, "heading")].filter(Boolean).join(" · ");
-        return `<tr><td class="n">${esc(hdrOf(it.rt, "number"))}</td><td>${esc(it.gusheh)}${t && t !== it.gusheh ? ` <span class="muted">${esc(t)}</span>` : ""}${it.tag ? `<span class="tag priv">${esc(it.tag)}</span>` : ""}</td><td class="pg">${it.page ? "p. " + esc(it.page) : ""}</td>
-          <td class="lk"><a href="${esc(it.href)}">Open</a><a href="/compare/#${esc(encodeURIComponent(it.mode + " / " + it.gusheh))}">Compare</a>${hasCredits(it) ? `<button type="button" class="morebtn" data-credits="${esc(it.key || it.href)}" aria-label="Transcription and proofreading">…</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`).join("");
+    const sections = [...modes].sort((a, c) => first(a[1]) - first(c[1])).map(([mode, v]) => `<h3>${esc(mode)}${DASTGAH_FA[mode] ? ` <span class="fa" lang="fa">${DASTGAH_FA[mode]}</span>` : ""}<a href="${cmp(mode)}">Compare ${esc(mode)}</a></h3>
+      <table class="contents fehrest"><tbody>${v.sort(order).map((it) => { const t = faOf(it);
+        return `<tr data-q="${esc(gnorm(it.gusheh) + " " + t)}"><td class="n">${esc(hdrOf(it.rt, "number"))}</td><td class="ent"><a href="${esc(it.href)}">${esc(it.gusheh)}</a>${t ? `<span class="fa" lang="fa">${esc(t)}</span>` : ""}${it.tag && it.tag !== "private" ? `<span class="tag priv">${esc(it.tag)}</span>` : ""}<span class="dots"></span><span class="pg">${esc(it.page || "")}</span></td>
+          <td class="lk"><a href="${cmp(it.mode, it.gusheh)}">Compare</a>${credits(it)}</td></tr>`; }).join("")}</tbody></table>`).join("");
     const pages = ps.map((it) => num(it.page)).filter((x) => x < 1e9);
-    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">${esc([m.author, m.instrument, m.school ? SCHOOL_NAME(m.school) + " notation" : "", pages.length ? `pp. ${Math.min(...pages)}–${Math.max(...pages)}` : "", `${modes.size} dastgah${modes.size > 1 ? "s" : ""}`].filter(Boolean).join(" · "))}</span></header>${sections}</section>`;
+    const q = ($("bookq") && $("bookq").value) || "";
+    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><input type="search" id="bookq" placeholder="Find a gusheh" aria-label="Find a gusheh" value="${esc(q)}"><span class="meta">${esc([m.author, m.instrument, m.school ? SCHOOL_NAME(m.school) + " notation" : "", pages.length ? `pp. ${Math.min(...pages)}–${Math.max(...pages)}` : "", `${modes.size} dastgah${modes.size > 1 ? "s" : ""}`].filter(Boolean).join(" · "))}</span></header>${sections}</section>`;
+    if (q) filterRows(q);
+  };
+  // 2. gusheh by gusheh: one dastgah, every gusheh in the books' order, its page in each book
+  const drawGusheh = () => {
+    const { books, list } = grid();
+    const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([m]) => gnorm(m) === want) || list[0];
+    if (!cur) { $("toc").innerHTML = ""; return; }
+    const [m, gs] = cur, here = books.filter((b) => gs.some(([, x]) => x.by.has(b)));
+    document.title = `${m} | Books | Radif Editor`;
+    const nav = `<nav class="modes" aria-label="Dastgahs">${list.map(([n]) => `<a href="#${esc(gnorm(n))}"${n === m ? ' aria-current="true"' : ""}>${esc(n)}</a>`).join("")}</nav>`;
+    const head = `<thead><tr><th></th>${here.map((b) => `<th>${esc(b)}</th>`).join("")}<th></th></tr></thead>`;
+    const body = gs.map(([g, x], i) => `<tr class="g"><td>${esc(g)}${x.fa ? `<span class="fa" lang="fa">${esc(x.fa)}</span>` : ""}</td>${here.map((b) => { const v = x.by.get(b);
+      return v ? `<td>${v.map((it) => `<a href="${esc(it.href)}">${it.page ? "p. " + esc(it.page) : "open"}</a>`).join(", ")}</td>` : `<td class="no">–</td>`; }).join("")}<td class="lk"><a href="${cmp(m, g)}">Compare</a></td></tr>`).join("");
+    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(m)}${DASTGAH_FA[m] ? ` <span class="fa" lang="fa" style="font-weight:400;color:var(--muted)">${DASTGAH_FA[m]}</span>` : ""}</h2><span class="meta">${gs.length} gushehs · ${here.length} book${here.length > 1 ? "s" : ""}</span></header>${nav}<div class="wide"><table class="counts map">${head}<tbody>${body}</tbody></table></div></section>`;
+  };
+  const filterRows = (val) => {
+    const w = gnorm(val), wf = val.trim();
+    $("toc").querySelectorAll("table.contents").forEach((tb) => { let n = 0;
+      tb.querySelectorAll("tr").forEach((tr) => { const on = (!w && !wf) || (w && tr.dataset.q.includes(w)) || (wf && tr.dataset.q.includes(wf)); tr.hidden = !on; n += on; });
+      tb.hidden = !n; tb.previousElementSibling.hidden = !n; });
   };
   draw();
   window.addEventListener("hashchange", draw);
-  $("toc").addEventListener("click", (e) => { const b = e.target.closest("button[data-credits]"); if (!b) return;
+  document.querySelector("#bookspage .seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.dataset.v === VIEW) return;
+    VIEW = b.dataset.v; seg(); history.replaceState(null, "", location.pathname); draw(); });
+  $("toc").addEventListener("input", (e) => { if (e.target.id === "bookq") filterRows(e.target.value); });
+  $("toc").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-credits]"); if (!b) return;
     const it = CORPUS.find((x) => (x.key || x.href) === b.dataset.credits); if (it) showCredits(it); });
   // authors from the catalog (public books only), then the pieces this person may see
   if (API) fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c) { for (const x of c.books || []) info[x.name] = x; draw(); } }).catch(() => {});
@@ -1142,7 +1529,7 @@ function booksPage() {
 // ================================================================ Proofread: model readings of book pages, batch by batch, for
 // one person to check and approve in the editor (align.proof on each piece: book, batch, order, reader, status, stats)
 function proofreadPage() {
-  $("proofreadpage").hidden = false; $("tabproofread").setAttribute("aria-current", "page");
+  $("proofreadpage").hidden = false; $("tabproofread").hidden = false; $("tabproofread").setAttribute("aria-current", "page");
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
   if (!API || !tok) { $("pstatus").innerHTML = 'Sign in <a href="/editor/">in the editor</a> to see the pieces you check.'; return; }
   const get = async (path) => { const r = await fetch(API + "/api/" + path, { headers: { Authorization: "Bearer " + tok } }); if (!r.ok) throw new Error(r.status === 401 ? "Sign in again in the editor." : "The server did not answer."); return r.json(); };

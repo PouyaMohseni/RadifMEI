@@ -920,5 +920,11 @@
     return { stop: () => stop(false), tar, now: () => ctx.currentTime - t0 };
   }
 
-  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady };
+  // the notes in the order they are played, repeats written out: [{src (the written note's id), shift (scale steps,
+  // for a repeat higher or lower), copy}], and the key; for Compare and Search
+  function playedOrder(mei) {
+    const P = parse(mei), S = sequence(P), A = attach(P, S);
+    return { seq: expandRepeats(S, A).filter((it) => it.kind === "note").map((it) => ({ src: it.src, shift: it.shift || 0, copy: !!it.copy })), key: S.key };
+  }
+  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder };
 });

@@ -31,10 +31,14 @@
   nav a.go:hover, nav a.go:focus-visible { background: var(--teal-dk); color: #fff; }
   footer { font-size: 13px; color: var(--muted); }
   footer a { color: var(--muted); }
-  .acct { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 10px; align-items: center; font-size: 14px; }
-  .acct button, .acct a { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 3px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
-  .acct button:hover, .acct a:hover { border-color: var(--teal); color: var(--teal-dk); }
-  .acct .who { border: 0; padding: 6px 0; font-weight: 500; }
+  .top { position: fixed; inset: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 14px;
+         padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--rule); background: var(--bg); }
+  .top button, .top a { font: 500 14px system-ui, sans-serif; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 3px; padding: 7px 14px; cursor: pointer; text-decoration: none; }
+  .top button:hover, .top a:hover { color: var(--teal-dk); border-color: var(--rule); }
+  .top .join { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .top .join:hover { background: var(--teal-dk); border-color: var(--teal-dk); color: #fff; }
+  .top .who { display: inline-flex; align-items: center; gap: 8px; }
+  .top .av { width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
   dialog { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); padding: 18px; width: min(340px, calc(100vw - 32px)); }
   dialog::backdrop { background: rgb(0 0 0 / .3); }
   dialog form { display: grid; gap: 10px; }
@@ -51,18 +55,18 @@
 </style>
 </head>
 <body>
-<div class="acct" id="acct">
-  <button type="button" id="signbtn">Sign in</button>
-  <span id="me" hidden><a class="who" id="who" href="/editor/"></a> <button type="button" id="out">Sign out</button></span>
-</div>
+<header class="top" id="acct">
+  <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
+  <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>
+</header>
 <dialog id="dlg" aria-labelledby="dlgh">
   <form id="form">
-    <h2><span id="dlgh">Sign in</span><button type="button" id="close" aria-label="Close">×</button></h2>
-    <span class="seg"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
+    <h2><span id="dlgh">Log in</span><button type="button" id="close" aria-label="Close">×</button></h2>
+    <span class="seg"><button type="button" id="modein" aria-pressed="true">Log in</button><button type="button" id="modenew" aria-pressed="false">Sign up</button></span>
     <label id="namerow" hidden>Name<input id="name" autocomplete="name" maxlength="80"></label>
     <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
-    <button type="submit" class="send" id="send">Sign in</button>
+    <button type="submit" class="send" id="send">Log in</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
 </dialog>
@@ -93,19 +97,20 @@
     return out;
   };
   const show = (u) => {
-    $("signbtn").hidden = !!u; $("me").hidden = !u;
-    if (u) $("who").textContent = (u.name || u.email).split(/[\s@]/)[0];
+    $("anon").hidden = !!u; $("me").hidden = !u;
+    if (u) { const n = u.name || u.email; $("who").textContent = n.split(/[\s@]/)[0]; $("av").textContent = n.trim()[0].toUpperCase(); }
   };
-  if (get()) call("GET", "pieces?mine=1").then((o) => show(o.user)).catch(() => { set(""); show(null); });
+  if (get()) call("GET", "me").then((u) => show(u)).catch(() => { set(""); show(null); });
   let isNew = false;
   const mode = (n) => {
     isNew = n; $("modein").setAttribute("aria-pressed", String(!n)); $("modenew").setAttribute("aria-pressed", String(n));
     $("namerow").hidden = !n; $("pw").autocomplete = n ? "new-password" : "current-password";
     if (n) $("pw").minLength = 8; else $("pw").removeAttribute("minlength");
-    $("send").textContent = n ? "Make my account" : "Sign in"; $("dlgh").textContent = n ? "New account" : "Sign in"; $("msg").textContent = "";
+    $("send").textContent = n ? "Sign up" : "Log in"; $("dlgh").textContent = n ? "Sign up" : "Log in"; $("msg").textContent = "";
   };
   $("modein").onclick = () => mode(false); $("modenew").onclick = () => mode(true);
   $("signbtn").onclick = () => { mode(false); $("dlg").showModal(); };
+  $("joinbtn").onclick = () => { mode(true); $("dlg").showModal(); };
   $("close").onclick = () => $("dlg").close();
   $("form").onsubmit = async (e) => {
     e.preventDefault();
