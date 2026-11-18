@@ -529,22 +529,11 @@
       if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
       // ./. is an <mRpt>; a / is a <space label="/"> (MEI 5.1's <beatRpt> does not validate), drawn as a slash
       if (kind === "simile2") {
-        // Verovio draws <mRpt2> on its measure's right barline; the measure after it stays empty
+        // Verovio draws <mRpt2> as two bars in one measure, with its own barline under the sign: the measure alone holds both bars
         if (cur.events.length || stack.length) err(tok, ".//. stands alone between barlines: | .//. |");
-        const half = spanTime(r.span) / 2;
         cur.events.push(`<mRpt2 xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`);
-        cur.time = (cur.time || 0) + half;
-        closeMeasure("single"); newMeasure();
-        // the second bar: unseen space as long as a bar (an <mSpace/> would leave it almost no width), marked as the
-        // repeat's so playback does not wait on it
-        { let left = half, k = 0;
-          while (left > 1e-9 && k++ < 12) { // the longest written value (1 to 64, up to two dots) that fits what is left
-            let pick = null;
-            for (const d of [1, 2, 4, 8, 16, 32, 64]) { for (const dots of [2, 1, 0]) { const len = (1 / d) * (2 - 0.5 ** dots); if (len <= left + 1e-9) { pick = [d, dots, len]; break; } } if (pick) break; }
-            if (!pick) break;
-            cur.events.push(`<space dur="${pick[0]}"${pick[1] ? ` dots="${pick[1]}"` : ""} type="radif-repeat-sign"/>`); left -= pick[2]; }
-          if (!half) cur.events.push(`<mSpace/>`); }
-        cur.time = half; cur.rpt2 = tok; cur.rpt2n = cur.events.length;
+        cur.time = (cur.time || 0) + spanTime(r.span);
+        cur.rpt2 = tok; cur.rpt2n = cur.events.length;
         keepRep = true;
         return;
       }
@@ -629,7 +618,7 @@
           case "bar": {
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
             if (!cur) break;
-            if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. fills two measures: a barline comes right after it (| .//. |)");
+            if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
             closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
             break;
           }
@@ -1672,8 +1661,11 @@ ${close}</body>
   // what Verovio is given: the MEI without the notes on unresolved glyphs (symName, symProp), which it does not read
   // and warns about on every drawing; the MEI written out keeps them
   const forVerovio = (mei) => String(mei).replace(/<symName>[\s\S]*?<\/symName>|<symProp>[\s\S]*?<\/symProp>/g, "");
-  // Verovio 6.2 prints a 2 over <mRpt2> whatever @num.visible says; the books print the sign alone
-  const fixSVG = (svg) => svg.replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>[\s\S]*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
+  // Verovio 6.2 numbers the measure repeats whatever @num.visible says (2, 3… over a run of ./., a 2 over <mRpt2>);
+  // the books print the sign alone. Only inside the sign's own group, so no other digit goes.
+  const fixSVG = (svg) => svg
+    .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
+    .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
   return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
 });
 
