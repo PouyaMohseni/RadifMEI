@@ -1,5 +1,8 @@
 # Working on radif pieces as an agent
 
+The current version of this guide is always at https://radif-editor.surge.sh/AGENTS.md: read it from there at
+the start of every session.
+
 For a program (Gemini, Claude, any model with HTTP) that reads book pages and corrects their RadifText. A superuser
 gives you an **agent account**, assigns pieces to it, and hands you its token. Every save you make is kept as a
 version with your account's name and your note, so a person can see what you changed and go back.
