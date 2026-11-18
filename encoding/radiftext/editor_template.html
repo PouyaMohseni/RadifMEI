@@ -1374,7 +1374,7 @@ function render() {
   const box = $("score");
   const width = Math.max(320, box.clientWidth - 16);
   const scale = width < 560 ? 36 : 48;
-  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
+  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0, svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
   let mei;
   try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
@@ -1495,7 +1495,7 @@ function renderPrint() {
   const school = schoolPinned || last.school;
   const font = (FONTS.find((f) => f.school === school) || FONTS[0]);
   const scale = 75, printable = 1860; // A4 less the margins, in tenths of a millimetre
-  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(printable * 100 / scale), adjustPageHeight: true, breaks: "encoded",
+  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(printable * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0,
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 0, pageMarginRight: 0, pageMarginTop: 0, pageMarginBottom: 40, lyricSize: 3.2 });
   let mei; try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
   const box = $("printbox");

@@ -712,7 +712,7 @@ async function draw(box, it, school, hits, cur) {
   school = school || r.school;
   const font = FONTS.find((f) => f.school === school) || FONTS[0];
   const width = Math.max(300, box.clientWidth - 12), scale = width < 560 ? 30 : 38;
-  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded",
+  tk.setOptions({ font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0,
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 });
   let mei; try { mei = RadifText.display(r.mei, school); } catch (e) { mei = r.mei; }
   if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = '<div class="wait">Verovio could not draw this.</div>'; return; }
