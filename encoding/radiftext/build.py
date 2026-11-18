@@ -249,6 +249,7 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
         page = (src.replace("{{PAGE_TITLE}}", title).replace("{{MODE}}", mode).replace("{{BRAND}}", brand)
                    .replace("{{VEROVIO_VERSION}}", VEROVIO).replace("{{DATA_JS}}", js_data)
                    .replace("{{CONVERTER_JS}}", (HERE / "radiftext.js").read_text().split("// ------------------------------------------------------------------ command line")[0])
+                   .replace("{{PERFORM_JS}}", (HERE / "perform.js").read_text())
                    .replace("{{FONTS_JSON}}", json.dumps(fonts)).replace("{{FONT_FACES}}", font_faces())
                    .replace("{{EXAMPLES_JSON}}", json.dumps(examples, ensure_ascii=False))
                    .replace("{{EXAMPLES_ALIGN_JSON}}", json.dumps(aligns, ensure_ascii=False))

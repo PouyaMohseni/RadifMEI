@@ -91,6 +91,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .acct p { margin: 0; font-size: 13px; }
 .exm-item .tag { margin-left: 8px; padding: 0 5px; border-radius: 3px; font-size: 10.5px; line-height: 16px; color: var(--muted); border: 1px solid var(--pane-line); text-transform: lowercase; }
 .exm-item .tag.new, .exm-item .tag.submitted, .exm-item .tag.editing { color: var(--accent); border-color: currentColor; }
+.exm-item .tag.model { border-style: dashed; text-transform: none; }
+.exm-item .tag + .tag { margin-left: 4px; }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
@@ -598,22 +600,37 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 @media (min-width: 1300px) and (max-width: 1359px) { .acctbtn #acctlabel { display: none; } .acctbtn { padding: 3px !important; } }
 #exbtn svg.ico { width: 15px; height: 15px; color: var(--accent); flex: none; }
 #exbtn svg.chev { width: 10px; height: 10px; flex: none; color: var(--muted); }
-.exm-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; }
-.exm-panel ul { list-style: none; margin: 0; padding: 4px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; min-width: 190px; box-shadow: 0 2px 8px rgba(0, 0, 0, .14); }
-.exm-panel li { position: relative; }
-.exm-panel li > ul { display: none; position: absolute; left: calc(100% + 2px); top: -5px; }
-.exm-panel li.open > ul { display: block; }
-.exm-panel .exm-item { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 18px; border: 0; border-radius: 3px; background: none; padding: 8px 10px; text-align: left; white-space: nowrap; font: 500 13px/1.2 var(--f-body); color: var(--ink); }
-.exm-panel .exm-item:hover, .exm-panel li.open > .exm-item, .exm-panel .exm-item:focus-visible { background: var(--hover); color: var(--accent); outline: none; }
+/* the piece browser: dastgah | gusheh | piece, side by side, with a search over all of them; on phones one column at
+   a time. Fixed size, so nothing jumps as columns fill. */
+.exm-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; width: min(700px, calc(100vw - 32px)); height: min(420px, 70vh);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, .14); overflow: hidden; }
+.exm-panel[hidden] { display: none; }
+.pb-top { display: flex; gap: 6px; align-items: center; padding: 4px; border-bottom: 1px solid var(--rule); }
+.pb-top input { flex: 1 1 auto; min-width: 0; font: 13px var(--f-body); color: var(--ink); background: var(--sheet); border: 0; border-radius: 3px; padding: 8px 10px; outline: none; }
+.exm-panel .exm-item.pb-back { display: none; width: auto; flex: none; }
+.pb-cols { display: grid; grid-template-columns: 1fr 1.25fr 1.4fr; min-height: 0; }
+.pb-col { list-style: none; margin: 0; padding: 4px; overflow-y: auto; min-width: 0; border-right: 1px solid var(--rule); }
+.pb-col:last-child { border-right: 0; }
+.pb-col .h { display: none; font: 600 13px/1.2 var(--f-body); padding: 8px 10px 4px; }
+.pb-col .empty { display: none; }
+.pb-col .none { color: var(--muted); font-size: 13px; padding: 8px 10px; }
+.exm-panel .exm-item { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; border-radius: 3px; background: none; padding: 8px 10px; text-align: left; font: 500 13px/1.2 var(--f-body); color: var(--ink); cursor: pointer; }
+.exm-panel .exm-item > .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exm-panel .exm-item:hover, .exm-panel .exm-item:focus-visible, .exm-panel .exm-item[aria-current="true"] { background: var(--hover); color: var(--accent); outline: none; }
 .exm-panel .exm-item.cur { color: var(--accent); font-weight: 700; }
 .exm-panel .exm-item svg { width: 9px; height: 9px; flex: none; color: var(--muted); }
-.exm-panel .exm-item .count { color: var(--muted); font-weight: 400; margin-left: auto; padding-left: 12px; }
+.exm-panel .exm-item .count { color: var(--muted); font-weight: 400; font-size: 12px; font-variant-numeric: tabular-nums; }
+.exm-panel .exm-item .where { color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
 .exm-panel hr { border: 0; border-top: 1px solid var(--rule); margin: 4px 2px; }
-@media (max-width: 860px) {
-  .exm-panel { max-width: calc(100vw - 32px); }
-  .exm-panel li > ul { position: static; border: 0; box-shadow: none; padding: 0 0 0 14px; min-width: 0; }
-  .exm-panel .exm-item { white-space: normal; }
-  .exm-panel li.open > .exm-item svg { transform: rotate(90deg); }
+.pb-res { grid-column: 1 / -1; border-right: 0; }
+.pb-foot { display: flex; justify-content: flex-end; padding: 4px; border-top: 1px solid var(--rule); min-height: 36px; }
+.pb-foot:empty, .pb-foot > span:only-child { display: none; }
+.pb-foot .exm-item { width: auto; color: var(--muted); }
+@media (max-width: 600px) {
+  .exm-panel { position: fixed; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); width: auto; height: min(560px, 80vh); }
+  .pb-cols { grid-template-columns: minmax(0, 1fr); }
+  .pb-col { display: none; border-right: 0; } .pb-col .h { display: block; } .pb-cols[data-depth="0"] .pb-col[data-c="0"], .pb-cols[data-depth="1"] .pb-col[data-c="1"], .pb-cols[data-depth="2"] .pb-col[data-c="2"], .pb-col.pb-res { display: block; }
+  .exm-panel .exm-item.pb-back { display: inline-flex; } .exm-panel .exm-item.pb-back[hidden] { display: none; }
 }
 @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 10px; } .split { display: none; } textarea#src, .left .CodeMirror { min-height: 38vh; } .score { min-height: 40vh; } }
 </style>
@@ -657,7 +674,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="bklink" href="books/" title="Each book's pieces">Books</a>
-      <a id="prlink" href="proofread/" title="Model readings to check and approve">Proofread</a>
+      <a id="prlink" href="proofread/" title="Model readings to check and approve" hidden>Proofread</a>
       <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
@@ -3561,7 +3578,13 @@ ${close}</body>
     return { stop: () => stop(false), tar, now: () => ctx.currentTime - t0 };
   }
 
-  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady };
+  // the notes in the order they are played, repeats written out: [{src (the written note's id), shift (scale steps,
+  // for a repeat higher or lower), copy}], and the key; for Compare and Search
+  function playedOrder(mei) {
+    const P = parse(mei), S = sequence(P), A = attach(P, S);
+    return { seq: expandRepeats(S, A).filter((it) => it.kind === "note").map((it) => ({ src: it.src, shift: it.shift || 0, copy: !!it.copy })), key: S.key };
+  }
+  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder };
 });
 
 </script>
@@ -3682,7 +3705,12 @@ const FIRST = "fereydouni-2004-davami-daramad"; // the example the editor opens 
 }
 $("example").add(new Option("Blank", "__blank"));
 $("school").add(new Option("Font: book's school", ""));
-for (const f of FONTS) $("school").add(new Option(f.school === "consensus" ? "Consensus" : f.school[0].toUpperCase() + f.school.slice(1), f.school));
+// the fonts as the model orders them: the book's own (its school), a transcription school, then the shared fonts
+{ const has = new Set(FONTS.map((f) => f.school)), nm = (k) => (k === "consensus" ? "Consensus" : k[0].toUpperCase() + k.slice(1));
+  const og = (label, ks) => { const ks2 = ks.filter((k) => has.has(k)); if (!ks2.length) return; const g = document.createElement("optgroup"); g.label = label;
+    for (const k of ks2) g.appendChild(new Option(nm(k), k)); $("school").appendChild(g); };
+  const ord = ["hedayat", "vaziri", "during", "talai"];
+  og("Schools", [...ord, ...[...has].filter((k) => !ord.includes(k) && k !== "consensus" && k !== "western")]); og("Shared", ["consensus", "western"]); }
 const alignKey = () => { const v = document.getElementById("example") && document.getElementById("example").value; return "radif-editor-align-v2:" + (v || "piece"); };
 function saveAlign() { try { localStorage.setItem(alignKey(), JSON.stringify(RadifText.fromAlign(ALIGN))); } catch (e) {} }
 // this piece's alignment: yours if you made one, else the site's
@@ -3801,54 +3829,103 @@ $("school").addEventListener("change", () => { schoolPinned = $("school").value 
   };
   tree();
   const count = (n) => n.items.length + [...n.kids.values()].reduce((a, k) => a + count(k), 0);
-  const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); panel.querySelectorAll("li.open").forEach((li) => li.classList.remove("open")); };
-  const openOnly = (li) => { for (const x of li.parentNode.children) if (x !== li) { x.classList.remove("open"); x.querySelectorAll("li.open").forEach((y) => y.classList.remove("open")); } if (li.classList.contains("sub")) li.classList.add("open"); };
-  // a dastgah's gushehs in the order the books give them (the server's consensus over the books), then the rest
+  const DASTGAHS = ["Shur", "Abu Ata", "Bayat-e Tork", "Afshari", "Dashti", "Bayat-e Kord", "Homayun", "Bayat-e Esfahan", "Segah", "Chahargah", "Mahur", "Rast-Panjgah", "Nava"];
+  // dastgahs as the radif gives them; a dastgah's gushehs in the books' order (the server's consensus), then the rest
   const ordered = (node, name) => {
+    if (node === root) { const at = (a) => { const i = DASTGAHS.indexOf(a); return i < 0 ? 99 : i; };
+      return [...node.kids].sort(([a], [b]) => at(a) - at(b) || a.localeCompare(b)); }
     const ord = (window.GUSHEH_ORDER || {})[name];
     if (!ord) return [...node.kids];
     return [...node.kids].sort(([a], [b]) => ((ord[a] ?? 2) - (ord[b] ?? 2)) || a.localeCompare(b));
   };
-  const list = (node, nodeName) => {
-    const u = document.createElement("ul"); u.setAttribute("role", "menu");
-    for (const [name, k] of ordered(node, nodeName)) {
-      const li = document.createElement("li"); li.className = "sub";
-      const b = document.createElement("button"); b.type = "button"; b.className = "exm-item"; b.setAttribute("role", "menuitem");
-      b.innerHTML = `<span></span><span class="count">${count(k)}</span>${CHEV}`; b.firstChild.textContent = name;
-      b.addEventListener("click", (e) => { e.stopPropagation(); const was = li.classList.contains("open"); openOnly(li); if (was && !canHover()) li.classList.remove("open"); });
-      li.addEventListener("mouseenter", () => { if (canHover()) openOnly(li); });
-      li.append(b, list(k, name)); u.appendChild(li);
-    }
-    if (node.kids.size && node.items.length) u.appendChild(document.createElement("hr"));
-    for (const o of node.items) {
-      const li = document.createElement("li");
-      const b = document.createElement("button"); b.type = "button"; b.className = "exm-item leaf"; b.setAttribute("role", "menuitem"); b.dataset.value = o.value; b.textContent = o.textContent;
-      if (o.dataset.tag) { const t = document.createElement("small"); t.className = "tag " + o.dataset.tag; t.textContent = o.dataset.tag; b.appendChild(t); }
-      b.addEventListener("click", () => { sel.value = o.value; sel.dispatchEvent(new Event("change")); close(); });
-      li.addEventListener("mouseenter", () => { if (canHover()) openOnly(li); });
-      li.appendChild(b); u.appendChild(li);
-    }
-    return u;
+  const nameOf = (o) => o.dataset.label || o.textContent;
+  const yr = (o) => +((nameOf(o).match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1] || 9999);
+  const byYear = (xs) => [...xs].sort((a, b) => yr(a) - yr(b) || nameOf(a).localeCompare(nameOf(b)));
+  // a gusheh's pieces, with those of any deeper folder after them (their folder named)
+  const leaves = (node, pre = "") => [...node.items.map((o) => [o, pre]), ...[...node.kids].flatMap(([n, k]) => leaves(k, pre ? pre + " › " + n : n))];
+  const norm = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const S = { d: null, g: null, q: "", depth: 0 };
+  const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
+  const folderBtn = (name, n, on, go) => { const b = el("button", "exm-item"); b.type = "button"; b.innerHTML = `<span class="nm"></span><span class="count">${n}</span>${CHEV}`;
+    b.firstChild.textContent = name; if (on) b.setAttribute("aria-current", "true"); b.addEventListener("click", (e) => { e.stopPropagation(); go(); }); return b; };
+  const pieceBtn = (o, where) => { const b = el("button", "exm-item leaf"); b.type = "button"; b.dataset.value = o.value;
+    b.innerHTML = `<span class="nm"></span>`; b.firstChild.textContent = nameOf(o);
+    if (where) { const w = el("span", "where"); w.textContent = where; b.appendChild(w); }
+    if (o.dataset.model) { const t = el("small", "tag model"); t.textContent = o.dataset.model; b.appendChild(t); }
+    if (o.dataset.tag) { const t = el("small", "tag " + o.dataset.tag); t.textContent = o.dataset.tag; b.appendChild(t); }
+    if (o.value === sel.value) b.classList.add("cur");
+    b.addEventListener("click", () => { sel.value = o.value; sel.dispatchEvent(new Event("change")); close(); }); return b; };
+  const li = (x) => { const l = el("li"); l.appendChild(x); return l; };
+  let cols, back, q, foot;
+  const frame = () => {
+    panel.innerHTML = "";
+    const top = el("div", "pb-top");
+    back = el("button", "exm-item pb-back", "‹ Back"); back.type = "button";
+    back.addEventListener("click", (e) => { e.stopPropagation(); S.depth = Math.max(0, S.depth - 1); draw(); });
+    q = el("input"); q.type = "search"; q.placeholder = "Find a gusheh or a book"; q.setAttribute("aria-label", "Find a piece"); q.value = S.q;
+    q.addEventListener("input", () => { S.q = q.value; draw(); });
+    q.addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = panel.querySelector(".pb-res .leaf"); if (f) f.click(); } });
+    top.append(back, q);
+    cols = el("div", "pb-cols"); foot = el("div", "pb-foot");
+    panel.append(top, cols, foot);
   };
-  panel.appendChild(list(root)); panel.appendChild(haikuToggle());
-  // pieces from the server (the shared ones) arrive later: the menu is drawn again
-  window.redrawPieceMenu = () => { tree(); panel.innerHTML = ""; panel.appendChild(list(root)); panel.appendChild(haikuToggle()); label(); };
+  const draw = () => {
+    if (!cols) frame();
+    cols.innerHTML = ""; cols.dataset.depth = S.depth; back.hidden = !!S.q || S.depth === 0;
+    const w = norm(S.q).trim();
+    if (w) { // search: every piece whose book, gusheh or dastgah has the words
+      const ul = el("ul", "pb-col pb-res"); ul.setAttribute("role", "menu");
+      const all = [];
+      for (const [dn, dk] of ordered(root)) for (const [o, pre] of leaves(dk)) all.push([o, dn + (pre ? " › " + pre : "")]);
+      for (const o of root.items) all.push([o, ""]);
+      const hits = all.filter(([o, where]) => w.split(/\s+/).every((t) => norm(nameOf(o) + " " + where).includes(t)));
+      if (!hits.length) ul.appendChild(el("li", "none", "Nothing found"));
+      hits.slice(0, 200).forEach(([o, where]) => ul.appendChild(li(pieceBtn(o, where))));
+      cols.appendChild(ul);
+      return;
+    }
+    const c0 = el("ul", "pb-col"), c1 = el("ul", "pb-col"), c2 = el("ul", "pb-col");
+    [c0, c1, c2].forEach((c, i) => { c.dataset.c = i; c.setAttribute("role", "menu"); });
+    c0.appendChild(el("li", "h", "Dastgah"));
+    for (const [n, k] of ordered(root)) c0.appendChild(li(folderBtn(n, count(k), S.d === n, () => { S.d = n; S.g = null; S.depth = 1; draw(); })));
+    if (root.items.length) { c0.appendChild(el("hr")); root.items.forEach((o) => c0.appendChild(li(pieceBtn(o)))); }
+    const dk = S.d && root.kids.get(S.d);
+    { const h = el("li", "h"); h.textContent = S.d && root.kids.has(S.d) ? S.d : "Gusheh"; c1.appendChild(h); }
+    if (dk) {
+      for (const [n, k] of ordered(dk, S.d)) c1.appendChild(li(folderBtn(n, count(k), S.g === n, () => { S.g = n; S.depth = 2; draw(); })));
+      if (dk.items.length) { c1.appendChild(el("hr")); byYear(dk.items).forEach((o) => c1.appendChild(li(pieceBtn(o)))); }
+    } else c1.appendChild(el("li", "empty", "Choose a dastgah"));
+    const gk = dk && S.g && dk.kids.get(S.g);
+    { const h = el("li", "h"); h.textContent = S.d && S.g && root.kids.has(S.d) ? S.d + " › " + S.g : "Book"; c2.appendChild(h); }
+    if (gk) { const ls = leaves(gk), yrs = new Map(ls.map(([o]) => [o, yr(o)]));
+      ls.sort((a, b) => yrs.get(a[0]) - yrs.get(b[0]) || nameOf(a[0]).localeCompare(nameOf(b[0]))).forEach(([o, pre]) => c2.appendChild(li(pieceBtn(o, pre)))); }
+    else c2.appendChild(el("li", "empty", dk ? "Choose a gusheh" : ""));
+    cols.append(c0, c1, c2);
+  };
+  const footer = () => { foot.innerHTML = ""; foot.append(haikuToggle()); };
+  const render = () => { frame(); footer(); draw(); };
+  render();
+  // pieces from the server (the shared ones) arrive later: the browser is drawn again
+  window.redrawPieceMenu = () => { tree(); render(); label(); };
   const label = () => {
     const o = sel.selectedOptions[0];
     if (!o) return;
     const g = o.parentNode.tagName === "OPTGROUP" ? o.parentNode.label.split(" / ").join(" › ") + " › " : "";
-    $("exlabel").textContent = g + o.textContent;
-    panel.querySelectorAll(".leaf").forEach((b) => b.classList.toggle("cur", b.dataset.value === sel.value));
+    $("exlabel").textContent = g + nameOf(o);
   };
   sel.addEventListener("change", label); label();
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!panel.hidden) { close(); return; }
-    panel.hidden = false; btn.setAttribute("aria-expanded", "true");
-    // open the folders down to the piece that is showing
-    const cur = panel.querySelector(".leaf.cur");
-    for (let li = cur && cur.closest("li.sub"); li; li = li.parentNode.closest("li.sub")) li.classList.add("open");
+    // open at the piece that is showing
+    const o = sel.selectedOptions[0], parts = o && o.parentNode.tagName === "OPTGROUP" ? o.parentNode.label.split(" / ") : [];
+    S.d = parts[0] || S.d; S.g = parts[1] || (parts[0] ? null : S.g); S.depth = S.g ? 2 : S.d ? 1 : 0; S.q = "";
+    panel.hidden = false; btn.setAttribute("aria-expanded", "true"); render();
+    const cur = panel.querySelector(".leaf.cur"); if (cur) cur.scrollIntoView({ block: "nearest" });
+    if (matchMedia("(hover: hover)").matches) q.focus();
   });
+  panel.addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", (e) => { if (!panel.hidden && !$("exmenu").contains(e.target)) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { close(); btn.focus(); } });
 }
@@ -4852,10 +4929,21 @@ async function openCloud(id, got) {
   src.value = p.rt || ""; ALIGN = RadifText.toAlign(p.align || null); ALIGN.cur = 0; saveAlign();
   store.set("radif-editor-example-v3", "@" + p.id); store.set("radif-editor-src-v3", src.value); store.set("radif-editor-base-v3", src.value);
   setCloud(p); pieceHash(); window.redrawPieceMenu && window.redrawPieceMenu(); update();
-  setStatus(`${p.title || "Untitled"}${p.owner_name ? " · " + p.owner_name : ""}${p.editable ? "" : " · read only"}`);
+  setStatus(`${p.folder ? p.folder.split(" / ").join(" › ") + " › " : ""}${pieceName(p.title, p.folder).name}${p.owner_name ? " · " + p.owner_name : ""}${p.editable ? "" : " · read only"}`);
+}
+// a piece's name in its gusheh's folder: the book alone ("Talai 1995, Kereshmeh (batch 1)" in Shur / Kereshmeh is
+// "Talai 1995"); the reader that made it (Haiku, Opus 5.5) goes in a tag. The stored title stays as it is.
+function pieceName(title, folder) {
+  let t = (title || "Untitled").replace(/\s*\(batch \d+\)\s*$/i, ""), model = "";
+  const mm = t.match(/\s*\(((?:Haiku|Sonnet|Opus|Gemini|Claude)[^)]*)\)\s*$/i);
+  if (mm) { model = mm[1].replace(/,.*$/, ""); t = t.slice(0, mm.index); }
+  const g = (folder || "").split(" / ").pop(), m = t.match(/^(.+?\b\d{4}),\s*(.+)$/);
+  if (m && g && m[2].toLowerCase() === g.toLowerCase()) t = m[1];
+  else if (m && /^no\.\s*\d+$/i.test(m[2])) t = m[1] + " · " + m[2];
+  return { name: t, model };
 }
 // saved pieces join the menu in their own folder (dastgah / gusheh), beside the books, with a small tag
-const TAG = { private: "private", link: "link", pending: "submitted", public: "public" }; // pending: public, waiting for approval
+const TAG = { private: "", link: "link", pending: "submitted", public: "public" }; // private: most pieces are, so no tag // pending: public, waiting for approval
 async function loadShared() {
   let out; try { out = await call("GET", "pieces"); } catch (e) { return; }
   try { // the consensus order of each dastgah's gushehs, for the folders
@@ -4876,6 +4964,8 @@ async function loadShared() {
     if (!g && p.folder) { g = document.createElement("optgroup"); g.label = p.folder; g.dataset.cloud = "1"; sel.appendChild(g); }
     const o = new Option((p.title || "Untitled") + (p.owner_name && !mine.has(p.id) ? " · " + p.owner_name : ""), "@" + p.id);
     o.dataset.cloud = "1";
+    const nm = pieceName(p.title, p.folder);
+    o.dataset.label = nm.name + (p.owner_name && !mine.has(p.id) ? " · " + p.owner_name : ""); if (nm.model) o.dataset.model = nm.model;
     o.dataset.tag = mine.has(p.id) ? TAG[p.status] : p.editing ? "editing" : Date.parse(p.updated_at) > week ? "new" : "";
     (g || sel).appendChild(o);
   }
@@ -4908,6 +4998,7 @@ function acctUi() {
   if (u) av.textContent = shown.trim()[0].toUpperCase();
   else av.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.6" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.9 2.7-4.4 5.2-4.4s4.6 1.5 5.2 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   $("acctbtn").title = u ? "Account" : "Sign in";
+  $("prlink").hidden = !(u && (u.editor || u.superuser)); // proofreading is the editors' work, not shown to visitors
   $("acctin").hidden = !u;
   if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); $("livesave").hidden = true; return; }
   $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : u.editor ? " · editor" : ""}`;
