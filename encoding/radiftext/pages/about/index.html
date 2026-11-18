@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About | Radif Editor</title>
+<meta name="description" content="What the Radif Editor is and who makes it.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#109097">
+<style>
+  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e3ecee; --muted: #93a3a8; --teal: #3fb9bf; --teal-dk: #63cdd2; --rule: #2c3a3d; --bg: #131b1d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: 40px max(16px, env(safe-area-inset-left, 0px)) 40px max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px; }
+  a { color: var(--teal-dk); }
+  .home { text-decoration: none; font-weight: 600; color: var(--teal-dk); }
+  h1 { font-size: 26px; margin: 8px 0 0; }
+  p { margin: 0; }
+  footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="/">← Radif Editor</a>
+  <h1>About</h1>
+  <p>The Radif Editor writes the radif, the repertoire of Persian classical music, in RadifText, a short plain-text notation. It turns it into MEI, draws it with the book's own signs, plays it, and shows it beside the page it comes from.</p>
+  <footer><a href="/editor/">Open the editor</a> · <a href="/primer/">Primer</a> · <a href="/books/">Books</a></footer>
+</main>
+</body>
+</html>

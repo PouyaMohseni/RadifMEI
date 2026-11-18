@@ -224,7 +224,7 @@ table.ladder td.none { color: var(--muted); }
     <a href="/books/" id="tabbooks">Books</a>
     <a href="/proofread/" id="tabproofread">Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
-    <a href="/">Editor</a>
+    <a href="/editor/">Editor</a>
   </nav>
 </header>
 
@@ -312,7 +312,7 @@ table.ladder td.none { color: var(--muted); }
   <div class="res" id="res">
     <div class="hits" id="hits"></div>
     <aside class="preview" id="preview" hidden>
-      <header><b id="pvtitle"></b><span class="muted" id="pvmeta"></span><span class="links"><button type="button" id="pvsim" class="linkbtn">Find this melody</button><a id="pvopen" href="/">Open in the editor</a></span></header>
+      <header><b id="pvtitle"></b><span class="muted" id="pvmeta"></span><span class="links"><button type="button" id="pvsim" class="linkbtn">Find this melody</button><a id="pvopen" href="/editor/">Open in the editor</a></span></header>
       <div class="score" id="pvscore"></div>
     </aside>
   </div>
@@ -1046,7 +1046,7 @@ function showCredits(it) {
 function assignPage() {
   $("assignpage").hidden = false; $("tabassign").hidden = false; $("tabassign").setAttribute("aria-current", "page");
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
-  if (!API || !tok) { $("astatus").innerHTML = 'Sign in <a href="/">in the editor</a> first.'; return; }
+  if (!API || !tok) { $("astatus").innerHTML = 'Sign in <a href="/editor/">in the editor</a> first.'; return; }
   const req = async (method, path, body) => { const r = await fetch(API + "/api/" + path, { method, headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The server did not answer."); return j; };
   let DATA = null;
@@ -1144,7 +1144,7 @@ function booksPage() {
 function proofreadPage() {
   $("proofreadpage").hidden = false; $("tabproofread").setAttribute("aria-current", "page");
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
-  if (!API || !tok) { $("pstatus").innerHTML = 'Sign in <a href="/">in the editor</a> to see the pieces you check.'; return; }
+  if (!API || !tok) { $("pstatus").innerHTML = 'Sign in <a href="/editor/">in the editor</a> to see the pieces you check.'; return; }
   const get = async (path) => { const r = await fetch(API + "/api/" + path, { headers: { Authorization: "Bearer " + tok } }); if (!r.ok) throw new Error(r.status === 401 ? "Sign in again in the editor." : "The server did not answer."); return r.json(); };
   $("pstatus").textContent = "Loading…";
   (async () => {
