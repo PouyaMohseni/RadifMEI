@@ -747,8 +747,9 @@
     // ---------------------------------------------------------------- measure checks
     measures.forEach((m, i) => { // the first and last measure may be short (an upbeat, an ending)
       const M = m.meter, edge = i === 0 || i === measures.length - 1;
-      if (M && m.time && Math.abs(m.time - M.count / M.unit) > 1e-6 && !edge)
-        warn(null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
+      const bars = m.rpt2 ? 2 : 1; // a .//. measure stands for two bars
+      if (M && m.time && Math.abs(m.time - bars * M.count / M.unit) > 1e-6 && !edge)
+        warn(null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${bars * M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
     });
 
     // ---------------------------------------------------------------- write MEI
