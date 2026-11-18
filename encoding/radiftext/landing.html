@@ -31,9 +31,41 @@
   nav a.go:hover, nav a.go:focus-visible { background: var(--teal-dk); color: #fff; }
   footer { font-size: 13px; color: var(--muted); }
   footer a { color: var(--muted); }
+  .acct { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 10px; align-items: center; font-size: 14px; }
+  .acct button, .acct a { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 3px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+  .acct button:hover, .acct a:hover { border-color: var(--teal); color: var(--teal-dk); }
+  .acct .who { border: 0; padding: 6px 0; font-weight: 500; }
+  dialog { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); padding: 18px; width: min(340px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgb(0 0 0 / .3); }
+  dialog form { display: grid; gap: 10px; }
+  dialog h2 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  dialog h2 button { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
+  dialog label { display: grid; gap: 3px; font-size: 13px; }
+  dialog input { font: 15px system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 8px; }
+  dialog .seg { display: inline-flex; justify-self: start; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+  dialog .seg button { border: 0; background: none; color: var(--ink); padding: 5px 12px; font: 13px system-ui, sans-serif; cursor: pointer; }
+  dialog .seg button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+  dialog .send { background: var(--teal); color: #fff; border: 0; border-radius: 3px; padding: 9px; font: 500 14px system-ui, sans-serif; cursor: pointer; }
+  dialog .msg { margin: 0; font-size: 13px; min-height: 1.2em; color: #c0392b; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div class="acct" id="acct">
+  <button type="button" id="signbtn">Sign in</button>
+  <span id="me" hidden><a class="who" id="who" href="/editor/"></a> <button type="button" id="out">Sign out</button></span>
+</div>
+<dialog id="dlg" aria-labelledby="dlgh">
+  <form id="form">
+    <h2><span id="dlgh">Sign in</span><button type="button" id="close" aria-label="Close">×</button></h2>
+    <span class="seg"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
+    <label id="namerow" hidden>Name<input id="name" autocomplete="name" maxlength="80"></label>
+    <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="send" id="send">Sign in</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</dialog>
 <main>
   <h1>Radif Editor</h1>
   <svg class="logo" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg>
@@ -45,5 +77,46 @@
     <a href="/about/">About</a>
   </nav>
 </main>
+<script>
+// the same account as the editor: its token is kept in this browser under radif-editor-token
+(() => {
+  const API = "{{API_URL}}".replace(/\/$/, ""), $ = (id) => document.getElementById(id);
+  if (!API) { $("acct").hidden = true; return; }
+  const get = () => { try { return localStorage.getItem("radif-editor-token") || ""; } catch (e) { return ""; } };
+  const set = (t) => { try { t ? localStorage.setItem("radif-editor-token", t) : localStorage.removeItem("radif-editor-token"); } catch (e) {} };
+  const call = async (method, path, body) => {
+    const h = { "Content-Type": "application/json" }, t = get(); if (t) h.Authorization = "Bearer " + t;
+    let r; try { r = await fetch(API + "/api/" + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }); }
+    catch (e) { throw new Error("The server cannot be reached: try again in a moment."); }
+    let out = {}; try { out = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(out.error || "The server answered " + r.status + ".");
+    return out;
+  };
+  const show = (u) => {
+    $("signbtn").hidden = !!u; $("me").hidden = !u;
+    if (u) $("who").textContent = (u.name || u.email).split(/[\s@]/)[0];
+  };
+  if (get()) call("GET", "pieces?mine=1").then((o) => show(o.user)).catch(() => { set(""); show(null); });
+  let isNew = false;
+  const mode = (n) => {
+    isNew = n; $("modein").setAttribute("aria-pressed", String(!n)); $("modenew").setAttribute("aria-pressed", String(n));
+    $("namerow").hidden = !n; $("pw").autocomplete = n ? "new-password" : "current-password";
+    if (n) $("pw").minLength = 8; else $("pw").removeAttribute("minlength");
+    $("send").textContent = n ? "Make my account" : "Sign in"; $("dlgh").textContent = n ? "New account" : "Sign in"; $("msg").textContent = "";
+  };
+  $("modein").onclick = () => mode(false); $("modenew").onclick = () => mode(true);
+  $("signbtn").onclick = () => { mode(false); $("dlg").showModal(); };
+  $("close").onclick = () => $("dlg").close();
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const body = { email: $("email").value.trim(), password: $("pw").value }; if (isNew) body.name = $("name").value.trim();
+    $("send").disabled = true;
+    try { const o = await call("POST", isNew ? "auth/register" : "auth/login", body); set(o.token); $("pw").value = ""; show(o.user); $("dlg").close(); }
+    catch (err) { $("msg").textContent = err.message; }
+    finally { $("send").disabled = false; }
+  };
+  $("out").onclick = async () => { try { await call("POST", "auth/logout"); } catch (e) {} set(""); show(null); };
+})();
+</script>
 </body>
 </html>

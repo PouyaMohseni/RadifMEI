@@ -50,7 +50,7 @@ A sign is `[name setting setting …]`, after the note. Three rules make every n
 | Aux | `tekiyeh` `payin` `bala-payin` `payin-bala` `zinat` (an accidental: koron, sori, flat, natural, koron-flat; trill, riz…, dorrab) |
 | Vib | `naleh` `malesh` `vibrato` (up, down, both, one-sided) |
 | Perf | `f0` `f1` `f2` `f3` `f4` `thumb`, with a string `s1`–`s6` (`[f2 s3]`); a string alone only on a trill (`[trill, s2]`, its number printed after the tr) |
-| Rep | `repeat` after `<< … >>` (count, higher/lower/same, step, bracket, A–Z, "printed") |
+| Rep | `repeat` after `<< … >>` (count, higher/lower/same, step, bracket, A–Z, "printed"); `./.` the last measure again, `.//.` the last two (the sign on the barline between two empty measures, written once: `\| .//. \|`) |
 
 A stroke held over a passage is `<< … >>[chap]`: under the staff, a dotted line along the passage, then the stroke (Vohdani 1997). Signs outside the
 grammar get no name of their own: a book's glyph without a grammar value is `mark@glyph`.

@@ -316,7 +316,7 @@ def editor(js_data):
     editor = (site / "index.html").read_text()
     (site / "editor").mkdir(exist_ok=True)
     (site / "editor" / "index.html").write_text(editor.replace("</head>", '<base href="/">\n</head>', 1))
-    (site / "index.html").write_text((HERE / "landing.html").read_text())
+    (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL))
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():

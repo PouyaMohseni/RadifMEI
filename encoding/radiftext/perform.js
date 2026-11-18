@@ -93,7 +93,7 @@
             if (n === "mRest") it.beats = ms.items.length ? 0 : (meter ? (+meter.getAttribute("count") || 4) * 4 / beatUnit : 4);
             ms.items.push(it); seq.push(it);
             beat += it.beats;
-          } else if (n === "mRpt") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; ms.items.push(it); seq.push(it); }
+          } else if (n === "mRpt" || n === "mRpt2") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; ms.items.push(it); seq.push(it); }
         }
       };
       for (const layer of els(m, "layer")) { if (layer.parentNode.getAttribute("n") === "1" || !layer.parentNode.getAttribute("n")) walk(layer, 1); break; }

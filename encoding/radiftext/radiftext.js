@@ -119,6 +119,7 @@
       if (c === "|") { push("bar", "|", i); i++; continue; }
       const L = line.slice(i).match(/^\(([A-Z])\)/);
       if (L) { push("rptletter", L[1], i); i += 3; continue; }
+      if (line.startsWith(".//.", i)) { push("rptsimile2", ".//.", i); i += 4; continue; }
       if (line.startsWith("./.", i)) { push("rptsimile", "./.", i); i += 3; continue; }
       if (c === "/" && (i + 1 >= line.length || /[\s|]/.test(line[i + 1]))) { push("rptslash", "/", i); i++; continue; }
       if (c === "(" || c === ")" || c === "{" || c === "}") { push(c, c, i); i++; continue; }
@@ -456,6 +457,8 @@
     //   box     << … >>[x3]          frame, count beside it (default)
     //   slash   << … >> / /           a / per repetition (a <beatRpt>); without << >> the phrase is a reading
     //   simile  << … >> ./.           Vaziri's ./. (an <mRpt>)
+    //           << … | … >> .//.      the last two measures again (an <mRpt2>): the sign stands on the barline
+    //                                 between two empty measures, and .//. writes both
     //   bracket << … >>[bracket] /    |-| under the phrase and under the /
     //   letter  << … >>[A] … (A)      A under the phrase, (A) where it comes back, no sign
     const reps = [], labels = {};
@@ -502,21 +505,40 @@
       if (!r) {
         let span = recentSpan; // << … >> just before, perhaps across a barline
         if (!span) {
-          // nothing marks the phrase: the last beam group, else the last measure (./.), else the last note
+          // nothing marks the phrase: the last beam group, else the last measure (./.) or two (.//.), else the last note
           const prevBar = measures.length > 1 && !cur.events.length ? measures[measures.length - 2] : null;
+          const prev2 = measures.length > 2 && !cur.events.length ? measures[measures.length - 3] : null;
+          if (kind === "simile2") {
+            if (!(prev2 && prev2.first && prevBar.last)) { err(tok, ".//. repeats the two measures before it, but there are not two"); return; }
+            span = { start: prev2.first, end: prevBar.last };
+          } else if (kind === "simile" && prevBar && prevBar.first && !(lastGroup && prevTok && prevTok.kind === "}")) span = { start: prevBar.first, end: prevBar.last };
+          else
           span = lastGroup && prevTok && prevTok.kind === "}" ? lastGroup
             : kind === "simile" && prevBar && prevBar.first ? { start: prevBar.first, end: prevBar.last }
             : lastNote ? { start: lastNote.id, end: lastNote.id } : null;
           if (!span) { err(tok, `${tok.text} repeats the phrase before it, but there is none`); return; }
-          warn(tok, `${tok.text}: the source does not mark which notes repeat; read as ${span.start}–${span.end}. Mark it with << … >> if you know.`);
-          r = repeatSign(span, "", [], tok, kind);
-        } else r = repeatSign(span, "", [], tok, kind);
+          // a measure repeat names its measures; only a / after loose notes leaves the phrase unknown
+          const byBar = (kind === "simile2" || kind === "simile") && measures.some((m) => m.first === span.start) && measures.some((m) => m.last === span.end);
+          if (!byBar) warn(tok, `${tok.text}: the source does not mark which notes repeat; read as ${span.start}–${span.end}. Mark it with << … >> if you know.`);
+          r = repeatSign(span, "", [], tok, kind === "simile2" ? "simile" : kind);
+        } else r = repeatSign(span, "", [], tok, kind === "simile2" ? "simile" : kind);
       }
-      if (r.mark === "box") r.mark = kind;
-      if (r.mark === "bracket" && kind === "simile") warn(tok, "a bracket is written with /, not ./.");
+      if (r.mark === "box") r.mark = kind === "simile2" ? "simile" : kind;
+      if (r.mark === "bracket" && kind !== "slash") warn(tok, `a bracket is written with /, not ${tok.text}`);
       r.signs++;
       if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
       // ./. is an <mRpt>; a / is a <space label="/"> (MEI 5.1's <beatRpt> does not validate), drawn as a slash
+      if (kind === "simile2") {
+        // Verovio draws <mRpt2> on its measure's right barline; the measure after it stays empty
+        if (cur.events.length || stack.length) err(tok, ".//. stands alone between barlines: | .//. |");
+        const half = spanTime(r.span) / 2;
+        cur.events.push(`<mRpt2 xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`);
+        cur.time = (cur.time || 0) + half;
+        closeMeasure("single"); newMeasure();
+        cur.events.push(`<mSpace/>`); cur.time = half; cur.rpt2 = tok;
+        keepRep = true;
+        return;
+      }
       container().push(kind === "simile" ? `<mRpt xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`
         : `<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}" label="/"/>`);
       cur.time = (cur.time || 0) + spanTime(r.span);
@@ -598,6 +620,7 @@
           case "bar": {
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; break; }
             if (!cur) break;
+            if (cur.rpt2 && cur.events.length > 1) err(cur.rpt2, ".//. fills two measures: a barline comes right after it (| .//. |)");
             closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
             break;
           }
@@ -621,6 +644,7 @@
           }
           case "rptslash": repeatMark(tok, "slash"); break;
           case "rptsimile": repeatMark(tok, "simile"); break;
+          case "rptsimile2": repeatMark(tok, "simile2"); break;
           case "rptletter": repeatLetter(tok, tok.text); recentSpan = null; break;
           case "spanopen": spans.push({ startIndex: nid + 1, tok }); break;
           case "spanclose": {
@@ -1231,7 +1255,7 @@ ${close}</body>
     for (const o of doc.getElementsByTagNameNS(NS, "ornam"))
       if (!o.getAttribute("xml:id") && o.getAttribute("startid")) o.setAttribute("xml:id", "ctr-" + o.getAttribute("startid").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
     const byId = (id) => Array.from(doc.getElementsByTagNameNS(NS, "*")).find((n) => n.getAttribute("xml:id") === id);
-    for (const m of doc.getElementsByTagNameNS(NS, "mRpt")) m.setAttribute("num.visible", "false");
+    for (const k of ["mRpt", "mRpt2"]) for (const m of doc.getElementsByTagNameNS(NS, k)) m.setAttribute("num.visible", "false");
     // a glissando between notes too close for Verovio to draw it (a sixteenth beamed to the next note): an unseen
     // grace note before the second note gives the line its room. Only here, in the drawn copy: playback reads the
     // converter's MEI, where the notes are as written
@@ -1639,7 +1663,9 @@ ${close}</body>
   // what Verovio is given: the MEI without the notes on unresolved glyphs (symName, symProp), which it does not read
   // and warns about on every drawing; the MEI written out keeps them
   const forVerovio = (mei) => String(mei).replace(/<symName>[\s\S]*?<\/symName>|<symProp>[\s\S]*?<\/symProp>/g, "");
-  return { convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
+  // Verovio 6.2 prints a 2 over <mRpt2> whatever @num.visible says; the books print the sign alone
+  const fixSVG = (svg) => svg.replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>[\s\S]*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
+  return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
 });
 
 // ------------------------------------------------------------------ command line
