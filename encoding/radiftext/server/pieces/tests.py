@@ -276,6 +276,25 @@ class Api(TestCase):
             self.assertEqual(q.align["page"]["image"], "https://radif.test/api/images/" + img.rsplit("/", 1)[1])
             self.assertFalse(any("data:image" in json.dumps(v.align) for v in PieceVersion.objects.all()))
 
+    def test_closed_pieces_give_names_and_notes_only(self):
+        boss, _ = self.sign_in("boss2@test.org")
+        User.objects.filter(email="boss2@test.org").update(is_superuser=True)
+        rt = "book: Pirniakan 2001\ndastgah: Shur\ngusheh: Owj\npage: 23\nnumber: 5\nkey: Bk4\n\nG4/8 A4/8 B4/4 ||\n"
+        st, out = self.call("post", "pieces", {"title": "x", "rt": rt, "status": "private"}, boss)
+        self.assertEqual(st, 200, out)
+        st, out = self.call("get", "corpus")
+        d = next(x for x in out["pieces"] if x["id"] == out["pieces"][0]["id"])
+        self.assertEqual((d["access"], d["book"], d["gusheh"], d["tags"]), ("closed", "Pirniakan 2001", "Owj", []))
+        for k in ("rt", "align", "pages", "recordings", "title"):
+            self.assertNotIn(k, d)
+        import shutil
+        if shutil.which("node"):
+            self.assertEqual(d["notes"][2][:3], ["B", "koron", 4])
+            self.assertEqual(d["notes"][0][6:], ["23", 1, "1"])
+        st, out = self.call("get", "corpus", token=boss)  # its owner opens it
+        self.assertEqual(out["pieces"][0]["access"], "mine")
+        self.assertIn("rt", out["pieces"][0])
+
     def test_gusheh_order(self):
         boss, _ = self.sign_in("boss@test.org")
         User.objects.filter(email="boss@test.org").update(is_superuser=True)
@@ -286,7 +305,7 @@ class Api(TestCase):
         # book A: Daramad 1, Kereshmeh, Owj (Kereshmeh and Owj on one page); book B: Daramad 1, Owj, Kereshmeh
         piece("During 1995", "Daramad 1", 86); piece("During 1995", "Kereshmeh", 87); piece("During 1995", "Owj", 87, "2")
         piece("Talai 1995", "Daramad 1", 1); piece("Talai 1995", "Owj", 6); piece("Talai 1995", "Kereshmeh", 9)
-        self.assertEqual(Piece.objects.get(title="During 1995", gusheh__name="Owj").place, 8702)
+        self.assertEqual(Piece.objects.get(book__name="During 1995", gusheh__name="Owj").place, 8702)
         modes = self.call("get", "order")[1]["modes"]
         shur = [(x["gusheh"], x["place"]) for x in modes["Shur"]]
         self.assertEqual(shur[0], ("Daramad 1", 0.0))
@@ -432,7 +451,7 @@ class LoadExamples(TestCase):
         User.objects.create_user("boss@test.org", "boss@test.org", "x" * 12, is_superuser=True)
         call_command("load_examples", str(d))
         p = Piece.objects.get(example="talai-1995-segah-daramad")
-        self.assertEqual((p.title, p.folder, p.status, p.align["format"]), ("Talai 1995", "Segah / Daramad 1", "public", "radif-alignment"))
+        self.assertEqual((p.title, p.folder, p.status, p.align["format"]), ("Talai 1995, Daramad 1", "Segah / Daramad 1", "public", "radif-alignment"))
         p.rt = "edited"; p.save()
         call_command("load_examples", str(d))  # an edited example is kept
         self.assertEqual(Piece.objects.get(example="talai-1995-segah-daramad").rt, "edited")
@@ -539,3 +558,21 @@ class NoEmptyVersions(TestCase):
         p.save(by=u, note="a note")
         self.assertEqual(p.versions.count(), 2)
 
+
+
+class NamesFromHeaders(TestCase):
+    def test_a_book_piece_is_named_by_its_header(self):
+        from django.contrib.auth import get_user_model
+        u = get_user_model().objects.create_user("n@x.y", "n@x.y", "pw-123456")
+        p = Piece(owner=u, title="Talai 1995, Owj (batch 3)", folder="old", rt="book: Pirniakan 2001\ndastgah: Shur\ngusheh: Qajar\nnumber: 17\n\nC5/4 ||\n")
+        p.save(by=u)
+        self.assertEqual((p.title, p.folder), ("Pirniakan 2001, Qajar (no. 17)", "Shur / Qajar"))
+        p.rt = p.rt.replace("gusheh: Qajar", "gusheh: Qajar-e dovvom")
+        p.save(by=u)
+        self.assertEqual(p.folder, "Shur / Qajar-e dovvom")
+        n = p.versions.count()
+        p.save(by=u)  # unchanged: no version
+        self.assertEqual(p.versions.count(), n)
+        own = Piece(owner=u, title="my sketch", folder="Drafts", rt="clef: G\n\nC5/4 ||\n")
+        own.save(by=u)
+        self.assertEqual((own.title, own.folder), ("my sketch", "Drafts"))

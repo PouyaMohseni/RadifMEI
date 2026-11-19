@@ -146,6 +146,25 @@ def same_text(a, b):
     return norm(a) == norm(b)
 
 
+def notes_index(texts):
+    """The notes of each RadifText (notes_index.js, with Node): a list per text, or None (no Node here, or the text
+    does not convert)."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node or not texts:
+        return [None] * len(texts)
+    try:
+        r = subprocess.run([node, str(Path(__file__).with_name("notes_index.js"))], input=json.dumps(texts), capture_output=True,
+                           text=True, timeout=120)
+        out = json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        out = None
+    return out if isinstance(out, list) and len(out) == len(texts) else [None] * len(texts)
+
+
 class Piece(models.Model):
     PRIVATE, LINK, PENDING, PUBLIC = "private", "link", "pending", "public"
     STATUS = [
@@ -185,6 +204,8 @@ class Piece(models.Model):
     proofread_at = models.DateTimeField(null=True, blank=True)
     proof_note = models.TextField(blank=True, help_text="About the proofreading: what was changed and why (readers', agents' and people's notes).")
     proof_changes = models.JSONField(null=True, blank=True, help_text="What proofreading changed: notes, durations, signs.")
+    notes = models.JSONField(null=True, blank=True, editable=False,
+                             help_text="Its notes without the text ([letter, accidental, octave, dur, dots, grace, page, system, bar]): what search and compare get of a piece one may not open.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -222,11 +243,35 @@ class Piece(models.Model):
     def send_back(self, by, note=""):
         self.status, self.reviewed_by, self.reviewed_at, self.review_note = self.LINK, by, timezone.now(), note[:500]
 
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        p = super().from_db(db, field_names, values)
+        if "rt" in field_names and "notes" in field_names and p.notes is not None:
+            p._indexed_rt = p.rt  # its notes are for this text: no new index unless the text changes
+        return p
+
+    def name_from_header(self):
+        """A piece from a book is named by its text: folder "dastgah / gusheh", title "book, gusheh" (" (no. N)"
+        when the header numbers it). Its stored title and folder are kept only when the header lacks book, gusheh or
+        dastgah/avaz (a draft of one's own)."""
+        from .index import header
+        h = header(self.rt)
+        book, gusheh, mode = (h.get("book") or "").strip(), (h.get("gusheh") or "").strip(), (h.get("dastgah") or h.get("avaz") or "").strip()
+        if not (book and gusheh and mode):
+            return
+        num = (h.get("number") or "").strip()
+        self.folder = f"{mode} / {gusheh}"[:200]
+        self.title = (f"{book}, {gusheh}" + (f" (no. {num})" if num else ""))[:200]
+
     def save(self, *args, by=None, note="", **kw):
         """Saves, indexes, and keeps the state as a new version when the music, alignment or name changed: all in one
         transaction, so one commit (each commit waits on the disk)."""
         from django.db import transaction
         from .index import reindex
+        self.name_from_header()
+        if self.rt != getattr(self, "_indexed_rt", None):
+            self.notes = notes_index([self.rt])[0]
+            self._indexed_rt = self.rt
         with transaction.atomic():
             super().save(*args, **kw)
             reindex(self)
@@ -249,8 +294,9 @@ class Piece(models.Model):
         # approving (or taking it back), or the proofreading's own notes, with the music unchanged: no new version (it
         # would change nothing); the last one takes the new state and says so
         bare = lambda a: {k: v for k, v in a.items() if k != "proof"} if isinstance(a, dict) else a
-        if prev and (prev.title, prev.folder, bare(prev.align)) == (self.title, self.folder, bare(self.align)) and same_text(prev.rt, self.rt):
-            upd = {"align": self.align, "status": self.status, "content_hash": h}
+        # (a new name alone, as one taken from the header, is no new version either: the last one takes it)
+        if prev and bare(prev.align) == bare(self.align) and same_text(prev.rt, self.rt):
+            upd = {"align": self.align, "status": self.status, "content_hash": h, "title": self.title, "folder": self.folder}
             if force and note and note not in prev.note:
                 upd["note"] = ((prev.note + "; " if prev.note else "") + note)[:200]
             PieceVersion.objects.filter(pk=prev.pk).update(**upd)

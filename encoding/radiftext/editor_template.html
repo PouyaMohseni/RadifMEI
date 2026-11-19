@@ -2253,6 +2253,11 @@ async function call(method, path, data) {
 function setToken(t) { ACCT.token = t; store.set("radif-editor-token", t); if (!t) { ACCT.user = null; ACCT.mine = []; loadShared(); } acctUi(); }
 const STATUS_TEXT = { private: "Only you", link: "Anyone with the link", pending: "Waiting for approval", public: "In the menu" };
 const hdrOf = (text, k) => ((text || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "";
+// book + gusheh + dastgah (or avaz) in the header: title "book, gusheh (no. N)", folder "dastgah / gusheh" (server: Piece.name_from_header)
+const headerName = (text) => {
+  const book = hdrOf(text, "book").trim(), g = hdrOf(text, "gusheh").trim(), m = (hdrOf(text, "dastgah") || hdrOf(text, "avaz")).trim(), n = hdrOf(text, "number").trim();
+  return book && g && m ? { title: book + ", " + g + (n ? " (no. " + n + ")" : ""), folder: m + " / " + g } : null;
+};
 // proofreading: a model's reading of a book page waiting for one person to check it (align.proof). Approving saves the
 // piece with what was changed, and keeps it private; the queue (one batch, in order) comes from the Proofread page.
 function proofQueue() { try { return JSON.parse(store.get("radif-proof-queue") || "[]"); } catch (e) { return []; } }
@@ -2377,8 +2382,8 @@ function pieceName(title, folder) {
   let t = (title || "Untitled").replace(/\s*\(batch \d+\)\s*$/i, ""), model = "";
   const mm = t.match(/\s*\(((?:Haiku|Sonnet|Opus|Gemini|Claude)[^)]*)\)\s*$/i);
   if (mm) { model = mm[1].replace(/,.*$/, ""); t = t.slice(0, mm.index); }
-  const g = (folder || "").split(" / ").pop(), m = t.match(/^(.+?\b\d{4}),\s*(.+)$/);
-  if (m && g && m[2].toLowerCase() === g.toLowerCase()) t = m[1];
+  const g = (folder || "").split(" / ").pop(), m = t.match(/^(.+?\b\d{4}),\s*(.+?)(\s*\(no\.\s*\d+\))?$/);
+  if (m && g && m[2].toLowerCase() === g.toLowerCase()) t = m[1] + (m[3] || "");
   else if (m && /^no\.\s*\d+$/i.test(m[2])) t = m[1] + " · " + m[2];
   return { name: t, model };
 }
@@ -2450,8 +2455,10 @@ function acctUi() {
   // this piece: saving over it, or a new one
   const v = $("example").value, cur = CLOUD && v === "@" + CLOUD.id ? CLOUD : null, ex = EXAMPLES[v] != null ? v : null;
   const own = cur && cur.editable;
-  $("savetitle").value = own ? cur.title : hdrOf(src.value, "book") || hdrOf(src.value, "gusheh") || (cur ? cur.title : "");
-  $("savefolder").value = own ? cur.folder : [hdrOf(src.value, "dastgah"), hdrOf(src.value, "gusheh")].filter(Boolean).join(" / ");
+  const hn = headerName(src.value);  // a piece from a book is named by its header (as the server does)
+  $("savetitle").value = hn ? hn.title : own ? cur.title : hdrOf(src.value, "gusheh") || (cur ? cur.title : "");
+  $("savefolder").value = hn ? hn.folder : own ? cur.folder : [hdrOf(src.value, "dastgah"), hdrOf(src.value, "gusheh")].filter(Boolean).join(" / ");
+  $("savetitle").readOnly = $("savefolder").readOnly = !!hn;
   $("savestatus").value = own ? (cur.status === "pending" ? "public" : cur.status) : "private";
   $("saveexrow").hidden = !(u.superuser && (ex || (cur && cur.example)));
   const pf = (own && cur.proof) || {};

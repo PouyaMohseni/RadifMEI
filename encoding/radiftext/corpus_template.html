@@ -245,6 +245,10 @@ dialog.credits dt { color: var(--muted); }
 dialog.credits dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 dialog.credits dd:last-of-type { max-height: 12em; overflow-y: auto; white-space: pre-line; }
 table.contents .tag.priv { border-color: var(--warn); color: var(--warn); }
+.tag.t-public { border-color: var(--accent); color: var(--accent); }
+.shut { color: var(--muted); }
+.group li.closed { cursor: default; }
+article.piece.closed .meta { color: var(--muted); }
 /* proofread */
 .batch { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; min-width: 0; }
 .batch > header { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
@@ -482,7 +486,10 @@ function item(key, rt, align, href, owner) {
   return { key, rt, align, href, owner: owner || "", book: hdrOf(rt, "book"), mode: hdrOf(rt, "dastgah") || hdrOf(rt, "avaz"),
     gusheh: hdrOf(rt, "gusheh") || "(whole)", page: hdrOf(rt, "page"), conv: null, notes: null };
 }
-let CORPUS = Object.keys(EXAMPLES).map((k) => item(k, EXAMPLES[k], EXAMPLE_ALIGN[k] || null, "/" + k + "/")).filter((x) => x.book && x.mode);
+let CORPUS = Object.keys(EXAMPLES).map((k) => Object.assign(item(k, EXAMPLES[k], EXAMPLE_ALIGN[k] || null, "/" + k + "/"), { tags: ["public"] })).filter((x) => x.book && x.mode);
+// a piece's tags as chips: public, proofread, assigned (to you)
+const tagChips = (it) => (it.tags || []).map((t) => `<span class="tag t-${esc(t)}">${esc(t)}</span>`).join("");
+const numOf = (it) => (it.closed ? it.number : hdrOf(it.rt, "number"));
 async function loadServer() {
   if (!API) return false;
   let out;
@@ -490,16 +497,22 @@ async function loadServer() {
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
   try { const r = await fetch(API + "/api/corpus", tok ? { headers: { Authorization: "Bearer " + tok } } : {}); if (!r.ok) return false; out = await r.json(); } catch (e) { return false; }
   for (const p of out.pieces || []) {
+    if (p.access === "closed") {  // not open to this person: its name, place and notes only (no text, no images)
+      const it = { key: "@" + p.id, rt: "", align: null, href: "", owner: "", book: p.book, mode: p.mode, gusheh: p.gusheh || "(whole)",
+        page: p.page || "", number: p.number || "", conv: null, notes: null, closed: true, index: p.notes || [], tags: p.tags || [], meta: p };
+      if (it.book && it.mode) CORPUS.push(it);
+      continue;
+    }
     if (p.example) {
       const i = CORPUS.findIndex((x) => x.key === p.example);
       const it = item(p.example, p.rt, p.align || (i >= 0 ? CORPUS[i].align : null), "/" + p.example + "/");
       if (!it.book || !it.mode) continue;
-      it.meta = p;
+      it.meta = p; it.tags = p.tags || ["public"];
       if (i >= 0) CORPUS[i] = it; else CORPUS.push(it);
     } else {
       const tag = { mine: p.status === "link" ? "link" : p.status === "pending" ? "submitted" : p.status === "public" ? "" : "private", editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status === "public" ? "" : p.status }[p.access] || "";
       const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", [p.owner_name, tag].filter(Boolean).join(" · "));
-      it.meta = p; it.tag = tag;
+      it.meta = p; it.tag = tag; it.tags = (p.tags || []).concat(p.access === "editing" ? ["assigned"] : []);
       if (it.book && it.mode) CORPUS.push(it);
     }
   }
@@ -515,6 +528,7 @@ let SIGNED_IN = false;
 const yearOf = (it) => +((it.book.match(/(\d{4})\s*$/) || [])[1] || 9999);
 const byYear = (a, b) => yearOf(a) - yearOf(b) || a.book.localeCompare(b.book);
 function conv(it) {
+  if (it.closed) return { errors: [], warnings: [], mei: "", positions: {} };
   if (!it.conv) { try { it.conv = RadifText.convert(it.rt, { align: it.align }); } catch (e) { it.conv = { errors: [{ msg: e.message }], warnings: [], mei: "", positions: {} }; } }
   return it.conv;
 }
@@ -603,6 +617,7 @@ try { REPEATS_PLAYED = localStorage.getItem("radif-repeats-played") === "1"; } c
 const STEP_LETTERS = "CDEFGAB";
 function notesFor(it) {
   const base = notesOf(it);
+  if (it.closed) return base;
   if (!REPEATS_PLAYED || !base.length || typeof RadifPerform === "undefined") return base;
   if (it.played) return it.played;
   let o; try { o = RadifPerform.playedOrder(conv(it).mei); } catch (e) { return (it.played = base); }
@@ -650,6 +665,12 @@ function classWords(cls, words) {
 }
 function notesOf(it) {
   if (it.notes) return it.notes;
+  if (it.closed) {  // the server's notes: [letter, accidental, octave, dur, dots, grace, page, system, bar]
+    it.notes = it.index.map((x, i) => ({ id: it.key + "-" + i, line: 0, col: 0, len: 0, measure: x[8], page: x[6], sys: x[7],
+      letter: x[0], oct: x[2], acc: x[1], q: x[0] in STEP ? qOf(x[0], x[2], x[1]) : null, isGrace: !!x[5], dur: x[3], dots: x[4],
+      words: new Set(x[5] ? ["grace"] : []), restAfter: false }));
+    return it.notes;
+  }
   const r = conv(it);
   it.notes = [];
   if (!r.mei || (r.errors || []).length) { it.bad = true; return it.notes; }
@@ -814,6 +835,11 @@ function comparePage() {
     const nA = (groups.get(k) || []).length;
     list.forEach((it, i) => {
       if (k2 && (i === 0 || i === nA)) { const h = document.createElement("h2"); h.className = "grp"; h.textContent = keyName(i ? k2 : k); box.appendChild(h); }
+      if (it.closed) {
+        const a = document.createElement("article"); a.className = "piece closed";
+        a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([editions(it).instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", movedNote(it)].filter(Boolean).join(" · "))}</span><span class="links">${tagChips(it)}</span></header>`;
+        box.appendChild(a); return;
+      }
       const ed = editions(it), ims = $("pgs").checked ? pageImages(it) : [];
       const recs = ((it.align && it.align.recordings) || []).filter((r) => r && r.url);
       const a = document.createElement("article"); a.className = "piece";
@@ -1034,6 +1060,7 @@ function comparePage() {
   }
   // which signs each book writes in this gusheh
   function signTable(list) {
+    list = list.map((c) => ({ ...c, parts: c.parts.filter((it) => !it.closed) }));  // the signs only of pieces one may open
     const nts = list.map((c) => c.parts.flatMap(notesOf));
     const counts = nts.map((ns) => { const c = new Map(); for (const n of ns) for (const w of n.words) if (!w.includes(":")) c.set(w, (c.get(w) || 0) + 1); return c; });
     const notes = nts.map((ns) => ns.length), graces = nts.map((ns) => ns.filter((n) => n.words.has("grace")).length);
@@ -1262,10 +1289,16 @@ function searchPage() {
     const lines = (it) => it._lines || (it._lines = it.rt.split(/\r?\n/));
     for (const res of RESULTS) {
       const g = document.createElement("section"); g.className = "group";
-      g.innerHTML = `<header><b>${esc(res.it.book)}</b><span>${esc(res.it.mode)} / ${esc(res.it.gusheh)}</span><span class="muted">${res.found.length}</span>${res.it.owner ? `<span class="tag">${esc(res.it.owner)}</span>` : ""}</header><ol></ol>`;
+      g.innerHTML = `<header><b>${esc(res.it.book)}</b><span>${esc(res.it.mode)} / ${esc(res.it.gusheh)}</span><span class="muted">${res.found.length}</span>${res.it.owner ? `<span class="tag">${esc(res.it.owner)}</span>` : ""}${tagChips(res.it)}</header><ol></ol>`;
       const ol = g.querySelector("ol"), SHOW = 40;
       res.found.slice(0, SHOW).forEach((xs, idx) => {
         const n0 = xs[0].n, nl = xs[xs.length - 1].n, li = document.createElement("li");
+        if (res.it.closed) {  // where it is in the book, not its text
+          const mel = xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
+          const at = [n0.page ? "p. " + n0.page : "", n0.sys ? "line " + n0.sys : "", n0.measure && n0.measure !== "1" ? "bar " + n0.measure : ""].filter(Boolean).join(", ");
+          li.className = "closed"; li.innerHTML = `<span class="where">${esc(at)}</span><span><span class="mel">${esc(mel)}</span></span>`;
+          ol.appendChild(li); return;
+        }
         const text = lines(res.it)[n0.line - 1] || "";
         const a = n0.col - 1, b = nl.line === n0.line ? nl.col - 1 + nl.len : text.length;
         const from = Math.max(0, a - 30), to = Math.min(text.length, b + 30);
@@ -1277,7 +1310,7 @@ function searchPage() {
       if (res.found.length > SHOW) g.insertAdjacentHTML("beforeend", `<div class="more">${res.found.length - SHOW} more in this piece: its score shows them all.</div>`);
       $("hits").appendChild(g);
     }
-    const first = $("hits").querySelector("li"); if (first && innerWidth >= 1000) first.click();
+    const first = $("hits").querySelector("li:not(.closed)"); if (first && innerWidth >= 1000) first.click();
   };
   async function preview(res, k, li) {
     for (const x of document.querySelectorAll(".group li.cur")) x.classList.remove("cur");
@@ -1446,7 +1479,7 @@ function booksPage() {
     const acc = new Map();
     const per = new Map(); for (const it of CORPUS) { const k = it.book + "|" + it.mode; if (!per.has(k)) per.set(k, []); per.get(k).push(it); }
     for (const v of per.values()) {
-      const gs = [...new Set(v.sort((a, c) => num(a.page) - num(c.page) || num(hdrOf(a.rt, "number")) - num(hdrOf(c.rt, "number"))).map((it) => it.gusheh))];
+      const gs = [...new Set(v.sort((a, c) => num(a.page) - num(c.page) || num(numOf(a)) - num(numOf(c))).map((it) => it.gusheh))];
       gs.forEach((g, i) => { const k = v[0].mode + "|" + g; if (!acc.has(k)) acc.set(k, []); acc.get(k).push(gs.length > 1 ? i / (gs.length - 1) : 0); });
     }
     return (mode, g) => { const v = acc.get(mode + "|" + g) || [1]; return v.reduce((a, x) => a + x, 0) / v.length; };
@@ -1478,17 +1511,17 @@ function booksPage() {
     for (const it of CORPUS) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
     const list = [...books].sort((a, b) => byYear(a[0], b[0]));
     const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([b]) => slug(b) === want) || list[0];
-    $("booklist").innerHTML = list.map(([b, ps]) => { const m = metaOf(b, ps), np = ps.filter((it) => it.tag).length;
-      return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${np} not public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
+    $("booklist").innerHTML = list.map(([b, ps]) => { const m = metaOf(b, ps), np = ps.filter((it) => !(it.tags || []).includes("public")).length;
+      return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${ps.length - np} public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [b, ps] = cur, m = metaOf(b, ps);
     document.title = `${b} | Books | Radif Editor`;
     const modes = new Map(); for (const it of ps) { if (!modes.has(it.mode)) modes.set(it.mode, []); modes.get(it.mode).push(it); }
-    const order = (a, c) => num(a.page) - num(c.page) || num(hdrOf(a.rt, "number")) - num(hdrOf(c.rt, "number")) || a.gusheh.localeCompare(c.gusheh) || (a.meta?.title || "").localeCompare(c.meta?.title || "");
+    const order = (a, c) => num(a.page) - num(c.page) || num(numOf(a)) - num(numOf(c)) || a.gusheh.localeCompare(c.gusheh) || (a.meta?.title || "").localeCompare(c.meta?.title || "");
     const first = (v) => Math.min(...v.map((it) => num(it.page)));
     const sections = [...modes].sort((a, c) => first(a[1]) - first(c[1])).map(([mode, v]) => `<h3>${esc(mode)}${DASTGAH_FA[mode] ? ` <span class="fa" lang="fa">${DASTGAH_FA[mode]}</span>` : ""}<a href="${cmp(mode)}">Compare ${esc(mode)}</a></h3>
       <table class="contents fehrest"><tbody>${v.sort(order).map((it) => { const t = faOf(it);
-        return `<tr data-q="${esc(gnorm(it.gusheh) + " " + t)}"><td class="n">${esc(hdrOf(it.rt, "number"))}</td><td class="ent"><a href="${esc(it.href)}">${esc(it.gusheh)}</a>${t ? `<span class="fa" lang="fa">${esc(t)}</span>` : ""}${it.tag && it.tag !== "private" ? `<span class="tag priv">${esc(it.tag)}</span>` : ""}<span class="dots"></span><span class="pg">${esc(it.page || "")}</span></td>
+        return `<tr data-q="${esc(gnorm(it.gusheh) + " " + t)}"><td class="n">${esc(numOf(it))}</td><td class="ent">${it.closed ? `<span class="shut">${esc(it.gusheh)}</span>` : `<a href="${esc(it.href)}">${esc(it.gusheh)}</a>`}${t ? `<span class="fa" lang="fa">${esc(t)}</span>` : ""}${tagChips(it)}<span class="dots"></span><span class="pg">${esc(it.page || "")}</span></td>
           <td class="lk"><a href="${cmp(it.mode, it.gusheh)}">Compare</a>${credits(it)}</td></tr>`; }).join("")}</tbody></table>`).join("");
     const pages = ps.map((it) => num(it.page)).filter((x) => x < 1e9);
     const q = ($("bookq") && $("bookq").value) || "";
@@ -1505,7 +1538,7 @@ function booksPage() {
     const nav = `<nav class="modes" aria-label="Dastgahs">${list.map(([n]) => `<a href="#${esc(gnorm(n))}"${n === m ? ' aria-current="true"' : ""}>${esc(n)}</a>`).join("")}</nav>`;
     const head = `<thead><tr><th></th>${here.map((b) => `<th>${esc(b)}</th>`).join("")}<th></th></tr></thead>`;
     const body = gs.map(([g, x], i) => `<tr class="g"><td>${esc(g)}${x.fa ? `<span class="fa" lang="fa">${esc(x.fa)}</span>` : ""}</td>${here.map((b) => { const v = x.by.get(b);
-      return v ? `<td>${v.map((it) => `<a href="${esc(it.href)}">${it.page ? "p. " + esc(it.page) : "open"}</a>`).join(", ")}</td>` : `<td class="no">–</td>`; }).join("")}<td class="lk"><a href="${cmp(m, g)}">Compare</a></td></tr>`).join("");
+      return v ? `<td>${v.map((it) => it.closed ? `<span class="shut">${it.page ? "p. " + esc(it.page) : "–"}</span>` : `<a href="${esc(it.href)}">${it.page ? "p. " + esc(it.page) : "open"}</a>`).join(", ")}</td>` : `<td class="no">–</td>`; }).join("")}<td class="lk"><a href="${cmp(m, g)}">Compare</a></td></tr>`).join("");
     $("toc").innerHTML = `<section class="toc"><header><h2>${esc(m)}${DASTGAH_FA[m] ? ` <span class="fa" lang="fa" style="font-weight:400;color:var(--muted)">${DASTGAH_FA[m]}</span>` : ""}</h2><span class="meta">${gs.length} gushehs · ${here.length} book${here.length > 1 ? "s" : ""}</span></header>${nav}<div class="wide"><table class="counts map">${head}<tbody>${body}</tbody></table></div></section>`;
   };
   const filterRows = (val) => {
