@@ -910,7 +910,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on. Likewise <code>page: 13</code> on a line of its own: the book's next page starts with the next system.</dd>
           <dt>time:</dt><dd><code>3/4</code>, or <code>none</code> for free meter.</dd>
           <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>G</code> is the default.</dd>
-          <dt>time:</dt><dd>The time signature, <code>time: 4/4</code> (none for free meter). A change printed in the music: the meter right after its barline, <code>| 6/4 C5/4 …</code>. Your <code>|</code> barlines are kept; a measure that does not fill its meter is only a warning.</dd>
+          <dt>time:</dt><dd>The time signature, <code>time: 4/4</code> (none for free meter). A change printed in the music: the meter right after its barline, <code>| 6/4 C5/4 …</code>, or <code>| none …</code> for free meter from there. Your <code>|</code> barlines are kept; a measure that does not fill its meter is only a warning.</dd>
           <dt>[8 below]</dt><dd>An 8 under one note: written as printed, sounds an octave lower (<code>[8 above]</code>: higher). Over a passage with a dotted line: <code>&lt;&lt; … &gt;&gt;[8 below]</code>, one on each printed line it runs over.</dd>
           <dt>poem: poet: form:</dt><dd>the poem sung, its poet and form. <code>couplet: half-line / half-line</code> for a poem printed apart.</dd>
           <dt>lyrics:</dt><dd>language and transliteration system: <code>fa-Latn vaziri-1922</code>. Persian-script syllables are recognised by themselves.</dd>
@@ -1121,7 +1121,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
       // ~{ … } and ~~{ … }: every note of the group is a grace note (~~ slashed)
       if (line[j] === "{" && /^~~?$/.test(word)) { push("{", word + "{", i); i = j + 1; continue; }
-      if (/^\d+\/\d+$/.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 after a barline: the meter from this measure on
+      if (/^(\d+\/\d+|none|free)$/i.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 (or none: free meter) after a barline: the meter from this measure on
       push("word", word, i); i = j;
     }
     return out;
@@ -1629,7 +1629,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
             break;
           }
           case "(":
-            if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok });
+            if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok, m: cur });
             else pendingSlur++;
             break;
           case ")": closeSlur(tok); break;
@@ -1732,7 +1732,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       notesById[id] = note;
       prevNote = lastNote; lastNote = note; lastRest = null;
       if (glissFrom) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
-      while (pendingSlur > 0) { openSlurs.push({ start: id, tok }); pendingSlur--; }
+      while (pendingSlur > 0) { openSlurs.push({ start: id, tok, m: cur }); pendingSlur--; }
       if (pendingTie) { cur.controls.push(`<tie staff="1" startid="#${pendingTie}" endid="#${id}"/>`); pendingTie = null; }
       if (tie) pendingTie = id;
       if (!grace) note.t = addTime(d, dots ? dots.length : 0, true);
@@ -1741,7 +1741,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     function closeSlur(tok) {
       const s = openSlurs.pop();
       if (!s) { err(tok, "a slur ) closes without a ( before it"); return; }
-      cur.controls.push(`<slur staff="1" startid="#${s.start}" endid="#${lastNote.id}"/>`);
+      (s.m || cur).controls.push(`<slur staff="1" startid="#${s.start}" endid="#${lastNote.id}"/>`); // in the measure it starts in: Verovio draws a slur across systems only from there
     }
     function addTime(d, dots, isNote) {
       let v = 1 / d, add = v;
@@ -1790,7 +1790,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (m.right && m.right !== "single") a.push(`right="${m.right}"`);
       else if (!m.explicit && !m.meter) a.push('right="invis"');
       const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
-      const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig form="invis" count="4" unit="4"/>`) : "";
+      const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig visible="false"/>`) : "";  // free from here: Verovio has no form="invis" (it drew 4/4)
       const change = pb + (m.key || sig ? `<scoreDef>${m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : ""}${sig}</scoreDef>\n` : "");
       const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
