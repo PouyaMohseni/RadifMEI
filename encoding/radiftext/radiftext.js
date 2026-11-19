@@ -135,7 +135,7 @@
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
       // ~{ … } and ~~{ … }: every note of the group is a grace note (~~ slashed)
       if (line[j] === "{" && /^~~?$/.test(word)) { push("{", word + "{", i); i = j + 1; continue; }
-      if (/^\d+\/\d+$/.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 after a barline: the meter from this measure on
+      if (/^(\d+\/\d+|none|free)$/i.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 (or none: free meter) after a barline: the meter from this measure on
       push("word", word, i); i = j;
     }
     return out;
@@ -643,7 +643,7 @@
             break;
           }
           case "(":
-            if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok });
+            if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok, m: cur });
             else pendingSlur++;
             break;
           case ")": closeSlur(tok); break;
@@ -746,7 +746,7 @@
       notesById[id] = note;
       prevNote = lastNote; lastNote = note; lastRest = null;
       if (glissFrom) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
-      while (pendingSlur > 0) { openSlurs.push({ start: id, tok }); pendingSlur--; }
+      while (pendingSlur > 0) { openSlurs.push({ start: id, tok, m: cur }); pendingSlur--; }
       if (pendingTie) { cur.controls.push(`<tie staff="1" startid="#${pendingTie}" endid="#${id}"/>`); pendingTie = null; }
       if (tie) pendingTie = id;
       if (!grace) note.t = addTime(d, dots ? dots.length : 0, true);
@@ -755,7 +755,7 @@
     function closeSlur(tok) {
       const s = openSlurs.pop();
       if (!s) { err(tok, "a slur ) closes without a ( before it"); return; }
-      cur.controls.push(`<slur staff="1" startid="#${s.start}" endid="#${lastNote.id}"/>`);
+      (s.m || cur).controls.push(`<slur staff="1" startid="#${s.start}" endid="#${lastNote.id}"/>`); // in the measure it starts in: Verovio draws a slur across systems only from there
     }
     function addTime(d, dots, isNote) {
       let v = 1 / d, add = v;
@@ -804,7 +804,7 @@
       if (m.right && m.right !== "single") a.push(`right="${m.right}"`);
       else if (!m.explicit && !m.meter) a.push('right="invis"');
       const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
-      const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig form="invis" count="4" unit="4"/>`) : "";
+      const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig visible="false"/>`) : "";  // free from here: Verovio has no form="invis" (it drew 4/4)
       const change = pb + (m.key || sig ? `<scoreDef>${m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : ""}${sig}</scoreDef>\n` : "");
       const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
