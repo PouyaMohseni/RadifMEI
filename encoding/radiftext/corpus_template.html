@@ -1570,7 +1570,7 @@ function proofreadPage() {
   (async () => {
     let list;
     try { const out = await get("pieces?mine=1&proof=1"); list = [...out.pieces, ...(out.editing || [])]; } catch (e) { $("pstatus").textContent = e.message; return; }
-    const cand = list.filter((p) => /\(batch \d+/i.test(p.title || ""));
+    const seen = new Set(), cand = list.filter((p) => !seen.has(p.id) && seen.add(p.id) && ((p.align && p.align.proof) || /\(batch \d+/i.test(p.title || "")));  // a model's reading: by its align.proof, whatever the piece is named
     const full = cand.filter((p) => p.align && p.align.proof), more = cand.filter((p) => !(p.align && p.align.proof));  // an older server sends no align: fetch those one by one
     for (let i = 0; i < more.length; i += 6) full.push(...(await Promise.all(more.slice(i, i + 6).map((p) => get("pieces/" + encodeURIComponent(p.id)).catch(() => null)))).filter(Boolean));
     const ps = full.filter((p) => p.align && p.align.proof);
