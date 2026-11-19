@@ -5,8 +5,8 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     DB_PATH=/data/db.sqlite3
 
-# ffmpeg reads every audio format for the onsets; libsndfile is the fallback
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 \
+# ffmpeg reads every audio format for the onsets; libsndfile is the fallback; node indexes the notes (radiftext.js)
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -15,6 +15,7 @@ RUN pip install -r requirements.txt -r requirements-image.txt
 
 COPY server/ ./
 COPY examples/ ./examples/
+COPY radiftext.js radiftext-data.js ./
 RUN rm -f .env db.sqlite3 radif-server.zip \
     && SECRET_KEY=build-only python manage.py collectstatic --noinput -v0 \
     && useradd --uid 10001 --create-home radif && mkdir -p /data && chown radif /data

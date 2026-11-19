@@ -21,7 +21,8 @@
   GET    /api/pieces/<id>/versions/<n>             one state, in full
   POST   /api/pieces/<id>/versions/<n>/restore     saves that state again (as a new version)
   GET    /api/corpus                               the pieces you may see (public; yours; submitted, for an editor), with
-                              book, dastgah and gusheh
+                              book, dastgah and gusheh; every other piece of the books "closed": its name, tags
+                              (public, proofread) and notes only, no text or images
   GET    /api/assignments                         superusers: every piece with its proofreaders; POST {pieces, email,
                               assign} gives pieces to an editor or agent (or takes them away); POST {pieces, status}
                               publishes them (public), shares them by link, or makes them private
@@ -587,13 +588,34 @@ def visible_pieces(user):
     return out
 
 
+def tags_of(p):
+    return [t for t, on in (("public", p.status == Piece.PUBLIC), ("proofread", p.proofread)) if on]
+
+
+def closed_json(p):
+    """A piece this person may not open: its name, place in the book, tags, and its notes without the text (no
+    RadifText, alignment, page images or recordings): enough for search to say where a melody is, and for compare."""
+    return {"id": p.id, "access": "closed", "tags": tags_of(p), "book": p.book.name if p.book else "",
+            "book_key": p.book.key if p.book else "", "year": p.book.year if p.book else None,
+            "school": p.book.school if p.book else "", "instrument": p.book.instrument if p.book else "",
+            "mode": p.gusheh.mode.name if p.gusheh else "", "kind": p.gusheh.mode.kind if p.gusheh else "",
+            "gusheh": p.gusheh.name if p.gusheh else "", "number": p.number, "page": p.page, "notes": p.notes or []}
+
+
 @api("GET")
 def corpus(request):
-    out = []
+    """Every piece of the books: the ones this person may open in full (public, their own, assigned to them, ...),
+    the others closed (closed_json). Only pieces from a book (book and gusheh in the header) of a superuser's: the
+    corpus, not people's own drafts."""
+    out, seen = [], set()
     for p, access in visible_pieces(request.api_user):
         d = corpus_json(p, user=request.api_user)
-        d.update(status=p.status, access=access)
+        d.update(status=p.status, access=access, tags=tags_of(p))
         out.append(d)
+        seen.add(p.id)
+    rest = (Piece.objects.filter(owner__is_superuser=True, book__isnull=False, gusheh__isnull=False).exclude(id__in=seen)
+            .select_related("book", "gusheh__mode").defer("rt", "align", "transcription"))
+    out += [closed_json(p) for p in rest]
     return {"pieces": out}
 
 
