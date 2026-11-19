@@ -320,6 +320,7 @@ def editor(js_data):
     (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL))
     # the guide for agents, served at /AGENTS.md so an agent reads the current one every time
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.md")
+    shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.txt")  # the same as plain text: browsers show it (a .md is downloaded)
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():
