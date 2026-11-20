@@ -18,8 +18,8 @@ from . import encoding, knowledge
 from .api import ApiError, Radif, page_urls
 from .pages import Page, png
 
-INSTRUCTIONS = """Radif transcriptions (RadifText) to proofread against the scanned book pages. The goal: the text says
-exactly what the page prints. How to get there is yours to choose: a whole page at once, system by system, or both.
+INSTRUCTIONS = """Radif transcriptions (RadifText) to proofread against the scanned book pages: the text should say
+exactly what the page prints.
 
 What is here: your pieces (list_pieces, get_piece); the page (get_page_image), every staff's position
 (get_staff_lines), one system alone beside its text line (get_system), a system's clef and key enlarged
@@ -320,8 +320,7 @@ def learned_resource(book: str) -> str:
 @mcp.prompt()
 def proofread(piece_id: str) -> str:
     """Proofread one piece."""
-    return (f"Proofread piece {piece_id}: make its RadifText say exactly what the page prints. Every tool of this server "
-            "is yours to use, in any order; the server's instructions list them and the rules for saving.")
+    return f"Proofread piece {piece_id}: its RadifText should say exactly what the page prints."
 
 
 def main():
