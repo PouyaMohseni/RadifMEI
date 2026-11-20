@@ -25,13 +25,17 @@ a superuser does that after checking your work. A piece already proofread cannot
      image links you can fetch;
    - `proof.transcriber`, `proof.transcription`: who first transcribed it and what they wrote; `proof.note`: notes
      (the first reader's doubts, a person's remarks).
-3. **Correct it** against the page images: notes, durations, signs over and under each note, beams `{ }`, slurs
+3. **Read your book's guide** first: `https://radif-editor.surge.sh/guides/<book>.txt`, where `<book>` is the piece's
+   `book:` header in lower case with a dash for the space (`Pirniakan 2001` → `pirniakan-2001`, `During 2006` →
+   `during-2006`). It says how this book prints each sign and how to write it, and the key of each dastgah. Where it
+   and these general rules differ, the guide wins: books print the same sign differently.
+4. **Correct it** against the page images: notes, durations, signs over and under each note, beams `{ }`, slurs
    `( )`, repeat boxes `<< ... >>[repeat N]`, measure repeats (`| ./. |` one bar, `| .//. |` two bars: the sign on the barline between two empty bars), first and second endings (`|: … | [1 g4 a4 :| [2 b4 c5 ] | …`: `[1` right after its barline runs to its `:|`; `[2` runs to a `]` on its own, or to the next `||`, `|.` or `|:`), time signatures (`time: 4/4` among the headers; a change printed later is
-   written right after its barline, `| 6/4 …`, or `| free …` (or `| none …`) where the meter stops; barlines as printed, `.|` for a dotted one), octave marks (an 8 under a note: `[8 below]`; an 8 with a dotted line
+   written right after its barline, `| 6/4 …`, or `| free …` (or `| none …`) where the meter stops; barlines as printed, `.|` for a dotted one), strings (a circled ① under a note: `[s1]`; with a finger `[f2 s1]`), octave marks (an 8 under a note: `[8 below]`; an 8 with a dotted line
    over a passage: `<< ... >>[8 below]` on each line it covers, notes written as printed). Change only what the page
    shows differently. The syntax and every sign
    are in the editor's help (https://radif-editor.surge.sh, the `?` button).
-4. **Save:** `PATCH /api/pieces/<id>` with
+5. **Save:** `PATCH /api/pieces/<id>` with
 
        {"rt": "<the whole corrected text>",
         "base": <the "version" number the GET gave you>,
