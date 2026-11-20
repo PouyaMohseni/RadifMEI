@@ -532,7 +532,10 @@
         } else r = repeatSign(span, "", [], tok, kind === "simile2" ? "simile" : kind);
       }
       if (r.mark === "box") r.mark = kind === "simile2" ? "simile" : kind;
-      if (r.mark === "bracket" && kind !== "slash") warn(tok, `a bracket is written with /, not ${tok.text}`);
+      // the books print a bracket's sign as ./. (Maroufi, Lashgari, Shahnazi …) or as /: both are written as printed,
+      // and both stand inside the line (a free-meter phrase), so ./. here is drawn as the in-line sign, not a measure repeat
+      if (r.mark === "bracket" && kind === "simile") kind = "slash";
+      if (r.mark === "bracket" && kind === "simile2") warn(tok, `a bracket's sign is ./. or /, not ${tok.text}`);
       r.signs++;
       if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
       // ./. is an <mRpt>; a / is a <space label="/"> (MEI 5.1's <beatRpt> does not validate), drawn as a slash
