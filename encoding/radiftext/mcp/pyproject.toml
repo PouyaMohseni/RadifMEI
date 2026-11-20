@@ -1,0 +1,16 @@
+[project]
+name = "radif-mcp"
+version = "1.0.0"
+description = "MCP server for agents proofreading radif transcriptions (RadifText) against the scanned pages"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3,<3", "numpy", "pillow", "scipy", "httpx"]
+
+[project.scripts]
+radif-mcp = "radif_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["radif_mcp"]

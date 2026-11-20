@@ -1,0 +1,59 @@
+# radif MCP server
+
+Everything an agent proofreading radif pieces needs, as MCP tools: the pieces assigned to it, their pages, staves and
+systems as images, RadifText checking and saving, and each book's signs, reading guide and the lessons learned from
+proofreading. It acts as the agent's own account (its token), so it sees and changes only what the agent may.
+
+## Tools
+
+| Tool | What it gives |
+|---|---|
+| `whoami` | the account the server acts as |
+| `list_pieces(todo_only)` | the pieces assigned to the agent |
+| `get_piece(piece_id)` | headers, `base_version`, every system's RadifText line (with the clef and key in force), proof notes, book |
+| `get_system(piece_id, system)` | **the main tool**: one printed system alone (neighbouring staves' marks painted over) beside its RadifText line |
+| `get_key_strip(piece_id, system)` | the system's clef, key signature and time signature, enlarged |
+| `get_page_image(piece_id, image)` | a whole page image |
+| `get_staff_lines(piece_id)` | every staff's five line positions, line spacing and start, and whether the page and the text agree on the number of systems |
+| `check_radiftext(text)` | the editor's own converter: errors and warnings with line and column |
+| `replace_system(piece_id, system, new_line, note, base_version, proof_note_add)` | change one system and save (refused if it would not convert or someone saved since) |
+| `save_piece(piece_id, rt, note, base_version, proof_note_add)` | save a whole corrected text |
+| `list_books()` | every edition in the conventions, with what is known about it |
+| `get_conventions(book)` | a book's signs: meaning, Persian name, how RadifText writes it, its shape in this book, its example images |
+| `search_conventions(query, book)` | find a sign by meaning, Persian name or look: `"circle"`, `"T"`, `"two dots"`, `"تکیه"` |
+| `get_sign_example(book, image)` | the user's example crop of a sign |
+| `get_book_guide(book)` | the book's reading guide |
+| `get_learned(book)` | the proofreading lessons, in general (no book) or for one book |
+| `radiftext_reference(part)` | RadifText: `syntax`, `signs` (every sign name), `agents` (AGENTS.md) |
+
+Resources: `radif://reference`, `radif://guide/{book}`, `radif://learned/{book}` (`general` for the general lessons).
+Prompt: `proofread(piece_id)`.
+
+`book` is the name a piece's `book:` header gives (`Maroufi 1963`, `During 2006` …).
+
+## Install
+
+Needs Python 3.10+ and node (for `check_radiftext`).
+
+    cd encoding/radiftext/mcp
+    python3.11 -m venv .venv && .venv/bin/pip install -e .
+    .venv/bin/python sync_data.py        # gathers conventions, examples, guides, lessons into data/ (rerun when they change)
+
+## Use
+
+Claude Code:
+
+    claude mcp add radif --env RADIF_TOKEN=<the agent's token> -- /path/to/mcp/.venv/bin/python -m radif_mcp
+
+Gemini CLI (`~/.gemini/settings.json`):
+
+    {"mcpServers": {"radif": {"command": "/path/to/mcp/.venv/bin/python", "args": ["-m", "radif_mcp"],
+                              "env": {"RADIF_TOKEN": "<the agent's token>"}}}}
+
+Any client over HTTP: `RADIF_TOKEN=… .venv/bin/python -m radif_mcp --http` (streamable HTTP on 127.0.0.1:8765, path `/mcp`).
+
+`RADIF_API` changes the server (default `https://radif.134-87-8-55.sslip.io/api`).
+
+## Test
+
+    .venv/bin/python -m pytest tests      # the knowledge, checking and page tools, offline (no token)

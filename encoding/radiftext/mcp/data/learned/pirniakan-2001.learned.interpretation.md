@@ -1,0 +1,6 @@
+- Count the carets over a note: one Λ is rast `[rast]`, two ^^ are dorrab `[dorrab]`. Readers wrote dorrab for most single carets (the proofreader made 77 of them rast).
+- The tekiyeh circle is over the note in most of this book: `[tekiyeh above]`; `[tekiyeh]` only for a circle under it.
+- A finger numeral with a half circle under it is on string 1: `[f3 s1]`, `[f2 s1]`; readers dropped the string.
+- The chap V stands over one note of a beam: count the notes under the beam and put each V on its own note.
+- A dot over the note head is `[staccato]`; a dot after the head is the note's own dot (D5/8.).
+- A measured gusheh prints its time signature after the clef: `time: 2/4` in the headers; where free meter returns, `time: none`.
