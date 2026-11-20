@@ -1402,7 +1402,7 @@ function assignPage() {
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The server did not answer."); return j; };
   let DATA = null;
   const OPEN = new Set();  // dastgahs opened (all start closed)
-  const slug = (b) => gnorm(b) || "book", num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
+  const slug = (b) => (b || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "book", num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
   const nameOf = (email) => (DATA.people.find((x) => x.email === email) || { name: email }).name;
   // the people on a group of pieces: on all of them (a chip), on some (a dashed chip); a menu adds someone to all
   const who = (ps, key) => {
@@ -1461,7 +1461,8 @@ const DASTGAH_FA = Object.fromEntries(DASTGAHS);
 const dastgahAt = (m) => { const i = DASTGAHS.findIndex(([n]) => n === m); return i < 0 ? 99 : i; };
 function booksPage() {
   $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page");
-  const slug = (b) => gnorm(b) || "book";
+  // a book's link keeps its year: "During 1995" and "During 2006" (Hedayat, Massoudieh, Vaziri …) are different books
+  const slug = (b) => (b || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "book";
   let info = {};
   let VIEW = "contents";
   const seg = () => document.querySelectorAll("#bookspage .seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === VIEW)));
