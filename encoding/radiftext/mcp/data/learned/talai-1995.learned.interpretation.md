@@ -1,0 +1,4 @@
+- Look above every » and « for a tiny koron, flat or natural: it belongs to the sign, [tekiyeh koron], [payin koron], [payin natural]; readers missed it most often of all of Talai's signs.
+- The small group of dots Talai prints over or under a held note is riz even when it looks like three dots: the proofreader made every such doubtful mark a riz.
+- A fingering printed with a string number is written with both, [f3 s1]: readers kept the finger and dropped the string.
+- The chap V stands over one note of a beam: count the notes under the beam and put each V on its own note.
