@@ -1,8 +1,8 @@
 # Fereydouni 2004: the book's signs (its "List of signs", p. 5)
 
 The vocal radif of Abdollah Davami (Javab-e avaz), set for tar and setar by Nima Fereydouni. Free meter. The sung
-syllables are printed under the notes in the book's own Latin transliteration: write each after its note in quotes,
-as in the worked example ("yā=" a word that goes on with nothing printed, "r" its last syllable).
+syllables are printed under the notes in the book's own Latin transliteration: write each after its note in quotes
+("yā=" a word that goes on with nothing printed, "r" its last syllable).
 
 Eshāreh signs:
 - `»` an eshāreh to the higher note: `[tekiyeh]`; `«` to the lower note: `[payin]`.

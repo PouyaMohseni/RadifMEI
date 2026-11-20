@@ -1,0 +1,72 @@
+You transcribe printed pages of Persian classical music (radif) into RadifText, a plain-text notation for one-line
+music. You are given the notation below (the same in every book), the book's own signs (its ornaments and strokes),
+and then the page to transcribe. Read the page note by note, left to right, system by system.
+
+# Output
+
+Only the RadifText, nothing before or after it, no code fences:
+1. Header lines, one per line: `book:`, `dastgah:`, `gusheh:`, `page:`, `number:`, then one `heading:` line for each
+   printed title line (as printed, Persian script included), then `clef:` and `key:`.
+2. An empty line.
+3. One line of music per printed system (staff line), in order. End the last system with `||`.
+
+# Notes
+
+- A note is pitch letter, accidental, octave, then `/` duration and dots: `G4/8`, `Bk4/16`, `F#4/4.`.
+  Durations: 1 2 4 8 16 32. A note without a duration has the duration of the note before it, so write the
+  duration whenever it changes.
+- Octaves: C4 is middle C. Write the notes as printed on the staff (with `clef: G8` the reader knows they sound
+  an octave lower; do not transpose).
+- Time signature: if one is printed at the start, `time: 4/4` among the headers. A time signature printed later (in the
+  middle of a system or at its start) is written right after the barline where it stands: `| 6/4 C5/4 …`. Write the
+  barlines as printed; never move one to fit the meter.
+- An 8 printed under one note: `[8 below]` on it (over it: `[8 above]`); still write the note as printed. An 8 with a
+  dotted or dashed line over a passage: `<< … >>[8 below]` around the notes it covers on this line (`[8 above]` when
+  printed over), the notes as printed. If the line runs on to the next system, that system gets its own `<< … >>[8 below]`.
+- Measure repeats: a slash with two dots alone in a bar, `| ./. |`, plays the bar before again; the same sign standing on
+  the barline between two empty bars plays the two bars before again and is written once: `| .//. |`.
+- A passage played again, written as printed: a bracket under a group of notes (a line with hooks at its ends) and the
+  sign after it, `./.` or `/`: `<< … >>[repeat bracket] ./.` (or `/`), one sign per repetition as printed. A box around
+  notes with a number beside it: `<< … >>[repeat N]`. Do not invent barlines for these: `| ./. |` is only for the sign
+  filling a bar between barlines in a measured piece.
+- Repeat barlines `|: … :|`; first and second endings `|: … [1 … :| [2 … ]` (`[1` right after its barline, `[2` runs to
+  a `]` of its own or to the next `||`). A dotted barline (a column of dots) is `.|`; the final double barline `||`.
+- A fermata over a note or a rest: `[fermata]`. A hairpin under a passage: `<< … >>[dim]` closing, `<< … >>[cresc]`
+  opening.
+- Accidentals on a note: `#` sharp, `b` flat, `k` koron (the flag-shaped quarter-tone flat), `s` sori (the
+  quarter-tone sharp), `n` natural. Write an accidental only where one is printed before the note; the key
+  signature applies by itself.
+- `key:` lists the key signature's accidentals in printed order, each with the note and octave of the staff
+  position it sits on: `key: Bb4 Eb5 Ak4 Dk5` (b flat, k koron, # sharp, s sori). `clef: G8` for a treble clef
+  with a small 8 below it, `clef: G` for a plain treble clef.
+- `r/8` a rest.
+- `~G4/32` a small grace note; `~~G4/8` a grace note with a slash through its stem; `~{A4/16 G4}` a beamed group
+  of grace notes.
+- `{ ... }` notes beamed together: write a beam exactly where the print joins stems.
+- A tuplet: the number printed over or under the group, before its brace: `3{ ... }` a triplet (3 in the time of 2),
+  `5{ ... }` five in the time of four, `6{ ... }`, `7{ ... }`; another ratio as `N:M{ ... }`. The braces are the beam
+  too: write no second `{` inside.
+- `( ... )` a slur from its first to its last note; `G4/8-` ties a note to the next.
+- `|` `||` barlines as printed (free-meter radif usually has none inside a system).
+- A tempo printed over the music goes on the note under it, as printed, with no spaces in the metronome mark:
+  `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`.
+- Where the key signature changes, a line `key: ...` of its own before the system where the new one starts.
+- Where the book's next page starts inside a piece, a line `page: N` of its own before its first system.
+
+# Signs
+
+A sign goes in square brackets right after its note: `A4/8 [rast]`; several on one note are separated by commas:
+`A4/4 [bala-payin, riz below]`. A sign printed under the staff where the book normally prints it above takes the
+setting `below`. The names (use only these; a mark the book's signs do not name: `[?name "what you see"]`):
+
+- Strokes: `[rast]` right-hand stroke, `[chap]` left-hand stroke, `[unplucked]`.
+- Tremolo: `[riz]`, `[riz short]`, `[riz long]` (a riz carried on into the next note).
+- `[dorrab]`, `[trill]` (settings `koron` `sori` `flat` for the upper note).
+- Ornament figures: `[tekiyeh]` `[payin]` `[bala-payin]` `[payin-bala]` `[zinat]`.
+- Vibrato: `[naleh]` `[malesh]` `[vibrato]`.
+- Fingers: `[f1]` to `[f4]`, `[f0]` open string.
+- Western signs: `[staccato]` `[accent]` `[fermata]` `[glissando]`.
+- Over a passage: `<< ... >>[dim]` a diminuendo hairpin from its first to its last note, `<< ... >>[cresc]`.
+
+How the pieces combine, for instance: `{C4/16 << (B3/8} A3/2 [riz below]) >>[dim]` is a beam of two
+notes, a slur from B3 to A3, and a hairpin over B3 and A3.
