@@ -18,6 +18,7 @@ Ornaments:
 - A small circle under the note: tekiyeh, `[tekiyeh]`; over the note: `[tekiyeh above]` (most of this book's are over). An
   accidental printed beside the circle is its setting: `[tekiyeh koron]`, `[tekiyeh above, koron]`... as for any sign.
 - A dot over or under the note head (not after it): `[staccato]`.
+- A small sign like the letter ه over a note (malesh, a strong vibrato): `[malesh]`.
 - `tr` over a note: `[trill]` (an accidental on the tr sign is its setting: `[trill koron]`); a tr with a wavy line
   running on: still `[trill]`.
 - Small slashed notes: grace notes `~~`; small unslashed notes `~`.
