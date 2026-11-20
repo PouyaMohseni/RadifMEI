@@ -18,13 +18,20 @@ from . import encoding, knowledge
 from .api import ApiError, Radif, page_urls
 from .pages import Page, png
 
-INSTRUCTIONS = """You proofread printed radif (Persian classical music) transcribed as RadifText against the scanned page.
-Start with list_pieces, then get_piece. For each system: get_system (the system's image beside its RadifText line),
-compare note by note and sign by sign, and use get_conventions / search_conventions for any sign you are unsure of
-(the book's own meaning wins over what the sign means elsewhere). Read get_book_guide and get_learned once per book.
-Check every change with check_radiftext; save with replace_system (one system) or save_piece (whole text), always with
-the base_version get_piece gave, a short note of what you changed, and a proof_note for anything a person should check.
-Change only what the page shows differently; never remove other people's proof notes (saving appends yours)."""
+INSTRUCTIONS = """Radif transcriptions (RadifText) to proofread against the scanned book pages. The goal: the text says
+exactly what the page prints. How to get there is yours to choose: a whole page at once, system by system, or both.
+
+What is here: your pieces (list_pieces, get_piece); the page (get_page_image), every staff's position
+(get_staff_lines), one system alone beside its text line (get_system), a system's clef and key enlarged
+(get_key_strip); RadifText checking (check_radiftext) and its reference (radiftext_reference); each book's signs
+with their meaning, the owner's example crop and their RadifText (get_conventions, search_conventions by meaning or
+shape, get_sign_example); each book's guide and the notation every book shares (get_book_guide); the lessons from
+proofreading so far, general and per book (get_learned); saving one system or the whole text (replace_system,
+save_piece).
+
+The rules: change only what the page shows differently; where unsure, keep the text and say so in a proof note;
+save with the base_version you read and a short note of what you changed; others' proof notes are kept (yours are
+added). A save that would not convert, or that comes after someone else's, is refused."""
 
 mcp = MCPServer("radif", instructions=INSTRUCTIONS, version="1.0")
 _api = Radif()
@@ -312,11 +319,9 @@ def learned_resource(book: str) -> str:
 
 @mcp.prompt()
 def proofread(piece_id: str) -> str:
-    """Proofread one piece, system by system."""
-    return (f"Proofread piece {piece_id}. get_piece first; read get_book_guide and get_learned for its book once. Then for "
-            "each system: get_system, compare every note (pitch, accidental, duration from its beams and flags, dots) and "
-            "every sign (which, which side, which note) with the page; look a sign up with search_conventions when unsure. "
-            "Fix with replace_system (check_radiftext first), one save per system or one save_piece at the end, notes short.")
+    """Proofread one piece."""
+    return (f"Proofread piece {piece_id}: make its RadifText say exactly what the page prints. Every tool of this server "
+            "is yours to use, in any order; the server's instructions list them and the rules for saving.")
 
 
 def main():
