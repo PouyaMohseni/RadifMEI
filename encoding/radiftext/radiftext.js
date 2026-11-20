@@ -135,7 +135,7 @@
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
       // ~{ … } and ~~{ … }: every note of the group is a grace note (~~ slashed)
       if (line[j] === "{" && /^~~?$/.test(word)) { push("{", word + "{", i); i = j + 1; continue; }
-      if (/^(\d+\/\d+|free)$/i.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 (or free: free meter) after a barline: the meter from this measure on
+      if (/^(\d+\/\d+|free|none)$/i.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 (or free / none: free meter) after a barline: the meter from this measure on
       push("word", word, i); i = j;
     }
     return out;
@@ -283,14 +283,14 @@
     let pendingKey = null; // a key change waiting for the next system
     let pendingPage = null; // a page of the book starting with the next system (page: 13 on a line of its own)
     const keySigOf = (list) => list.length ? `<keySig>${list.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
-    // time: 4/4 (a meter), or free / nothing (free meter). The barlines are always the ones written with |: the
+    // time: 4/4 (a meter), or free / none / nothing (free meter). The barlines are always the ones written with |: the
     // meter is drawn and checked (a measure that does not hold it is a warning), never used to move a barline.
     const readMeter = (v, where) => {
       v = (v || "").trim();
-      if (!v || /^free$/i.test(v)) return null;
+      if (!v || /^(free|none)$/i.test(v)) return null;
       const m = v.match(/^(\d+)\/(\d+)$/);
       if (m) return { count: +m[1], unit: +m[2] };
-      err(where, `time "${v}": write a meter (3/4), or free for free meter`); return null;
+      err(where, `time "${v}": write a meter (3/4), or free (none) for free meter`); return null;
     };
     let meter = readMeter(H.time, hdr("time"));
     let pendingMeter; // a change of meter waiting for the next system (undefined: none)
