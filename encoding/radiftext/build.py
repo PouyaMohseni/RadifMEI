@@ -321,6 +321,10 @@ def editor(js_data):
     # the guide for agents, served at /AGENTS.md so an agent reads the current one every time
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.md")
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.txt")  # the same as plain text: browsers show it (a .md is downloaded)
+    # each book's own signs and keys (the readers' guides, kept in radif-omr/tools/llm/books), at /guides/<book>.txt
+    (site / "guides").mkdir(exist_ok=True)
+    for g in sorted((HERE / "server" / "guides").glob("*.md")):
+        shutil.copy(g, site / "guides" / (g.stem + ".txt"))
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():

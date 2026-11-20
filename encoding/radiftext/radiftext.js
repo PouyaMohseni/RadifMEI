@@ -335,7 +335,7 @@
         let words = part.match(/"[^"]*"|\S+/g) || [];
         let name = words.shift(), glyph = null;
         if (name.includes("@")) [name, glyph] = name.split("@");
-        const strOnly = /^s[1-6]$/.test(name); // a string without its finger: on a trill only (checked at the end)
+        const strOnly = /^s[1-6]$/.test(name); // a string without its finger: [s1] (During prints ①), [trill, s2]
         if (strOnly) words.unshift(name);
         let altsym = "";
         if (glyph) {
@@ -701,7 +701,6 @@
     if (spans.length) err(spans[0].tok, "a << phrase is never closed with >>");
     for (const L in labels) if (!labels[L].signs) warn(labels[L].tok, `phrase ${L} is marked but never comes back as (${L})`);
     if (openSlurs.length) err(openSlurs[0].tok, "a slur ( is never closed");
-    for (const x of strAlone) if (!x.note.types.has("Tr")) err(x.tok, `a string is written with its finger [f2 s${x.s}], or on a trill [trill, s${x.s}]`);
     if (openWord) for (const k in openWord) if (openWord[k]) err(openWord[k].tok, "this word is not finished: its last syllable must not end with - or =");
 
     // ---------------------------------------------------------------- notes
@@ -1580,9 +1579,15 @@ ${close}</body>
     try { slashGraceGroups(doc, container); } catch (e) { /* the slash is a drawing aid only */ }
     for (const f of doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "fing")) {
       const s = +((f.getAttribute("class") || "").match(/#perf\.s\.(\d)/) || [])[1];
-      if (!s || s > 3 || !/#perf\.f\./.test(f.getAttribute("class") || "")) continue;
+      if (!s) continue;
       const g = container.querySelector(`g[id="${f.getAttribute("xml:id")}"]`);
       if (!g) continue;
+      if (!/#perf\.f\./.test(f.getAttribute("class") || "")) { // a string alone: its number in a circle, as During prints it (on a trill: the number after the tr)
+        const t = Array.from(g.querySelectorAll("text, tspan")).reverse().find((x) => !x.children.length && /^\d$/.test(x.textContent.trim()));
+        if (t && !/-fing-trs$/.test(g.id)) t.textContent = "①②③④⑤⑥"[s - 1];
+        continue;
+      }
+      if (s > 3) continue;
       const bb = g.getBBox();
       const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2, r = Math.max(bb.width, bb.height) / 2 + 10;
       const p = document.createElementNS(SVGNS, s === 2 ? "circle" : "path");
