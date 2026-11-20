@@ -925,7 +925,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>~{A4/16 G4}  ~~{A4/16 G4}</dt><dd>A group of grace notes, beamed; <code>~~{</code> with a slash.</dd>
           <dt>{ … }  3{ … }  6:4{ … }</dt><dd>a beam; a tuplet (3 in the time of 2, 6 in the time of 4).</dd>
           <dt>( … )  )(  B4-</dt><dd>a slur; <code>)(</code> ends one slur and starts the next on the same note; <code>-</code> after a note ties it to the next.</dd>
-          <dt>|  ||  |:  :|  |.</dt><dd>barlines. In free meter a line is one unmeasured block.</dd>
+          <dt>|  ||  |:  :|  |.  .|</dt><dd>barlines (<code>.|</code> dotted). In free meter a line is one unmeasured block.</dd>
           <dt>[1  [2  ]</dt><dd>first and second endings, right after a barline: <code>|: … | [1 g4 a4 :| [2 b4 c5 ] | …</code>. The first runs to its <code>:|</code>; the second to a <code>]</code> on its own, or to the next <code>||</code>, <code>|.</code> or <code>|:</code>. Played as printed: the repeat with the first ending, then the second.</dd>
         </dl>
         <h3>Lyrics, after the note</h3>
@@ -1107,6 +1107,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (line.startsWith("|:", i)) { push("bar", "|:", i); i += 2; continue; }
       if (line.startsWith(":|", i)) { push("bar", ":|", i); i += 2; continue; }
       if (line.startsWith("|.", i)) { push("bar", "|.", i); i += 2; continue; }
+      if (line.startsWith(".|", i)) { push("bar", ".|", i); i += 2; continue; } // a dotted barline (ABC's .|)
       if (c === "|") { push("bar", "|", i); i++; continue; }
       const L = line.slice(i).match(/^\(([A-Z])\)/);
       if (L) { push("rptletter", L[1], i); i += 3; continue; }
@@ -1613,12 +1614,12 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; ending = null; break; }
             if (!cur) { // a barline alone at the start of a line (|| on a line of its own): the bar the line before ended takes it
               const pm = measures[measures.length - 1];
-              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]; pm.explicit = true; }
+              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted" }[tok.text]; pm.explicit = true; }
               break;
             }
             if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
-            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
-            if (tok.text !== "|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
+            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted" }[tok.text]);
+            if (tok.text !== "|" && tok.text !== ".|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
             break;
           }
           case "ending": {
@@ -3688,7 +3689,7 @@ if (window.CodeMirror) {
       { regex: /\[(?:"[^"]*"|[^\]])*\]?/, token: "atom" },
       { regex: /<<|>>/, token: "variable-2" },
       { regex: /\.\/\.|\/(?=\s|$|\|)|\([A-Z]\)/, token: "variable-3" },
-      { regex: /\|\||\|:|:\||\|\.|\|/, token: "operator" },
+      { regex: /\|\||\|:|:\||\|\.|\.\||\|/, token: "operator" },
       { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
       { regex: /r(?:\/?\d+)?\.*/, token: "number" },

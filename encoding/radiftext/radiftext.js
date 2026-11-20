@@ -121,6 +121,7 @@
       if (line.startsWith("|:", i)) { push("bar", "|:", i); i += 2; continue; }
       if (line.startsWith(":|", i)) { push("bar", ":|", i); i += 2; continue; }
       if (line.startsWith("|.", i)) { push("bar", "|.", i); i += 2; continue; }
+      if (line.startsWith(".|", i)) { push("bar", ".|", i); i += 2; continue; } // a dotted barline (ABC's .|)
       if (c === "|") { push("bar", "|", i); i++; continue; }
       const L = line.slice(i).match(/^\(([A-Z])\)/);
       if (L) { push("rptletter", L[1], i); i += 3; continue; }
@@ -627,12 +628,12 @@
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; ending = null; break; }
             if (!cur) { // a barline alone at the start of a line (|| on a line of its own): the bar the line before ended takes it
               const pm = measures[measures.length - 1];
-              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]; pm.explicit = true; }
+              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted" }[tok.text]; pm.explicit = true; }
               break;
             }
             if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
-            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end" }[tok.text]);
-            if (tok.text !== "|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
+            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted" }[tok.text]);
+            if (tok.text !== "|" && tok.text !== ".|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
             break;
           }
           case "ending": {
