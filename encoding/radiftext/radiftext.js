@@ -122,6 +122,7 @@
       if (line.startsWith(":|", i)) { push("bar", ":|", i); i += 2; continue; }
       if (line.startsWith("|.", i)) { push("bar", "|.", i); i += 2; continue; }
       if (line.startsWith(".|", i)) { push("bar", ".|", i); i += 2; continue; } // a dotted barline (ABC's .|)
+      if (line.startsWith("-|", i) && (i === 0 || /\s/.test(line[i - 1]))) { push("bar", "-|", i); i += 2; continue; } // a dashed barline (after a space: C4- | is a tie)
       if (c === "|") { push("bar", "|", i); i++; continue; }
       const L = line.slice(i).match(/^\(([A-Z])\)/);
       if (L) { push("rptletter", L[1], i); i += 3; continue; }
@@ -406,7 +407,8 @@
         const cls = S.type ? ` class="${[S.head, ...facets].map((t) => "#" + t).join(" ")}"` : "";
         const a = attrs.length ? " " + attrs.join(" ") : "";
         if (S.type && S.type !== "Aux") {
-          if (note.types.has(S.type)) err(tok, `this note already has a ${S.type} value: at most one per type`);
+          // two vibratos side by side on one note (a naleh then a malesh, Hedayat 2013) are both kept
+          if (note.types.has(S.type) && S.type !== "Vib") err(tok, `this note already has a ${S.type} value: at most one per type`);
           note.types.add(S.type);
         }
         if (isSpan) {
@@ -631,12 +633,12 @@
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; ending = null; break; }
             if (!cur) { // a barline alone at the start of a line (|| on a line of its own): the bar the line before ended takes it
               const pm = measures[measures.length - 1];
-              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted" }[tok.text]; pm.explicit = true; }
+              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted", "-|": "dashed" }[tok.text]; pm.explicit = true; }
               break;
             }
             if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
-            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted" }[tok.text]);
-            if (tok.text !== "|" && tok.text !== ".|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
+            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted", "-|": "dashed" }[tok.text]);
+            if (tok.text !== "|" && tok.text !== ".|" && tok.text !== "-|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
             break;
           }
           case "ending": {

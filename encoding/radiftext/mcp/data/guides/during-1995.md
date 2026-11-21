@@ -1,7 +1,7 @@
 # During 1995: the book's signs (his introduction, "La science de l'ornementation" and "La transcription", pp. 22–25)
 
 Radif of Mirza Abdollah after Nour Ali Borumand, for tar, transcribed by Jean During. Free meter throughout. A dotted
-barline (a column of dots dividing the phrases) is `.|`; a plain one `|`.
+barline (a column of dots dividing the phrases) is `-|`; a plain one `|`.
 
 Strokes:
 - `Λ` (or `^`) over a note: `[rast]`; `V` over a note: `[chap]`. Write a stroke only where one is printed: in groups of

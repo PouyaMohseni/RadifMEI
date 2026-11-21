@@ -4,7 +4,7 @@ Radif of Mirza Hossein Qoli after Ali Akbar Shahnazi, for tar, transcribed by Da
 free meter, with no barlines inside a system and a final barline at the end. Measured gushehs (Kereshmeh, Chaharmezrab,
 Kereshmeh-ye Razavi, ...) print a time signature and barlines: write them as printed (`time: 3/8` in the header, or
 `| 6/16 ...` right after a barline where it changes), with `|: ... :|` repeats and `| ./. |` for a one-bar repeat sign. A dotted barline (a column of dots, not a line) is
-`.|`.
+`-|`.
 
 Strokes:
 - `V` over a note: `[chap]`.

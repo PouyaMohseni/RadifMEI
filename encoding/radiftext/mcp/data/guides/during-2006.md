@@ -2,7 +2,7 @@
 
 The Radif of Mirza Abdollah after Nour Ali Borumand, for tar, notated by Jean During (Mahoor Institute, first edition
 2006, newly engraved). Free meter: each line is one phrase, as the teacher would play it. A dotted barline (a column of
-dots between phrases) is `.|`; a plain one `|`; the end of a gusheh `||`.
+dots between phrases) is `-|`; a plain one `|`; the end of a gusheh `||`.
 
 Clef, key and octave:
 - A treble clef with a small 8 under it: `clef: G8` (the music sounds an octave lower); without the 8: `clef: G`.
