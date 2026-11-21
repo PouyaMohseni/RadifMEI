@@ -30,7 +30,7 @@ Only the RadifText, nothing before or after it, no code fences:
   notes with a number beside it: `<< … >>[repeat N]`. Do not invent barlines for these: `| ./. |` is only for the sign
   filling a bar between barlines in a measured piece.
 - Repeat barlines `|: … :|`; first and second endings `|: … [1 … :| [2 … ]` (`[1` right after its barline, `[2` runs to
-  a `]` of its own or to the next `||`). A dotted barline (a column of dots) is `.|`; the final double barline `||`.
+  a `]` of its own or to the next `||`). A dotted or dashed barline (a column of dots, a broken line) is `-|`; the final double barline `||`.
 - A fermata over a note or a rest: `[fermata]`. A hairpin under a passage: `<< … >>[dim]` closing, `<< … >>[cresc]`
   opening.
 - Accidentals on a note: `#` sharp, `b` flat, `k` koron (the flag-shaped quarter-tone flat), `s` sori (the
