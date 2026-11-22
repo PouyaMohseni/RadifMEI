@@ -4,7 +4,7 @@ Violin, treble clef (`clef: G`). Measured passages print time signatures and bar
 ends with `||`. Small numbers over notes are fingers: `[f1]` … `[f4]`, `0` the open string `[f0]`.
 
 Signs (as the user's examples show them):
-- A short wave over a note: naleh, a light vibrato, `[naleh]`.
+- A short wave over a note: vibrato (the book calls it ویبراسیون), `[vibrato]`.
 - A small heart-like shape: malesh toward the lower note, `[malesh]` (add `% unsure: malesh toward the lower note`).
 - `tr`: `[trill]` (the book calls it tremolo: write trill).
 - Down-bow ⊓ and up-bow V over a note: `[?bow-dn x.down-bow "⊓"]`, `[?bow-up x.up-bow "V"]`.

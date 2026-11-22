@@ -6,8 +6,7 @@ barline (a column of dots dividing the phrases) is `-|`; a plain one `|`.
 Strokes:
 - `Λ` (or `^`) over a note: `[rast]`; `V` over a note: `[chap]`. Write a stroke only where one is printed: in groups of
   sixteenths he prints the strokes on the first notes only, and in complicated passages only chap is marked.
-- A row of dots under a note: `[riz below]` (tremolo), whatever the count (three, four, five or six). A single dot
-  under a note is a plain stroke: leave it out.
+- A row of dots under a note: `[riz below]` (tremolo), whatever the count (three, four, five or six).
 - `tr` with a row of dots under it: `[trill riz]`.
 - Two dots under a note: `[dorrab below]`.
 - A dotted arc from one note to the next: `[riz long]` on the first note.

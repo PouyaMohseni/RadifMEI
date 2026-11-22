@@ -94,9 +94,10 @@ Then one line per printed system.
 Notes: letter, accidental, octave, /duration: C4 (quarter by default), Bk4/8 (koron), F#4/16. (sori is s: Fs4; natural n:
 Bn4), a chord D3+A3/4, a rest r/4. A tie: C4/8- C4/8. A slashed grace note ~~G4/8, unslashed ~G4/8, a group ~{A4/16 G4}.
 Beams { … } exactly as printed; slurs ( … ); tuplets 3{ … }.
-Signs after a note, in brackets: C4 [riz], D4 [chap, tekiyeh below], E4 [dorrab 3]. `below` when printed under.
+Signs after a note, in brackets: C4 [riz], D4 [chap, tekiyeh below], E4 [dorrab 3], F4 [naleh up], G4 [glissando wavy],
+A4 [portamento], B4 [down-bow], C5 [f0, f4]. `below` when printed under.
 A sign RadifText has no name for: [?name above|below candidate "what you see"] (it shows as a question to the proofreader).
-Barlines | || |. .| (dotted), repeats |: … :|, endings [1 … :| [2 … ], a bar repeat | ./. |; a passage played again as
+Barlines | || |. -| (dotted or dashed), repeats |: … :|, endings [1 … :| [2 … ], a bar repeat | ./. |; a passage played again as
 printed: a bracket and its sign << … >>[repeat bracket] ./. (or /), slashes << … >> / / /, a numbered box << … >>[repeat N]; an octave mark << … >>[8 below], hairpins << … >>[dim] / [cresc]. A comment line: % unsure: …
 
 Agents: change only what the page shows differently; where unsure keep the original and say so in the proof note.

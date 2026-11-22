@@ -11837,6 +11837,73 @@
    "candidates": [],
    "suggested": null,
    "src_rows": []
+  },
+  {
+   "id": "tajvidi-1991:tk",
+   "edition": "Tajvidi 1991",
+   "abbr": "tk",
+   "glyph": {
+    "images": [
+     "glyphs/tajvidi-1991_ds_tk.jpg"
+    ],
+    "dataset_variant": null
+   },
+   "semantic_id": "aux.type1",
+   "formal": "AuxNote(Type1, ∅, ∅)",
+   "model_class": "Aux",
+   "label": "Tekiyeh (light appoggiatura)",
+   "positional_rule": "below",
+   "position_confidence": "high",
+   "preface_page": null,
+   "raw_page": "62",
+   "source": "expert input",
+   "derived_from": "vaziri:aux.type1",
+   "transcription_school": "Vaziri",
+   "name_fa": "تکیه",
+   "status": "confirmed",
+   "note": "A small ɤ-shaped hook under the note (above it when the stems point down), often inside a slur; first seen in Chahargah, Daramad, book p. 62 (PDF p. 77). Identified by the user (2026-11-21).",
+   "docx_mark": {
+    "highlighted": false,
+    "fill": null
+   },
+   "candidates": [],
+   "suggested": null,
+   "src_rows": []
+  },
+  {
+   "id": "tajvidi-1991:tk-2",
+   "edition": "Tajvidi 1991",
+   "abbr": "tk",
+   "glyph": {
+    "images": [
+     "glyphs/tajvidi-1991_ds_tk_02.jpg",
+     "glyphs/tajvidi-1991_A248_0.png"
+    ],
+    "dataset_variant": "_02"
+   },
+   "semantic_id": "aux.type1",
+   "formal": "AuxNote(Type1, ∅, ∅)",
+   "model_class": "Aux",
+   "label": "Tekiyeh (light appoggiatura)",
+   "positional_rule": "above",
+   "position_confidence": "low",
+   "preface_page": "112",
+   "raw_page": "112",
+   "source": "expert input",
+   "derived_from": "vaziri:aux.type1",
+   "transcription_school": "Vaziri",
+   "name_fa": "تکیه",
+   "status": "confirmed",
+   "note": "A small open circle over the note (e.g. book p. 89, PDF p. 104; first seen p. 112 of the preface pages). Identified by the user as tekiyeh (2026-11-21); before that it was an open question (open string, harmonic or tekiyeh).",
+   "docx_mark": {
+    "highlighted": false,
+    "fill": null
+   },
+   "candidates": [],
+   "suggested": null,
+   "src_rows": [
+    "A248"
+   ]
   }
  ],
  "uncertainty": [
@@ -12066,44 +12133,6 @@
    "suggested": "vib.strong",
    "src_rows": [
     "A245"
-   ]
-  },
-  {
-   "id": "tajvidi-1991:unk-2",
-   "edition": "Tajvidi 1991",
-   "abbr": null,
-   "glyph": {
-    "images": [
-     "glyphs/tajvidi-1991_A248_0.png"
-    ],
-    "dataset_variant": null
-   },
-   "semantic_id": null,
-   "formal": null,
-   "model_class": null,
-   "label": null,
-   "positional_rule": "above",
-   "position_confidence": "low",
-   "preface_page": "112",
-   "raw_page": "112",
-   "source": "preface consultation",
-   "derived_from": null,
-   "transcription_school": "Vaziri",
-   "name_fa": "؟؟",
-   "status": "uncertain",
-   "note": "Open circle on p. 112, without explanation. In violin notation it may mark an open string or a harmonic; in other radif editions the same form marks tekiyeh.",
-   "docx_mark": {
-    "highlighted": false,
-    "fill": null
-   },
-   "candidates": [
-    "perf.open",
-    "aux.type1",
-    "x.harmonic"
-   ],
-   "suggested": "perf.open",
-   "src_rows": [
-    "A248"
    ]
   },
   {

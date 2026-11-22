@@ -15,7 +15,6 @@ Clef, key and octave:
 Strokes:
 - `Λ` (or `^`) over a note: `[rast]`; `V` over a note: `[chap]`. Only where printed: in fast groups he marks the first
   notes only.
-- A single dot under a note (tak mezrab, a note not carried on by a tremolo): leave it out.
 
 Tremolo and plucks (the dots under the note):
 - Two dots under a note: `[dorrab below]`.
