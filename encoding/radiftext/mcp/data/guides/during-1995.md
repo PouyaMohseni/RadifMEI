@@ -17,8 +17,7 @@ Ornaments:
 - Small notes are eshāreh (an allusion, played lightly): grace notes; a slashed small note `~~`, small unslashed
   thirty-seconds `~`.
 - A slur marks notes played by the left hand only: write it as a slur `( … )`.
-- A small hook rising from a note toward the next (portamento): `[?po x.portamento "rising hook to the next note"]` on
-  the first note (RadifText has no name for it yet).
+- A small hook rising from a note toward the next (portamento): `[portamento]` on the first note.
 
 Strings:
 - A circled number under a note, ① ② ③ (the 1st, 2nd, 3rd string, from high to low): `[s1]`, `[s2]`, `[s3]`.

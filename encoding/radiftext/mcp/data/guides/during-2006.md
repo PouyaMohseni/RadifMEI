@@ -27,7 +27,7 @@ Ornaments:
 - A small open circle over the note (tekiyeh, the light appoggiatura): `[tekiyeh]`; under the note: `[tekiyeh below]`.
 - A wave with a short vertical stroke through it: `[bala-payin]`. A wave without the stroke: `[payin-bala]`.
 - A small hook rising from a note toward the next (portamento: the note pushed up about a quarter tone):
-  `[?po x.portamento "rising hook to the next note"]` on the first note (RadifText has no name for it yet).
+  `[portamento]` on the first note.
 - Small notes (eshare, lightly sounded, no time value): grace notes, `~~` for a slashed one, `~` unslashed.
 - A slur: notes sounded by the left hand alone after the first: `( … )`.
 
