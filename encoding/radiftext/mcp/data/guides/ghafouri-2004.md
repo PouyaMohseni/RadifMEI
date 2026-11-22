@@ -8,8 +8,7 @@ Signs (as the user's conventions show them):
 - A small double arrow standing on a stem (⇞): dorrab, `[dorrab]`.
 - A small open circle over a note: tekiyeh, `[tekiyeh]`.
 - A small loop over a note (like ɤ): kandan (the left hand plucks the string): `[pizz-left]`.
-- A number with a small arc under it (3⌣, 2⌣) under or over a note or chord: the string it is played on, not a
-  finger: `[s3]`, `[s2]`.
+- A number with a small arc: the finger and its string, as the shared notation gives them.
 - A vertical wavy line before a chord: zakhmeh (the chord struck across the strings, from the lowest note): `[arpeggio]`
   on the chord, `C3+G3+C4/4 [arpeggio]`.
 - A koron: a small flag before the note (`Bk4`).
