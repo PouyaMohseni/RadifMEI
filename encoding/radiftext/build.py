@@ -74,8 +74,6 @@ def data():
     book_forms = [dict(tokens=g["semantic_id"].split(), glyph=g["codepoint"], books=g["books"], school=edition_header.slug(g["school"]), name=g.get("name", g.get("form")))
                   for g in spec.get("optional", []) + spec.get("book_forms_smufl", []) if g.get("books") and not g.get("combined")]
     return dict(taxonomy=taxonomy, modes=modes, editions=editions, heads=heads, tokens=tokens, profiles=profiles, bookForms=book_forms,
-                notApplicable={k: v for k, v in G["not_applicable_by_instrument"].items() if k != "about"},
-                signsByInstrument={k: v for k, v in G.get("signs_by_instrument", {}).items() if k != "about"},
                 accidGlyph=prepare.ACCID_GLYPH)
 
 

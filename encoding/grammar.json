@@ -557,28 +557,6 @@
       }
     }
   },
-  "not_applicable_by_instrument": {
-    "about": "⊥ (does not apply) is derived from the instrument, not encoded per note. A sign named in signs_by_instrument still applies there.",
-    "voice": [
-      "St",
-      "CS",
-      "Perf"
-    ],
-    "piano": [
-      "St",
-      "CS"
-    ],
-    "violin": [
-      "St",
-      "CS"
-    ]
-  },
-  "signs_by_instrument": {
-    "about": "Signs that apply on an instrument whose type the table above rules out: a tremolo on a bowed instrument is written as riz.",
-    "violin": [
-      "riz"
-    ]
-  },
   "dataset_aliases": {
     "about": "OSF vocabulary id -> encoding tokens. '+' ids are compound entries in the dataset; in MEI they become either one element with facets (nested values) or several elements (separate values). A '|' separates elements.",
     "acc.koron": "acc.koron",

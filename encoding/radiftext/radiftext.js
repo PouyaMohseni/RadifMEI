@@ -266,7 +266,6 @@
     // clef: G (treble), or G8 (treble with an 8 below: it sounds an octave lower, as many tar books print it)
     let clefDis = "", octDown = 0;
     if (H.clef) { if (/^G8$/i.test(H.clef.trim())) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; } else if (!/^G$/i.test(H.clef.trim())) err(hdr("clef"), `clef "${H.clef}": write G, or G8 for the treble clef with an 8 below`); }
-    const na = new Set(DATA.notApplicable[instrument] || []);
     const pre = H.ids ? H.ids.trim() : "n";
     const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
 
@@ -374,7 +373,6 @@
         if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
         if (!S) { const near = nearest(name, Object.keys(SIGNS)); err(tok, near ? `unknown sign "${name}": ${near}?` : `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
         if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
-        if (S.type && na.has(S.type) && !((DATA.signsByInstrument || {})[instrument] || []).includes(name)) err(tok, `${name} (${S.type}) does not apply to ${instrument} (⊥)`); // a tremolo on the violin is riz
         const facets = (S.facets || []).slice(), attrs = [];
         let text = S.text, place = "", lform = "", metro = null;
         for (let w of words) {
