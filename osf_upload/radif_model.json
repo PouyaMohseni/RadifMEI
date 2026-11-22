@@ -339,6 +339,14 @@
    "transcription_school": "Vaziri"
   },
   {
+   "id": "transcription:Pirniakan 2011",
+   "transcriber": "Dariush Pirniakan",
+   "year": 2011,
+   "instrument": "tar",
+   "narration": "narration:8",
+   "transcription_school": "Vaziri"
+  },
+  {
    "id": "transcription:Barkhordar 2018",
    "transcriber": "Bahar Barkhordar",
    "year": 2018,
@@ -710,6 +718,19 @@
    "lyric_script": null,
    "annotation_language": [],
    "transcription": "transcription:Salehi 2011"
+  },
+  {
+   "id": "Pirniakan 2011",
+   "engraver": "Digital (Rokhsareh Rostami, Mostafa Zamani)",
+   "year": 2011,
+   "publisher": "Mahoor Institute of Culture and Arts",
+   "instrument": "tar",
+   "notation_style": "computerized",
+   "staff_type": "printed",
+   "digitization_method": "scanned",
+   "lyric_script": null,
+   "annotation_language": [],
+   "transcription": "transcription:Pirniakan 2011"
   },
   {
    "id": "Hedayat 2012",
