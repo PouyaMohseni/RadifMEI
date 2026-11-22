@@ -1,0 +1,20 @@
+# Mehrani 2001: the book's signs (Radif-e dowre-ye ali of Ali-Naqi Vaziri, tar, edited by Hossein Mehrani)
+
+Tar, treble clef (`clef: G`). Most pieces are measured: write time signatures, barlines, repeats and endings as printed.
+
+Signs (as the user's conventions show them):
+- `V` over a note: chap, `[chap]`. A note with no stroke sign is rast: write no sign for it.
+- `V` with a small hook (like γ) over a note: chap on the fifth string, `[chap, s5]`.
+- An angle mark over a note (⌋), a note not plucked: `[unplucked]`.
+- `T` over a note: riz, `[riz]`. An arrow over a `T`: tak riz (a short riz), `[riz short]`.
+- A small double arrow standing on a stem (⇞): dorrab, `[dorrab]`.
+- A small open circle over a note: tekiyeh, `[tekiyeh]`. `U` over a note: `[payin-bala]`.
+- `+` over a note: the thumb, `[thumb]`. Small numbers under notes are fingers, `[f1]` … `[f4]`.
+- A small loop over a note: kandan (the left hand plucks the string): `[pizz-left]`.
+- A vertical wavy line before a chord: zakhmeh (the chord struck across the strings, from the lowest note): `[arpeggio]`
+  on the chord, `C3+G3+C4/4 [arpeggio]`.
+- A wavy line from one note to the next: `[glissando wavy]`.
+- `tr`: `[trill]`. The word "Vib." (small letters) under a note: malesh, `[malesh]`; "VIB." (capitals): naleh, `[naleh]`.
+- A koron: a small flag before the note (`Bk4`).
+
+Some pages show the notes of the other side of the leaf through the paper, grey and reversed: read only the black print.

@@ -247,6 +247,10 @@
     "tr.c.dorrab": {
      "start": "cs.dorrab",
      "source": "paper: the trill with dorrab; dorrab first (assumption)"
+    },
+    "tr.d.lower": {
+     "with": "lower",
+     "source": "Hormozi: the wave under the note, with the lower note's accidental under it"
     }
    }
   },

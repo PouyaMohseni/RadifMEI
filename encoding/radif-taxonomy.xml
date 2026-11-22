@@ -76,7 +76,7 @@
           <category xml:id="tr.trill">
             <label>teril</label>
             <label xml:lang="fa">تریل</label>
-            <desc>Trill(t, k, c). trill.</desc>
+            <desc>Trill(t, k, c, d). trill.</desc>
           </category>
           <category xml:id="tr.t.interval3">
             <label>t.interval3</label>
@@ -113,6 +113,10 @@
           <category xml:id="tr.c.dorrab.inverted">
             <label>c.dorrab.inverted</label>
             <desc>Parameter c = Dorrab(Inverted, ·) (for tr.trill).</desc>
+          </category>
+          <category xml:id="tr.d.lower">
+            <label>d.lower</label>
+            <desc>Parameter d = Below (for tr.trill).</desc>
           </category>
         </category>
         <category xml:id="type.aux">

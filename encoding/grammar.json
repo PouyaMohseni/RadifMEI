@@ -118,14 +118,15 @@
       "max_per_note": 1,
       "heads": {
         "tr.trill": {
-          "value": "Trill(t, k, c)",
+          "value": "Trill(t, k, c, d)",
           "persian": "تریل"
         }
       },
       "params": {
         "t": "@accidupper (Koron, Sori, Flat) or facet tr.a.koron-flat, OR one interval facet; the two kinds are disjoint",
         "k": "facet tr.k.singlestring",
-        "c": "one tr.c.* facet group naming a CS value"
+        "c": "one tr.c.* facet group naming a CS value",
+        "d": "facet tr.d.lower: the trill goes to the note below (then t names the lower note's accidental, @accidlower)"
       },
       "facets": {
         "tr.t.interval3": {
@@ -175,6 +176,11 @@
           "param": "c",
           "value": "Dorrab(Inverted, ·)",
           "requires": "tr.c.dorrab"
+        },
+        "tr.d.lower": {
+          "for": "tr.trill",
+          "param": "d",
+          "value": "Below"
         }
       },
       "exclusive_facet_groups": [
