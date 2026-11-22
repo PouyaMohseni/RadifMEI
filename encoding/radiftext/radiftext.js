@@ -1001,6 +1001,15 @@ ${close}</body>
       const dur = n.getAttribute("dur") || (n.parentNode && n.parentNode.getAttribute && n.parentNode.getAttribute("dur")) || "4";
       n.setAttribute("head.auth", "smufl"); n.setAttribute("head.shape", ["1", "2", "breve", "long"].includes(dur) ? "#xF5EA" : "#xE105");
     };
+    // Mehrani 2001 prints unplucked as a short foot at the end of the note's own stem (⌋): in its own profile the
+    // foot is drawn on the stem (drawUnpluckedFeet), not as a sign over the note; a note without a stem keeps the sign
+    if (own.some((b) => b.name === "radifBedunMezrabQolab")) {
+      for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
+        const n = a.parentNode;
+        if (head(a) !== "st.nostroke" || !n || ["1", "breve", "long"].includes(n.getAttribute("dur") || "")) continue;
+        n.setAttribute("type", ((n.getAttribute("type") || "") + " radif-unplucked-foot").trim()); n.removeChild(a);
+      }
+    }
     const unpluckedHead = P.unplucked === "notehead" && !own.some((b) => b.tokens.includes("st.nostroke"));
     if (unpluckedHead) {
       for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
@@ -1617,6 +1626,28 @@ ${close}</body>
     }
   }
 
+  // unplucked as Mehrani 2001 prints it (display() marks the note): a short foot at the end of the note's stem,
+  // slanting away from it as the convention's ⌋ does (down and to the left of a stem down, up and right of a stem up)
+  function drawUnpluckedFeet(mei, container) {
+    const doc = new DOMParser().parseFromString(mei, "application/xml");
+    const SVGNS = "http://www.w3.org/2000/svg";
+    for (const n of Array.from(doc.getElementsByTagNameNS("http://www.music-encoding.org/ns/mei", "*"))) {
+      if (!/\bradif-unplucked-foot\b/.test(n.getAttribute("type") || "")) continue;
+      const g = container.querySelector(`g[id="${n.getAttribute("xml:id")}"]`);
+      const stem = g && g.querySelector("g.stem path");
+      const m = stem && (stem.getAttribute("d") || "").match(/M\s*([\d.-]+)\s+([\d.-]+)\s*L\s*([\d.-]+)\s+([\d.-]+)/);
+      if (!m) continue;
+      const x = +m[3], y1 = +m[2], y2 = +m[4], len = Math.abs(y2 - y1), up = y2 < y1;
+      const w = len * 0.32, h = len * 0.24;
+      const path = document.createElementNS(SVGNS, "path");
+      path.setAttribute("class", "radif-unplucked-foot");
+      path.setAttribute("d", up ? `M${x} ${y2} L${x + w} ${y2 - h}` : `M${x} ${y2} L${x - w} ${y2 + h}`);
+      path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-width", String(Math.max(18, 1.8 * +(stem.getAttribute("stroke-width") || 10))));
+      g.appendChild(path);
+    }
+  }
+
   // Persian text in the engraved SVG: Verovio writes it in a left-to-right <text>, which puts the words of
   // "۱۰ – مثنوی مخالف" in the wrong order. Make such text right-to-left, keeping it anchored where Verovio put it.
   function fixPersian(container) {
@@ -1738,7 +1769,7 @@ ${close}</body>
   const fixSVG = (svg) => svg
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
-  return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
+  return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
 });
 
 // ------------------------------------------------------------------ command line
