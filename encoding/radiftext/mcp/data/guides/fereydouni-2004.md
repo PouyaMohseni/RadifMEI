@@ -21,7 +21,8 @@ Strokes:
 
 Fingering:
 - A plain number under a note: the finger on the white string: `[f1]` `[f2]` `[f3]`.
-- A number with a small arc under it: the finger on the yellow string: `[f3 s2]`.
+- A number with a small arc under it: the finger on the yellow string: `[f3 s1]` (the half circle under, as the shared
+  notation writes it).
 - `+`: the thumb (shast): `[thumb]`.
 
 Repeats: a phrase or a single note inside a box sounds as many times as the number printed beside it:

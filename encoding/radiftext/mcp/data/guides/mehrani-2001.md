@@ -5,7 +5,8 @@ Tar, treble clef (`clef: G`). Most pieces are measured: write time signatures, b
 Signs (as the user's conventions show them):
 - `V` over a note: chap, `[chap]`. A note with no stroke sign is rast: write no sign for it.
 - `V` with a small hook (like γ) over a note: chap on the fifth string, `[chap, s5]`.
-- An angle mark over a note (⌋), a note not plucked: `[unplucked]`.
+- A stem that ends in a short slanting stroke (⌋), drawn on the note's own stem below or above it: the note is not
+  plucked, `[unplucked]` on that note. The stroke has no head: it is not a note.
 - `T` over a note: riz, `[riz]`. An arrow over a `T`: tak riz (a short riz), `[riz short]`.
 - A small double arrow standing on a stem (⇞): dorrab, `[dorrab]`.
 - A small open circle over a note: tekiyeh, `[tekiyeh]`. `U` over a note: `[payin-bala]`.
