@@ -374,7 +374,7 @@
         if (name.startsWith("[")) { err(tok, `write a sign in one pair of brackets: [${name.replace(/^\[+/, "")}]`); continue; }
         if (!S) { const near = nearest(name, Object.keys(SIGNS)); err(tok, near ? `unknown sign "${name}": ${near}?` : `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
         if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
-        if (S.type && na.has(S.type)) err(tok, `${name} (${S.type}) does not apply to ${instrument} (⊥)`);
+        if (S.type && na.has(S.type) && !((DATA.signsByInstrument || {})[instrument] || []).includes(name)) err(tok, `${name} (${S.type}) does not apply to ${instrument} (⊥)`); // a tremolo on the violin is riz
         const facets = (S.facets || []).slice(), attrs = [];
         let text = S.text, place = "", lform = "", metro = null;
         for (let w of words) {
