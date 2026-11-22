@@ -61,12 +61,15 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
 
 - Strokes: `[rast]` right-hand stroke, `[chap]` left-hand stroke, `[unplucked]`.
 - Tremolo: `[riz]`, `[riz short]`, `[riz long]` (a riz carried on into the next note).
-- `[dorrab]`, `[trill]` (settings `koron` `sori` `flat` for the upper note).
+- `[dorrab]`, `[trill]` (settings `koron` `sori` `flat` for the upper note); `[trill lower]` a trill with the note below,
+  its accidental then the lower note's: `[trill lower koron-flat]`.
 - Ornament figures: `[tekiyeh]` `[payin]` `[bala-payin]` `[payin-bala]` `[zinat]`.
 - Vibrato: `[naleh]` `[malesh]` `[vibrato]` (its way, where the book gives one: `up` or `down`, as `[naleh up]`; `below`
   only says where it is printed).
 - Slides: `[glissando]` a straight line to the next note, `[glissando wavy]` a wavy or zig-zag one; `[portamento]` the
   finger slides up about a half step and back on the same note.
+- A wavy vertical line in front of a chord (its notes struck one after another, from the lowest): `[arpeggio]` on the
+  chord.
 - Fingers: `[f1]` to `[f4]`, `[f0]` open string. Two numbers stacked on one note (a choice of fingers): both, the one
   nearest the note first, `[f0, f4]` for a 4 printed over a 0.
 - Western signs: `[staccato]` `[staccatissimo]` `[accent]` `[tenuto]` `[marcato]` `[fermata]` `[breath]` (a comma or

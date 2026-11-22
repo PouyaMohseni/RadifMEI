@@ -1,0 +1,13 @@
+# Ebrahimi and Samadpour 1998: the book's signs (Saeed Hormozi's setar radif, Hamsaz)
+
+Setar, treble clef (`clef: G`), free meter with barlines where printed. The stroke signs stand UNDER the notes.
+
+Signs (as the user's conventions and rulings show them):
+- `Λ` under a note: rast, `[rast below]`. `V`: chap, `[chap below]`. `T`: riz, `[riz below]` (a `T` with an arrow: `[riz short below]`).
+- A small double arrow on a stem (⇞): dorrab, `[dorrab below]`. `U`: `[payin-bala below]`.
+- A small loop or circle at a note (ɤ, ο, 8-like): tekiyeh, `[tekiyeh]` (`[tekiyeh below]` under it).
+- `tr` over a note: `[trill]`, with the upper note's accidental printed over it: `[trill koron]`, `[trill koron-flat]`.
+- A wavy line UNDER a note, often with a flat and a koron under it: a trill with the note below, `[trill lower]`,
+  `[trill lower koron-flat]`.
+- The word "Vib." under a note: vibrato, `[vibrato below]`. A small comma over the staff: a breath, `[breath]`.
+- A koron: a small flag before the note (`Bk4`).

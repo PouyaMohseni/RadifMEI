@@ -32,7 +32,7 @@
     riz: { type: "CS", head: "cs.riz", fa: "ریز", set: "short | long" },
     dorrab: { type: "CS", head: "cs.dorrab", fa: "دراب", set: "inverted, 2 | 3 (finger of the last note)" },
     // Tr, trill: a <trill>
-    trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "koron | sori | flat | natural | koron-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
+    trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "lower (to the note below), koron | sori | flat | natural | koron-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
     // Aux, eshāreh figures: <ornam>, or <mordent> for the two-neighbour figures
     tekiyeh: { type: "Aux", head: "aux.type1", el: "ornam", accid: "accidupper", fa: "تکیه", set: "koron | sori | flat | natural | koron-flat, trill | riz | riz-short | riz-long | dorrab" },
     payin: { type: "Aux", head: "aux.type2", el: "ornam", accid: "accidlower", fa: "اشاره به پایین", set: "as tekiyeh" },
@@ -57,7 +57,8 @@
     // signs without a grammar value
     mark: { type: null, el: "ornam", set: "@glyph of the book" },
     glissando: { type: null, el: "gliss", set: "wavy" }, // a straight line to the next note, or a wavy one (Pirniakan)
-    portamento: { type: null, el: "dir", text: "port.", fa: "پورتامنتو" }, // the finger slides up about a half step and back (Tajvidi)
+    portamento: { type: null, el: "dir", text: "port.", fa: "پورتامنتو" },
+    arpeggio: { type: null, el: "arpeg", fa: "زخمه" }, // a wavy line before a chord: its notes struck one after another from the lowest (the tar's zakhmeh) // the finger slides up about a half step and back (Tajvidi)
     // Western signs: plain MEI, no radif meaning
     staccato: { type: null, el: "artic", artic: "stacc", west: true },
     staccatissimo: { type: null, el: "artic", artic: "stacciss", west: true },
@@ -82,7 +83,7 @@
     dorrab: ["c.dorrab"], "dorrab-inverted": ["c.dorrab", "c.dorrab.inverted"] };
   const PARAMS = {
     CS: { inverted: "cs.dorrab.inverted", 2: "cs.dorrab.f2", 3: "cs.dorrab.f3", short: "cs.riz.short", long: "cs.riz.long" },
-    Tr: { "koron-flat": "tr.a.koron-flat", third: "tr.t.interval3", fourth: "tr.t.interval4", "single-string": "tr.k.singlestring" },
+    Tr: { "koron-flat": "tr.a.koron-flat", third: "tr.t.interval3", fourth: "tr.t.interval4", "single-string": "tr.k.singlestring", lower: "tr.d.lower" },
     Aux: { "koron-flat": "aux.a.koron-flat", trill: "aux.m.trill" },
     Vib: { up: "vib.d.up", down: "vib.d.down", both: "vib.d.both", "one-sided": "vib.d.onesided" },
     Perf: {},
@@ -396,6 +397,11 @@
           if (f) { facets.push(f); continue; }
           err(tok, /^s[1-6]$/.test(w) && S.type === "Tr" ? `a string is its own sign: [${name}, ${w}]` : `"${w}" is not a setting of ${name}`);
         }
+        // a trill to the note below (Hormozi's wave under the note): its accidental is the lower note's, printed under it
+        if (S.type === "Tr" && facets.includes("tr.d.lower")) {
+          for (let i = 0; i < attrs.length; i++) attrs[i] = attrs[i].replace(/^accidupper=/, "accidlower=");
+          if (!place) place = ' place="below"';
+        }
         for (const f of facets) if (!DATA.tokens.includes(f)) err(tok, `${name} cannot take that setting (#${f} is not in the grammar)`);
         const exclusive = [["cs.riz.short", "cs.riz.long"], ["cs.dorrab.f2", "cs.dorrab.f3"], ["vib.d.up", "vib.d.down", "vib.d.both", "vib.d.onesided"],
           ["perf.f.thumb", "perf.f.0", "perf.f.1", "perf.f.2", "perf.f.3", "perf.f.4"], ["perf.s.1", "perf.s.2", "perf.s.3", "perf.s.4", "perf.s.5", "perf.s.6"]];
@@ -430,6 +436,7 @@
         else if (S.type === "Perf") cur.controls.push(`<fing xml:id="${note.id}-fing${(note.fings = (note.fings || 0) + 1) > 1 ? note.fings : ""}" staff="1" startid="#${note.id}"${cls}${altsym}${place}>${esc(text || "")}</fing>`);
         else if (S.el === "ornam") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${altsym}${place || ' place="below"'}/>`);
         else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur };
+        else if (S.el === "arpeg") cur.controls.push(`<arpeg staff="1" plist="#${note.id}" startid="#${note.id}"/>`);
         else if (S.el === "dir") cur.controls.push(`<dir staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
         else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
@@ -1142,7 +1149,7 @@ ${close}</body>
         o.appendChild(sym((v && v.glyph) || P.glyphs[head(el)] || "U+E566"));
         // charak-teri is written as a letter: its riz / dorrab follows it on the same line (D, then the riz)
         if (v && v.tokens.includes("tr.k.singlestring") && !nested.includes("cs.riz.long")) { o.appendChild(sym(under.pop())); o.setAttribute("xml:id", "auxrow-" + Math.random().toString(36).slice(2, 9) + "_" + (el.getAttribute("startid") || "").replace(/^#/, "")); }
-        const acc = el.getAttribute("accidupper");
+        const acc = el.getAttribute("accidupper") || el.getAttribute("accidlower"); // a lower trill's accidental: under its tr
         if (acc && DATA.accidGlyph[acc] && !(v && v.accidupper === acc)) stack.splice(nParts, 0, [accG(acc)]); // above the tr (and above the single-string dash), as Verovio puts it
         if (!o.getAttribute("xml:id")) o.setAttribute("xml:id", "ctr-" + (el.getAttribute("startid") || "").replace(/^#/, "") + "--T" + Math.random().toString(36).slice(2, 9)); // T: the trill itself
         el.parentNode.replaceChild(o, el);

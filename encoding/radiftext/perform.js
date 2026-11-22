@@ -496,8 +496,11 @@
         last.slide = { to: absCents(to, T) + octShift, from: last.t + last.dur * (1 - G.western.gliss.slide) };
       }
       if (it.chordWith && it.chordWith.length && segs.length) {
-        const f = segs[0];
-        for (const q of it.chordWith) { const e = { ...f, ...q, vib: null, slide: null }; e.cents = absCents(e, T) + octShift; segs.push(e); }
+        const f = { ...segs[0] };
+        // an arpeggio (the zakhmeh): the chord rolled from its lowest note up, the top note (with its gesture) last
+        const roll = (it.controls || []).some((c) => c.name === "arpeg") ? Math.min(0.04, f.dur / (it.chordWith.length + 2)) : 0;
+        it.chordWith.forEach((q, i) => { const e = { ...f, ...q, vib: null, slide: null, t: f.t + i * roll, dur: f.dur - i * roll }; e.cents = absCents(e, T) + octShift; segs.push(e); });
+        if (roll) { const k = it.chordWith.length * roll; segs[0].t += k; segs[0].dur -= k; }
       }
       events.push(...segs);
       if (segs.length && segs[segs.length - 1].nextStroke) forceStroke = segs[segs.length - 1].nextStroke;
