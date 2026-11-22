@@ -7,7 +7,7 @@ Signs (as the user's examples show them):
 - A short wave over a note: vibrato (the book calls it ویبراسیون), `[vibrato]`.
 - A small heart-like shape: malesh toward the lower note, `[malesh]` (add `% unsure: malesh toward the lower note`).
 - `tr`: `[trill]` (the book calls it tremolo: write trill).
-- Down-bow ⊓ and up-bow V over a note: `[?bow-dn x.down-bow "⊓"]`, `[?bow-up x.up-bow "V"]`.
+- Down-bow ⊓ and up-bow V over a note: `[down-bow]`, `[up-bow]`.
 - A koron: a small flag before the note (`Bk4`); a sori: a sharp with a flag (`Fs4`).
 - Repeats (the bracket and `./.`, boxes): as in the shared notation.
 - A comma-like breath mark over the staff: `[breath]`.
