@@ -627,7 +627,14 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   .pb-col { display: none; border-right: 0; } .pb-col .h { display: block; } .pb-cols[data-depth="0"] .pb-col[data-c="0"], .pb-cols[data-depth="1"] .pb-col[data-c="1"], .pb-cols[data-depth="2"] .pb-col[data-c="2"], .pb-col.pb-res { display: block; }
   .exm-panel .exm-item.pb-back { display: inline-flex; } .exm-panel .exm-item.pb-back[hidden] { display: none; }
 }
-@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 10px; } .split { display: none; } textarea#src, .left .CodeMirror { min-height: 38vh; } .score { min-height: 40vh; } }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 10px; } .split { display: none; } textarea#src, .left .CodeMirror { min-height: 38vh; } .score { min-height: 40vh; }
+  /* one column on a phone: the page flows and scrolls like a document (no grid pinned to the screen's height), the
+     text keeps a fixed height, and the score its own height under the book's page (the wide-screen rule
+     .right > .score { min-height: 0 } would squeeze it to nothing, out of reach) */
+  html, body { height: auto; } body { display: block; } body > * + * { margin-top: 8px; }
+  .wrap { display: block; } .wrap > * + * { margin-top: 10px; } .wrap > .pane { overflow: visible; }
+  .left .CodeMirror, textarea#src { height: 45vh; }
+  .right > .score { flex: none; min-height: 60vh; } }
 </style>
 
 <div class="proofbar" id="proofbar" hidden>
