@@ -7,7 +7,7 @@ Snippet fields:
   controls  control events inside <measure>, after </staff>
   staffdef  content of <staffDef> (e.g. a key signature)
   scoredef  content of <scoreDef> before <staffGrp> (e.g. a symbolTable)
-  instrument  staff label used for ⊥ (default tar)
+  instrument  staff label (default tar)
   head      content of <meiHead> after <encodingDesc> (workList, manifestationList)
   head_hidden  header content needed for the check but not shown (e.g. the work a relation points to)
   mdivs     content of <body>; each <score>…</score> stands for the lesson's score
@@ -31,7 +31,7 @@ CHAPTERS = [
     ("vib", "Vibrato"),
     ("perf", "Finger and string"),
     ("rep", "Repeats"),
-    ("na", "Does not apply (⊥)"),
+    ("na", "Not specified (∅)"),
     ("ed", "Edition: from master to book"),
     ("glyph", "Edition: what its glyphs mean"),
     ("mode", "Edition: modes and pages"),
@@ -345,16 +345,12 @@ LESSONS = [
     ),
     # ------------------------------------------------------------------ na
     dict(
-        id="na", chapter="na", title="∅ and ⊥", formal="∅ = not specified, ⊥ = does not apply",
-        rule=("∅ needs no markup: leave the setting token out. ⊥ is not written per note either. It follows "
-              "from the instrument, so a stroke on a voice staff is an error. The checker reads the instrument "
-              "from the staff label or perfRes."),
-        instrument="voice",
+        id="na", chapter="na", title="∅", formal="∅ = not specified",
+        rule=("∅ needs no markup: leave the setting token out. The encoding is not instrument specific: no sign "
+              "is ruled out by the instrument a staff is for."),
         layer='<note xml:id="n1" pname="a" oct="4" dur="4"/>',
         controls='<ornam staff="1" startid="#n1" class="#vib.light"/>',
         notes=[],
-        mistake=dict(instrument="voice", layer='<note xml:id="n1" pname="a" oct="4" dur="4">\n  <artic class="#st.rast"/>\n</note>',
-                     why="Strokes do not apply to voice."),
     ),
     # ------------------------------------------------------------------ ed: the chain in <meiHead>
     dict(

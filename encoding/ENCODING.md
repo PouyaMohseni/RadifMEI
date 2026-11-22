@@ -58,8 +58,8 @@ The grammar shapes four things:
    taxonomy is generated from the grammar, so tokens and grammar cannot drift apart.
 3. **Validation.** `tools/radif_check.py` enforces the rules and reports violations by line.
    It checks the host element, that each facet belongs to its head, the exclusive parameter
-   groups, the disjointness of trill target t, the `@form` of eshāreh types 3 and 4, at most
-   one value per type, and ⊥ by instrument.
+   groups, the disjointness of trill target t, the `@form` of eshāreh types 3 and 4, and at most
+   one value per type.
 4. **Derivation.** The same tool prints each note's record in the paper's notation. Every
    compound identifier in the OSF vocabulary round-trips to its dataset formal expression
    (`examples/02-dataset-compounds.mei`). That makes the paper's cross-edition search possible:
@@ -96,9 +96,8 @@ Notes:
   `aux.type1+pl.chap` → `<ornam class="#aux.type1">` + `<artic class="#st.chap">`). The full
   table is `dataset_aliases` in `grammar.json`. Ids containing `+` cannot be `xml:id`s, which
   is a second reason to decompose them.
-* **∅ and ⊥.** ∅ (not specified) is simply the absence of a token. ⊥ (does not apply) is
-  derived from the instrument (`staffDef/@label`, `perfRes`), so it is not encoded per note.
-  The checker rejects a stroke on a voice staff.
+* **∅.** ∅ (not specified) is simply the absence of a token. The encoding is not instrument
+  specific: no sign is ruled out by the instrument a staff is for.
 
 ## 4. Nested or co-occurring?
 

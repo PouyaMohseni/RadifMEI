@@ -252,7 +252,6 @@ class Checker:
             if sid:
                 attached[sid].append(el)
         records, spans = [], []
-        na = set(G["not_applicable_by_instrument"].get(self.instrument or "", []))
         # A trill referenced (@corresp) by an Aux figure carrying aux.m.trill is nested in that figure.
         self.nested = {}
         for el in self.doc.xpath("//m:ornam | //m:mordent", namespaces=NS):
@@ -279,8 +278,6 @@ class Checker:
                 if not v:
                     continue
                 tname, val = v
-                if tname in na:
-                    self.err(el, f"{tname} does not apply to {self.instrument} (⊥)")
                 if tname == "Aux":
                     aux.append(val["expr"])
                 elif tname in rec:
