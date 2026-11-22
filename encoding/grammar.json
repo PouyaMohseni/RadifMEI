@@ -558,7 +558,7 @@
     }
   },
   "not_applicable_by_instrument": {
-    "about": "⊥ (does not apply) is derived from the instrument, not encoded per note.",
+    "about": "⊥ (does not apply) is derived from the instrument, not encoded per note. A sign named in signs_by_instrument still applies there.",
     "voice": [
       "St",
       "CS",
@@ -571,6 +571,12 @@
     "violin": [
       "St",
       "CS"
+    ]
+  },
+  "signs_by_instrument": {
+    "about": "Signs that apply on an instrument whose type the table above rules out: a tremolo on a bowed instrument is written as riz.",
+    "violin": [
+      "riz"
     ]
   },
   "dataset_aliases": {
