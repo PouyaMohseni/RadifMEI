@@ -63,9 +63,19 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
 - Tremolo: `[riz]`, `[riz short]`, `[riz long]` (a riz carried on into the next note).
 - `[dorrab]`, `[trill]` (settings `koron` `sori` `flat` for the upper note).
 - Ornament figures: `[tekiyeh]` `[payin]` `[bala-payin]` `[payin-bala]` `[zinat]`.
-- Vibrato: `[naleh]` `[malesh]` `[vibrato]`.
-- Fingers: `[f1]` to `[f4]`, `[f0]` open string.
-- Western signs: `[staccato]` `[accent]` `[fermata]` `[glissando]`.
+- Vibrato: `[naleh]` `[malesh]` `[vibrato]` (its way, where the book gives one: `up` or `down`, as `[naleh up]`; `below`
+  only says where it is printed).
+- Slides: `[glissando]` a straight line to the next note, `[glissando wavy]` a wavy or zig-zag one; `[portamento]` the
+  finger slides up about a half step and back on the same note.
+- Fingers: `[f1]` to `[f4]`, `[f0]` open string. Two numbers stacked on one note (a choice of fingers): both, the one
+  nearest the note first, `[f0, f4]` for a 4 printed over a 0.
+- Western signs: `[staccato]` `[staccatissimo]` `[accent]` `[tenuto]` `[marcato]` `[fermata]` `[breath]` (a comma or
+  `//` over the staff); on a bowed instrument `[down-bow]` (⊓), `[up-bow]` (V) and `[pizz-left]` (a + over the note). A dynamic on the note
+  under it: `[p]` `[mf]` `[f]` `[sf]` … Printed words over or under the music (ad lib, Pos. 2, a gusheh's name in the
+  line): `["ad lib"]` on the note they stand by.
+- Text printed with the music that explains the notation (a footnote on how a sign is played) is not written. Words
+  of the poem printed under a system, and words about the performance, are kept: the sung syllables under their notes
+  as lyrics, the poem's line as a comment line `% poem: …` before the system.
 - Over a passage: `<< ... >>[dim]` a diminuendo hairpin from its first to its last note, `<< ... >>[cresc]`.
 
 How the pieces combine, for instance: `{C4/16 << (B3/8} A3/2 [riz below]) >>[dim]` is a beam of two

@@ -920,7 +920,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>~{A4/16 G4}  ~~{A4/16 G4}</dt><dd>A group of grace notes, beamed; <code>~~{</code> with a slash.</dd>
           <dt>{ … }  3{ … }  6:4{ … }</dt><dd>a beam; a tuplet (3 in the time of 2, 6 in the time of 4).</dd>
           <dt>( … )  )(  B4-</dt><dd>a slur; <code>)(</code> ends one slur and starts the next on the same note; <code>-</code> after a note ties it to the next.</dd>
-          <dt>|  ||  |:  :|  |.  -|</dt><dd>barlines (<code>-|</code> a dotted or dashed one; <code>.|</code> too). In free meter a line is one unmeasured block.</dd>
+          <dt>|  ||  |:  :|  |.  -|</dt><dd>barlines (<code>-|</code> a dotted or dashed one). In free meter a line is one unmeasured block.</dd>
           <dt>[1  [2  ]</dt><dd>first and second endings, right after a barline: <code>|: … | [1 g4 a4 :| [2 b4 c5 ] | …</code>. The first runs to its <code>:|</code>; the second to a <code>]</code> on its own, or to the next <code>||</code>, <code>|.</code> or <code>|:</code>. Played as printed: the repeat with the first ending, then the second.</dd>
         </dl>
         <h3>Lyrics, after the note</h3>
@@ -938,7 +938,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>[trill koron single-string riz-short]</dt><dd>trill: the upper note's accidental (koron, sori, flat, koron-flat) or third / fourth; single-string; played with riz, riz-short, riz-long, dorrab or dorrab-inverted. Chārak-teri is <code>[trill flat single-string]</code>.</dd>
           <dt>[tekiyeh]  [payin]  [bala-payin]  [payin-bala]  [zinat]</dt><dd>eshāreh figures; settings: an accidental, and trill, riz, riz-short, riz-long or dorrab.</dd>
           <dt>[naleh]  [malesh]  [vibrato]</dt><dd>vibrato: light, strong, unspecified; up, down, both, one-sided.</dd>
-          <dt>[f2]  [f2 s3]  [s1]  [thumb]  [f0]  [trill, s2]</dt><dd>finger (f0 = open string), the thumb, and the string it is played on, in English as fingerings are written. The finger prints as its number; the string as a mark around it: 1 a half circle below, 2 a circle, 3 a half circle above. A string alone prints its number in a circle, ① (During); on a trill, <code>[trill, s2]</code> prints 2 after the tr.</dd>
+          <dt>[f2]  [f2 s3]  [s1]  [thumb]  [f0]  [f0, f4]  [trill, s2]</dt><dd>finger (f0 = open string; two stacked numbers, a choice of fingers: <code>[f0, f4]</code>, nearest the note first), the thumb, and the string it is played on, in English as fingerings are written. The finger prints as its number; the string as a mark around it: 1 a half circle below, 2 a circle, 3 a half circle above. A string alone prints its number in a circle, ① (During); on a trill, <code>[trill, s2]</code> prints 2 after the tr.</dd>
           <dt>[rast, malesh]  [riz+rast]</dt><dd>several signs on one note.</dd>
           <dt>&lt;&lt; … &gt;&gt;[repeat 3 higher 1]</dt><dd>a repeated phrase: how many times it sounds (2–12), higher / lower / same, a step 1–3, the printed "text". <code>[repeat]</code> alone: the count is not printed.</dd>
           <dt>{G4/16 A4} / / /</dt><dd>a slash after a figure, one per repetition. The book does not mark which notes repeat, so the phrase (here the beam) is your reading; mark it with <code>&lt;&lt; … &gt;&gt; /</code> when you know.</dd>
@@ -949,8 +949,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>&lt;&lt; … &gt;&gt;[chap]  &lt;&lt; … &gt;&gt;[trill]</dt><dd>one stroke or one trill over a passage.</dd>
           <dt>[rast@up]  [@aux]  [mark@aux-2]</dt><dd>the book's own glyph from its table: for a sign, for the note itself, or a mark with no grammar value.</dd>
           <dt>[?mark-1 perf.fing "why"]</dt><dd>a mark nobody can read yet: an unresolved glyph with candidate readings and a reason.</dd>
-          <dt>[glissando]  [glissando wavy]</dt><dd>a slide to the next note: a straight line, or a wavy one.</dd>
-          <dt>[p]  [staccato]  [fermata]  &lt;&lt; … &gt;&gt;[cresc]</dt><dd>Western signs, plain MEI with no radif meaning, under MEI's own names: ppp–fff sf sfz fp, staccato staccatissimo accent tenuto marcato, fermata breath turn, <code>[tempo "آهسته"]</code>, a metronome mark <code>[tempo 4.=56]</code> (playback follows it from that note), cresc / dim over a passage.</dd>
+          <dt>[glissando]  [glissando wavy]  [portamento]</dt><dd>a slide to the next note: a straight line, or a wavy one; portamento, a slide up about a half step and back on the same note.</dd>
+          <dt>[p]  [staccato]  [fermata]  &lt;&lt; … &gt;&gt;[cresc]</dt><dd>Western signs, plain MEI with no radif meaning, under MEI's own names: ppp–fff sf sfz fp, staccato staccatissimo accent tenuto marcato, down-bow up-bow pizz-left (+), fermata breath turn, <code>[tempo "آهسته"]</code>, a metronome mark <code>[tempo 4.=56]</code> (playback follows it from that note), cresc / dim over a passage.</dd>
           <dt>["poco rit."]</dt><dd>printed text.</dd>
         </dl>
       </div>
@@ -1002,7 +1002,7 @@ if (window.CodeMirror) {
       { regex: /\[(?:"[^"]*"|[^\]])*\]?/, token: "atom" },
       { regex: /<<|>>/, token: "variable-2" },
       { regex: /\.\/\.|\/(?=\s|$|\|)|\([A-Z]\)/, token: "variable-3" },
-      { regex: /\|\||\|:|:\||\|\.|\.\||-\||\|/, token: "operator" },
+      { regex: /\|\||\|:|:\||\|\.|-\||\|/, token: "operator" },
       { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
       { regex: /r(?:\/?\d+)?\.*/, token: "number" },

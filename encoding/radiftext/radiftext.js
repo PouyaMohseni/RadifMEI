@@ -57,12 +57,16 @@
     // signs without a grammar value
     mark: { type: null, el: "ornam", set: "@glyph of the book" },
     glissando: { type: null, el: "gliss", set: "wavy" }, // a straight line to the next note, or a wavy one (Pirniakan)
+    portamento: { type: null, el: "dir", text: "port.", fa: "پورتامنتو" }, // the finger slides up about a half step and back (Tajvidi)
     // Western signs: plain MEI, no radif meaning
     staccato: { type: null, el: "artic", artic: "stacc", west: true },
     staccatissimo: { type: null, el: "artic", artic: "stacciss", west: true },
     accent: { type: null, el: "artic", artic: "acc", west: true },
     tenuto: { type: null, el: "artic", artic: "ten", west: true },
     marcato: { type: null, el: "artic", artic: "marc", west: true },
+    "down-bow": { type: null, el: "artic", artic: "dnbow", west: true }, // a bowed instrument's ⊓ (violin, kamancheh)
+    "up-bow": { type: null, el: "artic", artic: "upbow", west: true },     // and its V
+    "pizz-left": { type: null, el: "artic", artic: "lhpizz", west: true }, // a + over the note: plucked with the left hand
     fermata: { type: null, el: "fermata", west: true },
     breath: { type: null, el: "breath", west: true },
     turn: { type: null, el: "turn", west: true },
@@ -121,7 +125,7 @@
       if (line.startsWith("|:", i)) { push("bar", "|:", i); i += 2; continue; }
       if (line.startsWith(":|", i)) { push("bar", ":|", i); i += 2; continue; }
       if (line.startsWith("|.", i)) { push("bar", "|.", i); i += 2; continue; }
-      if (line.startsWith(".|", i)) { push("bar", ".|", i); i += 2; continue; } // a dotted barline (ABC's .|)
+      if (line.startsWith(".|", i)) { push("error", "a dotted or dashed barline is written -|, not .|", i); i += 2; continue; }
       if (line.startsWith("-|", i) && (i === 0 || /\s/.test(line[i - 1]))) { push("bar", "-|", i); i += 2; continue; } // a dashed barline (after a space: C4- | is a tie)
       if (c === "|") { push("bar", "|", i); i++; continue; }
       const L = line.slice(i).match(/^\(([A-Z])\)/);
@@ -407,8 +411,9 @@
         const cls = S.type ? ` class="${[S.head, ...facets].map((t) => "#" + t).join(" ")}"` : "";
         const a = attrs.length ? " " + attrs.join(" ") : "";
         if (S.type && S.type !== "Aux") {
-          // two vibratos side by side on one note (a naleh then a malesh, Hedayat 2013) are both kept
-          if (note.types.has(S.type) && S.type !== "Vib") err(tok, `this note already has a ${S.type} value: at most one per type`);
+          // two vibratos side by side on one note (a naleh then a malesh, Hedayat 2013) are both kept, and two finger
+          // numbers stacked on one note (Tajvidi's 4 over 0: either finger) too
+          if (note.types.has(S.type) && S.type !== "Vib" && S.type !== "Perf") err(tok, `this note already has a ${S.type} value: at most one per type`);
           note.types.add(S.type);
         }
         if (isSpan) {
@@ -422,9 +427,10 @@
         else if (S.type === "Tr") cur.controls.push(`<trill xml:id="${note.id}-tr" staff="1" startid="#${note.id}"${cls}${a}${altsym}${place}/>`);
         else if (S.type === "Aux") cur.controls.push(`<${S.el} staff="1" startid="#${note.id}"${S.form ? ` form="${S.form}"` : ""}${cls}${a}${altsym}${place}/>`);
         else if (S.type === "Vib") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${cls}${altsym}${place}/>`);
-        else if (S.type === "Perf") cur.controls.push(`<fing xml:id="${note.id}-fing" staff="1" startid="#${note.id}"${cls}${altsym}${place}>${esc(text || "")}</fing>`);
+        else if (S.type === "Perf") cur.controls.push(`<fing xml:id="${note.id}-fing${(note.fings = (note.fings || 0) + 1) > 1 ? note.fings : ""}" staff="1" startid="#${note.id}"${cls}${altsym}${place}>${esc(text || "")}</fing>`);
         else if (S.el === "ornam") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${altsym}${place || ' place="below"'}/>`);
         else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur };
+        else if (S.el === "dir") cur.controls.push(`<dir staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
         else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
         else if (S.el === "tempo") {
@@ -633,12 +639,12 @@
             if (tok.text === "|:") { if (cur && cur.events.length) closeMeasure("single"); pendingLeft = "rptstart"; ending = null; break; }
             if (!cur) { // a barline alone at the start of a line (|| on a line of its own): the bar the line before ended takes it
               const pm = measures[measures.length - 1];
-              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted", "-|": "dashed" }[tok.text]; pm.explicit = true; }
+              if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", "-|": "dashed" }[tok.text]; pm.explicit = true; }
               break;
             }
             if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
-            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", ".|": "dotted", "-|": "dashed" }[tok.text]);
-            if (tok.text !== "|" && tok.text !== ".|" && tok.text !== "-|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
+            closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", "-|": "dashed" }[tok.text]);
+            if (tok.text !== "|" && tok.text !== "-|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
             break;
           }
           case "ending": {

@@ -541,7 +541,7 @@ const pageImages = (it) => {
 // ---------------------------------------------------------------- every note with what is written on it
 const HEAD2NAME = {};
 for (const [name, s] of Object.entries(RadifText.SIGNS)) if (s.head && !HEAD2NAME[s.head]) HEAD2NAME[s.head] = name;
-const ARTIC = { stacc: "staccato", stacciss: "staccatissimo", acc: "accent", ten: "tenuto", marc: "marcato" };
+const ARTIC = { stacc: "staccato", stacciss: "staccatissimo", acc: "accent", ten: "tenuto", marc: "marcato", dnbow: "down-bow", upbow: "up-bow", lhpizz: "pizz-left" };
 const ACC = { f: "flat", s: "sharp", n: "natural", koron: "koron", sori: "sori", ff: "double-flat", ss: "double-sharp", x: "double-sharp" };
 // pitch in quarter tones (C0 = 0): a koron is a quarter tone below, a sori a quarter tone above
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
