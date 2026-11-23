@@ -740,7 +740,7 @@ async function draw(box, it, school, hits, cur) {
   let svg = ""; for (let p = 1; p <= tk.getPageCount(); p++) svg += RadifText.fixSVG(tk.renderToSVG(p));
   const couplets = (r.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
   box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
-  for (const f of ["frameRepeats", "drawStrings", "drawUnpluckedFeet", "fixPersian", "spaceRows"]) {
+  for (const f of ["frameRepeats", "drawStrings", "drawUnpluckedFeet", "fixPersian", "placeBreaths", "spaceRows"]) {
     try { f === "frameRepeats" ? RadifText.frameRepeats(r.mei, box, Object.keys(r.positions)) : f === "drawStrings" ? RadifText.drawStrings(r.mei, box) : f === "drawUnpluckedFeet" ? RadifText.drawUnpluckedFeet(mei, box) : RadifText[f](box); } catch (e) { console.warn(f, e); }
   }
   for (const id of hits || []) { const g = box.querySelector(`g[id="${id}"]`); if (g) g.classList.add("hit"); }

@@ -1698,6 +1698,25 @@ ${close}</body>
 
   // Persian text in the engraved SVG: Verovio writes it in a left-to-right <text>, which puts the words of
   // "۱۰ – مثنوی مخالف" in the wrong order. Make such text right-to-left, keeping it anchored where Verovio put it.
+  // a breath (,) stands after its note, between it and the next note, rest or barline, as the books print it
+  // (Verovio draws it over its note)
+  function placeBreaths(container) {
+    const box = (g) => { try { const b = g.getBBox(); return b.width ? b : null; } catch (e) { return null; } };
+    for (const b of container.querySelectorAll("svg g.breath")) {
+      const sys = b.closest("g.system"), bb = box(b);
+      if (!sys || !bb) continue;
+      const cx = bb.x + bb.width / 2;
+      const items = Array.from(sys.querySelectorAll("g.chord, g.note, g.rest, g.barLine"))
+        .filter((g) => !(g.matches("g.note") && g.closest("g.chord"))).map((g) => ({ g, r: box(g) })).filter((x) => x.r);
+      const notes = items.filter((x) => !x.g.matches("g.barLine"));
+      if (!notes.length) continue;
+      const own = notes.reduce((a, x) => (Math.abs(x.r.x + x.r.width / 2 - cx) < Math.abs(a.r.x + a.r.width / 2 - cx) ? x : a));
+      const right = own.r.x + own.r.width;
+      const next = items.filter((x) => x.r.x > right - 1).sort((p, q) => p.r.x - q.r.x)[0];
+      const to = next ? (right + next.r.x) / 2 : right + bb.width;
+      b.setAttribute("transform", `translate(${to - cx} 0) ${b.getAttribute("transform") || ""}`.trim());
+    }
+  }
   function fixPersian(container) {
     const flip = { start: "end", end: "start" };
     for (const t of container.querySelectorAll("svg text")) {
@@ -1817,7 +1836,7 @@ ${close}</body>
   const fixSVG = (svg) => svg
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
-  return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, spaceRows, SIGNS, PARAMS, NESTED_CS };
+  return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, placeBreaths, spaceRows, SIGNS, PARAMS, NESTED_CS };
 });
 
 // ------------------------------------------------------------------ command line
