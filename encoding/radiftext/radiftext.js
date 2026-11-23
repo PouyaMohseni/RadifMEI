@@ -520,7 +520,7 @@
     }
     function spanTime(span) {
       let t = 0, on = false;
-      for (const id in notesById) { if (id === span.start) on = true; if (on) t += notesById[id].t || 0; if (id === span.end) break; }
+      for (const id in notesById) { if (id === span.start) on = true; if (on && !notesById[id].voice2) t += notesById[id].t || 0; if (id === span.end) break; } // a second voice (&) adds no time
       return t;
     }
     // a / or ./. after a phrase
@@ -770,7 +770,7 @@
       // ~ a grace note as printed without a slash; ~~ with a slash through its stem (Western: an acciaccatura)
       if (grace) attrs += grace === "~~" ? ` grace="unacc"` : ` grace="unknown"`;
       if (cue) attrs += ` cue="true"`;
-      const note = { id, attrs, artics: [], verses: [], types: new Set(), accid: null, tok };
+      const note = { id, attrs, artics: [], verses: [], types: new Set(), accid: null, tok, voice2: !!cur.layer2 };
       if (acc) { note.accid = ACC[acc]; if (holds && !chordPitches) carried[pname + oct] = ACC[acc]; }
       else if (holds && carried[pname + oct]) note.attrs += ` accid.ges="${carried[pname + oct]}"`;
       else if (keyAccid[pname]) note.attrs += ` accid.ges="${keyAccid[pname]}"`;
