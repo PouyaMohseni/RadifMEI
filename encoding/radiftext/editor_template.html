@@ -102,7 +102,13 @@ header.bar .row > .brand { margin-right: 6px; }
   border-top: 1px solid var(--accent); background: var(--sheet); box-shadow: 0 -1px 3px rgb(0 0 0 / .08); }
 .proofbar[hidden] { display: none; }
 body.proofing { padding-bottom: 64px; }
-.proofbar input { flex: 1 1 14em; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); }
+.proofbar input, .proofbar textarea { flex: 1 1 14em; min-width: 0; font: inherit; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); }
+/* the note: one line in the bar (a phone opens it below the buttons) */
+#proofnote { resize: none; height: 30px; line-height: 18px; white-space: pre; overflow: hidden; }
+.proofpos, .proofnotebtn, .proofbar button .ic { display: none; }
+body.proofing #note { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+/* the picked note's text: marked so it shows without the focus */
+.cm-picked { background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent); border-radius: 2px; }
 .proofbar .ok { background: var(--accent); color: #fff; border-color: var(--accent); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 6px; }
@@ -635,13 +641,90 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   .wrap { display: block; } .wrap > * + * { margin-top: 10px; } .wrap > .pane { overflow: visible; }
   .left .CodeMirror, textarea#src { height: 45vh; }
   .right > .score { flex: none; min-height: 60vh; } }
+.pzoom { display: none; }
+/* the proofreading bar on a phone, either way up: one row (back, the place in the queue, the note, Save, Flag, Approve,
+   next); the note opens above its buttons */
+@media (max-width: 860px) {
+  body.proofing .proofbar { flex-wrap: nowrap; gap: 5px; padding: 5px max(5px, env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) max(5px, env(safe-area-inset-left, 0px)); }
+  body.proofing .proofbar.noteopen { flex-wrap: wrap; }
+  body.proofing .proofbar > b, body.proofing #proofstate, body.proofing .proofq, body.proofing .proofbar button > span { display: none; }
+  body.proofing .proofbar button { height: 36px; padding: 0 10px; flex: none; }
+  body.proofing .proofbar button .ic { display: block; width: 16px; height: 16px; }
+  body.proofing #proofprev, body.proofing #proofnext, body.proofing .proofnotebtn { width: 36px; padding: 0; display: grid; place-items: center; }
+  body.proofing #proofprev { order: 1; } body.proofing .proofpos { order: 2; } body.proofing .proofnotebtn { order: 3; }
+  body.proofing #proofsave { order: 5; margin-left: auto; } body.proofing #proofflag { order: 6; } body.proofing #proofok { order: 7; } body.proofing #proofnext { order: 8; }
+  body.proofing .proofpos { display: block; flex: none; min-width: 2.6em; text-align: center; font: 600 13px/36px var(--f-body); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
+  body.proofing .proofpos.done { color: var(--ok); } body.proofing .proofpos.done::after { content: " ✓"; }
+  body.proofing .proofpos.flagged { color: var(--bad); } body.proofing .proofpos.flagged::after { content: " ⚑"; }
+  body.proofing .proofnotebtn { position: relative; }
+  body.proofing .proofnotebtn.has::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  body.proofing .proofnotebtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+  body.proofing #proofnote { display: none; order: 0; flex: 1 1 100%; height: 7.5em; white-space: pre-wrap; overflow: auto; line-height: 1.4; font-size: 13px; }
+  body.proofing .proofbar.noteopen #proofnote { display: block; }
+}
+/* proofreading on a phone: one screen where only the panes scroll. Held upright, from the top: the piece, the book's
+   page (a strip, zoomed in, kept on the note), the score (each system at its own width, scrolled sideways), the text,
+   and one row of the proofreading buttons; turned on its side, the text on the left and the page over the score on
+   the right. A note tapped in the score or on the page is marked in the text; a tap in the text shows its note in the
+   score and on the page. While the keyboard is open, the page and the bars step aside. */
+@media (max-width: 860px) {
+  html:has(body.proofing) { height: 100%; overflow: hidden; }
+  body.proofing { height: 100vh; height: var(--vvh, 100dvh); min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  body.proofing > * + * { margin-top: 0; }
+  body.proofing header.bar { flex: none; padding: 4px 6px; }
+  body.proofing header.bar .row:first-child { display: flex; flex-wrap: nowrap; gap: 6px; }
+  body.proofing .brand { flex: none; }
+  body.proofing .logo05 { height: 26px; margin: -2px 0; }
+  body.proofing #exmenu { flex: 1 1 auto; min-width: 0; }
+  body.proofing #exbtn { width: 100%; max-width: none; padding: 6px 8px; }
+  body.proofing #school, body.proofing header.bar .grp, body.proofing nav.links, body.proofing #example { display: none; }
+  body.proofing .acctwrap { flex: none; margin: 0; padding: 0; border: 0; }
+  body.proofing .wrap { flex: 1 1 auto; min-height: 0; gap: 6px; }
+  body.proofing .wrap > * + * { margin-top: 0; }
+  body.proofing .wrap > .pane { overflow: hidden; min-height: 0; }
+  body.proofing .wrap > .right { position: relative; }
+  body.proofing .left .CodeMirror, body.proofing textarea#src { height: 100%; min-height: 0; font-size: 13px; }
+  body.proofing .msgs { max-height: 3.4em; }
+  body.proofing .right > .media { height: min(var(--mh, 22vh), 50%); padding: 4px; }
+  body.proofing .right > .score { flex: 1 1 auto; min-height: 0; padding: 4px 4px 46px; }
+  body.proofing .mscan.fitw { overflow-x: auto; }
+  body.proofing .mscan.fitw .mscan-in { width: calc(100% * var(--pz, 1)); }
+  body.proofing .al-media { position: relative; }
+  body.proofing .media:not(:has(#mscan[hidden])) .pzoom { display: inline-flex; position: absolute; top: 4px; right: 10px; z-index: 7; }
+  body.proofing .pzoom button { width: 32px; height: 28px; padding: 0; font-size: 17px; line-height: 1; border-radius: 0; }
+  body.proofing .pzoom button:first-child { border-radius: 3px 0 0 3px; } body.proofing .pzoom button:last-child { border-radius: 0 3px 3px 0; margin-left: -1px; }
+  body.proofing #fitbtn { display: none; }
+  /* the player: Play and Page only, at the score's lower corner */
+  body.proofing .transport { position: absolute; right: 6px; bottom: 6px; z-index: 8; padding: 0; gap: 4px; background: none; border: 0; flex-wrap: nowrap; }
+  body.proofing .transport .tpos, body.proofing .transport .tset, body.proofing #vidbtn, body.proofing #alignbtn, body.proofing #loop, body.proofing #rewind { display: none; }
+  body.proofing .tplay, body.proofing .viewgrp, body.proofing #play { flex: none; }
+  body.proofing #play, body.proofing #scanbtn { box-shadow: 0 1px 4px rgb(0 0 0 / .22); padding: 8px 10px; }
+  /* the proofreading bar: a pane at the foot */
+  body.proofing .proofbar { position: static; order: 3; flex: none; padding: 5px; border: 1px solid var(--pane-line); border-radius: 3px; box-shadow: none; }
+  /* the keyboard is open: the score and the text */
+  body.proofing.kbd header.bar, body.proofing.kbd .right > .media, body.proofing.kbd #hsplit, body.proofing.kbd .transport, body.proofing.kbd .proofbar:not(:focus-within) { display: none; }
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  body.proofing .wrap { display: flex; flex-direction: column; }
+  body.proofing .wrap > .right { order: 1; flex: 1 1 auto; }
+  body.proofing .wrap > .left { order: 2; flex: none; height: 32%; min-height: 96px; }
+  body.proofing.kbd .wrap > .left { height: 45%; }
+}
+@media (max-width: 860px) and (orientation: landscape) {
+  body.proofing .wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  body.proofing .wrap > .split { display: none; }
+  body.proofing .right > .media { height: min(var(--mh, 38%), 60%); }
+}
 </style>
 
 <div class="proofbar" id="proofbar" hidden>
     <b id="proofwhere"></b><span id="proofstate"></span>
-    <input id="proofnote" placeholder="Note" aria-label="A note on this piece">
-    <button type="button" id="proofprev">Previous</button><button type="button" id="proofsave">Save</button><button type="button" id="proofflag">Flag</button><button type="button" id="proofok" class="ok">Approve</button><button type="button" id="proofnext">Next</button>
-    <a href="proofread/">Queue</a>
+    <a id="proofpos" class="proofpos" href="proofread/" title="Queue"></a>
+    <button type="button" id="proofnotebtn" class="proofnotebtn" aria-expanded="false" aria-controls="proofnote" title="Note" aria-label="Note"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v8h-6l-3 3v-3h-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+    <textarea id="proofnote" rows="1" placeholder="Note" aria-label="A note on this piece" spellcheck="false"></textarea>
+    <button type="button" id="proofprev" aria-label="Previous"><span>Previous</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="proofsave">Save</button><button type="button" id="proofflag">Flag</button><button type="button" id="proofok" class="ok">Approve</button><button type="button" id="proofnext" aria-label="Next"><span>Next</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <a href="proofread/" class="proofq">Queue</a>
 </div>
 <header class="bar">
   <div class="row">
@@ -764,7 +847,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <button type="button" id="adjustbtn">Adjust the staves</button>
         <button type="button" id="addstaff">Add a staff (drag over it)</button>
         <button type="button" id="redetect">Find the staves again</button>
-      </span></span><div class="mscan-in" id="mscanin"><img id="scanimg" alt="The page of the book"><div class="scanband" id="scanband" hidden></div><div class="scanmark" id="scanmark" hidden></div></div><p class="mempty addpage" id="scanempty" hidden><span>No page image.</span><button type="button" id="emptyfile">From your computer…</button><button type="button" id="emptyurl">By link…</button></p></div>
+      </span></span><div class="mscan-in" id="mscanin"><img id="scanimg" alt="The page of the book"><div class="scanband" id="scanband" hidden></div><div class="scanmark" id="scanmark" hidden></div></div><p class="mempty addpage" id="scanempty" hidden><span>No page image.</span><button type="button" id="emptyfile">From your computer…</button><button type="button" id="emptyurl">By link…</button></p></div><span class="pzoom" id="pzoom"><button type="button" id="pzout" title="Smaller" aria-label="Smaller">−</button><button type="button" id="pzin" title="Larger" aria-label="Larger">+</button></span>
   </div>
   <div class="aline" id="aline" hidden>
     <button type="button" id="aplay" title="Play or pause the recording. While it plays, click a notehead in the score to mark it here."><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13.5 8z"/></svg></button>
@@ -1411,12 +1494,16 @@ function render() {
   const font = (FONTS.find((f) => f.school === school) || FONTS[0]);
   const box = $("score");
   const width = Math.max(320, box.clientWidth - 16);
-  const scale = width < 560 ? 36 : 48;
-  const opts = { font: font.font, scale, pageWidth: Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0, svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
+  // a phone: each printed system keeps its line, at its own natural width, and the score scrolls sideways (squeezed
+  // into the screen's width its notes ran into each other); "the whole score" still fits all of it in the pane
+  const natural = box.clientWidth > 0 && box.clientWidth < 560 && !SCOREFIT.whole;
+  const scale = natural ? 40 : width < 560 ? 36 : 48;
+  const opts = { font: font.font, scale, pageWidth: natural ? 30000 : Math.round(width * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0, svgAdditionalAttribute: ["ornam@startid", "fing@startid", "dir@startid", "ornam@class", "artic@class", "fing@class", "dir@class"],
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 };
+  if (natural) opts.noJustification = true;
   let mei;
   try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
-  const ctx = { last, mei };
+  const ctx = { last, mei, natural };
   const w = verovioWorker();
   if (w) { VW.ctx = ctx; w.postMessage({ id: ++VW.seq, opts, mei: RadifText.forVerovio(mei) }); return; }
   const t = mainToolkit(); if (!t) return;
@@ -1436,6 +1523,7 @@ function drawn(ok, pages, ctx) {
   // in short steps, so typing goes on between them; a newer text stops the rest (its own drawing follows)
   const steps = [
     () => { box.innerHTML = (svg || '<div class="placeholder">Nothing to draw.</div>') + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
+      box.classList.toggle("natural", !!ctx.natural); if (ctx.natural) naturalWidth(box);
       try { RadifText.drawStrings(L.mei, box); } catch (e) { console.warn(e); }
       try { RadifText.drawUnpluckedFeet(mei, box); } catch (e) { console.warn(e); } },
     () => { try { RadifText.frameRepeats(L.mei, box, Object.keys(L.positions), mei); } catch (e) { console.warn(e); }
@@ -1447,6 +1535,23 @@ function drawn(ok, pages, ctx) {
   if (!VW.w) { steps.forEach((f) => f()); return; } // drawn here at once (the old way, and printing's)
   const run = (i) => { if (L !== last || i >= steps.length) return; steps[i](); setTimeout(() => run(i + 1), 0); };
   run(0);
+}
+// a score drawn at its natural width (a phone): Verovio drew it on a very wide page; the page is cut to its longest
+// system and shown at its own size, one unit a pixel, so the pane scrolls sideways
+function naturalWidth(box) {
+  for (const sv of box.querySelectorAll(":scope > svg")) {
+    const inner = sv.querySelector("svg.definition-scale"), pm = inner && inner.querySelector("g.page-margin");
+    if (!pm) continue;
+    const ovb = (sv.getAttribute("viewBox") || "").split(/\s+/).map(Number), ivb = (inner.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+    if (ovb.length !== 4 || ivb.length !== 4 || !ovb[2]) continue;
+    const k = ivb[2] / ovb[2], m = pm.transform.baseVal.consolidate(), left = m ? m.matrix.e : 0;
+    let right = 0;
+    for (const g of pm.querySelectorAll("g.system")) { const b = g.getBBox(); right = Math.max(right, b.x + b.width); }
+    if (!(right > 0)) continue;
+    const w = Math.ceil((left * 2 + right) / k);
+    sv.setAttribute("viewBox", `0 0 ${w} ${ovb[3]}`); inner.setAttribute("viewBox", `0 0 ${w * k} ${ivb[3]}`);
+    Object.assign(sv.style, { width: w + "px", maxWidth: "none", height: "auto", margin: "0" });
+  }
 }
 // the score: as wide as the pane (and scrolled), or made smaller so the whole of it shows at once; a small icon on hover
 const SCOREFIT = { whole: store.get("radif-editor-scorefit-v1") === "whole", btn: null, h: 0, t: null };
@@ -1470,7 +1575,7 @@ function fitScore() {
   box.prepend(b);
   box.classList.toggle("wholescore", SCOREFIT.whole);
   SCOREFIT.h = box.clientHeight;
-  if (!SCOREFIT.whole) { for (const sv of box.querySelectorAll(":scope > svg")) sv.style.width = sv.style.height = sv.style.margin = ""; return; }
+  if (!SCOREFIT.whole) { if (!box.classList.contains("natural")) for (const sv of box.querySelectorAll(":scope > svg")) sv.style.width = sv.style.height = sv.style.margin = ""; return; }
   const svgs = Array.from(box.querySelectorAll(":scope > svg")), poem = box.querySelector(".poem"), cs = getComputedStyle(box);
   // the height there is to fill: without the padding (which holds the space kept under a docked player) or a poem
   const inner = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -1497,9 +1602,20 @@ $("score").addEventListener("click", (e) => {
   if (e.shiftKey) { setLoop(g.id); return; }
   if (noteClicked(g.id, e)) return;
   moveCursorTo(g.id);
-  const p = last.positions[g.id];
-  if (p) selectAt(p.line, p.col, p.len, false); // shows the note's text; the keys stay with the score
+  showText(g.id); // shows the note's text; the keys stay with the score
 });
+// a note picked in the score or on the page: its text selected and marked (a mark that shows without the focus, so
+// the keyboard of a phone stays closed), scrolled into view
+const PICK = { mark: null, id: null, first: true };
+function showText(id) {
+  const p = last && last.positions[id];
+  if (!p) return;
+  PICK.id = id;
+  selectAt(p.line, p.col, p.len, false);
+  if (!cm) return;
+  if (PICK.mark) PICK.mark.clear();
+  PICK.mark = cm.markText({ line: p.line - 1, ch: Math.max(0, p.col - 1) }, { line: p.line - 1, ch: p.col - 1 + p.len }, { className: "cm-picked" });
+}
 $("msgs").addEventListener("click", (e) => {
   const li = e.target.closest("li[data-line]");
   if (li && +li.dataset.line) selectAt(+li.dataset.line, +li.dataset.col || 1, 1);
@@ -1928,8 +2044,11 @@ function showCursor(k, scroll, at) {
   $("seek").value = String(v); $("clock").textContent = `${fmt(v)} / ${fmt(total)}`;
 }
 function keepInView(g) {
-  const box = $("score"), pad = g.h * 2;
-  if (g.top - pad < box.scrollTop || g.top + g.h + pad > box.scrollTop + box.clientHeight) box.scrollTo({ top: Math.max(0, g.top - box.clientHeight / 3), behavior: "smooth" });
+  const box = $("score"), pad = g.h * 2, to = {};
+  if (g.top - pad < box.scrollTop || g.top + g.h + pad > box.scrollTop + box.clientHeight) to.top = Math.max(0, g.top - box.clientHeight / 3);
+  // a score wider than its pane (a phone): sideways too
+  if (box.scrollWidth > box.clientWidth + 4 && (g.x - 30 < box.scrollLeft || g.x + 30 > box.scrollLeft + box.clientWidth)) to.left = Math.max(0, g.x - box.clientWidth / 3);
+  if (to.top != null || to.left != null) box.scrollTo(Object.assign(to, { behavior: "smooth" }));
 }
 function drawLoop() {
   for (const b of $("score").querySelectorAll(".loopband")) b.remove();
@@ -1954,6 +2073,8 @@ function layoutPlayer() {
   if (!$("score").contains(head)) $("score").appendChild(head);
   computeRuns(); measureGeo(); drawLoop();
   if (!playing) showCursor(cursorK, false);
+  // proofreading on a phone: the text opens on the note at the cursor (not on the headers)
+  if (PICK.first && phoneProof() && runs[cursorK]) { PICK.first = false; showText(runs[cursorK].src); }
 }
 function nearestNote(e) { // a click on a staff, not on a note: the nearest note of that system
   const br = $("score").getBoundingClientRect(), box = $("score");
@@ -2281,7 +2402,9 @@ function proofStep(d) {
 function proofUi() {
   // only when the piece was opened from the Proofread page (?proof); opened any other way, it is a piece like any other
   const q = proofQueue(), i = CLOUD ? q.indexOf(CLOUD.id) : -1;
-  const pr = /[?&]proof\b/.test(location.search) && i >= 0 && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr; document.body.classList.toggle("proofing", !!pr); if (!pr) return;
+  const pr = /[?&]proof\b/.test(location.search) && i >= 0 && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr;
+  if (document.body.classList.contains("proofing") !== !!pr) { document.body.classList.toggle("proofing", !!pr); setTimeout(() => { pageZoom(); render(); }, 0); }
+  if (!pr) return;
   $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
   $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
@@ -2290,6 +2413,11 @@ function proofUi() {
   const su = !!(ACCT.user && ACCT.user.superuser), done = !!(CLOUD.proof && CLOUD.proof.proofread);
   $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser approves" : "Sign in to approve";
   if (done) $("proofstate").textContent = "proofread" + (CLOUD.proof.by ? " by " + CLOUD.proof.by : "");
+  // on a phone: the place in the queue and the state in one short label, the note behind a button (marked when there is one)
+  const st = done || pr.status === "approved" ? "done" : pr.status === "flagged" ? "flagged" : "";
+  $("proofpos").textContent = `${i + 1}/${q.length}`; $("proofpos").className = "proofpos" + (st ? " " + st : "");
+  $("proofpos").title = [$("proofwhere").textContent, $("proofstate").textContent].join(" · ");
+  $("proofnotebtn").classList.toggle("has", !!$("proofnote").value.trim());
 }
 function proofGo(d) {
   const todo = proofTodo();
@@ -2344,6 +2472,11 @@ async function proofSet(status) {
     if (!keep && status === "approved") proofGo(1);
   } catch (e) { setStatus(e.message, "bad"); }
 }
+$("proofnotebtn").addEventListener("click", () => {
+  const open = !$("proofbar").classList.contains("noteopen");
+  $("proofbar").classList.toggle("noteopen", open); $("proofnotebtn").setAttribute("aria-expanded", String(open));
+});
+$("proofnote").addEventListener("input", () => $("proofnotebtn").classList.toggle("has", !!$("proofnote").value.trim()));
 $("proofok").addEventListener("click", () => proofSet("approved"));
 $("proofflag").addEventListener("click", () => proofSet("flagged"));
 $("proofsave").addEventListener("click", () => proofSet("saved"));
@@ -2381,7 +2514,7 @@ async function openCloud(id, got) {
   catch (e) { setStatus(e.message, "bad"); return; }
   flushMarks();
   cloudOption(p); $("example").value = "@" + p.id;
-  src.value = p.rt || ""; ALIGN = RadifText.toAlign(p.align || null); ALIGN.cur = 0; saveAlign();
+  src.value = p.rt || ""; ALIGN = RadifText.toAlign(p.align || null); ALIGN.cur = 0; saveAlign(); PICK.first = true;
   store.set("radif-editor-example-v3", "@" + p.id); store.set("radif-editor-src-v3", src.value); store.set("radif-editor-base-v3", src.value);
   setCloud(p); pieceHash(); window.redrawPieceMenu && window.redrawPieceMenu(); update();
   setStatus(`${p.folder ? p.folder.split(" / ").join(" › ") + " › " : ""}${pieceName(p.title, p.folder).name}${p.owner_name ? " · " + p.owner_name : ""}${p.editable ? "" : " · read only"}`);
@@ -3391,9 +3524,27 @@ function pointOf(id) { // where a note is on the page: pinned, or between the pi
 function followMark() { // keep the mark in view while scrolling the page (only when it is out of view)
   const box = $("mscan"), mk = $("scanmark");
   if (!box.classList.contains("fitw") || mk.hidden) return;
-  const t = mk.offsetTop, b = t + mk.offsetHeight;
-  if (t < box.scrollTop + 8 || b > box.scrollTop + box.clientHeight - 8) box.scrollTo({ top: Math.max(0, t - box.clientHeight / 3), behavior: "smooth" });
+  const t = mk.offsetTop, b = t + mk.offsetHeight, l = mk.offsetLeft, r = l + mk.offsetWidth, to = {};
+  // a phone's strip of the page: the system in its middle
+  if (t < box.scrollTop + 8 || b > box.scrollTop + box.clientHeight - 8) to.top = Math.max(0, phoneProof() ? t - (box.clientHeight - (b - t)) / 2 : t - box.clientHeight / 3);
+  // a page larger than its pane (a phone, zoomed in): sideways too
+  if (box.scrollWidth > box.clientWidth + 4 && (l < box.scrollLeft + 8 || r > box.scrollLeft + box.clientWidth - 8)) to.left = Math.max(0, l - box.clientWidth / 3);
+  if (to.top != null || to.left != null) box.scrollTo(Object.assign(to, { behavior: "smooth" }));
 }
+// the page larger than the pane's width, on a phone (its systems too small to read at the screen's width); remembered
+const PZ = { steps: [1, 1.5, 2, 2.5, 3, 4], z: +store.get("radif-editor-pz-v1") || 2 };
+function pageZoom() {
+  const on = phoneProof(), m = $("mscan");
+  if (on) m.style.setProperty("--pz", PZ.z); else m.style.removeProperty("--pz");
+  $("pzout").disabled = PZ.z <= PZ.steps[0]; $("pzin").disabled = PZ.z >= PZ.steps[PZ.steps.length - 1];
+  requestAnimationFrame(() => { followedNote = null; placeMark(curNote()); drawOverlay(); });
+}
+for (const [b, d] of [["pzout", -1], ["pzin", 1]]) $(b).addEventListener("click", (e) => {
+  e.stopPropagation();
+  const k = PZ.steps.findIndex((s) => s >= PZ.z);
+  PZ.z = PZ.steps[Math.max(0, Math.min(PZ.steps.length - 1, (k < 0 ? PZ.steps.length - 1 : k) + d))];
+  store.set("radif-editor-pz-v1", String(PZ.z)); pageZoom();
+});
 function placeMark(id) {
   const mk = $("scanmark"), band = $("scanband"), img = $("scanimg");
   const p = pageShown() && id && img.naturalWidth && img.clientWidth ? pointOf(id) : null;
@@ -3663,7 +3814,7 @@ $("scanimg").addEventListener("click", (e) => {
     if (s >= 0) { const pins = headerPins(); for (const id of lineNotes(s)) { delete pins[id]; if (M.auto[id]) pins[id] = M.auto[id]; } writePins(pins); }
     return;
   }
-  if (h.id && !noteClicked(h.id)) moveCursorTo(h.id);
+  if (h.id && !noteClicked(h.id)) { moveCursorTo(h.id); showText(h.id); }
 });
 $("pinmusic").addEventListener("click", () => setPinMode("music"));
 $("pinorder").addEventListener("click", () => setPinMode("order"));
@@ -4475,6 +4626,40 @@ window.addEventListener("resize", () => { placeMark(curNote()); drawOverlay(); d
 if (window.ResizeObserver) new ResizeObserver(() => { placeMark(curNote()); drawOverlay(); }).observe($("scanimg"));
 
 if (cm) { cm.on("change", onEdit); cm.on("cursorActivity", () => issueWidgets(false)); } else ta.addEventListener("input", onEdit);
+// the text's caret and the score: the mark of a picked note goes when the caret leaves it; proofreading on a phone, the
+// note at the caret is shown in the score and on the page (a tap in the text, not typing)
+if (cm) {
+  let typed = false;
+  cm.on("change", () => { typed = true; if (PICK.mark) { PICK.mark.clear(); PICK.mark = null; } });
+  cm.on("cursorActivity", () => {
+    if (typed) { typed = false; return; }
+    const c = cm.getCursor(), r = PICK.mark && PICK.mark.find();
+    if (PICK.mark && (!r || c.line !== r.from.line || c.ch < r.from.ch || c.ch > r.to.ch)) { PICK.mark.clear(); PICK.mark = null; }
+    if (!phoneProof() || playing || PICK.mark) return;
+    const id = noteAtText(c.line + 1, c.ch);
+    if (id && !(runs[cursorK] && runs[cursorK].src === id)) moveCursorTo(id);
+  });
+}
+// proofreading on a phone: the page, the score and the text on one screen (see the CSS)
+function phoneProof() { return window.matchMedia("(max-width: 860px)").matches && document.body.classList.contains("proofing"); }
+// a phone's keyboard: the screen is laid out in what it leaves free (a phone does not always shrink the page for it), and
+// while it is open the page and the bars step aside for the score and the text
+if (window.visualViewport) {
+  const vv = window.visualViewport; let tall = 0;
+  const fit = () => {
+    const h = vv.height * (vv.scale || 1); // zoomed in with two fingers is not a keyboard
+    tall = Math.max(tall, h);
+    document.documentElement.style.setProperty("--vvh", Math.round(h) + "px");
+    const typing = document.activeElement && document.activeElement.matches("textarea, input, [contenteditable]");
+    document.body.classList.toggle("kbd", !!typing && tall - h > 150); // a window made smaller is not a keyboard
+  };
+  vv.addEventListener("resize", fit); fit();
+  document.addEventListener("focusin", () => setTimeout(fit, 300)); document.addEventListener("focusout", () => setTimeout(fit, 300));
+  const mq = window.matchMedia("(orientation: portrait)");
+  if (mq.addEventListener) mq.addEventListener("change", () => { tall = 0; fit(); pageZoom(); });
+}
+// the text's pane changes size (the keyboard, the phone turned): CodeMirror measures itself again
+if (cm && window.ResizeObserver) { let rt = null; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { cm.refresh(); if (cm.hasFocus()) cm.scrollIntoView(null, 40); }, 50); }).observe(document.querySelector(".pane.left")); }
 let rw = null;
 window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(render, 300); });
 update();
