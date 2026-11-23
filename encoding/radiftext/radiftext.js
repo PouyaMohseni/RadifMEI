@@ -1008,6 +1008,13 @@ ${close}</body>
         n.setAttribute("type", ((n.getAttribute("type") || "") + " radif-unplucked-foot").trim()); n.removeChild(a);
       }
     }
+    // kandan (the left hand plucks), written [pizz-left]: a book that prints its own sign for it (Ghafouri 2004, Mehrani
+    // 2001: a small horned loop) has it drawn in its own profile instead of the Western +
+    const kandan = own.find((b) => b.tokens.includes("x.kandan"));
+    if (kandan) for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
+      if (a.getAttribute("artic") !== "lhpizz") continue;
+      a.removeAttribute("artic"); a.setAttribute("glyph.auth", "smufl"); a.setAttribute("glyph.num", kandan.glyph);
+    }
     const unpluckedHead = P.unplucked === "notehead" && !own.some((b) => b.tokens.includes("st.nostroke"));
     if (unpluckedHead) {
       for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {

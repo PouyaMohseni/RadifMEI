@@ -52,6 +52,7 @@
     "radifDorrabNoqteh": 0.552,
     "radifRizKutahPeykan": 0.424,
     "radifBedunMezrabQolab": 0.348,
+    "radifKandan": 0.608,
     "radifRizT": 0.68,
     "radifDorrabHat": 0.416,
     "accidentalKoronSadeh": 1.144,
@@ -558,6 +559,16 @@
         0.0
       ]
     },
+    "radifKandan": {
+      "bBoxNE": [
+        0.608,
+        0.9
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifRizT": {
       "bBoxNE": [
         0.68,
@@ -912,14 +923,14 @@
     },
     "radifTekiyehDayereh": {
       "codepoint": "U+F5CD",
-      "description": "aux.type1: the form of saba-1951, lotfi-1976, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001",
+      "description": "aux.type1: the form of saba-1951, lotfi-1976, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001, ebrahimi-and-samadpour-1998",
       "classes": [
         "radif"
       ]
     },
     "radifTekiyehGerehdar": {
       "codepoint": "U+F5CE",
-      "description": "aux.type1: the form of ebrahimi-and-samadpour-1998",
+      "description": "aux.type1: the Vaziri lineage's form",
       "classes": [
         "radif"
       ]
@@ -1025,6 +1036,13 @@
     "radifBedunMezrabQolab": {
       "codepoint": "U+F5DC",
       "description": "st.nostroke: the form of mehrani-2001",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifKandan": {
+      "codepoint": "U+F5EB",
+      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001",
       "classes": [
         "radif"
       ]
@@ -1332,6 +1350,10 @@
       "radifBedunMezrabQolab": {
         "status": "drawn",
         "source": "traced from mehrani-2001_ds_np.jpg"
+      },
+      "radifKandan": {
+        "status": "drawn",
+        "source": "traced from ghafouri-2004_ds_ka.jpg"
       },
       "radifRizT": {
         "status": "drawn",
