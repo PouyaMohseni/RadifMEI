@@ -56,6 +56,9 @@
     for (const m of els(doc, "measure")) {
       const ms = { el: m, start: beat, items: [], controls: [] };
       const acc = {};
+      // a layer's notes and rests, from its beat on: the first voice into the sequence; a written second voice (& in the
+      // text, layer 2) beside it, from the measure's beginning, sounding with it (ms.voice2)
+      let out = { items: ms.items, all: seq };
       const walk = (el, ratio) => {
         for (const c of Array.from(el.children)) {
           const n = c.localName;
@@ -90,14 +93,19 @@
               }
               byId[it.id] = it;
             }
-            if (n === "mRest") it.beats = ms.items.length ? 0 : (meter ? (+meter.getAttribute("count") || 4) * 4 / beatUnit : 4);
-            ms.items.push(it); seq.push(it);
+            if (n === "mRest") it.beats = out.items.length ? 0 : (meter ? (+meter.getAttribute("count") || 4) * 4 / beatUnit : 4);
+            if (out.voice) it.voice = out.voice;
+            out.items.push(it); if (out.all) out.all.push(it);
             beat += it.beats;
-          } else if (n === "mRpt" || n === "mRpt2") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; ms.items.push(it); seq.push(it); }
+          } else if (n === "mRpt" || n === "mRpt2") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; out.items.push(it); if (out.all) out.all.push(it); }
         }
       };
-      for (const layer of els(m, "layer")) { if (layer.parentNode.getAttribute("n") === "1" || !layer.parentNode.getAttribute("n")) walk(layer, 1); break; }
+      const staff1 = els(m, "staff").find((s) => s.getAttribute("n") === "1" || !s.getAttribute("n"));
+      const layers = staff1 ? Array.from(staff1.children).filter((c) => c.localName === "layer" && c.getAttribute("type") !== "radif-gesture") : [];
+      if (layers[0]) walk(layers[0], 1);
       ms.end = beat;
+      const second = layers.find((l, i) => i > 0 && l.getAttribute("n") === "2");
+      if (second) { ms.voice2 = []; out = { items: ms.voice2, voice: 2 }; beat = ms.start; walk(second, 1); beat = ms.end; }
       for (const c of Array.from(m.children)) if (c.localName !== "staff") ms.controls.push(c);
       measures.push(ms);
     }
@@ -110,6 +118,8 @@
     const order = {};
     S.seq.forEach((it, i) => { if (it.id) order[it.id] = i; });
     const repeats = [], dyn = {}, ties = {}, gliss = {}, hairpins = [];
+    const v2 = {}; // the second voice's notes: their signs are theirs alone (no span)
+    for (const ms of S.measures) for (const it of ms.voice2 || []) if (it.id) v2[it.id] = it;
     for (const ms of S.measures) for (const c of ms.controls) {
       const n = c.localName, start = ref(c, "startid"), end = ref(c, "endid"), T = toks(c);
       if (n === "dir" && T.includes("rep.repeat")) { repeats.push({ el: c, start, end, T }); continue; }
@@ -117,7 +127,7 @@
       if (n === "gliss") { gliss[start] = end; continue; }
       if (n === "dynam") { dyn[start] = (c.textContent || "").trim(); continue; }
       if (n === "hairpin") { hairpins.push({ start, end, form: c.getAttribute("form") }); continue; }
-      if (!(start in order)) continue;
+      if (!(start in order)) { if (v2[start] && v2[start].kind === "note") (v2[start].controls = v2[start].controls || []).push({ name: n, T, el: c, span: false }); continue; }
       const span = end && end in order && order[end] > order[start] ? [order[start], order[end]] : [order[start], order[start]];
       for (let i = span[0]; i <= span[1]; i++) {
         const it = S.seq[i];
@@ -436,9 +446,17 @@
       for (const o of out) { o.rizFrom = seg.t; o.rizTo = seg.t + seg.dur; }
       return { segs: out, next: last.t + c.step, stroke };
     };
+    const plays = []; // each time a measure begins to sound: its time and speed, for its second voice
+    let lastPlay = null;
     for (let i = 0; i < order.length; i++) {
       const it = order[i];
       if (tempoAt[it.src]) { beatSec = 60 / (tempoAt[it.src] * scale); ctx.beatSec = beatSec; }
+      if (!it.grace && it.measure && Math.abs(it.beat - it.measure.start) < 1e-9 && (!lastPlay || lastPlay.m !== it.measure || it.beat <= lastPlay.beat)) {
+        // a note tied over from the bar before has sounded already: the measure began that much earlier
+        let held = 0;
+        if (it.kind === "note" && tiedTo.has(it.src)) { let j = it.src; held = it.beats; while (A.ties[j] && S.byId[A.ties[j]]) { j = A.ties[j]; held += S.byId[j].beats; } }
+        lastPlay = { m: it.measure, beat: it.beat, t: t - held * beatSec, beatSec, shift: it.shift || 0 }; plays.push(lastPlay);
+      } else if (lastPlay && it.measure === lastPlay.m) lastPlay.beat = it.beat;
       if (it.kind === "note" && tiedTo.has(it.src)) continue;
       if (it.kind !== "note") {
         alt = "rast";
@@ -505,6 +523,23 @@
       events.push(...segs);
       if (segs.length && segs[segs.length - 1].nextStroke) forceStroke = segs[segs.length - 1].nextStroke;
       if (!it.grace) t += dur;
+    }
+    // the second voice (& in the text): each of its notes from its own beat in the measure, each time the measure sounds;
+    // held through its ties, with its own signs; struck as a stroke on the beat
+    for (const pl of plays) for (const it of pl.m.voice2 || []) {
+      if (it.kind !== "note" || it.grace || tiedTo.has(it.id)) continue;
+      let beats = it.beats, j = it.id;
+      while (A.ties[j] && S.byId[A.ties[j]]) { j = A.ties[j]; beats += S.byId[j].beats; }
+      let pn = { pname: it.pname, oct: it.oct, accid: it.accid };
+      if (pl.shift) { const p = stepFrom(pn, pl.shift); pn = { ...p, accid: keyAcc(p.pname) }; }
+      const t0 = pl.t + (it.beat - pl.m.start) * pl.beatSec, dur = beats * pl.beatSec;
+      const strokeTok = it.classes.find((c) => c.startsWith("st."));
+      const stroke = strokeTok ? { "st.rast": "rast", "st.chap": "chap", "st.nostroke": "none" }[strokeTok] : "rast";
+      const vel = (stroke === "none" ? st["st.nostroke"].velocity : stroke === "chap" ? st["st.chap"].velocity : st["st.rast"].velocity) * G.western.dynam.mf;
+      const segs = realize({ ...it, ...pn, t: t0, dur, ownDur: it.beats * pl.beatSec, vel, stroke, src: it.id, copy: false }, { ...ctx, beatSec: pl.beatSec }, G, choices);
+      if (it.chordWith && it.chordWith.length && segs.length) { const f = { ...segs[0] }; it.chordWith.forEach((q) => segs.push({ ...f, ...q, vib: null, slide: null })); }
+      for (const s of segs) { s.cents = absCents(s, T) + octShift; s.voice = 2; }
+      events.push(...segs);
     }
     events.sort((a, b) => a.t - b.t);
     return { events, duration: t, beatSec, tuning: T };
@@ -613,11 +648,13 @@
       const staff = Array.from(ms.el.children).find((c) => c.localName === "staff");
       const l1 = staff && Array.from(staff.children).find((c) => c.localName === "layer");
       if (!l1) continue;
-      for (const n of Array.from(l1.getElementsByTagNameNS(NS, "note"))) {
+      // a written second voice (&) has its own layer: the hidden ones come after it, and Verovio's stems for two voices stay
+      const written = Array.from(staff.children).filter((c) => c.localName === "layer" && c.getAttribute("type") !== "radif-gesture").length;
+      if (written === 1) for (const n of Array.from(l1.getElementsByTagNameNS(NS, "note"))) {
         if (n.hasAttribute("stem.dir") || n.hasAttribute("grace") || n.closest && n.closest("beam")) continue;
         n.setAttribute("stem.dir", pos(n) >= mid ? "down" : "up");
       }
-      for (const bm of Array.from(l1.getElementsByTagNameNS(NS, "beam"))) {
+      if (written === 1) for (const bm of Array.from(l1.getElementsByTagNameNS(NS, "beam"))) {
         const ns = Array.from(bm.getElementsByTagNameNS(NS, "note")).filter((n) => !n.hasAttribute("grace"));
         if (!ns.length) continue;
         const far = ns.reduce((m, n) => (Math.abs(pos(n) - mid) > Math.abs(m) ? pos(n) - mid : m), 0);
@@ -629,7 +666,7 @@
         const mine = list.filter((r) => r.layer === L).sort((a, b) => a.beat - b.beat);
         if (!mine.length) continue;
         const layer = doc.createElementNS(NS, "layer");
-        layer.setAttribute("n", String(L)); layer.setAttribute("visible", "false"); layer.setAttribute("type", "radif-gesture");
+        layer.setAttribute("n", String(written + L - 1)); layer.setAttribute("visible", "false"); layer.setAttribute("type", "radif-gesture");
         let cur = q(ms.start);
         for (const r of mine) {
           if (r.beat < cur - 1e-9) continue;

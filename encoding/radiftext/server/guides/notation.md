@@ -47,6 +47,9 @@ Only the RadifText, nothing before or after it, no code fences:
   `5{ ... }` five in the time of four, `6{ ... }`, `7{ ... }`; another ratio as `N:M{ ... }`. The braces are the beam
   too: write no second `{` inside.
 - `( ... )` a slur from its first to its last note; `G4/8-` ties a note to the next.
+- Notes on one stem, struck together: a chord, joined by `+`, lowest first: `E3+E4/2`. Two voices in one bar (one with
+  its stems up, the other down, as an open string held under the tune): the upper voice, then `&` and the lower one,
+  each filling the bar: `| (~~F4/8 {(G4/8. A4/16)}) {(G4/16 F4/16) (F4/16 E4/16)} & E3/2 |`.
 - `|` `||` barlines as printed (free-meter radif usually has none inside a system).
 - A tempo printed over the music goes on the note under it, as printed, with no spaces in the metronome mark:
   `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`.

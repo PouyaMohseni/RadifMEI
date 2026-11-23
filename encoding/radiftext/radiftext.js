@@ -135,8 +135,9 @@
       if (line.startsWith("./.", i)) { push("rptsimile", "./.", i); i += 3; continue; }
       if (c === "/" && (i + 1 >= line.length || /[\s|]/.test(line[i + 1]))) { push("rptslash", "/", i); i++; continue; }
       if (c === "(" || c === ")" || c === "{" || c === "}") { push(c, c, i); i++; continue; }
+      if (c === "&") { push("voice", "&", i); i++; continue; } // the bar's second voice follows (| G4/8. A4/16 … & E3/2 |)
       let j = i;
-      while (j < line.length && !/[\s"\[\](){}|%]/.test(line[j]) && !line.startsWith("<<", j) && !line.startsWith(">>", j)) j++;
+      while (j < line.length && !/[\s"\[\](){}|%&]/.test(line[j]) && !line.startsWith("<<", j) && !line.startsWith(">>", j)) j++;
       if (j === i) { push("error", `"${c}" does not belong here${c === "]" ? " (a sign is written once in brackets: [riz+rast])" : ""}`, i); i++; continue; }
       const word = line.slice(i, j);
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
@@ -311,6 +312,7 @@
     let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
+    const voiceTie = [null, null]; // a tie waiting in the voice not being written: the first voice's while the second is, the second's (from the bar before) until its &
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []), holds = !!(ed && ed.accid_holds);
     const newMeasure = () => {
@@ -319,12 +321,15 @@
       if (ending) { cur.ending = ending; cur.endingRun = endingRun; }
       cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur);
     };
-    const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
+    const container = () => (stack.length ? stack[stack.length - 1].items : cur.layer2 || cur.events);
     const closeMeasure = (right, sb) => {
       if (!cur) return;
       if (stack.length) { err(stack[stack.length - 1].tok || null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
       if (right) { cur.right = right; cur.explicit = true; }
       cur.sb = sb;
+      // two voices: the bar's time is the first voice's (the second is checked against it); each voice keeps its own tie
+      if (cur.layer2) { cur.time2 = cur.time || 0; cur.time = cur.time1; voiceTie[1] = pendingTie ? { id: pendingTie, m: cur } : null; pendingTie = voiceTie[0]; voiceTie[0] = null; }
+      else if (voiceTie[1]) { err(notesById[voiceTie[1].id] && notesById[voiceTie[1].id].tok, "this tie in the second voice (after &) has no second voice to go on to in the next bar"); voiceTie[1] = null; }
       for (const k of Object.keys(carried)) delete carried[k];
       cur = null;
     };
@@ -663,6 +668,14 @@
             if (cur && !cur.events.length) { delete cur.ending; delete cur.endingRun; }
             break;
           }
+          case "voice": { // & : the rest of the bar is its second voice, from the bar's beginning
+            if (cur.layer2) { err(tok, "a bar has two voices at most: one & in a bar"); break; }
+            if (stack.length) { err(stack[stack.length - 1].tok || tok, "a beam or tuplet { … } is still open at &"); stack.length = 0; }
+            if (!cur.events.length) { err(tok, "& begins a bar's second voice, after its first: | G4/8. A4/16 … & E3/2 |"); break; }
+            cur.layer2 = []; cur.time1 = cur.time || 0; cur.time = 0; cur.voiceTok = tok;
+            voiceTie[0] = pendingTie; pendingTie = voiceTie[1] ? voiceTie[1].id : null; voiceTie[1] = null;
+            break;
+          }
           case "(":
             if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok, m: cur });
             else pendingSlur++;
@@ -715,6 +728,7 @@
       if (cur) closeMeasure(null, true); else if (measures.length) measures[measures.length - 1].sb = true;
     }
     if (spans.length) err(spans[0].tok, "a << phrase is never closed with >>");
+    if (voiceTie[1] && notesById[voiceTie[1].id]) err(notesById[voiceTie[1].id].tok, "this tie in the second voice (after &) has no second voice to go on to in the next bar");
     for (const L in labels) if (!labels[L].signs) warn(labels[L].tok, `phrase ${L} is marked but never comes back as (${L})`);
     if (openSlurs.length) err(openSlurs[0].tok, "a slur ( is never closed");
     if (openWord) for (const k in openWord) if (openWord[k]) err(openWord[k].tok, "this word is not finished: its last syllable must not end with - or =");
@@ -791,6 +805,9 @@
       const bars = m.rpt2 ? 2 : 1; // a .//. measure stands for two bars
       if (M && m.time && Math.abs(m.time - bars * M.count / M.unit) > 1e-6 && !edge)
         warn(m.at || null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${bars * M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
+      const u = M ? M.unit : 4;
+      if (m.layer2 && Math.abs((m.time2 || 0) - (m.time || 0)) > 1e-6)
+        warn(m.voiceTok || m.at || null, `the second voice (after &) of measure ${i + 1} holds ${+((m.time2 || 0) * u).toFixed(3)} beats, the first ${+((m.time || 0) * u).toFixed(3)}`);
     });
 
     // ---------------------------------------------------------------- write MEI
@@ -826,7 +843,9 @@
       const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
       const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig visible="false"/>`) : "";  // free from here: Verovio has no form="invis" (it drew 4/4)
       const change = pb + (m.key || sig ? `<scoreDef>${m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : ""}${sig}</scoreDef>\n` : "");
-      const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
+      // a bar with two voices (&): the second is layer 2 (Verovio turns the first's stems up, the second's down)
+      const second = m.layer2 ? `\n    <layer n="2">\n${writeItems(m.layer2, "      ")}\n    </layer>` : "";
+      const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>${second}\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
     // [1 … :| [2 …: the measures of each ending inside <ending n>
