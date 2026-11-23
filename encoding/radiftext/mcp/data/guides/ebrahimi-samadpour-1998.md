@@ -3,7 +3,7 @@
 Setar, treble clef (`clef: G`), free meter with barlines where printed. The stroke signs stand UNDER the notes.
 
 Signs (as the user's conventions and rulings show them):
-- `Λ` under a note: rast, `[rast below]`. `V`: chap, `[chap below]`. `T`: riz, `[riz below]` (a `T` with an arrow: `[riz short below]`).
+- `Λ` under a note: rast, `[rast below]`. `V`: chap, `[chap below]`. `T`: riz, `[riz below]` (a `T` with an arrow on it, the rast stroke and riz together: `[rast below, riz below]`).
 - A small double arrow on a stem (⇞): dorrab, `[dorrab below]`. `U`: `[payin-bala below]`.
 - A small loop or circle at a note (ɤ, ο, 8-like): tekiyeh, `[tekiyeh]` (`[tekiyeh below]` under it).
 - `tr` over a note: `[trill]`, with the upper note's accidental printed over it: `[trill koron]`, `[trill koron-flat]`.
