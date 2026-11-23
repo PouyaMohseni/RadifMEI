@@ -133,7 +133,7 @@ GLYPHS = [
      {"Vaziri": T("nariman-2008_ds_db.jpg", width_sp=0.55)}),
     ("radifRizKutahPeykan", "U+F5DB", "cs.riz cs.riz.short", "sign", "Vaziri", None,
      {"Vaziri": T("mehrani-2001_ds_rz-tk.jpg", height_sp=1.0)}),
-    ("radifBedunMezrabQolab", "U+F5DC", "st.nostroke", "sign", "Vaziri", ["mehrani-2001"],
+    ("radifBedunMezrabQolab", "U+F5DC", "st.nostroke", "sign", "Vaziri", [],  # Mehrani's foot: not used, the user wants its unplucked drawn as During's (a slash head)
      {"Vaziri": T("mehrani-2001_ds_np.jpg", height_sp=1.0)}),
     # kandan, the left hand plucks: written [pizz-left] (a Western sign, no grammar value); these books print a small
     # horned loop (their own crops ghafouri-2004_ds_ka, mehrani-2001_ds_ka; Hormozi: the user's screenshot), drawn instead of the Western +

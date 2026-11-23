@@ -835,7 +835,7 @@
     },
     "radifBedunMezrabQolab": {
       "codepoint": "U+F5DC",
-      "description": "st.nostroke: the form of mehrani-2001",
+      "description": "st.nostroke: the Vaziri lineage's form",
       "classes": [
         "radif"
       ]
@@ -1059,7 +1059,7 @@
       },
       "radifBedunMezrabQolab": {
         "status": "drawn",
-        "source": "mehrani-2001: traced from mehrani-2001_ds_np.jpg"
+        "source": "Vaziri lineage: traced from mehrani-2001_ds_np.jpg, lineage form"
       },
       "radifKandan": {
         "status": "drawn",
