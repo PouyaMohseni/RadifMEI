@@ -1010,6 +1010,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <dl>
           <dt>D3+A3/4</dt><dd>a chord (rare): its notes joined by +, lowest first; signs after it go on the chord.</dd>
           <dt>… &amp; E3/2</dt><dd>a second voice in the bar: after <code>&amp;</code>, from the bar's beginning, the notes printed with their stems the other way (an open string held under the tune), <code>| G4/8. A4/16 {G4/16 F4/16 F4/16 E4/16} &amp; E3/2 |</code>. Each voice fills the bar.</dd>
+          <dt>x/8</dt><dd>time that passes with nothing printed: a second voice that begins inside its bar, <code>&amp; x/4 E3/2</code>.</dd>
+          <dt>&lt;&lt; … &gt;&gt;[poem "…"]</dt><dd>a line of the poem printed as one run under a phrase (not split under its notes: that is a lyric, <code>G4 "pā"</code>), over the notes it stands under, as printed: <code>&lt;&lt; … &gt;&gt;[poem "۱- شبی یاد دارم که چشمم نخفت"]</code>. Shown under the staff.</dd>
           <dt>G4  Bk4  F#4/8  E4/8.</dt><dd>pitch, accidental, octave, <code>/</code> duration (1 2 4 8 16 32), dots. A missing duration repeats the last one.</dd>
           <dt>r/4  r</dt><dd>a rest.</dd>
           <dt>~G4/8  ~~G4/8  ^A4/32</dt><dd><code>~</code> grace note, <code>~~</code> grace note with a slash (acciaccatura), <code>^</code> small (cue) note.</dd>
@@ -1386,7 +1388,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     const stack = []; // containers: {kind: beam|tuplet, items}
     const spans = []; // open << … >> spans
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
-    const notesById = {};
+    const notesById = {}, measureOf = {}; // each note, and the measure it is in
     let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
@@ -1450,6 +1452,16 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           }
           note.attrs = note.attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
           (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${note.id}" endid="#${note.id}" dis="8" dis.place="${side}" extender="false"/>`);
+          continue;
+        }
+        // [poem "…"]: a line of the poem printed under the music as one run (not under its notes syllable by syllable,
+        // which is a lyric): after << … >> over the notes it stands under, or on the note it begins at
+        if (name === "poem") {
+          const txt = words.filter((x) => x.startsWith('"')).map((x) => x.slice(1, -1)).join(" ").trim();
+          if (!txt || words.some((x) => !x.startsWith('"'))) { err(tok, `write the line as printed, in quotes: [poem "…"], over its notes << … >>[poem "…"]`); continue; }
+          const at = isSpan ? ` startid="#${isSpan.start}" endid="#${isSpan.end}"` : ` startid="#${note.id}"`;
+          const m = measureOf[isSpan ? isSpan.start : note.id] || cur || (newMeasure(), cur);
+          m.controls.push(`<dir type="radif-poem" staff="1"${at} place="below" extender="false" xml:lang="${isPersian(txt) ? "fa" : lyrLang}">${esc(txt)}</dir>`);
           continue;
         }
         const S = strOnly ? { type: "Perf", head: "perf.fing" } : SIGNS[name];
@@ -1814,7 +1826,18 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     // ---------------------------------------------------------------- notes
     function noteOrRest(tok) {
       let w = tok.text;
-      let m = w.match(/^r(\d+)?(?:\/(\d+))?(\.*)$/);
+      // x/8: time that passes with nothing printed (a second voice that begins inside its bar: & x/4 E3/2)
+      let m = w.match(/^x(\d+)?(?:\/(\d+))?(\.*)$/);
+      if (m) {
+        const d = +(m[2] || m[1] || lastDur);
+        if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
+        lastDur = d;
+        container().push(`<space dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
+        lastRest = null;
+        addTime(d, m[3].length, false);
+        return;
+      }
+      m = w.match(/^r(\d+)?(?:\/(\d+))?(\.*)$/);
       if (m) {
         const d = +(m[2] || m[1] || lastDur);
         if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
@@ -1855,7 +1878,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (chordPitches) note.chord = chordPitches.map((q) => { const [, L, A, O] = q.match(/^([A-Ga-g])([#bksn])?(\d)$/); const pn = L.toLowerCase();
         return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
       container().push(note);
-      notesById[id] = note;
+      notesById[id] = note; measureOf[id] = cur;
       prevNote = lastNote; lastNote = note; lastRest = null;
       if (glissFrom) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
       while (pendingSlur > 0) { openSlurs.push({ start: id, tok, m: cur }); pendingSlur--; }
@@ -2063,6 +2086,9 @@ ${close}</body>
     const bookBelow = sid && P.school === edSchool ? ((Object.values(DATA.editions).find((e) => e.sid === sid) || {}).below || []) : [];
     if (bookBelow.length) for (const el of Array.from(doc.getElementsByTagNameNS(NS, "*")))
       if (el.getAttribute("class") && !el.getAttribute("place") && toks(el).some((t) => bookBelow.includes(t))) el.setAttribute("place", "below");
+    // a line of the poem keeps in the MEI the notes it stands under; drawn, it is its text alone (Verovio draws a dashed
+    // line along a <dir> with an end, whatever @extender says)
+    for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) if (d.getAttribute("type") === "radif-poem") d.removeAttribute("endid");
     // numbers go under the staff: fingers and strings (and dorrāb's finger, below), unless written [… above]
     for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) if (!f.getAttribute("place")) f.setAttribute("place", "below");
     const VARIANTS = [...own, ...(P.variants || []).filter((v) => (!v.conv || declared.has(v.conv)) && v.scope !== "note")]
@@ -3903,7 +3929,7 @@ if (window.CodeMirror) {
       { regex: /&/, token: "operator" },
       { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
-      { regex: /r(?:\/?\d+)?\.*/, token: "number" },
+      { regex: /[rx](?:\/?\d+)?\.*/, token: "number" },
     ],
     meta: { lineComment: "%" },
   });
