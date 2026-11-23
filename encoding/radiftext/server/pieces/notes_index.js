@@ -28,11 +28,14 @@ function index(rt) {
   }
   const lineOf = new Map(Object.entries(r.positions).map(([id, p]) => [id, p.line]));
   const out = [];
-  let bar = "";
-  const re = /<measure\b[^>]*>|<note\b[^>]*?\/?>(?:\s*<accid\b[^>]*\/>)?/g;
+  let bar = "", second = false;
+  // the melody: a bar's second voice (& in the text, layer 2) is left out
+  const re = /<measure\b[^>]*>|<layer\b[^>]*>|<note\b[^>]*?\/?>(?:\s*<accid\b[^>]*\/>)?/g;
   for (const m of r.mei.matchAll(re)) {
     const tag = m[0];
     if (tag.startsWith("<measure")) { bar = attr(tag, "n"); continue; }
+    if (tag.startsWith("<layer")) { second = attr(tag, "n") !== "1"; continue; }
+    if (second) continue;
     const id = attr(tag, "xml:id"), ln = lineOf.get(id);
     if (!ln) continue;
     const w = where[ln - 1] || ["", 0];

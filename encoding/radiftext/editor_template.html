@@ -1004,6 +1004,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <h3>Notes</h3>
         <dl>
           <dt>D3+A3/4</dt><dd>a chord (rare): its notes joined by +, lowest first; signs after it go on the chord.</dd>
+          <dt>… &amp; E3/2</dt><dd>a second voice in the bar: after <code>&amp;</code>, from the bar's beginning, the notes printed with their stems the other way (an open string held under the tune), <code>| G4/8. A4/16 {G4/16 F4/16 F4/16 E4/16} &amp; E3/2 |</code>. Each voice fills the bar.</dd>
           <dt>G4  Bk4  F#4/8  E4/8.</dt><dd>pitch, accidental, octave, <code>/</code> duration (1 2 4 8 16 32), dots. A missing duration repeats the last one.</dd>
           <dt>r/4  r</dt><dd>a rest.</dd>
           <dt>~G4/8  ~~G4/8  ^A4/32</dt><dd><code>~</code> grace note, <code>~~</code> grace note with a slash (acciaccatura), <code>^</code> small (cue) note.</dd>
@@ -1094,6 +1095,7 @@ if (window.CodeMirror) {
       { regex: /<<|>>/, token: "variable-2" },
       { regex: /\.\/\.|\/(?=\s|$|\|)|\([A-Z]\)/, token: "variable-3" },
       { regex: /\|\||\|:|:\||\|\.|-\||\|/, token: "operator" },
+      { regex: /&/, token: "operator" },
       { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
       { regex: /r(?:\/?\d+)?\.*/, token: "number" },
@@ -1984,6 +1986,7 @@ function noteRuns(ev) {
   const out = [], n = {};
   let cur = null;
   for (const e of ev) {
+    if (e.voice === 2) continue; // a bar's second voice sounds, but the cursor follows the first
     if (e.damp) { cur = null; continue; }
     if (!cur || cur.src !== e.src) { n[e.src] = (n[e.src] || 0) + 1; cur = { src: e.src, occ: n[e.src], t: e.t, end: e.t + e.dur }; out.push(cur); }
     else cur.end = Math.max(cur.end, e.t + e.dur);

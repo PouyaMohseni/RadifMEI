@@ -1009,6 +1009,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <h3>Notes</h3>
         <dl>
           <dt>D3+A3/4</dt><dd>a chord (rare): its notes joined by +, lowest first; signs after it go on the chord.</dd>
+          <dt>… &amp; E3/2</dt><dd>a second voice in the bar: after <code>&amp;</code>, from the bar's beginning, the notes printed with their stems the other way (an open string held under the tune), <code>| G4/8. A4/16 {G4/16 F4/16 F4/16 E4/16} &amp; E3/2 |</code>. Each voice fills the bar.</dd>
           <dt>G4  Bk4  F#4/8  E4/8.</dt><dd>pitch, accidental, octave, <code>/</code> duration (1 2 4 8 16 32), dots. A missing duration repeats the last one.</dd>
           <dt>r/4  r</dt><dd>a rest.</dd>
           <dt>~G4/8  ~~G4/8  ^A4/32</dt><dd><code>~</code> grace note, <code>~~</code> grace note with a slash (acciaccatura), <code>^</code> small (cue) note.</dd>
@@ -1212,8 +1213,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (line.startsWith("./.", i)) { push("rptsimile", "./.", i); i += 3; continue; }
       if (c === "/" && (i + 1 >= line.length || /[\s|]/.test(line[i + 1]))) { push("rptslash", "/", i); i++; continue; }
       if (c === "(" || c === ")" || c === "{" || c === "}") { push(c, c, i); i++; continue; }
+      if (c === "&") { push("voice", "&", i); i++; continue; } // the bar's second voice follows (| G4/8. A4/16 … & E3/2 |)
       let j = i;
-      while (j < line.length && !/[\s"\[\](){}|%]/.test(line[j]) && !line.startsWith("<<", j) && !line.startsWith(">>", j)) j++;
+      while (j < line.length && !/[\s"\[\](){}|%&]/.test(line[j]) && !line.startsWith("<<", j) && !line.startsWith(">>", j)) j++;
       if (j === i) { push("error", `"${c}" does not belong here${c === "]" ? " (a sign is written once in brackets: [riz+rast])" : ""}`, i); i++; continue; }
       const word = line.slice(i, j);
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
@@ -1388,6 +1390,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
+    const voiceTie = [null, null]; // a tie waiting in the voice not being written: the first voice's while the second is, the second's (from the bar before) until its &
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []), holds = !!(ed && ed.accid_holds);
     const newMeasure = () => {
@@ -1396,12 +1399,15 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (ending) { cur.ending = ending; cur.endingRun = endingRun; }
       cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingPage = null; measures.push(cur);
     };
-    const container = () => (stack.length ? stack[stack.length - 1].items : cur.events);
+    const container = () => (stack.length ? stack[stack.length - 1].items : cur.layer2 || cur.events);
     const closeMeasure = (right, sb) => {
       if (!cur) return;
       if (stack.length) { err(stack[stack.length - 1].tok || null, "a beam or tuplet { … } is still open at a barline"); stack.length = 0; }
       if (right) { cur.right = right; cur.explicit = true; }
       cur.sb = sb;
+      // two voices: the bar's time is the first voice's (the second is checked against it); each voice keeps its own tie
+      if (cur.layer2) { cur.time2 = cur.time || 0; cur.time = cur.time1; voiceTie[1] = pendingTie ? { id: pendingTie, m: cur } : null; pendingTie = voiceTie[0]; voiceTie[0] = null; }
+      else if (voiceTie[1]) { err(notesById[voiceTie[1].id] && notesById[voiceTie[1].id].tok, "this tie in the second voice (after &) has no second voice to go on to in the next bar"); voiceTie[1] = null; }
       for (const k of Object.keys(carried)) delete carried[k];
       cur = null;
     };
@@ -1740,6 +1746,14 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
             if (cur && !cur.events.length) { delete cur.ending; delete cur.endingRun; }
             break;
           }
+          case "voice": { // & : the rest of the bar is its second voice, from the bar's beginning
+            if (cur.layer2) { err(tok, "a bar has two voices at most: one & in a bar"); break; }
+            if (stack.length) { err(stack[stack.length - 1].tok || tok, "a beam or tuplet { … } is still open at &"); stack.length = 0; }
+            if (!cur.events.length) { err(tok, "& begins a bar's second voice, after its first: | G4/8. A4/16 … & E3/2 |"); break; }
+            cur.layer2 = []; cur.time1 = cur.time || 0; cur.time = 0; cur.voiceTok = tok;
+            voiceTie[0] = pendingTie; pendingTie = voiceTie[1] ? voiceTie[1].id : null; voiceTie[1] = null;
+            break;
+          }
           case "(":
             if (prevTok && prevTok.kind === ")" && prevTok.line === tok.line && prevTok.col === tok.col - 1 && lastNote) openSlurs.push({ start: lastNote.id, tok, m: cur });
             else pendingSlur++;
@@ -1792,6 +1806,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (cur) closeMeasure(null, true); else if (measures.length) measures[measures.length - 1].sb = true;
     }
     if (spans.length) err(spans[0].tok, "a << phrase is never closed with >>");
+    if (voiceTie[1] && notesById[voiceTie[1].id]) err(notesById[voiceTie[1].id].tok, "this tie in the second voice (after &) has no second voice to go on to in the next bar");
     for (const L in labels) if (!labels[L].signs) warn(labels[L].tok, `phrase ${L} is marked but never comes back as (${L})`);
     if (openSlurs.length) err(openSlurs[0].tok, "a slur ( is never closed");
     if (openWord) for (const k in openWord) if (openWord[k]) err(openWord[k].tok, "this word is not finished: its last syllable must not end with - or =");
@@ -1868,6 +1883,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       const bars = m.rpt2 ? 2 : 1; // a .//. measure stands for two bars
       if (M && m.time && Math.abs(m.time - bars * M.count / M.unit) > 1e-6 && !edge)
         warn(m.at || null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${bars * M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
+      const u = M ? M.unit : 4;
+      if (m.layer2 && Math.abs((m.time2 || 0) - (m.time || 0)) > 1e-6)
+        warn(m.voiceTok || m.at || null, `the second voice (after &) of measure ${i + 1} holds ${+((m.time2 || 0) * u).toFixed(3)} beats, the first ${+((m.time || 0) * u).toFixed(3)}`);
     });
 
     // ---------------------------------------------------------------- write MEI
@@ -1903,7 +1921,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
       const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig visible="false"/>`) : "";  // free from here: Verovio has no form="invis" (it drew 4/4)
       const change = pb + (m.key || sig ? `<scoreDef>${m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : ""}${sig}</scoreDef>\n` : "");
-      const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
+      // a bar with two voices (&): the second is layer 2 (Verovio turns the first's stems up, the second's down)
+      const second = m.layer2 ? `\n    <layer n="2">\n${writeItems(m.layer2, "      ")}\n    </layer>` : "";
+      const body = change + `<measure ${a.join(" ")}>\n  <staff n="1">\n    <layer n="1">\n${writeItems(m.events, "      ")}\n    </layer>${second}\n  </staff>\n${m.controls.map((c) => "  " + c).join("\n")}\n</measure>`;
       return body + (m.sb && i < measures.length - 1 ? "\n<sb/>" : "");
     });
     // [1 … :| [2 …: the measures of each ending inside <ending n>
@@ -2915,6 +2935,9 @@ ${close}</body>
     for (const m of els(doc, "measure")) {
       const ms = { el: m, start: beat, items: [], controls: [] };
       const acc = {};
+      // a layer's notes and rests, from its beat on: the first voice into the sequence; a written second voice (& in the
+      // text, layer 2) beside it, from the measure's beginning, sounding with it (ms.voice2)
+      let out = { items: ms.items, all: seq };
       const walk = (el, ratio) => {
         for (const c of Array.from(el.children)) {
           const n = c.localName;
@@ -2949,14 +2972,19 @@ ${close}</body>
               }
               byId[it.id] = it;
             }
-            if (n === "mRest") it.beats = ms.items.length ? 0 : (meter ? (+meter.getAttribute("count") || 4) * 4 / beatUnit : 4);
-            ms.items.push(it); seq.push(it);
+            if (n === "mRest") it.beats = out.items.length ? 0 : (meter ? (+meter.getAttribute("count") || 4) * 4 / beatUnit : 4);
+            if (out.voice) it.voice = out.voice;
+            out.items.push(it); if (out.all) out.all.push(it);
             beat += it.beats;
-          } else if (n === "mRpt" || n === "mRpt2") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; ms.items.push(it); seq.push(it); }
+          } else if (n === "mRpt" || n === "mRpt2") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; out.items.push(it); if (out.all) out.all.push(it); }
         }
       };
-      for (const layer of els(m, "layer")) { if (layer.parentNode.getAttribute("n") === "1" || !layer.parentNode.getAttribute("n")) walk(layer, 1); break; }
+      const staff1 = els(m, "staff").find((s) => s.getAttribute("n") === "1" || !s.getAttribute("n"));
+      const layers = staff1 ? Array.from(staff1.children).filter((c) => c.localName === "layer" && c.getAttribute("type") !== "radif-gesture") : [];
+      if (layers[0]) walk(layers[0], 1);
       ms.end = beat;
+      const second = layers.find((l, i) => i > 0 && l.getAttribute("n") === "2");
+      if (second) { ms.voice2 = []; out = { items: ms.voice2, voice: 2 }; beat = ms.start; walk(second, 1); beat = ms.end; }
       for (const c of Array.from(m.children)) if (c.localName !== "staff") ms.controls.push(c);
       measures.push(ms);
     }
@@ -2969,6 +2997,8 @@ ${close}</body>
     const order = {};
     S.seq.forEach((it, i) => { if (it.id) order[it.id] = i; });
     const repeats = [], dyn = {}, ties = {}, gliss = {}, hairpins = [];
+    const v2 = {}; // the second voice's notes: their signs are theirs alone (no span)
+    for (const ms of S.measures) for (const it of ms.voice2 || []) if (it.id) v2[it.id] = it;
     for (const ms of S.measures) for (const c of ms.controls) {
       const n = c.localName, start = ref(c, "startid"), end = ref(c, "endid"), T = toks(c);
       if (n === "dir" && T.includes("rep.repeat")) { repeats.push({ el: c, start, end, T }); continue; }
@@ -2976,7 +3006,7 @@ ${close}</body>
       if (n === "gliss") { gliss[start] = end; continue; }
       if (n === "dynam") { dyn[start] = (c.textContent || "").trim(); continue; }
       if (n === "hairpin") { hairpins.push({ start, end, form: c.getAttribute("form") }); continue; }
-      if (!(start in order)) continue;
+      if (!(start in order)) { if (v2[start] && v2[start].kind === "note") (v2[start].controls = v2[start].controls || []).push({ name: n, T, el: c, span: false }); continue; }
       const span = end && end in order && order[end] > order[start] ? [order[start], order[end]] : [order[start], order[start]];
       for (let i = span[0]; i <= span[1]; i++) {
         const it = S.seq[i];
@@ -3295,9 +3325,17 @@ ${close}</body>
       for (const o of out) { o.rizFrom = seg.t; o.rizTo = seg.t + seg.dur; }
       return { segs: out, next: last.t + c.step, stroke };
     };
+    const plays = []; // each time a measure begins to sound: its time and speed, for its second voice
+    let lastPlay = null;
     for (let i = 0; i < order.length; i++) {
       const it = order[i];
       if (tempoAt[it.src]) { beatSec = 60 / (tempoAt[it.src] * scale); ctx.beatSec = beatSec; }
+      if (!it.grace && it.measure && Math.abs(it.beat - it.measure.start) < 1e-9 && (!lastPlay || lastPlay.m !== it.measure || it.beat <= lastPlay.beat)) {
+        // a note tied over from the bar before has sounded already: the measure began that much earlier
+        let held = 0;
+        if (it.kind === "note" && tiedTo.has(it.src)) { let j = it.src; held = it.beats; while (A.ties[j] && S.byId[A.ties[j]]) { j = A.ties[j]; held += S.byId[j].beats; } }
+        lastPlay = { m: it.measure, beat: it.beat, t: t - held * beatSec, beatSec, shift: it.shift || 0 }; plays.push(lastPlay);
+      } else if (lastPlay && it.measure === lastPlay.m) lastPlay.beat = it.beat;
       if (it.kind === "note" && tiedTo.has(it.src)) continue;
       if (it.kind !== "note") {
         alt = "rast";
@@ -3364,6 +3402,23 @@ ${close}</body>
       events.push(...segs);
       if (segs.length && segs[segs.length - 1].nextStroke) forceStroke = segs[segs.length - 1].nextStroke;
       if (!it.grace) t += dur;
+    }
+    // the second voice (& in the text): each of its notes from its own beat in the measure, each time the measure sounds;
+    // held through its ties, with its own signs; struck as a stroke on the beat
+    for (const pl of plays) for (const it of pl.m.voice2 || []) {
+      if (it.kind !== "note" || it.grace || tiedTo.has(it.id)) continue;
+      let beats = it.beats, j = it.id;
+      while (A.ties[j] && S.byId[A.ties[j]]) { j = A.ties[j]; beats += S.byId[j].beats; }
+      let pn = { pname: it.pname, oct: it.oct, accid: it.accid };
+      if (pl.shift) { const p = stepFrom(pn, pl.shift); pn = { ...p, accid: keyAcc(p.pname) }; }
+      const t0 = pl.t + (it.beat - pl.m.start) * pl.beatSec, dur = beats * pl.beatSec;
+      const strokeTok = it.classes.find((c) => c.startsWith("st."));
+      const stroke = strokeTok ? { "st.rast": "rast", "st.chap": "chap", "st.nostroke": "none" }[strokeTok] : "rast";
+      const vel = (stroke === "none" ? st["st.nostroke"].velocity : stroke === "chap" ? st["st.chap"].velocity : st["st.rast"].velocity) * G.western.dynam.mf;
+      const segs = realize({ ...it, ...pn, t: t0, dur, ownDur: it.beats * pl.beatSec, vel, stroke, src: it.id, copy: false }, { ...ctx, beatSec: pl.beatSec }, G, choices);
+      if (it.chordWith && it.chordWith.length && segs.length) { const f = { ...segs[0] }; it.chordWith.forEach((q) => segs.push({ ...f, ...q, vib: null, slide: null })); }
+      for (const s of segs) { s.cents = absCents(s, T) + octShift; s.voice = 2; }
+      events.push(...segs);
     }
     events.sort((a, b) => a.t - b.t);
     return { events, duration: t, beatSec, tuning: T };
@@ -3472,11 +3527,13 @@ ${close}</body>
       const staff = Array.from(ms.el.children).find((c) => c.localName === "staff");
       const l1 = staff && Array.from(staff.children).find((c) => c.localName === "layer");
       if (!l1) continue;
-      for (const n of Array.from(l1.getElementsByTagNameNS(NS, "note"))) {
+      // a written second voice (&) has its own layer: the hidden ones come after it, and Verovio's stems for two voices stay
+      const written = Array.from(staff.children).filter((c) => c.localName === "layer" && c.getAttribute("type") !== "radif-gesture").length;
+      if (written === 1) for (const n of Array.from(l1.getElementsByTagNameNS(NS, "note"))) {
         if (n.hasAttribute("stem.dir") || n.hasAttribute("grace") || n.closest && n.closest("beam")) continue;
         n.setAttribute("stem.dir", pos(n) >= mid ? "down" : "up");
       }
-      for (const bm of Array.from(l1.getElementsByTagNameNS(NS, "beam"))) {
+      if (written === 1) for (const bm of Array.from(l1.getElementsByTagNameNS(NS, "beam"))) {
         const ns = Array.from(bm.getElementsByTagNameNS(NS, "note")).filter((n) => !n.hasAttribute("grace"));
         if (!ns.length) continue;
         const far = ns.reduce((m, n) => (Math.abs(pos(n) - mid) > Math.abs(m) ? pos(n) - mid : m), 0);
@@ -3488,7 +3545,7 @@ ${close}</body>
         const mine = list.filter((r) => r.layer === L).sort((a, b) => a.beat - b.beat);
         if (!mine.length) continue;
         const layer = doc.createElementNS(NS, "layer");
-        layer.setAttribute("n", String(L)); layer.setAttribute("visible", "false"); layer.setAttribute("type", "radif-gesture");
+        layer.setAttribute("n", String(written + L - 1)); layer.setAttribute("visible", "false"); layer.setAttribute("type", "radif-gesture");
         let cur = q(ms.start);
         for (const r of mine) {
           if (r.beat < cur - 1e-9) continue;
@@ -3843,6 +3900,7 @@ if (window.CodeMirror) {
       { regex: /<<|>>/, token: "variable-2" },
       { regex: /\.\/\.|\/(?=\s|$|\|)|\([A-Z]\)/, token: "variable-3" },
       { regex: /\|\||\|:|:\||\|\.|-\||\|/, token: "operator" },
+      { regex: /&/, token: "operator" },
       { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
       { regex: /r(?:\/?\d+)?\.*/, token: "number" },
@@ -4733,6 +4791,7 @@ function noteRuns(ev) {
   const out = [], n = {};
   let cur = null;
   for (const e of ev) {
+    if (e.voice === 2) continue; // a bar's second voice sounds, but the cursor follows the first
     if (e.damp) { cur = null; continue; }
     if (!cur || cur.src !== e.src) { n[e.src] = (n[e.src] || 0) + 1; cur = { src: e.src, occ: n[e.src], t: e.t, end: e.t + e.dur }; out.push(cur); }
     else cur.end = Math.max(cur.end, e.t + e.dur);
