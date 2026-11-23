@@ -11,3 +11,4 @@ Signs (as the user's conventions and rulings show them):
   `[trill lower koron-flat]`.
 - The word "Vib." under a note: vibrato, `[vibrato below]`. A small comma over the staff: a breath, `[breath]`.
 - A koron: a small flag before the note (`Bk4`).
+- Grace notes (small notes) are written with a slash: `~~G4/8`, a group `~~{ … }` (the user: every grace note in this book is `~~`).
