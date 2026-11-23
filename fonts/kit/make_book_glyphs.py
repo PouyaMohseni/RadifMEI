@@ -100,9 +100,10 @@ GLYPHS = [
      {"Vaziri": T("vohdani-1997_ds_ts.jpg", width_sp=0.9)}),
     # --- forms of single books (Vaziri lineage)
     ("radifTekiyehDayereh", "U+F5CD", "aux.type1", "sign", "Vaziri",
-     ["saba-1951", "lotfi-1976", "payvar-2007", "nariman-2008", "ghafouri-2004", "salehi-2011", "mehrani-2001", "pirniakan-2001"],
+     ["saba-1951", "lotfi-1976", "payvar-2007", "nariman-2008", "ghafouri-2004", "salehi-2011", "mehrani-2001", "pirniakan-2001",
+      "ebrahimi-and-samadpour-1998"],  # Hormozi prints a circle in booklets 1-3 (the user's tk-2)
      {"Vaziri": T("payvar-2007_ds_tk.jpg", height_sp=0.6)}),
-    ("radifTekiyehGerehdar", "U+F5CE", "aux.type1", "sign", "Vaziri", ["ebrahimi-and-samadpour-1998"],
+    ("radifTekiyehGerehdar", "U+F5CE", "aux.type1", "sign", "Vaziri", [],  # Hormozi's knotted form (tk-1, booklet 5): not used while only booklets 1-3 are read
      {"Vaziri": T("ebrahimi-and-samadpour-1998_ds_tka.jpg", height_sp=1.0)}),
     ("radifTekiyehShakhdar", "U+F5CF", "aux.type1", "sign", "Vaziri", ["vohdani-1997"],
      {"Vaziri": T("vohdani-1997_ds_tk.jpg", height_sp=0.8)}),
