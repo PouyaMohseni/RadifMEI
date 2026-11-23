@@ -1531,7 +1531,8 @@ function drawn(ok, pages, ctx) {
       try { RadifText.drawStrings(L.mei, box); } catch (e) { console.warn(e); }
       try { RadifText.drawUnpluckedFeet(mei, box); } catch (e) { console.warn(e); } },
     () => { try { RadifText.frameRepeats(L.mei, box, Object.keys(L.positions), mei); } catch (e) { console.warn(e); }
-      try { RadifText.fixPersian(box); } catch (e) { console.warn(e); } },
+      try { RadifText.fixPersian(box); } catch (e) { console.warn(e); }
+      try { RadifText.placeBreaths(box); } catch (e) { console.warn(e); } },
     () => { try { RadifText.spaceRows(box); } catch (e) { console.warn(e); } },
     () => { fitScore(); layoutPlayer(); },
     () => { mediaAfterRender(); if (VDIFF.on) vdiffApply(); },
@@ -1684,6 +1685,7 @@ function renderPrint() {
   try { RadifText.drawUnpluckedFeet(mei, box); } catch (e) { console.warn(e); }
   try { RadifText.frameRepeats(last.mei, box, Object.keys(last.positions), mei); } catch (e) { console.warn(e); }
   try { RadifText.fixPersian(box); } catch (e) { console.warn(e); }
+  try { RadifText.placeBreaths(box); } catch (e) { console.warn(e); }
   try { RadifText.spaceRows(box); } catch (e) { console.warn(e); }
   box.style.cssText = "";
   printing = true;
