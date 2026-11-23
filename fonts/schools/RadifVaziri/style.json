@@ -29,8 +29,8 @@
     "radifMaleshYekTarafeh": "Vaziri lineage: traced from vohdani-1997_ds_ma-yk.jpg, lineage form",
     "radifVibratoBala": "Vaziri lineage: traced from tajvidi-1991_A239_0.png, lineage form",
     "radifTakSim": "Vaziri lineage: traced from vohdani-1997_ds_ts.jpg, lineage form",
-    "radifTekiyehDayereh": "saba-1951, lotfi-1976, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001: traced from payvar-2007_ds_tk.jpg",
-    "radifTekiyehGerehdar": "ebrahimi-and-samadpour-1998: traced from ebrahimi-and-samadpour-1998_ds_tka.jpg",
+    "radifTekiyehDayereh": "saba-1951, lotfi-1976, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001, ebrahimi-and-samadpour-1998: traced from payvar-2007_ds_tk.jpg",
+    "radifTekiyehGerehdar": "Vaziri lineage: traced from ebrahimi-and-samadpour-1998_ds_tka.jpg, lineage form",
     "radifTekiyehShakhdar": "vohdani-1997: traced from vohdani-1997_ds_tk.jpg",
     "radifNalehVaziri1936": "vaziri-1936, nariman-2008: traced from vaziri-1936_ds_na.jpg",
     "radifNalehMoj": "lashgari-2003: traced from lashgari-2003_ds_na.jpg",
@@ -48,6 +48,7 @@
     "radifNalehVaziri1933": "vaziri-1933: Vaziri 1933, vaziri-1933_ds_na.jpg (ring and tail, measured)",
     "radifBedunMezrab": "RadifEngraved form (only Mehrani 2001 prints bedun in the lineage, as its own ⅃)",
     "noteheadSlashVerticalEndsSmall": "Vaziri lineage: short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall, lineage form",
-    "radifNoteheadSlashWhiteSmall": "Vaziri lineage: short open slash notehead, for half and whole notes, lineage form"
+    "radifNoteheadSlashWhiteSmall": "Vaziri lineage: short open slash notehead, for half and whole notes, lineage form",
+    "radifKandan": "ghafouri-2004, mehrani-2001: traced from ghafouri-2004_ds_ka.jpg"
   }
 }
