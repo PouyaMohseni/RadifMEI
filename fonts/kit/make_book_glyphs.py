@@ -136,8 +136,8 @@ GLYPHS = [
     ("radifBedunMezrabQolab", "U+F5DC", "st.nostroke", "sign", "Vaziri", ["mehrani-2001"],
      {"Vaziri": T("mehrani-2001_ds_np.jpg", height_sp=1.0)}),
     # kandan, the left hand plucks: written [pizz-left] (a Western sign, no grammar value); these books print a small
-    # horned loop (their own crops ghafouri-2004_ds_ka, mehrani-2001_ds_ka), drawn instead of the Western +
-    ("radifKandan", "U+F5EB", "x.kandan", "sign", "Vaziri", ["ghafouri-2004", "mehrani-2001"],
+    # horned loop (their own crops ghafouri-2004_ds_ka, mehrani-2001_ds_ka; Hormozi: the user's screenshot), drawn instead of the Western +
+    ("radifKandan", "U+F5EB", "x.kandan", "sign", "Vaziri", ["ghafouri-2004", "mehrani-2001", "ebrahimi-and-samadpour-1998"],  # Hormozi: the user's screenshot (Golriz, p. 7), the loop under a grace note
      {"Vaziri": T("ghafouri-2004_ds_ka.jpg", height_sp=0.9)}),
     # --- Talai lineage: Fereydouni 2004 prints riz and dorrab as Vaziri's school does
     ("radifRizT", "U+F5DD", "cs.riz", "sign", "Talai", ["fereydouni-2004"],
