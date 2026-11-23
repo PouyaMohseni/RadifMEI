@@ -17,6 +17,8 @@ Strokes:
   notes only.
 
 Tremolo and plucks (the dots under the note):
+- One dot under a note: a staccato, `[staccato below]` (over the note: `[staccato]`); not a dotted note, whose dot stands
+  after the head.
 - Two dots under a note: `[dorrab below]`.
 - A row of dots under a note: riz, `[riz below]`. The book prints four, but some rows have three, five or six dots: every
   such row is riz, whatever the count.
