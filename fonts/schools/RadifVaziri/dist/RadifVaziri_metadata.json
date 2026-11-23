@@ -842,7 +842,7 @@
     },
     "radifKandan": {
       "codepoint": "U+F5EB",
-      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001",
+      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998",
       "classes": [
         "radif"
       ]
@@ -1063,7 +1063,7 @@
       },
       "radifKandan": {
         "status": "drawn",
-        "source": "ghafouri-2004, mehrani-2001: traced from ghafouri-2004_ds_ka.jpg"
+        "source": "ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998: traced from ghafouri-2004_ds_ka.jpg"
       },
       "radifTekiyehRizKutah": {
         "status": "assembled",

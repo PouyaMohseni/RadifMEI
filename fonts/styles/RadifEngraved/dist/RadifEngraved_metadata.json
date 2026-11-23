@@ -1042,7 +1042,7 @@
     },
     "radifKandan": {
       "codepoint": "U+F5EB",
-      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001",
+      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998",
       "classes": [
         "radif"
       ]
