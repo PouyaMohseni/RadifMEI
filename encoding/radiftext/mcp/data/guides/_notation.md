@@ -72,9 +72,6 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
   chord.
 - Fingers: `[f1]` to `[f4]`, `[f0]` open string. Two numbers stacked on one note (a choice of fingers): both, the one
   nearest the note first, `[f0, f4]` for a 4 printed over a 0.
-- A finger number with a mark around it: the number is the finger, the mark the string: a plain number is the finger
-  alone, `[f3]`; a half circle under it `[f3 s1]`; a whole circle around it `[f3 s2]`; a half circle over it `[f3 s3]`.
-  The number is never the string.
 - Western signs: `[staccato]` `[staccatissimo]` `[accent]` `[tenuto]` `[marcato]` `[fermata]` `[breath]` (a comma or
   `//` over the staff); on a bowed instrument `[down-bow]` (⊓), `[up-bow]` (V) and `[pizz-left]` (a + over the note). A dynamic on the note
   under it: `[p]` `[mf]` `[f]` `[sf]` … Printed words over or under the music (ad lib, Pos. 2, a gusheh's name in the
