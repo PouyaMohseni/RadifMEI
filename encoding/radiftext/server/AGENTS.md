@@ -31,6 +31,9 @@ a superuser does that after checking your work. A piece already proofread cannot
    and these general rules differ, the guide wins: books print the same sign differently.
    The notation every book shares (repeats, boxes, octave marks, endings, grace notes, tuplets) is at
    `https://radif-editor.surge.sh/guides/notation.txt`: the book's guide adds only its own signs.
+   The owner's example crop of each of a book's signs, with its meaning, is in the radif MCP server
+   (`encoding/radiftext/mcp`): `get_sign_sheet(book)` shows them all in one picture, `get_conventions(book)` lists
+   them and `get_sign_example(book, image)` gives one. Where a crop's label and the book's guide differ, the guide wins.
 4. **Correct it** against the page images: notes, durations, signs over and under each note, beams `{ }`, slurs
    `( )`, repeat boxes `<< ... >>[repeat N]`, measure repeats (`| ./. |` one bar, `| .//. |` two bars: the sign on the barline between two empty bars), first and second endings (`|: … | [1 g4 a4 :| [2 b4 c5 ] | …`: `[1` right after its barline runs to its `:|`; `[2` runs to a `]` on its own, or to the next `||`, `|.` or `|:`), time signatures (`time: 4/4` among the headers; a change printed later is
    written right after its barline, `| 6/4 …`, or `| free …` (or `| none …`) where the meter stops; barlines as printed, `-|` for a dotted or dashed one), strings (a circled ① under a note: `[s1]`; with a finger `[f2 s1]`), octave marks (an 8 under a note: `[8 below]`; an 8 with a dotted line

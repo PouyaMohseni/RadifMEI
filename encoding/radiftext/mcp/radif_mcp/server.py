@@ -25,7 +25,8 @@ What is here: your pieces (list_pieces, get_piece); the page (get_page_image), e
 (get_staff_lines), one system alone beside its text line (get_system), a system's clef and key enlarged
 (get_key_strip); RadifText checking (check_radiftext) and its reference (radiftext_reference); each book's signs
 with their meaning, the owner's example crop and their RadifText (get_conventions, search_conventions by meaning or
-shape, get_sign_example); each book's guide and the notation every book shares (get_book_guide); the lessons from
+shape, get_sign_example; get_sign_sheet: all of a book's example crops in one picture, each with its meaning and
+RadifText); each book's guide and the notation every book shares (get_book_guide); the lessons from
 proofreading so far, general and per book (get_learned); saving one system or the whole text (replace_system,
 save_piece).
 
@@ -267,6 +268,21 @@ def get_sign_example(book: str, image: str) -> list | str:
     try:
         f = knowledge.example_path(book, image)
         return [Image(path=f), f"{knowledge.resolve(book)}: {image}"]
+    except (KeyError, FileNotFoundError) as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=READ, structured_output=False)  # an image and a text, not JSON
+def get_sign_sheet(book: str) -> list | str:
+    """All the owner's example crops of a book's signs in one picture: each crop with its abbreviation, meaning and how
+    RadifText writes it (the picture of each sign the book's guide describes in words)."""
+    try:
+        im, rows = knowledge.sign_sheet(book)
+        ed = knowledge.resolve(book)
+        text = f"{ed}: {len(rows)} example crops" + ("" if ed.lower() == book.strip().lower() else f" (the signs of {ed}, which {book} is read with)") \
+            + "\n" + "\n".join(f"{r['abbr']}: {r['meaning']} -> {r['radiftext']} ({r['image']})" for r in rows) \
+            + "\nWhere the book's guide (get_book_guide) writes a sign differently, the guide wins."
+        return [Image(data=png(im), format="png"), text]
     except (KeyError, FileNotFoundError) as e:
         return _err(e)
 
