@@ -308,7 +308,7 @@
     const stack = []; // containers: {kind: beam|tuplet, items}
     const spans = []; // open << … >> spans
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
-    const notesById = {};
+    const notesById = {}, measureOf = {}; // each note, and the measure it is in
     let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
@@ -372,6 +372,16 @@
           }
           note.attrs = note.attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
           (cur || newMeasure(), cur).controls.push(`<octave staff="1" startid="#${note.id}" endid="#${note.id}" dis="8" dis.place="${side}" extender="false"/>`);
+          continue;
+        }
+        // [poem "…"]: a line of the poem printed under the music as one run (not under its notes syllable by syllable,
+        // which is a lyric): after << … >> over the notes it stands under, or on the note it begins at
+        if (name === "poem") {
+          const txt = words.filter((x) => x.startsWith('"')).map((x) => x.slice(1, -1)).join(" ").trim();
+          if (!txt || words.some((x) => !x.startsWith('"'))) { err(tok, `write the line as printed, in quotes: [poem "…"], over its notes << … >>[poem "…"]`); continue; }
+          const at = isSpan ? ` startid="#${isSpan.start}" endid="#${isSpan.end}"` : ` startid="#${note.id}"`;
+          const m = measureOf[isSpan ? isSpan.start : note.id] || cur || (newMeasure(), cur);
+          m.controls.push(`<dir type="radif-poem" staff="1"${at} place="below" extender="false" xml:lang="${isPersian(txt) ? "fa" : lyrLang}">${esc(txt)}</dir>`);
           continue;
         }
         const S = strOnly ? { type: "Perf", head: "perf.fing" } : SIGNS[name];
@@ -736,7 +746,18 @@
     // ---------------------------------------------------------------- notes
     function noteOrRest(tok) {
       let w = tok.text;
-      let m = w.match(/^r(\d+)?(?:\/(\d+))?(\.*)$/);
+      // x/8: time that passes with nothing printed (a second voice that begins inside its bar: & x/4 E3/2)
+      let m = w.match(/^x(\d+)?(?:\/(\d+))?(\.*)$/);
+      if (m) {
+        const d = +(m[2] || m[1] || lastDur);
+        if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
+        lastDur = d;
+        container().push(`<space dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
+        lastRest = null;
+        addTime(d, m[3].length, false);
+        return;
+      }
+      m = w.match(/^r(\d+)?(?:\/(\d+))?(\.*)$/);
       if (m) {
         const d = +(m[2] || m[1] || lastDur);
         if (!DUR[d]) { err(tok, `duration ${d} is not 1, 2, 4, 8, 16, 32 or 64`); return; }
@@ -777,7 +798,7 @@
       if (chordPitches) note.chord = chordPitches.map((q) => { const [, L, A, O] = q.match(/^([A-Ga-g])([#bksn])?(\d)$/); const pn = L.toLowerCase();
         return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
       container().push(note);
-      notesById[id] = note;
+      notesById[id] = note; measureOf[id] = cur;
       prevNote = lastNote; lastNote = note; lastRest = null;
       if (glissFrom) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
       while (pendingSlur > 0) { openSlurs.push({ start: id, tok, m: cur }); pendingSlur--; }
@@ -985,6 +1006,9 @@ ${close}</body>
     const bookBelow = sid && P.school === edSchool ? ((Object.values(DATA.editions).find((e) => e.sid === sid) || {}).below || []) : [];
     if (bookBelow.length) for (const el of Array.from(doc.getElementsByTagNameNS(NS, "*")))
       if (el.getAttribute("class") && !el.getAttribute("place") && toks(el).some((t) => bookBelow.includes(t))) el.setAttribute("place", "below");
+    // a line of the poem keeps in the MEI the notes it stands under; drawn, it is its text alone (Verovio draws a dashed
+    // line along a <dir> with an end, whatever @extender says)
+    for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) if (d.getAttribute("type") === "radif-poem") d.removeAttribute("endid");
     // numbers go under the staff: fingers and strings (and dorrāb's finger, below), unless written [… above]
     for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) if (!f.getAttribute("place")) f.setAttribute("place", "below");
     const VARIANTS = [...own, ...(P.variants || []).filter((v) => (!v.conv || declared.has(v.conv)) && v.scope !== "note")]

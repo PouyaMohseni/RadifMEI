@@ -49,7 +49,8 @@ Only the RadifText, nothing before or after it, no code fences:
 - `( ... )` a slur from its first to its last note; `G4/8-` ties a note to the next.
 - Notes on one stem, struck together: a chord, joined by `+`, lowest first: `E3+E4/2`. Two voices in one bar (one with
   its stems up, the other down, as an open string held under the tune): the upper voice, then `&` and the lower one,
-  each filling the bar: `| (~~F4/8 {(G4/8. A4/16)}) {(G4/16 F4/16) (F4/16 E4/16)} & E3/2 |`.
+  each filling the bar: `| (~~F4/8 {(G4/8. A4/16)}) {(G4/16 F4/16) (F4/16 E4/16)} & E3/2 |`. A second voice that begins
+  inside its bar starts with `x`, time that passes with nothing printed: `& x/4 E3/2`.
 - `|` `||` barlines as printed (free-meter radif usually has none inside a system).
 - A tempo printed over the music goes on the note under it, as printed, with no spaces in the metronome mark:
   `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`.
@@ -81,7 +82,8 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
   line): `["ad lib"]` on the note they stand by.
 - Text printed with the music that explains the notation (a footnote on how a sign is played) is not written. Words
   of the poem printed under a system, and words about the performance, are kept: the sung syllables under their notes
-  as lyrics, the poem's line as a comment line `% poem: …` before the system.
+  as lyrics (`G4 "pā"`); a line of the poem printed as one run under a phrase, not split under its notes, as
+  `<< … >>[poem "the line as printed"]` over the notes it stands under (its verse number too, if printed).
 - Over a passage: `<< ... >>[dim]` a diminuendo hairpin from its first to its last note, `<< ... >>[cresc]`.
 
 How the pieces combine, for instance: `{C4/16 << (B3/8} A3/2 [riz below]) >>[dim]` is a beam of two
