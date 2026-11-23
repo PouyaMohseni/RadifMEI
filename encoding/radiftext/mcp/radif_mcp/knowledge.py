@@ -227,3 +227,64 @@ def learned(book: str | None = None) -> str:
     if not files:
         return f"No proofreading lessons for {key} yet." + ("" if key == "general" else " The general ones: get_learned() with no book.")
     return "\n\n".join(f"===== {f} =====\n" + (DATA / "learned" / f).read_text() for f in files)
+
+
+def sign_sheet(book: str, columns: int = 4, tile_w: int = 300, crop_h: int = 96, radiftext: bool = True):
+    """Every example crop the owner gave for a book's signs, in one picture: each crop (enlarged to one height) with
+    its abbreviation, meaning and how RadifText writes it under it. Returns (PIL image, rows) or raises KeyError when
+    the book has no examples."""
+    from PIL import Image, ImageDraw, ImageFont
+    s = signs(book)
+    seen, items = set(), []
+    for x in s["signs"]:
+        for name in x["example_images"]:
+            if (x["abbr"], name) in seen:
+                continue
+            seen.add((x["abbr"], name))
+            try:
+                items.append((x, example_path(book, name)))
+            except FileNotFoundError:
+                pass
+    if not items:
+        raise KeyError(f"no example images for {s['edition']}")
+    try:
+        font = ImageFont.load_default(size=13)
+        head = ImageFont.load_default(size=16)
+    except TypeError:  # an old Pillow: one bitmap size
+        font = head = ImageFont.load_default()
+
+    def wrap(text, width):
+        out, line = [], ""
+        for w in text.split():
+            t = (line + " " + w).strip()
+            if font.getlength(t) <= width or not line:
+                line = t
+            else:
+                out.append(line)
+                line = w
+        return out + ([line] if line else [])
+
+    tiles, rows = [], []
+    for x, f in items:
+        im = Image.open(f).convert("RGB")
+        w = max(1, round(im.width * crop_h / im.height))
+        if w > tile_w - 16:
+            im = im.resize((tile_w - 16, max(1, round(im.height * (tile_w - 16) / im.width))))
+        else:
+            im = im.resize((w, crop_h))
+        lines = wrap(f"{x['abbr']}: {x['meaning']}", tile_w - 12) + (wrap(f"RadifText: {x['radiftext']}", tile_w - 12) if radiftext else [])
+        t = Image.new("RGB", (tile_w, crop_h + 14 + 17 * len(lines)), "white")
+        t.paste(im, ((tile_w - im.width) // 2, 6))
+        d = ImageDraw.Draw(t)
+        for i, ln in enumerate(lines):
+            d.text((6, crop_h + 10 + 17 * i), ln, fill=(0, 0, 0), font=font)
+        d.rectangle((0, 0, tile_w - 1, t.height - 1), outline=(200, 200, 200))
+        tiles.append(t)
+        rows.append({"abbr": x["abbr"], "meaning": x["meaning"], "radiftext": x["radiftext"], "image": f.name})
+    tile_h = max(t.height for t in tiles)
+    n_rows = (len(tiles) + columns - 1) // columns
+    sheet = Image.new("RGB", (columns * tile_w + 8 * (columns + 1), 34 + n_rows * (tile_h + 8)), "white")
+    ImageDraw.Draw(sheet).text((8, 8), f"{s['edition']}: the owner's example of each sign", fill=(0, 0, 0), font=head)
+    for i, t in enumerate(tiles):
+        sheet.paste(t, (8 + (i % columns) * (tile_w + 8), 34 + (i // columns) * (tile_h + 8)))
+    return sheet, rows

@@ -22,6 +22,7 @@ proofreading. It acts as the agent's own account (its token), so it sees and cha
 | `get_conventions(book)` | a book's signs: meaning, Persian name, how RadifText writes it, its shape in this book, its example images |
 | `search_conventions(query, book)` | find a sign by meaning, Persian name or look: `"circle"`, `"T"`, `"two dots"`, `"تکیه"` |
 | `get_sign_example(book, image)` | the user's example crop of a sign |
+| `get_sign_sheet(book)` | all the user's example crops of a book's signs in one picture, each labelled with its meaning and RadifText |
 | `get_book_guide(book)` | the book's reading guide |
 | `get_learned(book)` | the proofreading lessons, in general (no book) or for one book |
 | `radiftext_reference(part)` | RadifText: `syntax`, `signs` (every sign name), `agents` (AGENTS.md) |
