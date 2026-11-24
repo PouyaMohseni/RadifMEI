@@ -455,7 +455,7 @@
         else if (S.el === "ornam") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${altsym}${place || ' place="below"'}/>`);
         else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur };
         else if (S.el === "arpeg") cur.controls.push(`<arpeg staff="1" plist="#${note.id}" startid="#${note.id}"/>`);
-        else if (S.el === "dir") cur.controls.push(`<dir staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
+        else if (S.el === "dir") cur.controls.push(`<dir type="radif-${name}" staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
         else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
         else if (S.el === "tempo") {
@@ -1022,8 +1022,11 @@ ${close}</body>
     // numbers go under the staff: fingers and strings (and dorrāb's finger, below), unless written [… above]
     for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) if (!f.getAttribute("place")) f.setAttribute("place", "below");
     const VARIANTS = [...own, ...(P.variants || []).filter((v) => (!v.conv || declared.has(v.conv)) && v.scope !== "note")]
-      .sort((a, b) => b.tokens.length - a.tokens.length); // most specific first; the book's own before the school's
-    const fits = (v, t, el) => v.tokens.every((x) => t.has(x)) && (!v.accidupper || !el || el.getAttribute("accidupper") === v.accidupper);
+      .sort((a, b) => (b.named ? 1 : 0) - (a.named ? 1 : 0) || b.tokens.length - a.tokens.length); // a form the text names first; then most specific; the book's own before the school's
+    // a book form "named" for one of the book's conventions (its second printed form of a sign) is used only where the
+    // text names it: [unplucked@np-1] (altsym="#conv.<book>.np-1")
+    const fits = (v, t, el) => v.tokens.every((x) => t.has(x)) && (!v.accidupper || !el || el.getAttribute("accidupper") === v.accidupper)
+      && (!v.named || (!!el && el.getAttribute("altsym") === `#conv.${sid}.${v.named}`));
     const head = (el) => toks(el).find((t) => DATA.heads.includes(t));
     const variant = (el) => { const t = new Set(toks(el)); const v = VARIANTS.find((v) => fits(v, t, el)); return v && v.glyph; };
     // an accidental in the book's own form (Massoudieh 1997's dash koron), else the font's own
@@ -1067,6 +1070,26 @@ ${close}</body>
     if (kandan) for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
       if (a.getAttribute("artic") !== "lhpizz") continue;
       a.removeAttribute("artic"); a.setAttribute("glyph.auth", "smufl"); a.setAttribute("glyph.num", kandan.glyph);
+    }
+    // a pause the book prints as a caesura (Tajvidi 1991's //), written [breath]: drawn as its caesura
+    if (own.some((b) => b.tokens.includes("x.caesura"))) for (const b of Array.from(doc.getElementsByTagNameNS(NS, "breath"))) {
+      const c = doc.createElementNS(NS, "caesura");
+      for (const at of Array.from(b.attributes)) c.setAttribute(at.name, at.value);
+      b.parentNode.replaceChild(c, b);
+    }
+    // portamento, written [portamento]: a book that prints a mark of its own (Tajvidi 1991, During) has it instead of "port."
+    const porta = own.find((b) => b.tokens.includes("x.portamento"));
+    if (porta) for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
+      if (d.getAttribute("type") !== "radif-portamento") continue;
+      while (d.firstChild) d.removeChild(d.firstChild);
+      d.appendChild(sym(porta.glyph));
+    }
+    // a mark written unresolved ([?rz-ku …]) that the book's table names, with a form of its own here: drawn with it
+    for (const s of Array.from(doc.getElementsByTagNameNS(NS, "symbol"))) {
+      const m = (s.getAttribute("altsym") || "").match(/^#unc\.[^.]+\.(.+)$/);
+      const f = m && own.find((b) => b.named === m[1]);
+      if (!f) continue;
+      s.removeAttribute("altsym"); s.setAttribute("glyph.auth", "smufl"); s.setAttribute("glyph.num", f.glyph);
     }
     const unpluckedHead = P.unplucked === "notehead" && !own.some((b) => b.tokens.includes("st.nostroke"));
     if (unpluckedHead) {
@@ -1316,8 +1339,17 @@ ${close}</body>
       };
       const thumb = t.includes("perf.f.thumb") && (variant(f) || P.glyphs["perf.f.thumb"]);
       const sg = str && (P.glyphs[str] || (VARIANTS.find((v) => v.tokens.length === 2 && v.tokens[1] === str) || {}).glyph);
-      if (sg) { add(sg); f.setAttribute("xml:id", f.getAttribute("xml:id") + "-own"); } // its own sign, not drawStrings' circle
-      if (thumb && !str) { add(thumb); f.parentNode.removeChild(f); }
+      // its own sign (Hedayat's > for string 2), not drawStrings' circle or circled numeral: a string alone is the sign
+      // alone; with a finger, the finger's number stays, without the string's circle
+      if (sg) {
+        add(sg);
+        if (!t.some((x) => /^perf\.f\./.test(x))) { f.parentNode.removeChild(f); continue; }
+        f.setAttribute("class", toks(f).filter((x) => x !== str).map((x) => "#" + x).join(" "));
+      }
+      if (thumb && !str) { add(thumb); f.parentNode.removeChild(f); continue; }
+      // the open string as the book prints it (Vohdani 1997's circle), not the numeral 0
+      const open = t.includes("perf.f.0") && !str && (VARIANTS.find((v) => v.tokens.includes("perf.f.0")) || {}).glyph;
+      if (open) { add(open); f.parentNode.removeChild(f); }
     }
     // a stroke held over a passage (Vohdani 1997): under the staff, a dotted line along the passage, then the stroke under its last note
     for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
@@ -1712,7 +1744,7 @@ ${close}</body>
   // (Verovio draws it over its note)
   function placeBreaths(container) {
     const box = (g) => { try { const b = g.getBBox(); return b.width ? b : null; } catch (e) { return null; } };
-    for (const b of container.querySelectorAll("svg g.breath")) {
+    for (const b of container.querySelectorAll("svg g.breath, svg g.caesura")) {
       const sys = b.closest("g.system"), bb = box(b);
       if (!sys || !bb) continue;
       const cx = bb.x + bb.width / 2;

@@ -52,6 +52,10 @@
     "radifDorrabNoqteh": 0.552,
     "radifRizKutahPeykan": 0.424,
     "radifBedunMezrabQolab": 0.348,
+    "radifPortamentoTajvidi": 0.576,
+    "radifPortamentoDuring1995": 1.4,
+    "radifPortamentoDuring2006": 1.024,
+    "radifDastBazDayereh": 1.08,
     "radifKandan": 0.608,
     "radifRizT": 0.68,
     "radifDorrabHat": 0.416,
@@ -61,6 +65,11 @@
     "radifTekiyehRizKutahV": 0.956,
     "radifEshareBeBalaOPayinS": 1.1,
     "radifBedunMezrabV": 0.936,
+    "radifBedunMezrabHat": 0.816,
+    "radifRizKutahChaharNoqteh": 1.4,
+    "radifTerilHedayat2013": 1.3,
+    "radifRizKutahZarbdar": 0.804,
+    "radifBedunMezrabKaj": 0.856,
     "radifNalehKaj": 0.696,
     "radifMaleshKhat": 1.6,
     "radifTekiyehRizKutah": 1.2,
@@ -559,6 +568,46 @@
         0.0
       ]
     },
+    "radifPortamentoTajvidi": {
+      "bBoxNE": [
+        0.576,
+        0.9
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifPortamentoDuring1995": {
+      "bBoxNE": [
+        1.4,
+        0.548
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifPortamentoDuring2006": {
+      "bBoxNE": [
+        1.024,
+        1.0
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifDastBazDayereh": {
+      "bBoxNE": [
+        1.08,
+        1.176
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifKandan": {
       "bBoxNE": [
         0.608,
@@ -642,6 +691,56 @@
     "radifBedunMezrabV": {
       "bBoxNE": [
         0.936,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifBedunMezrabHat": {
+      "bBoxNE": [
+        0.816,
+        0.7
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifRizKutahChaharNoqteh": {
+      "bBoxNE": [
+        1.4,
+        0.224
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTerilHedayat2013": {
+      "bBoxNE": [
+        1.3,
+        1.064
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifRizKutahZarbdar": {
+      "bBoxNE": [
+        0.804,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifBedunMezrabKaj": {
+      "bBoxNE": [
+        0.856,
         0.8
       ],
       "bBoxSW": [
@@ -1040,6 +1139,34 @@
         "radif"
       ]
     },
+    "radifPortamentoTajvidi": {
+      "codepoint": "U+F5F1",
+      "description": "x.portamento: the form of tajvidi-1991",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifPortamentoDuring1995": {
+      "codepoint": "U+F5F2",
+      "description": "x.portamento: the form of during-1995",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifPortamentoDuring2006": {
+      "codepoint": "U+F5F3",
+      "description": "x.portamento: the form of during-2006",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifDastBazDayereh": {
+      "codepoint": "U+F5F4",
+      "description": "perf.fing perf.f.0: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
     "radifKandan": {
       "codepoint": "U+F5EB",
       "description": "x.kandan: the form of ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998",
@@ -1098,7 +1225,42 @@
     },
     "radifBedunMezrabV": {
       "codepoint": "U+F5E4",
-      "description": "st.nostroke: the form of hedayat-2012, hedayat-2013",
+      "description": "st.nostroke: the form of hedayat-2012",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifBedunMezrabHat": {
+      "codepoint": "U+F5EC",
+      "description": "st.nostroke: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizKutahChaharNoqteh": {
+      "codepoint": "U+F5ED",
+      "description": "cs.riz cs.riz.short: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTerilHedayat2013": {
+      "codepoint": "U+F5EE",
+      "description": "tr.trill: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizKutahZarbdar": {
+      "codepoint": "U+F5EF",
+      "description": "cs.riz cs.riz.short: the Hedayat lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifBedunMezrabKaj": {
+      "codepoint": "U+F5F0",
+      "description": "st.nostroke: the Hedayat lineage's form",
       "classes": [
         "radif"
       ]
@@ -1351,6 +1513,22 @@
         "status": "drawn",
         "source": "traced from mehrani-2001_ds_np.jpg"
       },
+      "radifPortamentoTajvidi": {
+        "status": "drawn",
+        "source": "traced from tajvidi-1991_ds_po.jpg"
+      },
+      "radifPortamentoDuring1995": {
+        "status": "drawn",
+        "source": "traced from during-1995_ds_po.jpg"
+      },
+      "radifPortamentoDuring2006": {
+        "status": "drawn",
+        "source": "traced from during-2006_ds_po.jpg"
+      },
+      "radifDastBazDayereh": {
+        "status": "drawn",
+        "source": "Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"
+      },
       "radifKandan": {
         "status": "drawn",
         "source": "traced from ghafouri-2004_ds_ka.jpg"
@@ -1386,6 +1564,26 @@
       "radifBedunMezrabV": {
         "status": "drawn",
         "source": "traced from hedayat-2013_ds_npa.jpg"
+      },
+      "radifBedunMezrabHat": {
+        "status": "drawn",
+        "source": "traced from hedayat-2013_ds_npb.jpg"
+      },
+      "radifRizKutahChaharNoqteh": {
+        "status": "drawn",
+        "source": "traced from hedayat-2013_ds_rz-tk.jpg"
+      },
+      "radifTerilHedayat2013": {
+        "status": "drawn",
+        "source": "traced from hedayat-2013_ds_tr.jpg"
+      },
+      "radifRizKutahZarbdar": {
+        "status": "drawn",
+        "source": "traced from hedayat-2013_ds_rz-ku.jpg"
+      },
+      "radifBedunMezrabKaj": {
+        "status": "drawn",
+        "source": "traced from hedayat-1920_ds_npb.jpg"
       },
       "radifNalehKaj": {
         "status": "drawn",

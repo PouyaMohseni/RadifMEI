@@ -49,17 +49,19 @@ def meaning_key(sem):
 # the code point of each meaning: the shared glyph; a combined sign only for the books that print it; the
 # lineage's own form (for each school font that draws it); and the forms single books print
 CODEPOINT = {meaning_key(g["semantic_id"]): g["codepoint"] for g in SPEC["glyphs"] + SPEC.get("composites", []) if not g.get("combined")}
-LINEAGE_CP = {(f, meaning_key(g["semantic_id"])): g["codepoint"] for g in SPEC.get("optional", []) if not g.get("books") and g["category"] != "notehead"
+LINEAGE_CP = {(f, meaning_key(g["semantic_id"])): g["codepoint"] for g in SPEC.get("optional", []) if "books" not in g and g["category"] != "notehead"
               for f in g["fonts"] if f != "Engraved"}
 BOOK_CP = {(b, meaning_key(g["semantic_id"])): g["codepoint"]
            for g in SPEC.get("optional", []) + SPEC.get("book_forms_smufl", []) + [c for c in SPEC["glyphs"] + SPEC.get("composites", []) if c.get("combined")]
-           for b in g.get("books", [])}
+           if not g.get("named") for b in g.get("books", [])}
+# a book's second printed form of a sign, for the one convention of its table it is (spec "named": np-1, tk-1, rz-ku)
+NAMED_CP = {(b, g["named"]): g["codepoint"] for g in SPEC.get("book_forms_smufl", []) if g.get("named") for b in g.get("books", [])}
 
 
-def codepoint(sem, sid, school):
+def codepoint(sem, sid, school, conv=None):
     toks = tokens_for(sem) or ([sem] if sem.startswith("x.") else [])
     k = frozenset(toks)
-    return BOOK_CP.get((sid, k)) or LINEAGE_CP.get((school, k)) or CODEPOINT.get(k)
+    return NAMED_CP.get((sid, conv)) or BOOK_CP.get((sid, k)) or LINEAGE_CP.get((school, k)) or CODEPOINT.get(k)
 
 
 def slug(s):
@@ -120,7 +122,7 @@ def parts(edition_id):
     for c in convs:
         cls, status = meaning(c["semantic_id"])
         sem = c["semantic_id"]
-        cp = codepoint(sem, sid, school_of)
+        cp = codepoint(sem, sid, school_of, slug(c["id"].split(":")[1]))
         corresp = ""
         if c.get("derived_from"):
             parent = next(x for x in M["symbol_convention"] if x["id"] == c["derived_from"])

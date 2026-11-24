@@ -863,7 +863,8 @@
     ]
    },
    "form": "traced from ebrahimi-and-samadpour-1998_ds_tka.jpg",
-   "gloss": "aux.type1: the Vaziri lineage's form"
+   "gloss": "aux.type1: the Vaziri lineage's form",
+   "books": []
   },
   {
    "name": "radifTekiyehShakhdar",
@@ -1264,7 +1265,116 @@
     ]
    },
    "form": "traced from mehrani-2001_ds_np.jpg",
-   "gloss": "st.nostroke: the Vaziri lineage's form"
+   "gloss": "st.nostroke: the Vaziri lineage's form",
+   "books": []
+  },
+  {
+   "name": "radifPortamentoTajvidi",
+   "codepoint": "U+F5F1",
+   "semantic_id": "x.portamento",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from tajvidi-1991_ds_po.jpg",
+   "gloss": "x.portamento: the form of tajvidi-1991",
+   "books": [
+    "tajvidi-1991"
+   ]
+  },
+  {
+   "name": "radifPortamentoDuring1995",
+   "codepoint": "U+F5F2",
+   "semantic_id": "x.portamento",
+   "category": "sign",
+   "optional": true,
+   "school": "During",
+   "fonts": [
+    "During",
+    "Engraved"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from during-1995_ds_po.jpg",
+   "gloss": "x.portamento: the form of during-1995",
+   "books": [
+    "during-1995"
+   ]
+  },
+  {
+   "name": "radifPortamentoDuring2006",
+   "codepoint": "U+F5F3",
+   "semantic_id": "x.portamento",
+   "category": "sign",
+   "optional": true,
+   "school": "During",
+   "fonts": [
+    "During",
+    "Engraved"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from during-2006_ds_po.jpg",
+   "gloss": "x.portamento: the form of during-2006",
+   "books": [
+    "during-2006"
+   ]
+  },
+  {
+   "name": "radifDastBazDayereh",
+   "codepoint": "U+F5F4",
+   "semantic_id": "perf.fing perf.f.0",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)",
+   "gloss": "perf.fing perf.f.0: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
   },
   {
    "name": "radifKandan",
@@ -1509,11 +1619,141 @@
     ]
    },
    "form": "traced from hedayat-2013_ds_npa.jpg",
-   "gloss": "st.nostroke: the form of hedayat-2012, hedayat-2013",
+   "gloss": "st.nostroke: the form of hedayat-2012",
    "books": [
-    "hedayat-2012",
+    "hedayat-2012"
+   ]
+  },
+  {
+   "name": "radifBedunMezrabHat",
+   "codepoint": "U+F5EC",
+   "semantic_id": "st.nostroke",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_npb.jpg",
+   "gloss": "st.nostroke: the form of hedayat-2013",
+   "books": [
     "hedayat-2013"
    ]
+  },
+  {
+   "name": "radifRizKutahChaharNoqteh",
+   "codepoint": "U+F5ED",
+   "semantic_id": "cs.riz cs.riz.short",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_rz-tk.jpg",
+   "gloss": "cs.riz cs.riz.short: the form of hedayat-2013",
+   "books": [
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifTerilHedayat2013",
+   "codepoint": "U+F5EE",
+   "semantic_id": "tr.trill",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_tr.jpg",
+   "gloss": "tr.trill: the form of hedayat-2013",
+   "books": [
+    "hedayat-2013"
+   ]
+  },
+  {
+   "name": "radifRizKutahZarbdar",
+   "codepoint": "U+F5EF",
+   "semantic_id": "cs.riz cs.riz.short",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-2013_ds_rz-ku.jpg",
+   "gloss": "cs.riz cs.riz.short: the Hedayat lineage's form",
+   "books": []
+  },
+  {
+   "name": "radifBedunMezrabKaj",
+   "codepoint": "U+F5F0",
+   "semantic_id": "st.nostroke",
+   "category": "sign",
+   "optional": true,
+   "school": "Hedayat",
+   "fonts": [
+    "Engraved",
+    "Hedayat"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from hedayat-1920_ds_npb.jpg",
+   "gloss": "st.nostroke: the Hedayat lineage's form",
+   "books": []
   },
   {
    "name": "radifNalehKaj",
@@ -1570,17 +1810,8 @@
    ]
   }
  ],
- "book_forms_smufl_about": "Books whose own form of a sign is a plain SMuFL glyph (in every Verovio font), used only for those books, in their own school's profile.",
+ "book_forms_smufl_about": "Books whose own form of a sign is a glyph already in the font (a plain SMuFL glyph, in every Verovio font, or another radif glyph of the book's school font), used only for those books, in their own school's profile. 'named': used only where the text names that convention of the book ([unplucked@np-1]).",
  "book_forms_smufl": [
-  {
-   "semantic_id": "tr.trill",
-   "codepoint": "U+E566",
-   "school": "Hedayat",
-   "books": [
-    "hedayat-2013"
-   ],
-   "form": "ornamentTrill (tr)"
-  },
   {
    "semantic_id": "cs.dorrab cs.dorrab.inverted",
    "codepoint": "U+E56D",
@@ -1589,6 +1820,74 @@
     "barkhordar-2018"
    ],
    "form": "ornamentMordent: Barkhordar 2018 writes the inverted dorrab as the mordent sign"
+  },
+  {
+   "semantic_id": "st.nostroke",
+   "codepoint": "U+F5E4",
+   "school": "Hedayat",
+   "books": [
+    "hedayat-2013"
+   ],
+   "named": "np-1",
+   "form": "radifBedunMezrabV: Hedayat 2013's V, where the text names it ([unplucked@np-1]); its ^ is the default"
+  },
+  {
+   "semantic_id": "st.nostroke",
+   "codepoint": "U+F5F0",
+   "school": "Hedayat",
+   "books": [
+    "hedayat-1920"
+   ],
+   "named": "np-2",
+   "form": "radifBedunMezrabKaj: Hedayat 1920's second unplucked form, where the text names it ([unplucked@np-2])"
+  },
+  {
+   "semantic_id": "cs.riz cs.riz.short",
+   "codepoint": "U+F5EF",
+   "school": "Hedayat",
+   "books": [
+    "hedayat-1920",
+    "hedayat-2013"
+   ],
+   "named": "rz-ku",
+   "form": "radifRizKutahZarbdar: the short tremolo printed ×, where the text names it ([riz@rz-ku short], or the unresolved [?rz-ku …])"
+  },
+  {
+   "semantic_id": "aux.type1",
+   "codepoint": "U+F5A4",
+   "school": "Vaziri",
+   "books": [
+    "maroufi-1963"
+   ],
+   "named": "tk-1",
+   "form": "the lineage's tekiyeh hook: Maroufi 1963's tk-1, where the text names it ([tekiyeh@tk-1]); its circle (tk-2) is the default"
+  },
+  {
+   "semantic_id": "vib.light vib.d.up",
+   "codepoint": "U+F5C8",
+   "school": "Vaziri",
+   "books": [
+    "tajvidi-1991"
+   ],
+   "form": "radifVibratoBala: Tajvidi 1991 prints its Iranian vibrato toward the higher pitch (naleh up) as a wavy line"
+  },
+  {
+   "semantic_id": "x.caesura",
+   "codepoint": "U+E4D1",
+   "school": "Vaziri",
+   "books": [
+    "tajvidi-1991"
+   ],
+   "form": "caesura (//): Tajvidi 1991's pause, written [breath], drawn as its //"
+  },
+  {
+   "semantic_id": "tr.trill tr.k.singlestring",
+   "codepoint": "U+F5CC",
+   "school": "Vaziri",
+   "books": [
+    "vohdani-1997"
+   ],
+   "form": "radifTakSim: Vohdani 1997 prints the single-string trill as its dash alone, no tr"
   }
  ]
 }

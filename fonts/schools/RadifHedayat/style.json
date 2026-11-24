@@ -28,10 +28,15 @@
     "radifRizMoj": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_rz.jpg",
     "radifTekiyehRizKutahV": "hedayat-2013: traced from hedayat-2013_ds_tk-rz.jpg",
     "radifEshareBeBalaOPayinS": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_esh-bp.jpg",
-    "radifBedunMezrabV": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_npa.jpg",
+    "radifBedunMezrabV": "hedayat-2012: traced from hedayat-2013_ds_npa.jpg",
     "radifNalehKaj": "hedayat-2012: traced from hedayat-2012_ds_na.jpg",
     "radifMaleshKhat": "hedayat-2012: traced from hedayat-2012_ds_ma.jpg",
     "noteheadSlashVerticalEndsSmall": "Hedayat lineage: short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall, lineage form",
-    "radifNoteheadSlashWhiteSmall": "Hedayat lineage: short open slash notehead, for half and whole notes, lineage form"
+    "radifNoteheadSlashWhiteSmall": "Hedayat lineage: short open slash notehead, for half and whole notes, lineage form",
+    "radifBedunMezrabHat": "hedayat-2013: traced from hedayat-2013_ds_npb.jpg",
+    "radifRizKutahChaharNoqteh": "hedayat-2013: traced from hedayat-2013_ds_rz-tk.jpg",
+    "radifTerilHedayat2013": "hedayat-2013: traced from hedayat-2013_ds_tr.jpg",
+    "radifRizKutahZarbdar": "Hedayat lineage: traced from hedayat-2013_ds_rz-ku.jpg, lineage form",
+    "radifBedunMezrabKaj": "Hedayat lineage: traced from hedayat-1920_ds_npb.jpg, lineage form"
   }
 }

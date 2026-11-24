@@ -5,7 +5,8 @@ Setar, treble clef (`clef: G`), mostly free meter; a gusheh ends with `||`. The 
 
 Strokes:
 - A short slanted dash over a note: chap, `[chap]`. A note with no stroke sign is rast: write no sign for it.
-- `V` or `^` over a note: the note is not plucked (sounded by the left hand alone): `[unplucked]`.
+- `^` under or over a note: the note is not plucked (sounded by the left hand alone): `[unplucked]` (`[unplucked below]`
+  under it). Where the book prints it as a `V` instead: `[unplucked@np-1]`.
 
 Tremolo:
 - A zigzag line over a note: riz, `[riz]`.

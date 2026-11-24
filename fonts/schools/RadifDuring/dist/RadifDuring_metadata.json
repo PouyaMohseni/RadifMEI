@@ -24,6 +24,8 @@
     "radifCharakTeri": 0.688,
     "noteheadSlashVerticalEndsSmall": 1.12,
     "radifNoteheadSlashWhiteSmall": 1.12,
+    "radifPortamentoDuring1995": 1.4,
+    "radifPortamentoDuring2006": 1.024,
     "radifTekiyehRizKutah": 1.2,
     "radifCharakTeriRiz": 2.496,
     "radifTekiyehChap": 2.544,
@@ -240,6 +242,26 @@
         -0.6
       ]
     },
+    "radifPortamentoDuring1995": {
+      "bBoxNE": [
+        1.4,
+        0.548
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifPortamentoDuring2006": {
+      "bBoxNE": [
+        1.024,
+        1.0
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifTekiyehRizKutah": {
       "bBoxNE": [
         1.2,
@@ -414,6 +436,20 @@
       "classes": [
         "radif"
       ]
+    },
+    "radifPortamentoDuring1995": {
+      "codepoint": "U+F5F2",
+      "description": "x.portamento: the form of during-1995",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifPortamentoDuring2006": {
+      "codepoint": "U+F5F3",
+      "description": "x.portamento: the form of during-2006",
+      "classes": [
+        "radif"
+      ]
     }
   },
   "ligatures": {
@@ -536,6 +572,14 @@
       "radifNoteheadSlashWhiteSmall": {
         "status": "drawn",
         "source": "During lineage: short open slash notehead, for half and whole notes, lineage form"
+      },
+      "radifPortamentoDuring1995": {
+        "status": "drawn",
+        "source": "during-1995: traced from during-1995_ds_po.jpg"
+      },
+      "radifPortamentoDuring2006": {
+        "status": "drawn",
+        "source": "during-2006: traced from during-2006_ds_po.jpg"
       },
       "radifTekiyehRizKutah": {
         "status": "assembled",
