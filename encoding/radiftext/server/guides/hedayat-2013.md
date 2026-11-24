@@ -18,6 +18,9 @@ Ornaments and others:
 - A small open circle over a note: the thumb, `[thumb]` (in this book the circle is the thumb, not a tekiyeh).
 - `>` beside a note: play it on the second string, `[s2]`.
 - A koron: a small flag before the note (`Bk4`); a sori: a sharp with a flag (`Fs4`).
+- A 𝄋 over the first note of a passage, and a second 𝄋 at the end before a barline: go back to the first and play on to
+  `fine` (printed under a note): the first `[segno]`, the second `[dal-segno "𝄋"]` on the note or rest before it, and
+  `[fine below "fine"]`.
 - A run of slashes after a group on the staff: the group played again, written as printed: `<< … >> / / / / /`, one `/`
   per printed slash.
 

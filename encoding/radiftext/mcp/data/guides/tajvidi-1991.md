@@ -25,6 +25,7 @@ Signs (as the user's examples show them):
   `["pizz."]`, `["arco"]` on the note they stand by.
 - A koron: a small flag before the note (`Bk4`); a sori: a sharp with a small flag on its right (`Fs4`), easily taken
   for a sharp.
+- "Fine" printed under the last barline of a gusheh: `[fine below]` on its last note or rest. A 𝄋 over a note: `[segno]`.
 - Repeats (`./.`, the bracket and `./.`): as in the shared notation. Circled letters (A), (B) over the staff name
   sections: `% section A` as a comment line before that system.
 
