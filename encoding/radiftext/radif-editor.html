@@ -1543,8 +1543,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           // the words as printed, then the note and "= 56": the note and its dots as the music font's metronome glyphs
           // (SMuFL; text fonts have no half note), which Verovio draws in the music font;
           // midi.bpm is the speed in quarter notes, which the player follows from this note on
-          const NOTE = { 1: "", 2: "", 4: "", 8: "", 16: "" };
-          const mmText = metro ? `<rend glyph.auth="smufl">${NOTE[metro.unit]}${"".repeat(metro.dots)}</rend> = ${metro.mm}` : "";
+          const NOTE = { 1: "\uE1D2", 2: "\uE1D3", 4: "\uE1D5", 8: "\uE1D7", 16: "\uE1D9" };
+          const mmText = metro ? `<rend glyph.auth="smufl" fontsize="50%">${NOTE[metro.unit]}${"\uE1E7".repeat(metro.dots)}</rend> = ${metro.mm}` : "";
           const mmAttrs = metro ? ` mm="${metro.mm}" mm.unit="${metro.unit}"${metro.dots ? ` mm.dots="${metro.dots}"` : ""} midi.bpm="${metro.bpm}"` : "";
           if (!text && !metro) err(tok, `tempo: give the words or the metronome mark as printed: [tempo "Lento"], [tempo 4.=56]`);
           cur.controls.push(`<tempo xml:id="${note.id}-tempo" staff="1" startid="#${note.id}"${place || ' place="above"'}${mmAttrs}>${[text && esc(text), mmText].filter(Boolean).join(" ")}</tempo>`);
@@ -1946,6 +1946,28 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         kids.push(...n.artics, ...n.verses);
         return kids.length ? `${ind}<note xml:id="${n.id}"${attrs}>${kids.join("")}</note>` : `${ind}<note xml:id="${n.id}"${attrs}/>`;
       }).join("\n");
+    }
+    // cresc or dim over one note (<< G4/2 >>[cresc]): Verovio draws no hairpin from a note to itself, so it runs to
+    // the next note or rest of its voice (over the note's length, as the books print it); after the last note of the
+    // piece, to the end of its bar
+    {
+      const flat = (items, out) => {
+        for (const it of items) {
+          if (typeof it === "string") { const m = it.match(/^<\w+ xml:id="([^"]+)"/); if (m) out.push(m[1]); }
+          else if (it.kind === "beam" || it.kind === "tuplet") flat(it.items, out);
+          else out.push(it.id);
+        }
+        return out;
+      };
+      const voices = [[], []];
+      for (const m of measures) { flat(m.events, voices[0]); if (m.layer2) flat(m.layer2, voices[1]); }
+      for (const m of measures) m.controls = m.controls.map((c) => {
+        const h = typeof c === "string" && c.match(/^<hairpin [^>]*startid="#([^"]+)" endid="#\1"/);
+        if (!h) return c;
+        const v = voices.find((x) => x.includes(h[1])) || [], next = v[v.indexOf(h[1]) + 1];
+        if (next) return c.replace(`endid="#${h[1]}"`, `endid="#${next}"`);
+        return m.meter ? c.replace(`endid="#${h[1]}"`, `tstamp2="0m+${m.meter.count + 1}"`) : c;
+      });
     }
     const mParts0 = measures.map((m, i) => {
       const a = [`n="${i + 1}"`];

@@ -866,6 +866,28 @@
         return kids.length ? `${ind}<note xml:id="${n.id}"${attrs}>${kids.join("")}</note>` : `${ind}<note xml:id="${n.id}"${attrs}/>`;
       }).join("\n");
     }
+    // cresc or dim over one note (<< G4/2 >>[cresc]): Verovio draws no hairpin from a note to itself, so it runs to
+    // the next note or rest of its voice (over the note's length, as the books print it); after the last note of the
+    // piece, to the end of its bar
+    {
+      const flat = (items, out) => {
+        for (const it of items) {
+          if (typeof it === "string") { const m = it.match(/^<\w+ xml:id="([^"]+)"/); if (m) out.push(m[1]); }
+          else if (it.kind === "beam" || it.kind === "tuplet") flat(it.items, out);
+          else out.push(it.id);
+        }
+        return out;
+      };
+      const voices = [[], []];
+      for (const m of measures) { flat(m.events, voices[0]); if (m.layer2) flat(m.layer2, voices[1]); }
+      for (const m of measures) m.controls = m.controls.map((c) => {
+        const h = typeof c === "string" && c.match(/^<hairpin [^>]*startid="#([^"]+)" endid="#\1"/);
+        if (!h) return c;
+        const v = voices.find((x) => x.includes(h[1])) || [], next = v[v.indexOf(h[1]) + 1];
+        if (next) return c.replace(`endid="#${h[1]}"`, `endid="#${next}"`);
+        return m.meter ? c.replace(`endid="#${h[1]}"`, `tstamp2="0m+${m.meter.count + 1}"`) : c;
+      });
+    }
     const mParts0 = measures.map((m, i) => {
       const a = [`n="${i + 1}"`];
       if (!m.meter) a.push('metcon="false"');
