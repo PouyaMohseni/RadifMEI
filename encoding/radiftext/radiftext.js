@@ -459,13 +459,14 @@
         else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
         else if (S.el === "tempo") {
-          // the words as printed, then the note (a plain Unicode note, which every text font draws) and "= 56";
+          // the words as printed, then the note and "= 56": the note and its dots as the music font's metronome glyphs
+          // (SMuFL; text fonts have no half note), which Verovio draws in the music font;
           // midi.bpm is the speed in quarter notes, which the player follows from this note on
-          const NOTE = { 1: "𝅝", 2: "𝅗𝅥", 4: "♩", 8: "♪", 16: "𝅘𝅥𝅯" };
-          const mmText = metro ? `${NOTE[metro.unit]}${".".repeat(metro.dots)} = ${metro.mm}` : "";
+          const NOTE = { 1: "\uE1D2", 2: "\uE1D3", 4: "\uE1D5", 8: "\uE1D7", 16: "\uE1D9" };
+          const mmText = metro ? `<rend glyph.auth="smufl" fontsize="50%">${NOTE[metro.unit]}${"\uE1E7".repeat(metro.dots)}</rend> = ${metro.mm}` : "";
           const mmAttrs = metro ? ` mm="${metro.mm}" mm.unit="${metro.unit}"${metro.dots ? ` mm.dots="${metro.dots}"` : ""} midi.bpm="${metro.bpm}"` : "";
           if (!text && !metro) err(tok, `tempo: give the words or the metronome mark as printed: [tempo "Lento"], [tempo 4.=56]`);
-          cur.controls.push(`<tempo xml:id="${note.id}-tempo" staff="1" startid="#${note.id}"${place || ' place="above"'}${mmAttrs}>${esc([text, mmText].filter(Boolean).join(" "))}</tempo>`);
+          cur.controls.push(`<tempo xml:id="${note.id}-tempo" staff="1" startid="#${note.id}"${place || ' place="above"'}${mmAttrs}>${[text && esc(text), mmText].filter(Boolean).join(" ")}</tempo>`);
           if (metro) tempos.push({ id: note.id, bpm: metro.bpm });
         }
         else if (S.el === "repeatMark") {

@@ -14,7 +14,15 @@
     "radifEshareBeBalaOPayin": 0.9,
     "radifEshareBePayinOBala": 0.9,
     "radifNaleh": 1.648,
-    "radifMalesh": 2.248
+    "radifMalesh": 2.248,
+    "radifTekiyehChap": 2.056,
+    "radifEshareBePayinDorrab": 2.512,
+    "noteWhole": 1.62,
+    "noteHalfUp": 1.24,
+    "noteQuarterUp": 1.208,
+    "note8thUp": 2.008,
+    "note16thUp": 2.064,
+    "augmentationDot": 0.74
   },
   "glyphBBoxes": {
     "accidentalKoron": {
@@ -136,6 +144,86 @@
         0.0,
         0.0
       ]
+    },
+    "radifTekiyehChap": {
+      "bBoxNE": [
+        2.056,
+        1.151
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifEshareBePayinDorrab": {
+      "bBoxNE": [
+        2.512,
+        1.587
+      ],
+      "bBoxSW": [
+        0.001,
+        0.0
+      ]
+    },
+    "noteWhole": {
+      "bBoxNE": [
+        1.62,
+        0.532
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.532
+      ]
+    },
+    "noteHalfUp": {
+      "bBoxNE": [
+        1.24,
+        3.356
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.528
+      ]
+    },
+    "noteQuarterUp": {
+      "bBoxNE": [
+        1.208,
+        3.356
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.516
+      ]
+    },
+    "note8thUp": {
+      "bBoxNE": [
+        2.008,
+        3.512
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.5
+      ]
+    },
+    "note16thUp": {
+      "bBoxNE": [
+        2.064,
+        3.5
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.5
+      ]
+    },
+    "augmentationDot": {
+      "bBoxNE": [
+        0.516,
+        0.264
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.26
+      ]
     }
   },
   "optionalGlyphs": {
@@ -210,7 +298,24 @@
       ]
     }
   },
-  "ligatures": {},
+  "ligatures": {
+    "radifTekiyehChap": {
+      "codepoint": "U+F5B3",
+      "componentGlyphs": [
+        "radifTekiyeh",
+        "radifMezrabChap"
+      ],
+      "description": "tekiyeh with the left stroke (chap)"
+    },
+    "radifEshareBePayinDorrab": {
+      "codepoint": "U+F5B4",
+      "componentGlyphs": [
+        "radifDorrab",
+        "radifEshareBePayin"
+      ],
+      "description": "eshareh be payin with dorrab (to the third note of the dorrab)"
+    }
+  },
   "radif": {
     "school": null,
     "glyphs": {
@@ -261,6 +366,38 @@
       "radifMalesh": {
         "status": "drawn",
         "source": ""
+      },
+      "radifTekiyehChap": {
+        "status": "assembled",
+        "source": "assembled (after) from radifTekiyeh + radifMezrabChap"
+      },
+      "radifEshareBePayinDorrab": {
+        "status": "assembled",
+        "source": "assembled (after) from radifDorrab + radifEshareBePayin"
+      },
+      "noteWhole": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "noteHalfUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "noteQuarterUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "note8thUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "note16thUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "augmentationDot": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
       }
     }
   }
