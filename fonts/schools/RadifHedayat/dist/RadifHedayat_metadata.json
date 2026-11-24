@@ -45,7 +45,13 @@
     "radifTekiyehRizKutah": 1.056,
     "radifCharakTeriRiz": 2.572,
     "radifTekiyehChap": 2.176,
-    "radifEshareBePayinDorrab": 2.344
+    "radifEshareBePayinDorrab": 2.344,
+    "noteWhole": 1.62,
+    "noteHalfUp": 1.24,
+    "noteQuarterUp": 1.208,
+    "note8thUp": 2.008,
+    "note16thUp": 2.064,
+    "augmentationDot": 0.74
   },
   "glyphBBoxes": {
     "accidentalKoron": {
@@ -476,6 +482,66 @@
       "bBoxSW": [
         0.0,
         0.0
+      ]
+    },
+    "noteWhole": {
+      "bBoxNE": [
+        1.62,
+        0.532
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.532
+      ]
+    },
+    "noteHalfUp": {
+      "bBoxNE": [
+        1.24,
+        3.356
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.528
+      ]
+    },
+    "noteQuarterUp": {
+      "bBoxNE": [
+        1.208,
+        3.356
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.516
+      ]
+    },
+    "note8thUp": {
+      "bBoxNE": [
+        2.008,
+        3.512
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.5
+      ]
+    },
+    "note16thUp": {
+      "bBoxNE": [
+        2.064,
+        3.5
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.5
+      ]
+    },
+    "augmentationDot": {
+      "bBoxNE": [
+        0.516,
+        0.264
+      ],
+      "bBoxSW": [
+        0.0,
+        -0.26
       ]
     }
   },
@@ -948,6 +1014,30 @@
       "radifEshareBePayinDorrab": {
         "status": "assembled",
         "source": "assembled (after) from radifDorrab + radifEshareBePayin; ghost parts: ['radifDorrab', 'radifEshareBePayin']"
+      },
+      "noteWhole": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "noteHalfUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "noteQuarterUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "note8thUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "note16thUp": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
+      },
+      "augmentationDot": {
+        "status": "leipzig",
+        "source": "Leipzig (metronome mark)"
       }
     }
   }

@@ -52,6 +52,7 @@ SPEC = json.loads((KIT / "spec.json").read_text())
 SP = SPEC["staffSpace"]
 UPM = SPEC["unitsPerEm"]
 SVGNS = "{http://www.w3.org/2000/svg}"
+METRONOME = ["E1D2", "E1D3", "E1D5", "E1D7", "E1D9", "E1E7"]  # whole, half, quarter, 8th, 16th (stems up), dot
 
 # --------------------------------------------------------------------------- SVG -> outline
 
@@ -400,6 +401,23 @@ def build(style_dir):
                                  status=status, provenance=prov)
         built_composites.append(c)
 
+    # ---- metronome marks: the note and dot of a tempo mark (𝅗𝅥. = 60). Verovio draws them as text in this font,
+    # and text fonts have no half note: SMuFL's metronome glyphs, as Leipzig (SIL OFL 1.1) draws them
+    text_glyphs = {}
+    vrv = Path(__import__("verovio").__file__).parent / "data"
+    boxes = {g.get("c"): g for g in ET.parse(vrv / "Leipzig.xml").getroot()}
+    for code in METRONOME:
+        b = boxes[code]
+        p = pathops.Path()
+        parse_path(ET.parse(vrv / "Leipzig" / f"{code}.xml").getroot()[0].get("d"), p.getPen())  # font units, y up
+        xmin, ymin, xmax, ymax = p.bounds
+        text_glyphs[b.get("n")] = dict(spec={"name": b.get("n"), "codepoint": f"U+{code}", "existing_smufl": True,
+                                             "gloss": "metronome mark", "semantic_id": ""},
+                                       outline=p, bounds=(xmin, ymin, xmax, ymax), adv=int(b.get("h-a-x")),
+                                       status="leipzig", provenance="Leipzig (metronome mark)")
+    specimen_glyphs = dict(glyphs)
+    glyphs.update(text_glyphs)
+
     # ---- OTF (CFF)
     order = [".notdef", "space"] + list(glyphs)
     cmap = {0x20: "space"}
@@ -505,7 +523,7 @@ def build(style_dir):
         )
 
     # ---- specimen
-    write_specimen(style_dir, meta, glyphs)
+    write_specimen(style_dir, meta, specimen_glyphs)
 
     report = {
         "built": {n: gd["status"] for n, gd in glyphs.items()},
