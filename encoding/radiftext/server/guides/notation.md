@@ -31,6 +31,10 @@ Only the RadifText, nothing before or after it, no code fences:
   filling a bar between barlines in a measured piece.
 - Repeat barlines `|: … :|`; first and second endings `|: … [1 … :| [2 … ]` (`[1` right after its barline, `[2` runs to
   a `]` of its own or to the next `||`). A dotted or dashed barline (a column of dots, a broken line) is `-|`; the final double barline `||`.
+- Jumps: a segno 𝄋 where the music is taken up again, `[segno]` on the note under it; where the page sends you back
+  to it (D.S., D.S. al Fine, or a second 𝄋 at the end), `[dal-segno]` on the last note or rest before that barline, with
+  the printed words or sign in quotes when they are not plain D.S.: `[dal-segno "D.S. al Fine"]`, `[dal-segno "𝄋"]`;
+  Fine (where the music then ends), `[fine]` on the note it stands by, as printed: `[fine below "fine"]`.
 - A fermata over a note or a rest: `[fermata]`. A hairpin under a passage: `<< … >>[dim]` closing, `<< … >>[cresc]`
   opening.
 - Accidentals on a note: `#` sharp, `b` flat, `k` koron (the flag-shaped quarter-tone flat), `s` sori (the

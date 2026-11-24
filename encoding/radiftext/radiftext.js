@@ -74,6 +74,11 @@
     tempo: { type: null, el: "tempo", west: true },
     cresc: { type: null, el: "hairpin", form: "cres", west: true },
     dim: { type: null, el: "hairpin", form: "dim", west: true },
+    // jumps: a <repeatMark>. [segno] 𝄋 where the music is taken up again; [dal-segno] go back to it (D.S., or as the
+    // book prints it, in quotes: Hedayat's second 𝄋, [dal-segno "𝄋"]); [fine] where it then ends ([fine "fine"] as printed)
+    segno: { type: null, el: "repeatMark", func: "segno", west: true },
+    "dal-segno": { type: null, el: "repeatMark", func: "dalSegno", west: true },
+    fine: { type: null, el: "repeatMark", func: "fine", west: true },
   };
   for (const d of ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "sf", "sfz", "fp"]) SIGNS[d] = { type: null, el: "dynam", text: d, west: true };
 
@@ -462,6 +467,11 @@
           if (!text && !metro) err(tok, `tempo: give the words or the metronome mark as printed: [tempo "Lento"], [tempo 4.=56]`);
           cur.controls.push(`<tempo xml:id="${note.id}-tempo" staff="1" startid="#${note.id}"${place || ' place="above"'}${mmAttrs}>${esc([text, mmText].filter(Boolean).join(" "))}</tempo>`);
           if (metro) tempos.push({ id: note.id, bpm: metro.bpm });
+        }
+        else if (S.el === "repeatMark") {
+          // as printed: the sign's own glyph (segno 𝄋, D.S.) or its words; a 𝄋 in quotes is the segno glyph (a text font has none)
+          const glyph = text === "𝄋" ? ' glyph.auth="smufl" glyph.num="U+E047"' : "";
+          (cur || newMeasure(), cur).controls.push(`<repeatMark staff="1" startid="#${note.id}" func="${S.func}"${place || ' place="above"'}${glyph}>${glyph || !text ? "" : esc(text)}</repeatMark>`);
         }
         else if (S.el === "hairpin") err(tok, `${name} spans a passage: << … >>[${name}]`);
         else if (S.el) cur.controls.push(`<${S.el} staff="1" startid="#${note.id}"${place}/>`);

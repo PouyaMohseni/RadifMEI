@@ -155,7 +155,38 @@
       for (let k = 1; k < r.n; k++) for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + k * r.dir * r.d });
       seq.splice(e + 1, 0, ...add);
     }
-    return playMeasures(S, seq);
+    return dalSegno(S, seq, playMeasures(S, seq));
+  }
+  // [dal-segno] (a <repeatMark func="dalSegno">): after its note (or rest), back to the segno and on as written,
+  // repeats not taken again (in endings only the last), to the note with [fine] or to the end; music written after
+  // the D.S. (Hedayat's Naghmeh goes on over the page) follows
+  function dalSegno(S, written, played) {
+    const marks = {};
+    for (const ms of S.measures) for (const c of ms.controls) {
+      const f = c.localName === "repeatMark" && c.getAttribute("func");
+      if (f && !marks[f]) marks[f] = (c.getAttribute("startid") || "").replace(/^#/, "");
+    }
+    if (!marks.dalSegno || !marks.segno) return played;
+    const first = (id, from) => written.findIndex((it, i) => i >= (from || 0) && it.src === id && !it.copy);
+    let s = first(marks.segno);
+    const ds = written[first(marks.dalSegno)];
+    if (s < 0 || !ds) return played;
+    while (s > 0 && written[s - 1].grace) s--; // the segno note's grace notes go with it
+    let cut = -1;
+    played.forEach((it, i) => { if (it.src === ds.src) cut = i; });
+    if (cut < 0) return played;
+    const f = marks.fine ? first(marks.fine, s) : -1;
+    const M = S.measures, endingOf = (m) => { const p = m && m.el.parentNode; return p && p.localName === "ending" ? +p.getAttribute("n") || 1 : 0; };
+    const lastEnding = new Map(); // the endings of one |: … :| (measures in endings one after another): the last one's number
+    for (let i = 0; i < M.length;) {
+      if (!endingOf(M[i])) { i++; continue; }
+      let j = i, top = 0;
+      while (j < M.length && endingOf(M[j])) top = Math.max(top, endingOf(M[j++]));
+      for (let k = i; k < j; k++) lastEnding.set(M[k], top);
+      i = j;
+    }
+    const again = written.slice(s, f >= 0 ? f + 1 : written.length).filter((it) => !lastEnding.has(it.measure) || endingOf(it.measure) === lastEnding.get(it.measure));
+    return played.slice(0, cut + 1).concat(again.map((it) => ({ ...it, copy: true })), played.slice(cut + 1));
   }
   // |: … :| plays twice; [1 … :| [2 …: the first ending the first time, the second the second time
   function playMeasures(S, seq) {
