@@ -436,7 +436,7 @@ def bedun_mezrab():
 
 
 def riz_kutah():
-    """Tak riz: three dots in a row (Hedayat 1920, 2013)."""
+    """Short riz: three dots in a row (the shape of Hedayat 1920's riz with a right stroke)."""
     write("radifRizKutah", [dot(36.0 + 114.0 * k, 0.0, 36.0) for k in range(3)])
 
 
@@ -502,7 +502,7 @@ def ribbon(pts, w0, w1, wmid=None):
 
 
 def tekiyeh_riz_kutah():
-    """Tekiyeh with tak riz as Hedayat 1920 prints it: one S-shaped stroke lying on its side,
+    """Tekiyeh with a riz and a right stroke as Hedayat 1920 prints it: one S-shaped stroke lying on its side,
     down from the upper left, through a low turn, up and over to a short fall at the right."""
     pts = [bez([(0.0, 40.0), (40.0, 210.0), (150.0, 200.0), (170.0, 110.0)], t / 12) for t in range(13)]
     pts += [bez([(170.0, 110.0), (190.0, 10.0), (300.0, -10.0), (330.0, 80.0)], t / 12) for t in range(1, 13)]

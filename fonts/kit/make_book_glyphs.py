@@ -135,7 +135,7 @@ GLYPHS = [
      {"Vaziri": T("tajvidi-1991_ds_db.jpg", height_sp=0.9, box=(0, 0, 30, 25))}),
     ("radifDorrabNoqteh", "U+F5DA", "cs.dorrab", "sign", "Vaziri", ["nariman-2008"],
      {"Vaziri": T("nariman-2008_ds_db.jpg", width_sp=0.55)}),
-    ("radifRizKutahPeykan", "U+F5DB", "cs.riz cs.riz.short", "sign", "Vaziri", None,
+    ("radifRizKutahPeykan", "U+F5DB", "st.rast cs.riz", "sign", "Vaziri", ["mehrani-2001"],  # a riz with a right stroke: one sign in Mehrani
      {"Vaziri": T("mehrani-2001_ds_rz-tk.jpg", height_sp=1.0)}),
     ("radifBedunMezrabQolab", "U+F5DC", "st.nostroke", "sign", "Vaziri", [],  # Mehrani's foot: not used, the user wants its unplucked drawn as During's (a slash head)
      {"Vaziri": T("mehrani-2001_ds_np.jpg", height_sp=1.0)}),
@@ -165,17 +165,17 @@ GLYPHS = [
      {"Hedayat": C(ENGR + "accidentalSori.svg")}),
     ("radifRizMoj", "U+F5E1", "cs.riz", "sign", "Hedayat", ["hedayat-2012", "hedayat-2013"],
      {"Hedayat": T("hedayat-2013_ds_rz.jpg", width_sp=1.6)}),
-    ("radifTekiyehRizKutahV", "U+F5E2", "aux.type1 aux.m.riz aux.m.riz.short", "sign", "Hedayat", ["hedayat-2013"],
+    ("radifTekiyehRizKutahV", "U+F5E2", "aux.type1 st.rast cs.riz", "sign", "Hedayat", ["hedayat-2013"],  # a tekiyeh with a riz and a right stroke
      {"Hedayat": T("hedayat-2013_ds_tk-rz.jpg", height_sp=1.1)}),
     ("radifEshareBeBalaOPayinS", "U+F5E3", "aux.type3", "sign", "Hedayat", ["hedayat-2012", "hedayat-2013"],
      {"Hedayat": T("hedayat-2013_ds_esh-bp.jpg", width_sp=1.1)}),
     ("radifBedunMezrabV", "U+F5E4", "st.nostroke", "sign", "Hedayat", ["hedayat-2012"],  # Hedayat 2013: its V (np-1) only where the text names it, [unplucked@np-1] (spec.json book_forms_smufl)
      {"Hedayat": T("hedayat-2013_ds_npa.jpg", height_sp=0.8)}),
-    # Hedayat 2013 prints unplucked mostly as ^ (its np-2; 541 of its 603 are under the note), its tak riz as four dots (rz-tk),
+    # Hedayat 2013 prints unplucked mostly as ^ (its np-2; 541 of its 603 are under the note), a riz with a right stroke as four dots (rz-tk),
     # its trill as a plain bold tr; Hedayat 1920 and 2013 print a short tremolo as × (rz-ku), and 1920 a second unplucked form (np-2)
     ("radifBedunMezrabHat", "U+F5EC", "st.nostroke", "sign", "Hedayat", ["hedayat-2013"],
      {"Hedayat": T("hedayat-2013_ds_npb.jpg", height_sp=0.7)}),
-    ("radifRizKutahChaharNoqteh", "U+F5ED", "cs.riz cs.riz.short", "sign", "Hedayat", ["hedayat-2013"],
+    ("radifRizKutahChaharNoqteh", "U+F5ED", "st.rast cs.riz", "sign", "Hedayat", ["hedayat-2013"],
      {"Hedayat": T("hedayat-2013_ds_rz-tk.jpg", width_sp=1.4)}),
     ("radifTerilHedayat2013", "U+F5EE", "tr.trill", "sign", "Hedayat", ["hedayat-2013"],
      {"Hedayat": T("hedayat-2013_ds_tr.jpg", width_sp=1.3)}),

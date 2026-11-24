@@ -117,13 +117,13 @@ LESSONS = [
     ),
     # ------------------------------------------------------------------ cs
     dict(
-        id="cs-riz", chapter="cs", title="Riz: plain, short, long", persian="ریز / تک ریز",
+        id="cs-riz", chapter="cs", title="Riz: plain, short, long", persian="ریز",
         dataset=["cp.riz", "cp.riz.short", "cp.riz.long"], formal="CS = Riz(Short)",
         rule=("Riz is an <artic> child with the head token cs.riz. Its length l is a setting token: "
-              "cs.riz.short (tak riz) or cs.riz.long (termolo legāto). Leave it out when the edition does not say."),
+              "cs.riz.short (a short riz) or cs.riz.long (termolo legāto). Leave it out when the edition does not say."),
         layer=('<note xml:id="n1" pname="a" oct="4" dur="2">\n  <artic class="{{1|#cs.riz}}"/>\n</note>\n'
                '<note xml:id="n2" pname="a" oct="4" dur="4">\n  <artic class="#cs.riz {{2|#cs.riz.short}}"/>\n</note>'),
-        notes=["Riz, length not specified: Riz(∅).", "Tak riz: Riz(Short)."],
+        notes=["Riz, length not specified: Riz(∅).", "A short riz: Riz(Short)."],
         mistake=dict(layer='<note xml:id="n1" pname="a" oct="4" dur="4">\n  <artic class="#cs.riz.short"/>\n</note>',
                      why="A setting token never stands alone: it needs its head token."),
     ),
@@ -216,15 +216,15 @@ LESSONS = [
         notes=["Tekiyeh to a koron upper note.", "Eshāreh be pāyin to a flat lower note."],
     ),
     dict(
-        id="aux-cs", chapter="aux", title="With a compound stroke", persian="تکیه با تک ریز",
-        dataset=["aux.type1+cp.riz.short", "aux.type2+cp.dorrab"], formal="Aux = (AuxNote(Type1, ∅, Riz(Short)))",
+        id="aux-cs", chapter="aux", title="With a compound stroke", persian="تکیه با ریز",
+        dataset=["aux.type2+cp.dorrab"], formal="Aux = (AuxNote(Type1, ∅, Riz(∅)))",
         rule=("When the figure is played with a riz or dorrāb as one gesture, the stroke is the figure's "
               "parameter m. Write it on the same element as setting tokens: aux.m.riz (with .short or .long) "
-              "or aux.m.dorrab. Hedayat draws tekiyeh with tak riz as one fused sign."),
+              "or aux.m.dorrab."),
         layer='<note xml:id="n1" pname="d" oct="5" dur="4"/>\n<note xml:id="n2" pname="d" oct="5" dur="4"/>',
-        controls=('<ornam staff="1" startid="#n1" class="#aux.type1 {{1|#aux.m.riz #aux.m.riz.short}}"/>\n'
+        controls=('<ornam staff="1" startid="#n1" class="#aux.type1 {{1|#aux.m.riz}}"/>\n'
                   '<ornam staff="1" startid="#n2" class="#aux.type2 {{2|#aux.m.dorrab}}"/>'),
-        notes=["Tekiyeh with tak riz: m = Riz(Short).", "Eshāreh be pāyin on the third note of a dorrāb: m = Dorrab."],
+        notes=["Tekiyeh played with a riz: m = Riz(∅).", "Eshāreh be pāyin on the third note of a dorrāb: m = Dorrab."],
         exercise=dict(q="Encode a tekiyeh played with a long riz on D5.",
                       layer='<note xml:id="n1" pname="d" oct="5" dur="4"/>',
                       controls='<ornam staff="1" startid="#n1" class="#aux.type1 #aux.m.riz #aux.m.riz.long"/>'),

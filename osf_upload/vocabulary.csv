@@ -6,7 +6,8 @@ pl.chap,mezrāb-e chap,مضراب چپ,upstroke,Pl,Pl = Chap,18,18,0,Hedayat 192
 pl.nostroke,bedun-e mezrāb,بدون مضراب,without plucking,Pl,Pl = NoStroke,7,4,0,Hedayat 1920,Hedayat 1920; Mehrani 2001; Hedayat 2012; Hedayat 2013
 pl.chap+string5,mezrāb-e chap-e sim-e panj,مضراب چپ سیم پنج,upstroke on the fifth string,Pl,"Pl = Chap; Perf = (∅, 5)",1,1,0,Mehrani 2001,Mehrani 2001
 cp.riz,riz,ریز,tremolo,CP,"Riz(∅, ∅)",20,20,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1936; Saba 1951; Maroufi 1963; During 1995; Talai 1995; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Ghafouri 2004; During 2006; Payvar 2007; Nariman 2008; Salehi 2011; Hedayat 2012; Hedayat 2013; Barkhordar 2018
-cp.riz.short,tak riz,تک ریز,short tremolo,CP,"Riz(Short, ∅)",5,3,0,Hedayat 1920,Hedayat 1920; Mehrani 2001; Hedayat 2013
+pl.rast+cp.riz,riz bā mezrāb-e rāst,ریز با مضراب راست,tremolo with downstroke,Pl,"Pl = Rast; Riz(∅, ∅)",3,3,0,Hedayat 1920,Hedayat 1920; Mehrani 2001; Hedayat 2013
+cp.riz.short,,,short tremolo,CP,"Riz(Short, ∅)",2,2,0,Hedayat 1920,Hedayat 1920; Hedayat 2013
 cp.riz.long,termolo legāto,ترمولو لگاتو,legato tremolo,CP,"Riz(Long, ∅)",2,2,0,During 1995,During 1995; During 2006
 cp.dorrab,dorrāb,دراب,right–left–right triple stroke,CP,"Dorrab(Standard, ∅, ∅)",13,12,0,Tajvidi 1991,Tajvidi 1991; During 1995; Talai 1995; Vohdani 1997; Ebrahimi and Samadpour 1998; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Ghafouri 2004; During 2006; Nariman 2008; Barkhordar 2018
 cp.dorrab.inverted,dorrāb-e maʿkus,دراب معکوس,inverted dorrab,CP,"Dorrab(Inverted, ∅, ∅)",1,1,0,Barkhordar 2018,Barkhordar 2018
@@ -21,7 +22,7 @@ aux.type2,eshāreh be pāyin,اشاره به پایین,lower light appoggiatura
 aux.type3,eshāreh be bālā o pāyin,اشاره به بالا و پایین,mordent,Aux,"AuxNote(Type3, ∅, ∅)",9,8,0,Hedayat 1920,Hedayat 1920; During 1995; Talai 1995; Fereydouni 2004; During 2006; Nariman 2008; Hedayat 2012; Hedayat 2013
 aux.type4,eshāreh be pāyin o bālā,اشاره به پایین و بالا,inverted mordent,Aux,"AuxNote(Type4, ∅, ∅)",8,8,0,During 1995,During 1995; Talai 1995; Ebrahimi and Samadpour 1998; Mehrani 2001; Fereydouni 2004; During 2006; Nariman 2008; Salehi 2011
 aux.type1+pl.chap,tekiyeh bā mezrāb-e chap,تکیه با مضراب چپ,appoggiatura with upstroke,Aux,"AuxNote(Type1, ∅, ∅); Pl = Chap",1,1,0,Talai 1995,Talai 1995
-aux.type1+cp.riz.short,tekiyeh bā tak riz,تکیه با تک ریز,appoggiatura with short tremolo,Aux,"AuxNote(Type1, ∅, Riz(Short, ∅))",2,2,0,Hedayat 1920,Hedayat 1920; Hedayat 2013
+aux.type1+pl.rast+cp.riz,tekiyeh bā mezrāb-e rāst o riz,تکیه با مضراب راست و ریز,appoggiatura with downstroke and tremolo,Aux,"AuxNote(Type1, ∅, ∅); Pl = Rast; Riz(∅, ∅)",2,2,0,Hedayat 1920,Hedayat 1920; Hedayat 2013
 aux.type1+perf.f4,tekiyeh bā angosht-e chahārom,تکیه با انگشت چهارم,appoggiatura with the fourth finger,Aux,"AuxNote(Type1, ∅, ∅); Perf = (4, ∅)",1,1,0,Tajvidi 1991,Tajvidi 1991
 aux.type2+cp.dorrab,eshāreh be sevvomin not-e dorrāb,اشاره به سومین نت دراب,lower appoggiatura on the third note of dorrab,Aux,"AuxNote(Type2, ∅, Dorrab(Standard, ∅, ∅))",1,1,0,Talai 1995,Talai 1995
 vib.light,nāleh,ناله,light vibrato,Vib,"Vibrato(∅, Light)",10,10,7,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1933; Vaziri 1936; Massoudieh 1985; Massoudieh 1997; Mehrani 2001; Lashgari 2003; Nariman 2008; Hedayat 2012

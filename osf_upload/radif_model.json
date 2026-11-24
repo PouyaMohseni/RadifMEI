@@ -1007,19 +1007,19 @@
    "transcription_school": "Hedayat"
   },
   {
-   "id": "hedayat:cp.riz.short",
+   "id": "hedayat:pl.rast+cp.riz",
    "glyph": "glyphs/hedayat-1920_ds_rz-tk.jpg",
-   "semantic_id": "cp.riz.short",
+   "semantic_id": "pl.rast+cp.riz",
    "positional_rule": "above",
-   "description": "Tak riz (single/short riz)",
+   "description": "Riz with downstroke",
    "transcription_school": "Hedayat"
   },
   {
-   "id": "hedayat:aux.type1+cp.riz.short",
+   "id": "hedayat:aux.type1+pl.rast+cp.riz",
    "glyph": "glyphs/hedayat-1920_ds_tk-rz.jpg",
-   "semantic_id": "aux.type1+cp.riz.short",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
    "positional_rule": "above",
-   "description": "Tekiyeh with tak riz",
+   "description": "Tekiyeh with downstroke and riz",
    "transcription_school": "Hedayat"
   },
   {
@@ -1092,6 +1092,14 @@
    "semantic_id": "rep.repeat",
    "positional_rule": "in_staff_after_phrase",
    "description": "Tekrar (repeat)",
+   "transcription_school": "Hedayat"
+  },
+  {
+   "id": "hedayat:cp.riz.short",
+   "glyph": "glyphs/hedayat-1920_ds_rz-ku.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "description": "Short tremolo",
    "transcription_school": "Hedayat"
   },
   {
@@ -1837,7 +1845,7 @@
   {
    "id": "mehrani-2001:rz-tk",
    "glyph": "glyphs/mehrani-2001_ds_rz-tk.jpg",
-   "semantic_id": "cp.riz.short",
+   "semantic_id": "pl.rast+cp.riz",
    "positional_rule": "above",
    "preface_page": "19",
    "source": "expert input",
@@ -3057,7 +3065,7 @@
   {
    "id": "hedayat-1920:rz-tk",
    "glyph": "glyphs/hedayat-1920_ds_rz-tk.jpg",
-   "semantic_id": "cp.riz.short",
+   "semantic_id": "pl.rast+cp.riz",
    "positional_rule": "above",
    "preface_page": "372",
    "source": "expert input",
@@ -3067,7 +3075,7 @@
   {
    "id": "hedayat-1920:tk-rz",
    "glyph": "glyphs/hedayat-1920_ds_tk-rz.jpg",
-   "semantic_id": "aux.type1+cp.riz.short",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
    "positional_rule": "above",
    "preface_page": "372",
    "source": "expert input",
@@ -3112,7 +3120,7 @@
    "preface_page": "375",
    "source": "expert input",
    "edition": "Hedayat 1920",
-   "derived_from": "hedayat:cp.riz.short"
+   "derived_from": null
   },
   {
    "id": "hedayat-1920:si-do",
@@ -3227,22 +3235,22 @@
   {
    "id": "hedayat-2013:rz-tk",
    "glyph": "glyphs/hedayat-2013_ds_rz-tk.jpg",
-   "semantic_id": "cp.riz.short",
+   "semantic_id": "pl.rast+cp.riz",
    "positional_rule": "above",
    "preface_page": "15",
    "source": "expert input",
    "edition": "Hedayat 2013",
-   "derived_from": "hedayat:cp.riz.short"
+   "derived_from": "hedayat:pl.rast+cp.riz"
   },
   {
    "id": "hedayat-2013:tk-rz",
    "glyph": "glyphs/hedayat-2013_ds_tk-rz.jpg",
-   "semantic_id": "aux.type1+cp.riz.short",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
    "positional_rule": "above",
    "preface_page": "15",
    "source": "preface consultation",
    "edition": "Hedayat 2013",
-   "derived_from": "hedayat:aux.type1+cp.riz.short"
+   "derived_from": "hedayat:aux.type1+pl.rast+cp.riz"
   },
   {
    "id": "hedayat-2013:sh",

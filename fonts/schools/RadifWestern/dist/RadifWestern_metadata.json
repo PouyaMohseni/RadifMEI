@@ -22,7 +22,7 @@
     "radifRizKutah": 1.2,
     "radifRizBoland": 2.0,
     "radifCharakTeri": 0.688,
-    "radifTekiyehRizKutah": 1.2,
+    "radifTekiyehRizKutah": 0.988,
     "radifCharakTeriRiz": 1.912,
     "radifTekiyehChap": 2.188,
     "radifEshareBePayinDorrab": 2.344,
@@ -226,8 +226,8 @@
     },
     "radifTekiyehRizKutah": {
       "bBoxNE": [
-        1.2,
-        1.488
+        0.988,
+        3.584
       ],
       "bBoxSW": [
         0.0,
@@ -426,7 +426,7 @@
     },
     "radifRizKutah": {
       "codepoint": "U+F5AE",
-      "description": "tak riz, short riz",
+      "description": "short riz",
       "classes": [
         "radif"
       ]
@@ -450,10 +450,11 @@
     "radifTekiyehRizKutah": {
       "codepoint": "U+F5B1",
       "componentGlyphs": [
-        "radifRizKutah",
-        "radifTekiyeh"
+        "radifTekiyeh",
+        "radifMezrabRast",
+        "radifRiz"
       ],
-      "description": "tekiyeh played with tak riz"
+      "description": "tekiyeh with a riz and a right stroke"
     },
     "radifCharakTeriRiz": {
       "codepoint": "U+F5B2",
@@ -561,7 +562,7 @@
       },
       "radifTekiyehRizKutah": {
         "status": "assembled",
-        "source": "assembled (above) from radifRizKutah + radifTekiyeh; ghost parts: ['radifRizKutah', 'radifTekiyeh']"
+        "source": "assembled (above) from radifTekiyeh + radifMezrabRast + radifRiz; ghost parts: ['radifTekiyeh', 'radifMezrabRast', 'radifRiz']"
       },
       "radifCharakTeriRiz": {
         "status": "assembled",

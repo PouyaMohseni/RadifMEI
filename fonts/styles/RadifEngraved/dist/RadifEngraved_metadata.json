@@ -72,7 +72,7 @@
     "radifBedunMezrabKaj": 0.856,
     "radifNalehKaj": 0.696,
     "radifMaleshKhat": 1.6,
-    "radifTekiyehRizKutah": 1.2,
+    "radifTekiyehRizKutah": 0.988,
     "radifCharakTeriRiz": 1.912,
     "radifTekiyehChap": 2.188,
     "radifEshareBePayinDorrab": 2.344,
@@ -776,8 +776,8 @@
     },
     "radifTekiyehRizKutah": {
       "bBoxNE": [
-        1.2,
-        1.488
+        0.988,
+        3.584
       ],
       "bBoxSW": [
         0.0,
@@ -976,7 +976,7 @@
     },
     "radifRizKutah": {
       "codepoint": "U+F5AE",
-      "description": "tak riz, short riz",
+      "description": "short riz",
       "classes": [
         "radif"
       ]
@@ -1193,7 +1193,7 @@
     },
     "radifRizKutahPeykan": {
       "codepoint": "U+F5DB",
-      "description": "cs.riz cs.riz.short: the Vaziri lineage's form",
+      "description": "st.rast cs.riz: the form of mehrani-2001",
       "classes": [
         "radif"
       ]
@@ -1277,7 +1277,7 @@
     },
     "radifTekiyehRizKutahV": {
       "codepoint": "U+F5E2",
-      "description": "aux.type1 aux.m.riz aux.m.riz.short: the form of hedayat-2013",
+      "description": "aux.type1 st.rast cs.riz: the form of hedayat-2013",
       "classes": [
         "radif"
       ]
@@ -1305,7 +1305,7 @@
     },
     "radifRizKutahChaharNoqteh": {
       "codepoint": "U+F5ED",
-      "description": "cs.riz cs.riz.short: the form of hedayat-2013",
+      "description": "st.rast cs.riz: the form of hedayat-2013",
       "classes": [
         "radif"
       ]
@@ -1350,10 +1350,11 @@
     "radifTekiyehRizKutah": {
       "codepoint": "U+F5B1",
       "componentGlyphs": [
-        "radifRizKutah",
-        "radifTekiyeh"
+        "radifTekiyeh",
+        "radifMezrabRast",
+        "radifRiz"
       ],
-      "description": "tekiyeh played with tak riz"
+      "description": "tekiyeh with a riz and a right stroke"
     },
     "radifCharakTeriRiz": {
       "codepoint": "U+F5B2",
@@ -1661,7 +1662,7 @@
       },
       "radifTekiyehRizKutah": {
         "status": "assembled",
-        "source": "assembled (above) from radifRizKutah + radifTekiyeh"
+        "source": "assembled (above) from radifTekiyeh + radifMezrabRast + radifRiz"
       },
       "radifCharakTeriRiz": {
         "status": "assembled",

@@ -1055,20 +1055,34 @@ ${close}</body>
     // an accidental in the book's own form (Massoudieh 1997's dash koron), else the font's own
     const accG = (a) => { const t = { koron: "acc.koron", sori: "acc.sori" }[a]; const v = t && VARIANTS.find((v) => v.tokens.length === 1 && v.tokens[0] === t); return (v && v.glyph) || DATA.accidGlyph[a]; };
     const sym = (code, small) => { const s = doc.createElementNS(NS, "symbol"); s.setAttribute("glyph.auth", "smufl"); s.setAttribute("glyph.num", code); if (small) s.setAttribute("fontsize", "70%"); return s; };
-    // a combined sign over two signs of one note (Talai's tekiyeh with chap): the one element takes
-    // the combined glyph and the other is dropped
-    for (const v of (P.variants || []).filter((v) => v.scope === "note" && declared.has(v.conv))) {
-      for (const o of Array.from(doc.getElementsByTagNameNS(NS, "ornam"))) {
-        const ot = toks(o);
-        const id = (o.getAttribute("startid") || "").replace(/^#/, "");
-        const n = Array.from(doc.getElementsByTagNameNS(NS, "note")).find((e) => e.getAttribute("xml:id") === id);
-        if (!n) continue;
-        const partner = Array.from(n.getElementsByTagNameNS(NS, "artic")).find((a) => v.tokens.every((t) => ot.includes(t) || toks(a).includes(t)));
-        if (!partner || !v.tokens.some((t) => ot.includes(t))) continue;
-        o.setAttribute("class", [o.getAttribute("class"), partner.getAttribute("class")].join(" "));
-        while (o.firstChild) o.removeChild(o.firstChild);
-        o.appendChild(sym(v.glyph));
-        partner.parentNode.removeChild(partner);
+    // one sign the book prints for several signs of one note (Talai's tekiyeh with chap; Hedayat's four dots for a riz
+    // with a right stroke, its √ for a tekiyeh with them): the signs become one element, drawn with that glyph (an
+    // eshāreh keeps its element, else the last sign named); the book's own forms, and its school's combined signs where
+    // the file declares the convention
+    const multi = [...own, ...(P.variants || []).filter((v) => !v.conv || declared.has(v.conv))]
+      .filter((v) => v.tokens.filter((t) => DATA.heads.includes(t)).length > 1)
+      .sort((a, b) => b.tokens.length - a.tokens.length);
+    if (multi.length) {
+      const signsOf = new Map();
+      for (const el of Array.from(doc.getElementsByTagNameNS(NS, "*"))) {
+        if (!el.getAttribute("class") || !head(el) || el.getAttribute("endid")) continue;
+        const id = el.localName === "artic" ? el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute("xml:id") : (el.getAttribute("startid") || "").replace(/^#/, "");
+        if (id) (signsOf.get(id) || signsOf.set(id, []).get(id)).push(el);
+      }
+      for (const els of signsOf.values()) {
+        if (els.length < 2) continue;
+        for (const v of multi) {
+          const heads = v.tokens.filter((t) => DATA.heads.includes(t));
+          const pick = heads.map((h) => els.find((e) => head(e) === h));
+          if (pick.some((e) => !e || !e.parentNode) || new Set(pick).size !== pick.length) continue;
+          if (!v.tokens.every((t) => pick.some((e) => toks(e).includes(t)))) continue;
+          const keep = pick.find((e) => e.localName !== "artic") || pick[pick.length - 1];
+          keep.setAttribute("class", pick.map((e) => e.getAttribute("class")).join(" "));
+          for (const e of pick) if (e !== keep) e.parentNode.removeChild(e);
+          if (keep.localName === "artic") { keep.setAttribute("glyph.auth", "smufl"); keep.setAttribute("glyph.num", v.glyph); }
+          else { while (keep.firstChild) keep.removeChild(keep.firstChild); keep.appendChild(sym(v.glyph)); }
+          break;
+        }
       }
     }
     // unplucked (bedun-e mezrāb, no stroke) is the note's own head, a slash as in guitar charts, not a sign over it; a lineage or a

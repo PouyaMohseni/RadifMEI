@@ -92,7 +92,7 @@
           <category xml:id="tr.trill">
             <label>teril</label>
             <label xml:lang="fa">تریل</label>
-            <desc>Trill(t, k, c). trill.</desc>
+            <desc>Trill(t, k, c, d). trill.</desc>
           </category>
           <category xml:id="tr.t.interval3">
             <label>t.interval3</label>
@@ -129,6 +129,10 @@
           <category xml:id="tr.c.dorrab.inverted">
             <label>c.dorrab.inverted</label>
             <desc>Parameter c = Dorrab(Inverted, ·) (for tr.trill).</desc>
+          </category>
+          <category xml:id="tr.d.lower">
+            <label>d.lower</label>
+            <desc>Parameter d = Below (for tr.trill).</desc>
           </category>
         </category>
         <category xml:id="type.aux">
@@ -485,6 +489,30 @@
           <desc>A word or phrase of the poem that the singer sings again.</desc>
         </category>
       </taxonomy>
+      <taxonomy xml:id="radif-repeat-marks">
+        <head>How an edition writes a repetition</head>
+        <desc>Notation, not meaning: put one on the Rep dir beside #rep.repeat. The meaning is the same Repeat(n, p, δ) whichever mark is printed.</desc>
+        <category xml:id="rep.mark.box">
+          <label>box</label>
+          <desc>The phrase is framed and the count printed beside the frame (Talai, Fereydouni, Hedayat 2012).</desc>
+        </category>
+        <category xml:id="rep.mark.slash">
+          <label>slash</label>
+          <desc>A slash / after the phrase for each repetition; the phrase itself is not marked, so its extent is a reading.</desc>
+        </category>
+        <category xml:id="rep.mark.simile">
+          <label>simile</label>
+          <desc>The sign ./. (Vaziri); the phrase itself is not marked, so its extent is a reading.</desc>
+        </category>
+        <category xml:id="rep.mark.bracket">
+          <label>bracket</label>
+          <desc>A bracket under the phrase and under the repeat sign, its ends slanting off at about 135 degrees, so the extent is printed.</desc>
+        </category>
+        <category xml:id="rep.mark.letter">
+          <label>letter</label>
+          <desc>A bracket with a circled letter (A, B) under the phrase; the circled letter is printed in the staff where the phrase returns, in place of a repeat sign (Tajvidi 1991).</desc>
+        </category>
+      </taxonomy>
     </classDecls>
     </encodingDesc>
     <workList>
@@ -510,8 +538,7 @@
         </expressionList>
       </work>
       <work xml:id="poem.nezam-vafa.ey-dele" type="poem">
-        <title xml:lang="fa">ای دل بی‌عقل و بی‌بنیاد من</title>
-        <title xml:lang="fa-Latn" type="translit">Ey dele bi aqlo bi bonyade man</title>
+        <title xml:lang="fa-Latn">Ey dele bi aqlo bi bonyade man</title>
         <lyricist><persName>Nezām Vafā</persName></lyricist>
         <notesStmt><annot type="form">masnavi</annot><annot>The poet's name is printed above the music: نظام وفا</annot></notesStmt>
       </work>
@@ -544,11 +571,11 @@
             <symbolTable>
               <!-- Transcription conventions of Vaziri 1922: 8 glyphs, 0 unresolved -->
               <symbolDef xml:id="conv.vaziri-1922.tr" class="#tr.trill"><symName>tr.trill</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_tr.jpg" mimetype="image/jpeg"/></symbolDef>
-              <symbolDef xml:id="conv.vaziri-1922.rz" class="#cs.riz"><symName>cp.riz</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_rz.jpg" mimetype="image/jpeg"/></symbolDef>
-              <symbolDef xml:id="conv.vaziri-1922.dw" class="#st.rast"><symName>pl.rast</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>70</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_dw.jpg" mimetype="image/jpeg"/></symbolDef>
-              <symbolDef xml:id="conv.vaziri-1922.up" class="#st.chap"><symName>pl.chap</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>70</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_up.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.rz" class="#cs.riz"><symName>cp.riz</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A2</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_rz.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.dw" class="#st.rast"><symName>pl.rast</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>70</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A0</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_dw.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.up" class="#st.chap"><symName>pl.chap</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>70</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A1</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_up.jpg" mimetype="image/jpeg"/></symbolDef>
               <symbolDef xml:id="conv.vaziri-1922.na" class="#vib.light"><symName>vib.light</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>121</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5A8</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_na.jpg" mimetype="image/jpeg"/></symbolDef>
-              <symbolDef xml:id="conv.vaziri-1922.sh" class="#perf.fing #perf.f.thumb"><symName>perf.thumb</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>69</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_sh.jpg" mimetype="image/jpeg"/></symbolDef>
+              <symbolDef xml:id="conv.vaziri-1922.sh" class="#perf.fing #perf.f.thumb"><symName>perf.thumb</symName><symProp><propName type="local">positional_rule</propName><propValue>above</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>69</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+F5B5</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_sh.jpg" mimetype="image/jpeg"/></symbolDef>
               <symbolDef xml:id="conv.vaziri-1922.kr" class="#acc.koron"><symName>acc.koron</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>99</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+E460</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_kr.jpg" mimetype="image/jpeg"/></symbolDef>
               <symbolDef xml:id="conv.vaziri-1922.sr" class="#acc.sori"><symName>acc.sori</symName><symProp><propName type="local">positional_rule</propName><propValue>before_note</propValue></symProp><symProp><propName type="local">preface_page</propName><propValue>99</propValue></symProp><symProp><propName type="local">meaning_source</propName><propValue>expert input</propValue></symProp><mapping type="smufl">U+E461</mapping><graphic target="../../osf_upload/glyphs/vaziri-1922_ds_sr.jpg" mimetype="image/jpeg"/></symbolDef>
               <symbolDef xml:id="unc.vaziri-1922.mark-1"><symName>unresolved glyph</symName><symProp><propName type="local">status</propName><propValue>unresolved</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>perf.fing</propValue></symProp><symProp><propName type="local">candidate_reading</propName><propValue>x.lyric-mark</propValue></symProp><symProp><propName type="local">reason</propName><propValue>A vertical stroke over a small curve, under the note sung on Ey. It may be the Persian numeral 1 with a string mark.</propValue></symProp><graphic target="pages/vaziri-1922-mark-1.png" mimetype="image/png"/></symbolDef>
@@ -567,12 +594,12 @@
             <pb facs="#vaziri-1922.no259"/>
             <measure n="1" facs="#v.sys1"><staff n="1"><layer n="1"><rest dur="4"/><note xml:id="v1" pname="d" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">Ey</syl></verse></note><note xml:id="v2" pname="g" oct="4" dur="8" grace="unknown"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i">de</syl></verse></note><note xml:id="v3" pname="g" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">le</syl></verse></note></layer></staff><dir staff="1" startid="#v1" place="below"><symbol altsym="#unc.vaziri-1922.mark-1"/></dir><dir staff="1" startid="#v2" place="below"><symbol altsym="#unc.vaziri-1922.mark-2"/></dir></measure>
             <measure n="2" facs="#v.sys1"><staff n="1"><layer n="1"><note xml:id="v4" pname="g" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">bi</syl></verse></note><beam><note xml:id="v5" pname="g" oct="4" dur="8" dots="1"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i" con="d">aq</syl></verse></note><note xml:id="v6" pname="a" oct="4" dur="16"/></beam><note xml:id="v7" pname="g" oct="4" dur="8" grace="unknown"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">lo</syl></verse></note><beam><note xml:id="v8" pname="f" oct="4" dur="8" accid.ges="s"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">bi</syl></verse></note><note xml:id="v9" pname="g" oct="4" dur="8"/></beam></layer></staff><slur staff="1" startid="#v5" endid="#v6" curvedir="below"/></measure>
-            <measure n="3" facs="#v.sys1"><staff n="1"><layer n="1"><beam><note xml:id="v10" pname="e" oct="4" dur="8" dots="1" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i" con="d">bon</syl></verse></note><note xml:id="v11" pname="d" oct="4" dur="16"/></beam><beam><note xml:id="v12" pname="g" oct="4" dur="8" dots="1"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="m" con="d">yâ</syl></verse></note><note xml:id="v13" pname="f" oct="4" dur="16" accid.ges="s"/></beam><note xml:id="v14" pname="e" oct="4" dur="8" grace="unknown" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">de</syl></verse></note><note xml:id="v15" pname="d" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">man</syl></verse></note></layer></staff><slur staff="1" startid="#v12" endid="#v13" curvedir="below"/><slur staff="1" startid="#v15" endid="#v16" curvedir="below"/></measure>
+            <measure n="3" facs="#v.sys1"><staff n="1"><layer n="1"><beam><note xml:id="v10" pname="e" oct="4" dur="8" dots="1" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i" con="d">bon</syl></verse></note><note xml:id="v11" pname="d" oct="4" dur="16"/></beam><beam><note xml:id="v12" pname="g" oct="4" dur="8" dots="1"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="m" con="d">ya</syl></verse></note><note xml:id="v13" pname="f" oct="4" dur="16" accid.ges="s"/></beam><note xml:id="v14" pname="e" oct="4" dur="8" grace="unknown" accid.ges="koron"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">de</syl></verse></note><note xml:id="v15" pname="d" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">man</syl></verse></note></layer></staff><slur staff="1" startid="#v12" endid="#v13" curvedir="below"/><slur staff="1" startid="#v15" endid="#v16" curvedir="below"/></measure>
             <sb/>
             <measure n="4" facs="#v.sys2"><staff n="1"><layer n="1"><beam><note xml:id="v16" pname="e" oct="4" dur="16" accid.ges="koron"/><note xml:id="v17" pname="e" oct="4" dur="16" accid.ges="koron"/><note xml:id="v18" pname="d" oct="4" dur="16"/><note xml:id="v19" pname="e" oct="4" dur="16" accid.ges="koron"/></beam><beam><note xml:id="v20" pname="f" oct="4" dur="16" accid.ges="s"/><note xml:id="v21" pname="d" oct="4" dur="16"/><note xml:id="v22" pname="e" oct="4" dur="16" accid.ges="koron"/><note xml:id="v23" pname="f" oct="4" dur="16" accid.ges="s"/></beam><tuplet num="6" numbase="4" num.visible="false" bracket.visible="false"><beam><note xml:id="v24" pname="g" oct="4" dur="16"/><note xml:id="v25" pname="g" oct="4" dur="16"/><note xml:id="v26" pname="f" oct="4" dur="16" accid.ges="s"/><note xml:id="v27" pname="g" oct="4" dur="16"/><note xml:id="v28" pname="a" oct="4" dur="16"/><note xml:id="v29" pname="f" oct="4" dur="16" accid.ges="s"/></beam></tuplet></layer></staff><trill staff="1" startid="#v16" endid="#v17" extender="true" place="below" class="#tr.trill" altsym="#conv.vaziri-1922.tr"/><dir staff="1" startid="#v25" place="below"><symbol altsym="#unc.vaziri-1922.mark-3"/></dir></measure>
             <measure n="5" facs="#v.sys2"><staff n="1"><layer n="1"><note xml:id="v30" pname="g" oct="4" dur="2"/><rest dur="4"/></layer></staff></measure>
             <measure n="6" facs="#v.sys2"><staff n="1"><layer n="1"><rest dur="4"/><note xml:id="v31" pname="d" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">ey</syl></verse></note><note xml:id="v32" pname="g" oct="4" dur="8" grace="unknown"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="s">ke</syl></verse></note><note xml:id="v33" pname="g" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i" con="d">raf</syl></verse></note></layer></staff><slur staff="1" startid="#v32" endid="#v33" curvedir="above"/></measure>
-            <measure n="7" facs="#v.sys2"><staff n="1"><layer n="1"><note xml:id="v34" pname="g" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">te</syl></verse></note><beam><note xml:id="v35" pname="g" oct="4" dur="8" dots="1"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i" con="d">sâ</syl></verse></note><note xml:id="v36" pname="a" oct="4" dur="16"/></beam><note xml:id="v37" pname="g" oct="4" dur="8" grace="unknown"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="m" con="d">le</syl></verse></note><beam><note xml:id="v38" pname="f" oct="4" dur="8" dots="1" accid.ges="s"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">hâ</syl></verse></note><note xml:id="v39" pname="g" oct="4" dur="16"/></beam></layer></staff><slur staff="1" startid="#v35" endid="#v36" curvedir="below"/><slur staff="1" startid="#v38" endid="#v39" curvedir="below"/></measure>
+            <measure n="7" facs="#v.sys2"><staff n="1"><layer n="1"><note xml:id="v34" pname="g" oct="4" dur="4"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">te</syl></verse></note><beam><note xml:id="v35" pname="g" oct="4" dur="8" dots="1"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="i" con="d">sa</syl></verse></note><note xml:id="v36" pname="a" oct="4" dur="16"/></beam><note xml:id="v37" pname="g" oct="4" dur="8" grace="unknown"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="m" con="d">le</syl></verse></note><beam><note xml:id="v38" pname="f" oct="4" dur="8" dots="1" accid.ges="s"><verse n="1" xml:lang="fa-Latn" translit="vaziri-1922"><syl wordpos="t">hâ</syl></verse></note><note xml:id="v39" pname="g" oct="4" dur="16"/></beam></layer></staff><slur staff="1" startid="#v35" endid="#v36" curvedir="below"/><slur staff="1" startid="#v38" endid="#v39" curvedir="below"/></measure>
           </section>
         </score>
       </mdiv>

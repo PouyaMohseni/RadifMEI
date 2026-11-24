@@ -14,7 +14,7 @@ Strokes:
 - `Λ` rast: `[rast]`; `V` chap: `[chap]`.
 - `Λ` with a small hat (dorrāb): `[dorrab]`.
 - `T` riz: `[riz]`; `V` over `T`: chap and riz: `[chap, riz]`; `Λ` over `T`: rast and riz: `[rast, riz]` (as in the
-  transcriptions of this book; the preface calls it tak-riz, but it is encoded as both signs).
+  transcriptions of this book).
 - `∩` over `T` (riz with an upper arc) and `∪` over `T` (riz with a lower arc): RadifText has no name for these yet:
   write `[?kaman-riz-bala "riz with an upper arc"]` and `[?kaman-riz-payin "riz with a lower arc"]`.
 - `tr`: `[trill]`.

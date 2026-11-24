@@ -15,6 +15,7 @@
     "radifEshareBePayinOBala": 0.9,
     "radifNaleh": 1.648,
     "radifMalesh": 2.248,
+    "radifTekiyehRizKutah": 0.9,
     "radifTekiyehChap": 2.056,
     "radifEshareBePayinDorrab": 2.512,
     "noteWhole": 1.62,
@@ -139,6 +140,16 @@
       "bBoxNE": [
         2.248,
         0.752
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekiyehRizKutah": {
+      "bBoxNE": [
+        0.9,
+        3.74
       ],
       "bBoxSW": [
         0.0,
@@ -299,6 +310,15 @@
     }
   },
   "ligatures": {
+    "radifTekiyehRizKutah": {
+      "codepoint": "U+F5B1",
+      "componentGlyphs": [
+        "radifTekiyeh",
+        "radifMezrabRast",
+        "radifRiz"
+      ],
+      "description": "tekiyeh with a riz and a right stroke"
+    },
     "radifTekiyehChap": {
       "codepoint": "U+F5B3",
       "componentGlyphs": [
@@ -366,6 +386,10 @@
       "radifMalesh": {
         "status": "drawn",
         "source": ""
+      },
+      "radifTekiyehRizKutah": {
+        "status": "assembled",
+        "source": "assembled (above) from radifTekiyeh + radifMezrabRast + radifRiz"
       },
       "radifTekiyehChap": {
         "status": "assembled",

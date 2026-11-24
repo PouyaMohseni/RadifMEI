@@ -84,7 +84,7 @@
           <category xml:id="tr.trill">
             <label>teril</label>
             <label xml:lang="fa">تریل</label>
-            <desc>Trill(t, k, c). trill.</desc>
+            <desc>Trill(t, k, c, d). trill.</desc>
           </category>
           <category xml:id="tr.t.interval3">
             <label>t.interval3</label>
@@ -121,6 +121,10 @@
           <category xml:id="tr.c.dorrab.inverted">
             <label>c.dorrab.inverted</label>
             <desc>Parameter c = Dorrab(Inverted, ·) (for tr.trill).</desc>
+          </category>
+          <category xml:id="tr.d.lower">
+            <label>d.lower</label>
+            <desc>Parameter d = Below (for tr.trill).</desc>
           </category>
         </category>
         <category xml:id="type.aux">
@@ -477,6 +481,30 @@
           <desc>A word or phrase of the poem that the singer sings again.</desc>
         </category>
       </taxonomy>
+      <taxonomy xml:id="radif-repeat-marks">
+        <head>How an edition writes a repetition</head>
+        <desc>Notation, not meaning: put one on the Rep dir beside #rep.repeat. The meaning is the same Repeat(n, p, δ) whichever mark is printed.</desc>
+        <category xml:id="rep.mark.box">
+          <label>box</label>
+          <desc>The phrase is framed and the count printed beside the frame (Talai, Fereydouni, Hedayat 2012).</desc>
+        </category>
+        <category xml:id="rep.mark.slash">
+          <label>slash</label>
+          <desc>A slash / after the phrase for each repetition; the phrase itself is not marked, so its extent is a reading.</desc>
+        </category>
+        <category xml:id="rep.mark.simile">
+          <label>simile</label>
+          <desc>The sign ./. (Vaziri); the phrase itself is not marked, so its extent is a reading.</desc>
+        </category>
+        <category xml:id="rep.mark.bracket">
+          <label>bracket</label>
+          <desc>A bracket under the phrase and under the repeat sign, its ends slanting off at about 135 degrees, so the extent is printed.</desc>
+        </category>
+        <category xml:id="rep.mark.letter">
+          <label>letter</label>
+          <desc>A bracket with a circled letter (A, B) under the phrase; the circled letter is printed in the staff where the phrase returns, in place of a repeat sign (Tajvidi 1991).</desc>
+        </category>
+      </taxonomy>
     </classDecls>
     </encodingDesc>
   </meiHead>
@@ -509,14 +537,19 @@
               <dir staff="1" startid="#c2" place="below"><rend fontsize="small">chārak-teri</rend></dir>
               <dir staff="1" startid="#c3" place="below"><rend fontsize="small">+riz</rend></dir>
               <dir staff="1" startid="#c4" place="below"><rend fontsize="small">tekiyeh+chap</rend></dir>
-            <trill staff="1" startid="#c1" class="#tr.trill #tr.c.riz"/>
-              <ornam staff="1" startid="#c1" place="above" type="radif-render" class="#tr.trill"><symbol glyph.auth="smufl" glyph.num="U+F5A2"/></ornam><ornam staff="1" startid="#c3" place="above" type="radif-render" class="#tr.trill #tr.k.singlestring #tr.c.riz"><symbol glyph.auth="smufl" glyph.num="U+F5B2"/></ornam><ornam staff="1" startid="#c3" place="above" type="radif-render" class="#tr.trill #tr.k.singlestring #tr.c.riz"><symbol glyph.auth="smufl" glyph.num="U+E260" fontsize="70%"/></ornam><ornam staff="1" startid="#c2" place="above" type="radif-render" class="#tr.trill #tr.k.singlestring"><symbol glyph.auth="smufl" glyph.num="U+F5B0"/></ornam><ornam staff="1" startid="#c2" place="above" type="radif-render" class="#tr.trill #tr.k.singlestring"><symbol glyph.auth="smufl" glyph.num="U+E260" fontsize="70%"/></ornam><ornam staff="1" startid="#c4" class="#aux.type1"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
-              </measure>
+            <ornam staff="1" startid="#c4" class="#aux.type1"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+              <trill staff="1" startid="#c1" class="#tr.trill #tr.c.riz"/>
+              <ornam staff="1" startid="#c1" place="above" type="radif-render" class="#tr.trill"><symbol glyph.auth="smufl" glyph.num="U+F5A2"/></ornam><trill staff="1" startid="#c2" accidupper="f" class="#tr.trill #tr.k.singlestring"/>
+              <trill staff="1" startid="#c3" accidupper="f" class="#tr.trill #tr.k.singlestring #tr.c.riz"/>
+              <ornam staff="1" startid="#c3" place="above" type="radif-render" class="#tr.trill"><symbol glyph.auth="smufl" glyph.num="U+F5A2"/></ornam></measure>
             <measure n="2" right="invis">
               <staff n="1">
                 <layer n="1">
-                  <!-- aux.type1+cp.riz.short : nested (Hedayat's fused sign) -->
-                  <note xml:id="c5" pname="d" oct="5" dur="4"/>
+                  <!-- aux.type1+pl.rast+cp.riz : three values (Hedayat's fused sign) -->
+                  <note xml:id="c5" pname="d" oct="5" dur="4">
+                    <artic class="#st.rast" glyph.auth="smufl" glyph.num="U+F5A0" place="above"/>
+                    <artic class="#cs.riz" glyph.auth="smufl" glyph.num="U+F5A2" place="above"/>
+                  </note>
                   <!-- aux.type1+perf.f4 : two values -->
                   <note xml:id="c6" pname="d" oct="5" dur="4"/>
                   <!-- aux.type2+cp.dorrab : nested -->
@@ -527,13 +560,14 @@
                   </note>
                 </layer>
               </staff>
-              <dir staff="1" startid="#c5" place="below"><rend fontsize="small">tekiyeh+tak riz</rend></dir>
+              <dir staff="1" startid="#c5" place="below"><rend fontsize="small">tekiyeh+rast+riz</rend></dir>
               <dir staff="1" startid="#c7" place="below"><rend fontsize="small">eshāreh+dorrāb</rend></dir>
-            <ornam staff="1" startid="#c7" class="#aux.type2 #aux.m.dorrab"><symbol glyph.auth="smufl" glyph.num="U+F5A5"/></ornam>
-              <ornam staff="1" startid="#c7" place="above" type="radif-render" class="#aux.type2"><symbol glyph.auth="smufl" glyph.num="U+F5A3"/></ornam><ornam staff="1" startid="#c5" place="above" type="radif-render" class="#aux.type1 #aux.m.riz #aux.m.riz.short"><symbol glyph.auth="smufl" glyph.num="U+F5B1"/></ornam><fing staff="1" startid="#c8" class="#perf.fing #perf.s.5" place="below">5</fing>
-              <ornam staff="1" startid="#c6" class="#aux.type1"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+            <ornam staff="1" startid="#c6" class="#aux.type1"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
               <fing staff="1" startid="#c6" class="#perf.fing #perf.f.4">4</fing>
-              </measure>
+              <ornam staff="1" startid="#c5" class="#aux.type1"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+              <fing staff="1" startid="#c8" class="#perf.fing #perf.s.5" place="below">5</fing>
+              <ornam staff="1" startid="#c7" class="#aux.type2 #aux.m.dorrab"><symbol glyph.auth="smufl" glyph.num="U+F5A5"/></ornam>
+              <ornam staff="1" startid="#c7" place="above" type="radif-render" class="#aux.type2"><symbol glyph.auth="smufl" glyph.num="U+F5A3"/></ornam></measure>
             <measure n="3" right="invis">
               <staff n="1">
                 <layer n="1">
@@ -541,10 +575,10 @@
                     <artic class="#cs.dorrab #cs.dorrab.f3" glyph.auth="smufl" glyph.num="U+F5A3" place="above"/>
                   </note>
                   <note xml:id="c10" pname="a" oct="4" dur="4">
-                    <artic class="#cs.dorrab #cs.dorrab.inverted" glyph.auth="smufl" glyph.num="U+F5A3" place="above"/>
+                    <artic class="#cs.dorrab #cs.dorrab.inverted" glyph.auth="smufl" glyph.num="U+E56D" place="above"/>
                   </note>
                   <note xml:id="c11" pname="a" oct="4" dur="4">
-                    <artic class="#cs.riz #cs.riz.long" glyph.auth="smufl" glyph.num="U+F5AF" place="above"/>
+                    <artic class="#cs.riz #cs.riz.long" glyph.auth="smufl" glyph.num="U+F5AF" place="below"/>
                   </note>
                   <note xml:id="c12" pname="b" oct="4" dur="4" accid="koron"/>
                 </layer>
@@ -552,8 +586,7 @@
               <dir staff="1" startid="#c9" place="below"><rend fontsize="small">dorrāb f3</rend></dir>
               <dir staff="1" startid="#c10" place="below"><rend fontsize="small">inverted</rend></dir>
               <dir staff="1" startid="#c11" place="below"><rend fontsize="small">riz long</rend></dir>
-            <fing staff="1" startid="#c9" place="above" type="radif-render">3</fing><ornam staff="1" startid="#c12" class="#vib.strong #vib.d.down"><symbol glyph.auth="smufl" glyph.num="U+F5A9"/></ornam>
-              </measure>
+            <fing staff="1" startid="#c9" place="above" type="radif-render">3</fing><ornam staff="1" startid="#c12" place="above" type="radif-render" class="#vib.strong #vib.d.down"><symbol glyph.auth="smufl" glyph.num="U+F5C6"/></ornam></measure>
             <measure n="4" right="invis">
               <staff n="1">
                 <layer n="1">
@@ -564,10 +597,9 @@
                   <note xml:id="c16" pname="d" oct="5" dur="4"/>
                 </layer>
               </staff>
-              <ornam staff="1" startid="#c16" class="#aux.type1" accidupper="koron"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
+              <ornam staff="1" startid="#c13" place="above" type="radif-render" class="#vib.unspecified #vib.d.up"><symbol glyph.auth="smufl" glyph.num="U+F5C8"/></ornam><ornam staff="1" startid="#c16" class="#aux.type1" accidupper="koron"><symbol glyph.auth="smufl" glyph.num="U+F5A4"/></ornam>
               <ornam staff="1" startid="#c16" place="above" type="radif-render" class="#aux.type1"><symbol glyph.auth="smufl" glyph.num="U+E460" fontsize="70%"/></ornam><mordent staff="1" startid="#c16" form="lower" class="#aux.type4" glyph.auth="smufl" glyph.num="U+F5A7"/>
             <fing staff="1" startid="#c15" class="#perf.fing #perf.f.0" place="below">0</fing>
-              <ornam staff="1" startid="#c13" class="#vib.unspecified #vib.d.up"><symbol glyph.auth="smufl" glyph.num="U+F5A8"/></ornam>
               <fing staff="1" startid="#c14" class="#perf.fing #perf.f.thumb">ش</fing>
               </measure>
             <measure n="5" right="end">

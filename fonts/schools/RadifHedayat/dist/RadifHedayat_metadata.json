@@ -646,7 +646,7 @@
     },
     "radifRizKutah": {
       "codepoint": "U+F5AE",
-      "description": "tak riz, short riz",
+      "description": "short riz",
       "classes": [
         "radif"
       ]
@@ -737,7 +737,7 @@
     },
     "radifTekiyehRizKutahV": {
       "codepoint": "U+F5E2",
-      "description": "aux.type1 aux.m.riz aux.m.riz.short: the form of hedayat-2013",
+      "description": "aux.type1 st.rast cs.riz: the form of hedayat-2013",
       "classes": [
         "radif"
       ]
@@ -765,7 +765,7 @@
     },
     "radifRizKutahChaharNoqteh": {
       "codepoint": "U+F5ED",
-      "description": "cs.riz cs.riz.short: the form of hedayat-2013",
+      "description": "st.rast cs.riz: the form of hedayat-2013",
       "classes": [
         "radif"
       ]
@@ -810,10 +810,11 @@
     "radifTekiyehRizKutah": {
       "codepoint": "U+F5B1",
       "componentGlyphs": [
-        "radifRizKutah",
-        "radifTekiyeh"
+        "radifTekiyeh",
+        "radifMezrabRast",
+        "radifRiz"
       ],
-      "description": "tekiyeh played with tak riz"
+      "description": "tekiyeh with a riz and a right stroke"
     },
     "radifCharakTeriRiz": {
       "codepoint": "U+F5B2",

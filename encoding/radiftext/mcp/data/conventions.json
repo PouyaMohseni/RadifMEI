@@ -514,20 +514,20 @@
    "description": "Riz (tremolo)"
   },
   {
-   "id": "hedayat:cp.riz.short",
+   "id": "hedayat:pl.rast+cp.riz",
    "school": "Hedayat",
    "glyph": "glyphs/hedayat-1920_ds_rz-tk.jpg",
-   "semantic_id": "cp.riz.short",
+   "semantic_id": "pl.rast+cp.riz",
    "positional_rule": "above",
-   "description": "Tak riz (single/short riz)"
+   "description": "Riz with downstroke"
   },
   {
-   "id": "hedayat:aux.type1+cp.riz.short",
+   "id": "hedayat:aux.type1+pl.rast+cp.riz",
    "school": "Hedayat",
    "glyph": "glyphs/hedayat-1920_ds_tk-rz.jpg",
-   "semantic_id": "aux.type1+cp.riz.short",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
    "positional_rule": "above",
-   "description": "Tekiyeh with tak riz"
+   "description": "Tekiyeh with downstroke and riz"
   },
   {
    "id": "hedayat:perf.thumb",
@@ -552,6 +552,14 @@
    "semantic_id": "tr.trill",
    "positional_rule": "on_staff",
    "description": "Trill"
+  },
+  {
+   "id": "hedayat:cp.riz.short",
+   "school": "Hedayat",
+   "glyph": "glyphs/hedayat-1920_ds_rz-ku.jpg",
+   "semantic_id": "cp.riz.short",
+   "positional_rule": "above",
+   "description": "Short tremolo"
   },
   {
    "id": "hedayat:perf.string2",
@@ -942,10 +950,17 @@
   },
   {
    "abbr": "rz-tk",
+   "semantic_id": "pl.rast+cp.riz",
+   "formal": "Pl = Rast; Riz(∅, ∅)",
+   "model_class": "Pl",
+   "label": "Riz with downstroke"
+  },
+  {
+   "abbr": "rz-ku",
    "semantic_id": "cp.riz.short",
    "formal": "Riz(Short, ∅)",
    "model_class": "CP",
-   "label": "Tak riz (single/short riz)"
+   "label": "Short tremolo"
   },
   {
    "abbr": "rz-le",
@@ -1047,10 +1062,10 @@
   },
   {
    "abbr": "tk-rz",
-   "semantic_id": "aux.type1+cp.riz.short",
-   "formal": "AuxNote(Type1, ∅, Riz(Short, ∅))",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
+   "formal": "AuxNote(Type1, ∅, ∅); Pl = Rast; Riz(∅, ∅)",
    "model_class": "Aux",
-   "label": "Tekiyeh with tak riz"
+   "label": "Tekiyeh with downstroke and riz"
   },
   {
    "abbr": "tk-ch",
@@ -2919,10 +2934,10 @@
     ],
     "dataset_variant": null
    },
-   "semantic_id": "cp.riz.short",
-   "formal": "Riz(Short, ∅)",
-   "model_class": "CP",
-   "label": "Tak riz (single/short riz)",
+   "semantic_id": "pl.rast+cp.riz",
+   "formal": "Pl = Rast; Riz(∅, ∅)",
+   "model_class": "Pl",
+   "label": "Riz with downstroke",
    "positional_rule": "above",
    "position_confidence": "high",
    "preface_page": "19",
@@ -2930,9 +2945,9 @@
    "source": "expert input",
    "derived_from": null,
    "transcription_school": "Vaziri",
-   "name_fa": "تک ریز",
+   "name_fa": "",
    "status": "resolved",
-   "note": "Mapping of this compound to the formal model's parameters is my reading of the name, not stated in the source.",
+   "note": "",
    "docx_mark": {
     "highlighted": false,
     "fill": "orange"
@@ -7189,10 +7204,10 @@
     ],
     "dataset_variant": null
    },
-   "semantic_id": "cp.riz.short",
-   "formal": "Riz(Short, ∅)",
-   "model_class": "CP",
-   "label": "Tak riz (single/short riz)",
+   "semantic_id": "pl.rast+cp.riz",
+   "formal": "Pl = Rast; Riz(∅, ∅)",
+   "model_class": "Pl",
+   "label": "Riz with downstroke",
    "positional_rule": "above",
    "position_confidence": "high",
    "preface_page": "372",
@@ -7200,9 +7215,9 @@
    "source": "expert input",
    "derived_from": null,
    "transcription_school": "Hedayat",
-   "name_fa": "تک ریز",
+   "name_fa": "",
    "status": "resolved",
-   "note": "Mapping of this compound to the formal model's parameters is my reading of the name, not stated in the source.",
+   "note": "",
    "docx_mark": {
     "highlighted": false,
     "fill": "orange"
@@ -7224,10 +7239,10 @@
     ],
     "dataset_variant": null
    },
-   "semantic_id": "aux.type1+cp.riz.short",
-   "formal": "AuxNote(Type1, ∅, Riz(Short, ∅))",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
+   "formal": "AuxNote(Type1, ∅, ∅); Pl = Rast; Riz(∅, ∅)",
    "model_class": "Aux",
-   "label": "Tekiyeh with tak riz",
+   "label": "Tekiyeh with downstroke and riz",
    "positional_rule": "above",
    "position_confidence": "medium",
    "preface_page": "372",
@@ -7235,7 +7250,7 @@
    "source": "expert input",
    "derived_from": null,
    "transcription_school": "Hedayat",
-   "name_fa": "اشاره به بالا با تک ریز(ریز با تکیه)",
+   "name_fa": "",
    "status": "confirmed",
    "note": "",
    "docx_mark": {
@@ -7373,7 +7388,7 @@
    "preface_page": "375",
    "raw_page": "375",
    "source": "expert input",
-   "derived_from": "hedayat:cp.riz.short",
+   "derived_from": null,
    "transcription_school": "Hedayat",
    "name_fa": "ترمولو  دو نت همان درجه با مضراب مخالف",
    "status": "confirmed",
@@ -7784,20 +7799,20 @@
     ],
     "dataset_variant": null
    },
-   "semantic_id": "cp.riz.short",
-   "formal": "Riz(Short, ∅)",
-   "model_class": "CP",
-   "label": "Tak riz (single/short riz)",
+   "semantic_id": "pl.rast+cp.riz",
+   "formal": "Pl = Rast; Riz(∅, ∅)",
+   "model_class": "Pl",
+   "label": "Riz with downstroke",
    "positional_rule": "above",
    "position_confidence": "high",
    "preface_page": "15",
    "raw_page": "15",
    "source": "expert input",
-   "derived_from": "hedayat:cp.riz.short",
+   "derived_from": "hedayat:pl.rast+cp.riz",
    "transcription_school": "Hedayat",
-   "name_fa": "تک ریز",
+   "name_fa": "",
    "status": "resolved",
-   "note": "Mapping of this compound to the formal model's parameters is my reading of the name, not stated in the source.",
+   "note": "",
    "docx_mark": {
     "highlighted": false,
     "fill": "orange"
@@ -7819,18 +7834,18 @@
     ],
     "dataset_variant": null
    },
-   "semantic_id": "aux.type1+cp.riz.short",
-   "formal": "AuxNote(Type1, ∅, Riz(Short, ∅))",
+   "semantic_id": "aux.type1+pl.rast+cp.riz",
+   "formal": "AuxNote(Type1, ∅, ∅); Pl = Rast; Riz(∅, ∅)",
    "model_class": "Aux",
-   "label": "Tekiyeh with tak riz",
+   "label": "Tekiyeh with downstroke and riz",
    "positional_rule": "above",
    "position_confidence": "medium",
    "preface_page": "15",
    "raw_page": "15",
    "source": "preface consultation",
-   "derived_from": "hedayat:aux.type1+cp.riz.short",
+   "derived_from": "hedayat:aux.type1+pl.rast+cp.riz",
    "transcription_school": "Hedayat",
-   "name_fa": "شاره به بالا با تک ریز(ریز با تکیه)",
+   "name_fa": "",
    "status": "confirmed",
    "note": "",
    "docx_mark": {
@@ -8285,7 +8300,7 @@
    "source": "expert input",
    "derived_from": "hedayat:cp.riz",
    "transcription_school": "Hedayat",
-   "name_fa": "در ریز یا تک ریز",
+   "name_fa": "",
    "status": "inferred",
    "note": "",
    "docx_mark": {

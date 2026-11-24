@@ -69,7 +69,7 @@
   "lower": "U+F5AC",
   "fallback": "U+E500"
  },
- "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, tekiyeh with tak riz, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
+ "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, Hedayat's tekiyeh with a riz and a right stroke, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
  "variants": [
   {
    "tokens": [

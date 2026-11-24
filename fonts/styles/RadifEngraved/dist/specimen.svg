@@ -270,7 +270,7 @@
 <path transform="translate(1303.0,2190.0) scale(0.32,-0.32)" d="M54 0 61 2 65 8 67 106 73 110 102 111 106 130 102 136 90 139H8L0 126L2 117L8 112L31 109L36 103L39 9L44 2ZM100 146 105 152 98 173 63 237 54 249 46 250 40 243 25 202 5 169 1 149 11 145 21 150 33 172 41 199 47 208 60 194 68 174 81 153 90 146Z"/>
 <text x="1210" y="2282" font-family="Helvetica" font-size="12">radifRizKutahPeykan</text>
 <text x="1210" y="2052" font-family="Helvetica" font-size="11" fill="#0a6a3a">traced from mehrani-2001_ds_rz-tk.jpg</text>
-<text x="1210" y="2297" font-family="Helvetica" font-size="11" fill="#777">U+F5DB  cs.riz cs.riz.short  0.42×1.00 sp</text>
+<text x="1210" y="2297" font-family="Helvetica" font-size="11" fill="#777">U+F5DB  st.rast cs.riz  0.42×1.00 sp</text>
 <rect x="6" y="2316" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="12" y="2528" width="80.0" height="3" fill="#c33"/>
 <path transform="translate(106.1,2470.0) scale(0.32,-0.32)" d="M9 0 77 26 85 35 87 226 86 245 82 250 75 247 73 235V55L64 46L5 19L0 5L3 0Z"/>
@@ -342,7 +342,7 @@
 <path transform="translate(1281.8,2754.0) scale(0.32,-0.32)" d="M62 0 65 14 71 21V32L77 40L84 84L97 112V127L104 139V154L110 164L112 177L126 191L237 245L239 264L237 274L223 275L145 236L133 225L119 222L107 211L97 194V178L91 168L90 152L84 140L83 125L77 115V99L60 56L52 61V77L40 105L39 122L33 131V147L26 158V173L20 183L19 194L10 209L1 208L0 190L6 181V165L20 134V118L26 110V99L32 90L33 75L45 44L46 27L52 20L53 7Z"/>
 <text x="1210" y="2842" font-family="Helvetica" font-size="12">radifTekiyehRizKutahV</text>
 <text x="1210" y="2612" font-family="Helvetica" font-size="11" fill="#0a6a3a">traced from hedayat-2013_ds_tk-rz.jpg</text>
-<text x="1210" y="2857" font-family="Helvetica" font-size="11" fill="#777">U+F5E2  aux.type1 aux.m.riz aux.m.riz.short  0.96×1.10 sp</text>
+<text x="1210" y="2857" font-family="Helvetica" font-size="11" fill="#777">U+F5E2  aux.type1 st.rast cs.riz  0.96×1.10 sp</text>
 <rect x="6" y="2876" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="12" y="3088" width="80.0" height="3" fill="#c33"/>
 <path transform="translate(76.0,3009.4) scale(0.32,-0.32)" d="M227 0 250 9 265 24 275 54 274 70 266 93 255 97 248 107 228 121 190 120 180 112 152 101 133 83 119 78 101 62 64 41 42 38 27 46 22 56V76L38 88L57 81L86 82L91 92L88 109L62 120L44 121L22 107L1 79L0 46L4 34L13 21L30 8L68 0L103 9L123 28L140 31L148 41L184 67L209 80L219 83L242 80L253 59L243 31L236 30L215 40H190L183 32V13L188 6L206 0Z"/>
@@ -366,7 +366,7 @@
 <path transform="translate(784.0,2999.0) scale(0.32,-0.32)" d="M319 0 341 10 350 32 335 54 309 56 292 44 288 28 298 6ZM139 2 157 17 156 40 138 55 113 54 98 38 100 17 113 2ZM223 0 240 6 254 29 238 51 216 56 199 46 192 28 205 4ZM37 0 56 17 59 40 44 54 20 55 3 40 0 24 17 5Z"/>
 <text x="730" y="3122" font-family="Helvetica" font-size="12">radifRizKutahChaharNoqteh</text>
 <text x="730" y="2892" font-family="Helvetica" font-size="11" fill="#0a6a3a">traced from hedayat-2013_ds_rz-tk.jpg</text>
-<text x="730" y="3137" font-family="Helvetica" font-size="11" fill="#777">U+F5ED  cs.riz cs.riz.short  1.40×0.22 sp</text>
+<text x="730" y="3137" font-family="Helvetica" font-size="11" fill="#777">U+F5ED  st.rast cs.riz  1.40×0.22 sp</text>
 <rect x="966" y="2876" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="972" y="3088" width="80.0" height="3" fill="#c33"/>
 <path transform="translate(1028.0,3032.6) scale(0.32,-0.32)" d="M94 0 122 17 139 16 166 2 185 11 214 56 216 82 232 100 235 136 248 143 263 171 273 173 281 167 285 134 310 130 323 140 325 165 313 187 271 190 253 184 218 198 195 189 169 190 158 195 147 192 136 207 151 254 135 266 101 244 81 207 66 193 25 190 3 179 0 172 3 165 45 154 51 146V119L35 89L32 64L19 48L29 37V24L38 8L48 0ZM120 42H92L85 51L93 67L94 88L110 119L112 142L125 154L157 156L177 170L188 154L174 128L177 116L170 98L154 82L151 62Z"/>
@@ -399,10 +399,10 @@
 <text x="490" y="3417" font-family="Helvetica" font-size="11" fill="#777">U+F5E6  vib.strong  1.60×0.47 sp</text>
 <rect x="726" y="3156" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="732" y="3368" width="80.0" height="3" fill="#c33"/>
-<path transform="translate(792.0,3329.5) scale(0.32,-0.32)" d="M35 257C35 193 86 142 150 142C214 142 265 193 265 257C265 321 214 372 150 372C86 372 35 321 35 257ZM89 257C89 297 116 330 150 330C184 330 211 297 211 257C211 217 184 184 150 184C116 184 89 217 89 257ZM0 36C0 16 16 0 36 0C56 0 72 16 72 36C72 56 56 72 36 72C16 72 0 56 0 36ZM114 36C114 16 130 0 150 0C170 0 186 16 186 36C186 56 170 72 150 72C130 72 114 56 114 36ZM228 36C228 16 244 0 264 0C284 0 300 16 300 36C300 56 284 72 264 72C244 72 228 56 228 36Z"/>
+<path transform="translate(800.5,3413.4) scale(0.32,-0.32)" d="M8 115C8 51 60 0 124 0C188 0 238 51 238 115C238 179 188 230 124 230C60 230 8 179 8 115ZM0 300H36L124 477L212 300H247L128 560H119ZM6 896V850L32 860H90Q104 860 104 846L108 630H140L142 846Q144 860 158 860H216L242 850V896ZM62 115C62 155 90 188 124 188C158 188 184 155 184 115C184 75 158 42 124 42C90 42 62 75 62 115Z"/>
 <text x="730" y="3402" font-family="Helvetica" font-size="12">radifTekiyehRizKutah</text>
-<text x="730" y="3172" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (above) from radifRizKutah +</text>
-<text x="730" y="3417" font-family="Helvetica" font-size="11" fill="#777">U+F5B1  aux.type1 aux.m.riz aux.m.riz.short  1.20×1.49 sp</text>
+<text x="730" y="3172" font-family="Helvetica" font-size="11" fill="#0a6a3a">assembled (above) from radifTekiyeh + </text>
+<text x="730" y="3417" font-family="Helvetica" font-size="11" fill="#777">U+F5B1  aux.type1 st.rast cs.riz  0.99×3.58 sp</text>
 <rect x="966" y="3156" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="972" y="3368" width="80.0" height="3" fill="#c33"/>
 <path transform="translate(1003.5,3322.8) scale(0.32,-0.32)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM242 298V252L268 262H326Q340 262 341 248L344 32H376L379 248Q380 262 394 262H452L478 252V298ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>
@@ -630,7 +630,7 @@
 <path transform="translate(1335.5,3819.0) scale(0.14,-0.14)" d="M167 0 182 8H312L326 16L338 10L348 18L376 19L386 27L398 29L400 34L389 46L380 49L360 48L345 39L323 38L300 49L285 39L275 38L257 46L241 38L228 39L216 46L203 38H182L163 48L132 49L114 38L107 39L100 45L101 54L117 60L150 95L149 105L136 117L117 100L105 97L95 89L67 88L34 69L14 67L0 42L1 32L12 20L34 18L47 8H150Z"/>
 <ellipse cx="1382.6" cy="3910.0" rx="20.7" ry="14.7" transform="rotate(-20 1382.6 3910.0)"/>
 <line x1="1362.7" x2="1362.7" y1="3912.0" y2="4032.5" stroke="black" stroke-width="1.6"/>
-<path transform="translate(1361.6,3819.0) scale(0.14,-0.14)" d="M35 257C35 193 86 142 150 142C214 142 265 193 265 257C265 321 214 372 150 372C86 372 35 321 35 257ZM89 257C89 297 116 330 150 330C184 330 211 297 211 257C211 217 184 184 150 184C116 184 89 217 89 257ZM0 36C0 16 16 0 36 0C56 0 72 16 72 36C72 56 56 72 36 72C16 72 0 56 0 36ZM114 36C114 16 130 0 150 0C170 0 186 16 186 36C186 56 170 72 150 72C130 72 114 56 114 36ZM228 36C228 16 244 0 264 0C284 0 300 16 300 36C300 56 284 72 264 72C244 72 228 56 228 36Z"/>
+<path transform="translate(1365.3,3819.0) scale(0.14,-0.14)" d="M8 115C8 51 60 0 124 0C188 0 238 51 238 115C238 179 188 230 124 230C60 230 8 179 8 115ZM0 300H36L124 477L212 300H247L128 560H119ZM6 896V850L32 860H90Q104 860 104 846L108 630H140L142 846Q144 860 158 860H216L242 850V896ZM62 115C62 155 90 188 124 188C158 188 184 155 184 115C184 75 158 42 124 42C90 42 62 75 62 115Z"/>
 <ellipse cx="1401.8" cy="3910.0" rx="20.7" ry="14.7" transform="rotate(-20 1401.8 3910.0)"/>
 <line x1="1381.9" x2="1381.9" y1="3912.0" y2="4032.5" stroke="black" stroke-width="1.6"/>
 <path transform="translate(1368.4,3819.0) scale(0.14,-0.14)" d="M44 330H0L3 0H41V31C115 40 172 99 172 170C172 240 116 299 44 309ZM242 298V252L268 262H326Q340 262 341 248L344 32H376L379 248Q380 262 394 262H452L478 252V298ZM117 155C111 115 81 82 42 74V155ZM43 266C81 257 111 225 117 185H43Z"/>

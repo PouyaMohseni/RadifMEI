@@ -329,8 +329,8 @@
    "name": "radifRizKutah",
    "codepoint": "U+F5AE",
    "semantic_id": "cs.riz.short",
-   "persian": "تک ریز",
-   "gloss": "tak riz, short riz",
+   "persian": "ریز کوتاه",
+   "gloss": "short riz",
    "category": "sign",
    "size_sp": {
     "w": [
@@ -397,12 +397,13 @@
   {
    "name": "radifTekiyehRizKutah",
    "codepoint": "U+F5B1",
-   "semantic_id": "aux.type1 aux.m.riz aux.m.riz.short",
-   "persian": "تکیه با تک ریز",
-   "gloss": "tekiyeh played with tak riz",
+   "semantic_id": "aux.type1 st.rast cs.riz",
+   "persian": "تکیه با ریز و مضراب راست",
+   "gloss": "tekiyeh with a riz and a right stroke",
    "components": [
-    "radifRizKutah",
-    "radifTekiyeh"
+    "radifTekiyeh",
+    "radifMezrabRast",
+    "radifRiz"
    ],
    "arrangement": "above",
    "gap": 70,
@@ -412,7 +413,7 @@
     "hedayat-1920"
    ],
    "school": "Hedayat",
-   "combines": "tekiyeh + tak riz, tk-rz"
+   "combines": "tekiyeh + right stroke + riz, tk-rz"
   },
   {
    "name": "radifCharakTeriRiz",
@@ -1222,7 +1223,7 @@
   {
    "name": "radifRizKutahPeykan",
    "codepoint": "U+F5DB",
-   "semantic_id": "cs.riz cs.riz.short",
+   "semantic_id": "st.rast cs.riz",
    "category": "sign",
    "optional": true,
    "school": "Vaziri",
@@ -1241,7 +1242,10 @@
     ]
    },
    "form": "traced from mehrani-2001_ds_rz-tk.jpg",
-   "gloss": "cs.riz cs.riz.short: the Vaziri lineage's form"
+   "gloss": "st.rast cs.riz: the form of mehrani-2001",
+   "books": [
+    "mehrani-2001"
+   ]
   },
   {
    "name": "radifBedunMezrabQolab",
@@ -1545,7 +1549,7 @@
   {
    "name": "radifTekiyehRizKutahV",
    "codepoint": "U+F5E2",
-   "semantic_id": "aux.type1 aux.m.riz aux.m.riz.short",
+   "semantic_id": "aux.type1 st.rast cs.riz",
    "category": "sign",
    "optional": true,
    "school": "Hedayat",
@@ -1564,7 +1568,7 @@
     ]
    },
    "form": "traced from hedayat-2013_ds_tk-rz.jpg",
-   "gloss": "aux.type1 aux.m.riz aux.m.riz.short: the form of hedayat-2013",
+   "gloss": "aux.type1 st.rast cs.riz: the form of hedayat-2013",
    "books": [
     "hedayat-2013"
    ]
@@ -1654,7 +1658,7 @@
   {
    "name": "radifRizKutahChaharNoqteh",
    "codepoint": "U+F5ED",
-   "semantic_id": "cs.riz cs.riz.short",
+   "semantic_id": "st.rast cs.riz",
    "category": "sign",
    "optional": true,
    "school": "Hedayat",
@@ -1673,7 +1677,7 @@
     ]
    },
    "form": "traced from hedayat-2013_ds_rz-tk.jpg",
-   "gloss": "cs.riz cs.riz.short: the form of hedayat-2013",
+   "gloss": "st.rast cs.riz: the form of hedayat-2013",
    "books": [
     "hedayat-2013"
    ]
@@ -1849,8 +1853,7 @@
     "hedayat-1920",
     "hedayat-2013"
    ],
-   "named": "rz-ku",
-   "form": "radifRizKutahZarbdar: the short tremolo printed ×, where the text names it ([riz@rz-ku short], or the unresolved [?rz-ku …])"
+   "form": "radifRizKutahZarbdar: the short riz printed ×"
   },
   {
    "semantic_id": "aux.type1",
@@ -1888,6 +1891,15 @@
     "vohdani-1997"
    ],
    "form": "radifTakSim: Vohdani 1997 prints the single-string trill as its dash alone, no tr"
+  },
+  {
+   "semantic_id": "st.rast cs.riz",
+   "codepoint": "U+F5AE",
+   "school": "Hedayat",
+   "books": [
+    "hedayat-1920"
+   ],
+   "form": "radifRizKutah, the Hedayat font's: a riz with a right stroke, printed as one sign (rz-tk)"
   }
  ]
 }

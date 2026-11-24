@@ -111,7 +111,7 @@ and drawn by hand.
   filled with a ghost.
 * A glyph with "books" is used only for those books, and only in their own school's profile.
 
-Combined signs (chārak-teri = trill + flat + single string, tekiyeh with tak riz, …) are marked
+Combined signs (chārak-teri = trill + flat + single string, Hedayat's tekiyeh with a riz and a right stroke, …) are marked
 `"combined": true` with their lineage and the books that print them. They are not real signs: only
 that school's profile has them, and only for a file that declares the book's convention; everywhere
 else, consensus included, the real signs are drawn.
