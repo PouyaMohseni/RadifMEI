@@ -4,7 +4,7 @@
   radifBedunMezrab       hedayat-1920_ds_npa.jpg   check mark, heavy, short left arm
   radifRizKutah          hedayat-1920_ds_rz-tk.jpg three slanted blots in a row, the last a little higher
   radifTekrar            hedayat-1920_ds_tkr.jpg   short rising dashes written after the phrase
-  radifTekiyehRizKutah   hedayat-1920_ds_tk-rz.jpg Hedayat writes tekiyeh with tak riz as ONE stroke
+  radifTekiyehRizKutah   hedayat-1920_ds_tk-rz.jpg Hedayat writes a tekiyeh with a riz and a right stroke as ONE stroke
                          (a check whose right arm curls over into a hook), so this combined sign is
                          drawn, not assembled from parts.
 Units: 1 staff space = 250, y down. In-staff signs have (0,0) on the middle line.

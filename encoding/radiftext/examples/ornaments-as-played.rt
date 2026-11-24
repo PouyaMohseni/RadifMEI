@@ -22,6 +22,8 @@ A4/4 [unplucked, mf] "unplucked" r/2. | A4/4 [unplucked] r/2. ||
 A4/4 [riz] "riz" r/2. | {A4/16. [rast] A4/32 [chap, mp] A4/32 [rast] A4/32 [chap] A4/32 [rast] A4/32 [chap]} r/2. ||
 % riz, chap — books: grammar
 A4/4 [riz, chap, mf] "riz, chap" r/2. | {A4/16. [chap, p] A4/32 [rast, mp] A4/32 [chap] A4/32 [rast] A4/32 [chap] A4/32 [rast]} r/2. ||
+% rast, riz — books: Hedayat, Mehrani, Fereydouni
+A4/4 [rast, riz, mf] "rast, riz" r/2. | {A4/16. [rast] A4/32 [chap, mp] A4/32 [rast] A4/32 [chap] A4/32 [rast] A4/32 [chap]} r/2. ||
 % riz short — books: Hedayat
 A4/4 [riz short, mf] "riz short" r/2. | {A4/16. [rast] A4/32 [chap, mp] A4/8 [rast]} r/2. ||
 % riz long — books: During
@@ -72,8 +74,8 @@ A4/4 [tekiyeh sori] "tekiyeh sori" r/2. | {A4/8. [rast] Bs4/16 [unplucked]} r/2.
 A4/4 [tekiyeh flat] "tekiyeh flat" r/2. | {A4/8. [rast] Bb4/16 [unplucked]} r/2. ||
 % tekiyeh koron-flat — books: grammar
 A4/4 [tekiyeh koron-flat] "tekiyeh koron-flat" r/2. | {A4/8. [rast] Bb4/16 [unplucked] "koron-flat"} r/2. ||
-% tekiyeh riz short — books: Hedayat
-A4/4 [tekiyeh riz-short] "tekiyeh riz short" r/2. | {A4/16. [rast] A4/16. [chap, mp] B4/16 [unplucked]} r/2. ||
+% tekiyeh, rast, riz — books: Hedayat
+A4/4 [tekiyeh, rast, riz] "tekiyeh, rast, riz" r/2. | {A4/16. [rast] A4/32 [chap, mp] A4/32 [rast] A4/32 [chap] A4/64 [rast] B4/32. [unplucked]} r/2. ||
 % tekiyeh, chap — books: Talai
 A4/8 [tekiyeh, chap, mf] "tekiyeh, chap" r/2.. | {A4/16 [rast] B4/16 [chap, p]} r/2.. ||
 % payin — books: Talai

@@ -235,7 +235,7 @@ The crops in `dataset/` show that schools combine signs in all three ways:
 | chārak-teri + riz | Vaziri 1936 | **side by side**: trill sign, then riz | `dataset/cht-rz` |
 | tekiyeh + chap | Talai 1995 | **side by side**: "»." | `dataset/tk-up` |
 | eshāreh + dorrāb | Talai 1995 | **side by side**: ".>" | `dataset/ehs-p-db` |
-| tekiyeh + tak riz | Hedayat 1920 | **fused** into one sign | `dataset/tk-rz` |
+| tekiyeh + right stroke + riz | Hedayat 1920 | **fused** into one sign | `dataset/tk-rz` |
 
 So arrangement is a property of the **school**, not of the meaning. `render/prepare.py` turns
 meaning-layer MEI into Verovio-ready MEI using a profile (`render/profiles/<school>.json`):
@@ -245,7 +245,7 @@ meaning-layer MEI into Verovio-ready MEI using a profile (`render/profiles/<scho
   `"side": "inner"` puts the nested sign between the note and its host (During).
 * **juxtapose** → one `<ornam>` holding several `<symbol>`s, drawn on one line.
 * **fuse** → one ligature code point in the school's font. If the font lacks it, the prep
-  falls back to juxtapose (Hedayat's tekiyeh + tak riz does this for now).
+  falls back to juxtapose.
 * It also draws what Verovio does not:
   - accidentals on `<ornam>`;
   - the koron+flat compound (a pair of small accidentals);
@@ -302,7 +302,7 @@ The paper says koron and sori are not exact quarter tones, so they are a setting
    So `@class="#st.rast"` stays the meaning, and `@artic` would only add the physical direction
    where the instrument fixes it.
 5. **Glyph gaps** (fonts): riz short/long, inverted dorrāb, and school ligatures (Hedayat
-   tekiyeh + tak riz, Vaziri chārak-teri) need code points before they can be drawn.
+   tekiyeh + right stroke + riz, Vaziri chārak-teri) need code points before they can be drawn.
 6. **Stacking order** (`stack_order`) is a default. It should be checked against full pages of
    each school.
 7. **Gusheh records** are empty in `radif_model.json`. Until they are filled, an encoding

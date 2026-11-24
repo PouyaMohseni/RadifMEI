@@ -7,7 +7,7 @@ Signs (as the user's conventions show them):
 - `V` with a small hook (like γ) over a note: chap on the fifth string, `[chap, s5]`.
 - A stem that ends in a short slanting stroke (⌋), drawn on the note's own stem below or above it: the note is not
   plucked, `[unplucked]` on that note. The stroke has no head: it is not a note.
-- `T` over a note: riz, `[riz]`. An arrow over a `T`: tak riz (a short riz), `[riz short]`.
+- `T` over a note: riz, `[riz]`. An arrow over a `T`: a riz with a right stroke, `[rast, riz]`.
 - A small double arrow standing on a stem (⇞): dorrab, `[dorrab]`.
 - A small open circle over a note: tekiyeh, `[tekiyeh]`. `U` over a note: `[payin-bala]`.
 - `+` over a note: the thumb, `[thumb]`. Small numbers under notes are fingers, `[f1]` … `[f4]`.

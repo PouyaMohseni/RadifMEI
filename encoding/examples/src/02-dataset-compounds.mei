@@ -46,8 +46,11 @@
             <measure n="2" right="invis">
               <staff n="1">
                 <layer n="1">
-                  <!-- aux.type1+cp.riz.short : nested (Hedayat's fused sign) -->
-                  <note xml:id="c5" pname="d" oct="5" dur="4"/>
+                  <!-- aux.type1+pl.rast+cp.riz : three values (Hedayat's fused sign) -->
+                  <note xml:id="c5" pname="d" oct="5" dur="4">
+                    <artic class="#st.rast"/>
+                    <artic class="#cs.riz"/>
+                  </note>
                   <!-- aux.type1+perf.f4 : two values -->
                   <note xml:id="c6" pname="d" oct="5" dur="4"/>
                   <!-- aux.type2+cp.dorrab : nested -->
@@ -58,12 +61,12 @@
                   </note>
                 </layer>
               </staff>
-              <ornam staff="1" startid="#c5" class="#aux.type1 #aux.m.riz #aux.m.riz.short"/>
+              <ornam staff="1" startid="#c5" class="#aux.type1"/>
               <ornam staff="1" startid="#c6" class="#aux.type1"/>
               <fing staff="1" startid="#c6" class="#perf.fing #perf.f.4">4</fing>
               <ornam staff="1" startid="#c7" class="#aux.type2 #aux.m.dorrab"/>
               <fing staff="1" startid="#c8" class="#perf.fing #perf.s.5" place="below">5</fing>
-              <dir staff="1" startid="#c5" place="below"><rend fontsize="small">tekiyeh+tak riz</rend></dir>
+              <dir staff="1" startid="#c5" place="below"><rend fontsize="small">tekiyeh+rast+riz</rend></dir>
               <dir staff="1" startid="#c7" place="below"><rend fontsize="small">eshāreh+dorrāb</rend></dir>
             </measure>
             <measure n="3" right="invis">

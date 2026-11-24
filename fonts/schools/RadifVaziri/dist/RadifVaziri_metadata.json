@@ -50,7 +50,7 @@
     "radifPortamentoTajvidi": 0.576,
     "radifDastBazDayereh": 1.08,
     "radifKandan": 0.608,
-    "radifTekiyehRizKutah": 1.2,
+    "radifTekiyehRizKutah": 1.124,
     "radifCharakTeriRiz": 1.868,
     "radifTekiyehChap": 2.028,
     "radifEshareBePayinDorrab": 2.344,
@@ -534,12 +534,12 @@
     },
     "radifTekiyehRizKutah": {
       "bBoxNE": [
-        1.2,
-        1.49
+        1.124,
+        3.732
       ],
       "bBoxSW": [
         0.0,
-        0.0
+        -0.0
       ]
     },
     "radifCharakTeriRiz": {
@@ -734,7 +734,7 @@
     },
     "radifRizKutah": {
       "codepoint": "U+F5AE",
-      "description": "tak riz, short riz",
+      "description": "short riz",
       "classes": [
         "radif"
       ]
@@ -916,7 +916,7 @@
     },
     "radifRizKutahPeykan": {
       "codepoint": "U+F5DB",
-      "description": "cs.riz cs.riz.short: the Vaziri lineage's form",
+      "description": "st.rast cs.riz: the form of mehrani-2001",
       "classes": [
         "radif"
       ]
@@ -954,10 +954,11 @@
     "radifTekiyehRizKutah": {
       "codepoint": "U+F5B1",
       "componentGlyphs": [
-        "radifRizKutah",
-        "radifTekiyeh"
+        "radifTekiyeh",
+        "radifMezrabRast",
+        "radifRiz"
       ],
-      "description": "tekiyeh played with tak riz"
+      "description": "tekiyeh with a riz and a right stroke"
     },
     "radifCharakTeriRiz": {
       "codepoint": "U+F5B2",
@@ -1157,7 +1158,7 @@
       },
       "radifRizKutahPeykan": {
         "status": "drawn",
-        "source": "Vaziri lineage: traced from mehrani-2001_ds_rz-tk.jpg, lineage form"
+        "source": "mehrani-2001: traced from mehrani-2001_ds_rz-tk.jpg"
       },
       "radifBedunMezrabQolab": {
         "status": "drawn",
@@ -1177,7 +1178,7 @@
       },
       "radifTekiyehRizKutah": {
         "status": "assembled",
-        "source": "assembled (above) from radifRizKutah + radifTekiyeh; ghost parts: ['radifRizKutah']"
+        "source": "assembled (above) from radifTekiyeh + radifMezrabRast + radifRiz"
       },
       "radifCharakTeriRiz": {
         "status": "drawn",

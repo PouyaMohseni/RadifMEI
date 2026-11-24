@@ -10,9 +10,9 @@ Strokes:
 
 Tremolo:
 - A zigzag line over a note: riz, `[riz]`.
-- Four dots in a row over a note: tak riz (a short riz), `[riz short]`.
+- Four dots in a row over a note: a riz with a right stroke, `[rast, riz]`.
 - A small `×` over a note (a short tremolo): `[?rz-ku x.short-tremolo "×"]`.
-- A check-mark shape (√ with a long right arm): tekiyeh with a tak riz, `[tekiyeh, riz short]`.
+- A check-mark shape (√ with a long right arm): a tekiyeh with a riz and a right stroke, `[tekiyeh, rast, riz]`.
 
 Ornaments and others:
 - `tr`: `[trill]`. A sideways S (∽): `[bala-payin]`. A small angle like `<` leaning: malesh, `[malesh]`.

@@ -1,11 +1,12 @@
 {
- "about": "Hedayat 1920. Tekiyeh with tak riz is one fused sign in the manuscript (dataset tk-rz); until the font has that ligature it is drawn side by side.",
+ "about": "Hedayat 1920. A tekiyeh with a riz and a right stroke is one sign in the manuscript (dataset tk-rz), and a riz with a right stroke too (rz-tk).",
  "font": "RadifHedayat",
  "compounds": [
   {
    "match": [
     "aux.type1",
-    "aux.m.riz.short"
+    "st.rast",
+    "cs.riz"
    ],
    "arrangement": "fuse",
    "glyph": "U+F5B1",
@@ -39,7 +40,14 @@
   "aux.m.dorrab": "U+F5A3",
   "aux.m.trill": "U+E566"
  },
- "stack_order": ["cs", "st", "aux", "tr", "vib", "perf"],
+ "stack_order": [
+  "cs",
+  "st",
+  "aux",
+  "tr",
+  "vib",
+  "perf"
+ ],
  "facet_marks": {
   "tr.a.koron-flat": {
    "glyphs": [
@@ -72,22 +80,24 @@
   "lower": "U+F5AC",
   "fallback": "U+E500"
  },
- "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, tekiyeh with tak riz, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
+ "variants_about": "A value whose tokens include all of these is drawn with this one glyph (most specific first). A combined sign (chārak-teri, Hedayat's tekiyeh with a riz and a right stroke, …) belongs to the lineage that prints it: only that school's profile has it, and there only when the file declares the book's convention (conv.<edition>.<conv>); every other profile draws the real signs it combines. A book's own form of a sign (fonts/kit/spec.json 'optional' with 'books', and 'book_forms_smufl', with 'books') is used only in its own school's profile.",
  "variants": [
   {
    "tokens": [
     "aux.type1",
-    "aux.m.riz.short"
+    "st.rast",
+    "cs.riz"
    ],
    "glyph": "U+F5B1",
    "conv": "tk-rz"
   },
   {
    "tokens": [
-    "cs.riz",
-    "cs.riz.short"
+    "st.rast",
+    "cs.riz"
    ],
-   "glyph": "U+F5AE"
+   "glyph": "U+F5AE",
+   "conv": "rz-tk"
   },
   {
    "tokens": [

@@ -84,7 +84,7 @@
           <category xml:id="tr.trill">
             <label>teril</label>
             <label xml:lang="fa">تریل</label>
-            <desc>Trill(t, k, c). trill.</desc>
+            <desc>Trill(t, k, c, d). trill.</desc>
           </category>
           <category xml:id="tr.t.interval3">
             <label>t.interval3</label>
@@ -121,6 +121,10 @@
           <category xml:id="tr.c.dorrab.inverted">
             <label>c.dorrab.inverted</label>
             <desc>Parameter c = Dorrab(Inverted, ·) (for tr.trill).</desc>
+          </category>
+          <category xml:id="tr.d.lower">
+            <label>d.lower</label>
+            <desc>Parameter d = Below (for tr.trill).</desc>
           </category>
         </category>
         <category xml:id="type.aux">
@@ -477,6 +481,30 @@
           <desc>A word or phrase of the poem that the singer sings again.</desc>
         </category>
       </taxonomy>
+      <taxonomy xml:id="radif-repeat-marks">
+        <head>How an edition writes a repetition</head>
+        <desc>Notation, not meaning: put one on the Rep dir beside #rep.repeat. The meaning is the same Repeat(n, p, δ) whichever mark is printed.</desc>
+        <category xml:id="rep.mark.box">
+          <label>box</label>
+          <desc>The phrase is framed and the count printed beside the frame (Talai, Fereydouni, Hedayat 2012).</desc>
+        </category>
+        <category xml:id="rep.mark.slash">
+          <label>slash</label>
+          <desc>A slash / after the phrase for each repetition; the phrase itself is not marked, so its extent is a reading.</desc>
+        </category>
+        <category xml:id="rep.mark.simile">
+          <label>simile</label>
+          <desc>The sign ./. (Vaziri); the phrase itself is not marked, so its extent is a reading.</desc>
+        </category>
+        <category xml:id="rep.mark.bracket">
+          <label>bracket</label>
+          <desc>A bracket under the phrase and under the repeat sign, its ends slanting off at about 135 degrees, so the extent is printed.</desc>
+        </category>
+        <category xml:id="rep.mark.letter">
+          <label>letter</label>
+          <desc>A bracket with a circled letter (A, B) under the phrase; the circled letter is printed in the staff where the phrase returns, in place of a repeat sign (Tajvidi 1991).</desc>
+        </category>
+      </taxonomy>
     </classDecls>
     </encodingDesc>
   </meiHead>
@@ -506,9 +534,9 @@
                   </beam>
                 </expan></choice></layer>
               </staff>
-              <dir staff="1" startid="#rep-a1.choice.sign" place="within" type="radif-render"><symbol glyph.auth="smufl" glyph.num="U+F5AA"/></dir><trill staff="1" startid="#a1" class="#tr.trill #tr.a.koron-flat"/>
-              <ornam staff="1" startid="#a1" place="above" type="radif-render" class="#tr.trill"><symbol glyph.auth="smufl" glyph.num="U+E260" fontsize="70%"/><symbol glyph.auth="smufl" glyph.num="U+E460" fontsize="70%"/></ornam><ornam staff="1" startid="#a2" class="#aux.type2"><symbol glyph.auth="smufl" glyph.num="U+F5A5"/></ornam>
-              </measure>
+              <dir staff="1" startid="#rep-a1.choice.sign" place="within" type="radif-render"><symbol glyph.auth="smufl" glyph.num="U+F5AA"/></dir><ornam staff="1" startid="#a2" class="#aux.type2"><symbol glyph.auth="smufl" glyph.num="U+F5A5"/></ornam>
+              <trill staff="1" startid="#a1" class="#tr.trill #tr.a.koron-flat"/>
+              <ornam staff="1" startid="#a1" place="above" type="radif-render" class="#tr.trill"><symbol glyph.auth="smufl" glyph.num="U+E260" fontsize="70%"/><symbol glyph.auth="smufl" glyph.num="U+E460" fontsize="70%"/></ornam></measure>
             <!-- (b) One note: trill with koron on the upper note, executed with a short riz, and an
                  eshāreh type 2 combined with that trill. The trill keeps its own element (it has its own
                  parameters and its own glyph); the eshāreh points to it with @corresp and the facet

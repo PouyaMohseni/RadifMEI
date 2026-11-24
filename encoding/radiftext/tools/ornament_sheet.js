@@ -29,6 +29,7 @@ const SECTIONS = [
   ["Riz and dorrab", [
     ["A4/4 [riz]", "riz", "Vaziri, Hedayat, During, Talai"],
     ["A4/4 [riz, chap]", "riz, chap", "grammar"],
+    ["A4/4 [rast, riz]", "rast, riz", "Hedayat, Mehrani, Fereydouni"],
     ["A4/4 [riz short]", "riz short", "Hedayat"],
     ["A4/4 [riz long]", "riz long", "During"],
     ["A4/4 [dorrab]", "dorrab", "During, Talai"],
@@ -56,7 +57,7 @@ const SECTIONS = [
     ["A4/4 [tekiyeh sori]", "tekiyeh sori", "grammar"],
     ["A4/4 [tekiyeh flat]", "tekiyeh flat", "grammar"],
     ["A4/4 [tekiyeh koron-flat]", "tekiyeh koron-flat", "grammar"],
-    ["A4/4 [tekiyeh riz-short]", "tekiyeh riz short", "Hedayat"],
+    ["A4/4 [tekiyeh, rast, riz]", "tekiyeh, rast, riz", "Hedayat"],
     ["A4/8 [tekiyeh, chap]", "tekiyeh, chap", "Talai"],
     ["A4/4 [payin]", "payin", "Talai"],
     ["A4/8 [payin]", "payin", "Talai"],

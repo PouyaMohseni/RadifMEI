@@ -30,7 +30,7 @@ the new key from the next system on; `page: 13` on a line of its own marks where
 A sign is `[name setting setting …]`, after the note. Three rules make every name guessable:
 
 1. **One name per grammar value**, never per combination: a combination is a setting
-   (`[riz short]`, not `[tak-riz]`; `[trill flat single-string]`, not `[charak-teri]`).
+   (`[trill flat single-string]`, not `[charak-teri]`).
 2. **The name is the value's Persian term in the dataset** (`osf_upload/vocabulary.csv`) in plain
    letters: no diacritics, ezafe and *be*/*o* dropped, words joined by `-`, and the family word left out
    where the type says it (mezrāb-e rāst → `rast`, eshāreh be pāyin → `payin`). Bedun-e mezrāb, the note played

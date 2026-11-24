@@ -11,7 +11,7 @@ school writes it:
   facet_marks   parameter shown as an extra mark: {"glyphs": [...]} small, above the host,
                 or {"text": "3"} as a fingering-style numeral
   variants      [{tokens, glyph}]: a value holding all these tokens is drawn with this one glyph,
-                most specific first (tak riz, long riz, charak-teri, and the combined signs of font v0.2);
+                most specific first (long riz, charak-teri, and the combined signs of font v0.2);
                 a variant with "conv" is a book's combined sign, used only when the file declares that
                 convention (conv.<edition>.<conv>), otherwise its parts are stacked
   stack_order   order of signs above a note, from the note outwards
