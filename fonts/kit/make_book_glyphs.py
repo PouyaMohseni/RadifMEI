@@ -56,6 +56,9 @@ DRAWN = {
                     "short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall"),
     "slash-small-white": (lambda: '<path fill-rule="evenodd" d="M0,35 L0,150 L280,-35 L280,-150 Z M34,92 L34,115 L246,-27 L246,-50 Z" fill="black"/>',
                           "short open slash notehead, for half and whole notes"),
+    # Vohdani 1997's open string (its dbz): an open circle a little taller than wide; its scan is too faint to trace
+    "open-circle": (lambda: '<ellipse cx="0" cy="0" rx="118" ry="130" fill="none" stroke="black" stroke-width="34"/>',
+                    "Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"),
     # the consensus thumb: a plain cross (9 of 12 editions print +)
     "plus": (lambda: plus(105, 36), "consensus form: + (9 of 12 editions)"),
 }
@@ -136,6 +139,16 @@ GLYPHS = [
      {"Vaziri": T("mehrani-2001_ds_rz-tk.jpg", height_sp=1.0)}),
     ("radifBedunMezrabQolab", "U+F5DC", "st.nostroke", "sign", "Vaziri", [],  # Mehrani's foot: not used, the user wants its unplucked drawn as During's (a slash head)
      {"Vaziri": T("mehrani-2001_ds_np.jpg", height_sp=1.0)}),
+    # portamento ([portamento], no grammar value): books that print a mark of their own for it, drawn instead of "port."
+    ("radifPortamentoTajvidi", "U+F5F1", "x.portamento", "sign", "Vaziri", ["tajvidi-1991"],
+     {"Vaziri": T("tajvidi-1991_ds_po.jpg", height_sp=0.9)}),
+    ("radifPortamentoDuring1995", "U+F5F2", "x.portamento", "sign", "During", ["during-1995"],
+     {"During": T("during-1995_ds_po.jpg", width_sp=1.4)}),
+    ("radifPortamentoDuring2006", "U+F5F3", "x.portamento", "sign", "During", ["during-2006"],
+     {"During": T("during-2006_ds_po.jpg", height_sp=1.0)}),
+    # Vohdani 1997 prints the open string as a circle (its dbz), not the numeral 0
+    ("radifDastBazDayereh", "U+F5F4", "perf.fing perf.f.0", "sign", "Vaziri", ["vohdani-1997"],
+     {"Vaziri": D("open-circle")}),
     # kandan, the left hand plucks: written [pizz-left] (a Western sign, no grammar value); these books print a small
     # horned loop (their own crops ghafouri-2004_ds_ka, mehrani-2001_ds_ka; Hormozi: the user's screenshot), drawn instead of the Western +
     ("radifKandan", "U+F5EB", "x.kandan", "sign", "Vaziri", ["ghafouri-2004", "mehrani-2001", "ebrahimi-and-samadpour-1998"],  # Hormozi: the user's screenshot (Golriz, p. 7), the loop under a grace note
@@ -156,8 +169,20 @@ GLYPHS = [
      {"Hedayat": T("hedayat-2013_ds_tk-rz.jpg", height_sp=1.1)}),
     ("radifEshareBeBalaOPayinS", "U+F5E3", "aux.type3", "sign", "Hedayat", ["hedayat-2012", "hedayat-2013"],
      {"Hedayat": T("hedayat-2013_ds_esh-bp.jpg", width_sp=1.1)}),
-    ("radifBedunMezrabV", "U+F5E4", "st.nostroke", "sign", "Hedayat", ["hedayat-2012", "hedayat-2013"],
+    ("radifBedunMezrabV", "U+F5E4", "st.nostroke", "sign", "Hedayat", ["hedayat-2012"],  # Hedayat 2013: its V (np-1) only where the text names it, [unplucked@np-1] (spec.json book_forms_smufl)
      {"Hedayat": T("hedayat-2013_ds_npa.jpg", height_sp=0.8)}),
+    # Hedayat 2013 prints unplucked mostly as ^ (its np-2; 541 of its 603 are under the note), its tak riz as four dots (rz-tk),
+    # its trill as a plain bold tr; Hedayat 1920 and 2013 print a short tremolo as × (rz-ku), and 1920 a second unplucked form (np-2)
+    ("radifBedunMezrabHat", "U+F5EC", "st.nostroke", "sign", "Hedayat", ["hedayat-2013"],
+     {"Hedayat": T("hedayat-2013_ds_npb.jpg", height_sp=0.7)}),
+    ("radifRizKutahChaharNoqteh", "U+F5ED", "cs.riz cs.riz.short", "sign", "Hedayat", ["hedayat-2013"],
+     {"Hedayat": T("hedayat-2013_ds_rz-tk.jpg", width_sp=1.4)}),
+    ("radifTerilHedayat2013", "U+F5EE", "tr.trill", "sign", "Hedayat", ["hedayat-2013"],
+     {"Hedayat": T("hedayat-2013_ds_tr.jpg", width_sp=1.3)}),
+    ("radifRizKutahZarbdar", "U+F5EF", "cs.riz cs.riz.short", "sign", "Hedayat", [],  # where the text names it (rz-ku): spec.json book_forms_smufl
+     {"Hedayat": T("hedayat-2013_ds_rz-ku.jpg", height_sp=0.8)}),
+    ("radifBedunMezrabKaj", "U+F5F0", "st.nostroke", "sign", "Hedayat", [],  # Hedayat 1920's np-2, where the text names it
+     {"Hedayat": T("hedayat-1920_ds_npb.jpg", height_sp=0.8)}),
     ("radifNalehKaj", "U+F5E5", "vib.light", "sign", "Hedayat", ["hedayat-2012"],
      {"Hedayat": T("hedayat-2012_ds_na.jpg", height_sp=0.8)}),
     ("radifMaleshKhat", "U+F5E6", "vib.strong", "sign", "Hedayat", ["hedayat-2012"],
@@ -212,7 +237,7 @@ def main():
                  "school": school, "fonts": sorted(set(fonts) | {"Engraved"}),
                  "size_sp": {"w": [0.2, 3.2], "h": [0.15, 3.0]}, "form": how,
                  "gloss": f"{meaning}: " + (f"the form of {', '.join(books)}" if books else f"the {school} lineage's form")}
-        if books:
+        if books is not None:  # [] : a form not used by default (a book's second form, used only where the text names it)
             entry["books"] = books
         optional.append(entry)
     for name, (src, note) in VAZIRI_MAIN.items():

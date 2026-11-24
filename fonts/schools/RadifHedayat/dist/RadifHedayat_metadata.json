@@ -35,6 +35,11 @@
     "radifTekiyehRizKutahV": 0.956,
     "radifEshareBeBalaOPayinS": 1.1,
     "radifBedunMezrabV": 0.936,
+    "radifBedunMezrabHat": 0.816,
+    "radifRizKutahChaharNoqteh": 1.4,
+    "radifTerilHedayat2013": 1.3,
+    "radifRizKutahZarbdar": 0.804,
+    "radifBedunMezrabKaj": 0.856,
     "radifNalehKaj": 0.696,
     "radifMaleshKhat": 1.6,
     "radifTekiyehRizKutah": 1.056,
@@ -363,6 +368,56 @@
         0.0
       ]
     },
+    "radifBedunMezrabHat": {
+      "bBoxNE": [
+        0.816,
+        0.7
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifRizKutahChaharNoqteh": {
+      "bBoxNE": [
+        1.4,
+        0.224
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTerilHedayat2013": {
+      "bBoxNE": [
+        1.3,
+        1.064
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifRizKutahZarbdar": {
+      "bBoxNE": [
+        0.804,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifBedunMezrabKaj": {
+      "bBoxNE": [
+        0.856,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifNalehKaj": {
       "bBoxNE": [
         0.696,
@@ -630,7 +685,42 @@
     },
     "radifBedunMezrabV": {
       "codepoint": "U+F5E4",
-      "description": "st.nostroke: the form of hedayat-2012, hedayat-2013",
+      "description": "st.nostroke: the form of hedayat-2012",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifBedunMezrabHat": {
+      "codepoint": "U+F5EC",
+      "description": "st.nostroke: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizKutahChaharNoqteh": {
+      "codepoint": "U+F5ED",
+      "description": "cs.riz cs.riz.short: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTerilHedayat2013": {
+      "codepoint": "U+F5EE",
+      "description": "tr.trill: the form of hedayat-2013",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifRizKutahZarbdar": {
+      "codepoint": "U+F5EF",
+      "description": "cs.riz cs.riz.short: the Hedayat lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifBedunMezrabKaj": {
+      "codepoint": "U+F5F0",
+      "description": "st.nostroke: the Hedayat lineage's form",
       "classes": [
         "radif"
       ]
@@ -813,7 +903,27 @@
       },
       "radifBedunMezrabV": {
         "status": "drawn",
-        "source": "hedayat-2012, hedayat-2013: traced from hedayat-2013_ds_npa.jpg"
+        "source": "hedayat-2012: traced from hedayat-2013_ds_npa.jpg"
+      },
+      "radifBedunMezrabHat": {
+        "status": "drawn",
+        "source": "hedayat-2013: traced from hedayat-2013_ds_npb.jpg"
+      },
+      "radifRizKutahChaharNoqteh": {
+        "status": "drawn",
+        "source": "hedayat-2013: traced from hedayat-2013_ds_rz-tk.jpg"
+      },
+      "radifTerilHedayat2013": {
+        "status": "drawn",
+        "source": "hedayat-2013: traced from hedayat-2013_ds_tr.jpg"
+      },
+      "radifRizKutahZarbdar": {
+        "status": "drawn",
+        "source": "Hedayat lineage: traced from hedayat-2013_ds_rz-ku.jpg, lineage form"
+      },
+      "radifBedunMezrabKaj": {
+        "status": "drawn",
+        "source": "Hedayat lineage: traced from hedayat-1920_ds_npb.jpg, lineage form"
       },
       "radifNalehKaj": {
         "status": "drawn",

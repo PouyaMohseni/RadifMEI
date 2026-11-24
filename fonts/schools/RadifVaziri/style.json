@@ -49,6 +49,8 @@
     "radifBedunMezrab": "RadifEngraved form (only Mehrani 2001 prints bedun in the lineage, as its own ⅃)",
     "noteheadSlashVerticalEndsSmall": "Vaziri lineage: short slash notehead (SMuFL noteheadSlashVerticalEndsSmall), one staff space tall, lineage form",
     "radifNoteheadSlashWhiteSmall": "Vaziri lineage: short open slash notehead, for half and whole notes, lineage form",
-    "radifKandan": "ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998: traced from ghafouri-2004_ds_ka.jpg"
+    "radifKandan": "ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998: traced from ghafouri-2004_ds_ka.jpg",
+    "radifPortamentoTajvidi": "tajvidi-1991: traced from tajvidi-1991_ds_po.jpg",
+    "radifDastBazDayereh": "vohdani-1997: Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"
   }
 }

@@ -71,7 +71,8 @@ def data():
     profiles = {s: json.loads((ROOT / "render" / "profiles" / f"{s}.json").read_text()) for s, _, _ in SCHOOLS}
     # the forms single books print instead of their school's (fonts/kit/spec.json "optional" with "books")
     spec = json.loads((FONTS / "kit" / "spec.json").read_text())
-    book_forms = [dict(tokens=g["semantic_id"].split(), glyph=g["codepoint"], books=g["books"], school=edition_header.slug(g["school"]), name=g.get("name", g.get("form")))
+    book_forms = [dict(tokens=g["semantic_id"].split(), glyph=g["codepoint"], books=g["books"], school=edition_header.slug(g["school"]), name=g.get("name", g.get("form")),
+                       **({"named": g["named"]} if g.get("named") else {}))
                   for g in spec.get("optional", []) + spec.get("book_forms_smufl", []) if g.get("books") and not g.get("combined")]
     return dict(taxonomy=taxonomy, modes=modes, editions=editions, heads=heads, tokens=tokens, profiles=profiles, bookForms=book_forms,
                 accidGlyph=prepare.ACCID_GLYPH)

@@ -47,6 +47,8 @@
     "radifDorrabNoqteh": 0.552,
     "radifRizKutahPeykan": 0.424,
     "radifBedunMezrabQolab": 0.348,
+    "radifPortamentoTajvidi": 0.576,
+    "radifDastBazDayereh": 1.08,
     "radifKandan": 0.608,
     "radifTekiyehRizKutah": 1.2,
     "radifCharakTeriRiz": 1.868,
@@ -494,6 +496,26 @@
         0.0
       ]
     },
+    "radifPortamentoTajvidi": {
+      "bBoxNE": [
+        0.576,
+        0.9
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifDastBazDayereh": {
+      "bBoxNE": [
+        1.08,
+        1.176
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifKandan": {
       "bBoxNE": [
         0.608,
@@ -840,6 +862,20 @@
         "radif"
       ]
     },
+    "radifPortamentoTajvidi": {
+      "codepoint": "U+F5F1",
+      "description": "x.portamento: the form of tajvidi-1991",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifDastBazDayereh": {
+      "codepoint": "U+F5F4",
+      "description": "perf.fing perf.f.0: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
     "radifKandan": {
       "codepoint": "U+F5EB",
       "description": "x.kandan: the form of ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998",
@@ -1060,6 +1096,14 @@
       "radifBedunMezrabQolab": {
         "status": "drawn",
         "source": "Vaziri lineage: traced from mehrani-2001_ds_np.jpg, lineage form"
+      },
+      "radifPortamentoTajvidi": {
+        "status": "drawn",
+        "source": "tajvidi-1991: traced from tajvidi-1991_ds_po.jpg"
+      },
+      "radifDastBazDayereh": {
+        "status": "drawn",
+        "source": "vohdani-1997: Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"
       },
       "radifKandan": {
         "status": "drawn",
