@@ -892,6 +892,33 @@
    "books": []
   },
   {
+   "name": "radifChapSimPanj",
+   "codepoint": "U+F5FF",
+   "semantic_id": "st.chap perf.fing perf.s.5",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from mehrani-2001_ds_up-pa.jpg",
+   "gloss": "st.chap perf.fing perf.s.5: the form of mehrani-2001",
+   "books": [
+    "mehrani-2001"
+   ]
+  },
+  {
    "name": "radifTekiyehShakhdar",
    "codepoint": "U+F5CF",
    "semantic_id": "aux.type1",

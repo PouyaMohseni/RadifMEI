@@ -38,6 +38,7 @@
     "radifTakSim": 0.9,
     "radifTekiyehDayereh": 0.628,
     "radifTekiyehGerehdar": 0.696,
+    "radifChapSimPanj": 0.944,
     "radifTekiyehShakhdar": 0.856,
     "radifTekiyehSefr": 0.668,
     "radifNalehVaziri1936": 1.012,
@@ -440,6 +441,16 @@
     "radifTekiyehGerehdar": {
       "bBoxNE": [
         0.696,
+        1.0
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifChapSimPanj": {
+      "bBoxNE": [
+        0.944,
         1.0
       ],
       "bBoxSW": [
@@ -1250,6 +1261,13 @@
         "radif"
       ]
     },
+    "radifChapSimPanj": {
+      "codepoint": "U+F5FF",
+      "description": "st.chap perf.fing perf.s.5: the form of mehrani-2001",
+      "classes": [
+        "radif"
+      ]
+    },
     "radifTekiyehShakhdar": {
       "codepoint": "U+F5CF",
       "description": "aux.type1: the form of vohdani-1997",
@@ -1736,6 +1754,10 @@
       "radifTekiyehGerehdar": {
         "status": "drawn",
         "source": "traced from ebrahimi-and-samadpour-1998_ds_tka.jpg"
+      },
+      "radifChapSimPanj": {
+        "status": "drawn",
+        "source": "traced from mehrani-2001_ds_up-pa.jpg"
       },
       "radifTekiyehShakhdar": {
         "status": "drawn",
