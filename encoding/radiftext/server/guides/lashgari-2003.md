@@ -1,7 +1,9 @@
 # Lashgari 2003: the book's signs (Radif-e avazha-ye Irani, for violin, Manouchehr Lashgari)
 
 Violin, treble clef (`clef: G`). Measured passages print time signatures and barlines: write them as printed. A gusheh
-ends with `||`. Small numbers over notes are fingers: `[f1]` … `[f4]`, `0` the open string `[f0]`.
+ends with `||`. Small numbers over notes are fingers: `[f1]` … `[f4]`. A bold `0` over or under a note is not the open string: it
+is the book's tekiyeh, `[tekiyeh]` (`[tekiyeh below]` when printed under); a `0` standing between two notes goes on the
+first of them; `♮0` is `[tekiyeh natural]`.
 
 Signs (as the user's examples show them):
 - A short wave over a note: vibrato (the book calls it ویبراسیون), `[vibrato]`.

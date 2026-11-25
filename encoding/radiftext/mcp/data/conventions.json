@@ -9435,6 +9435,38 @@
    ]
   },
   {
+   "id": "lashgari-2003:tk",
+   "edition": "Lashgari 2003",
+   "abbr": "tk",
+   "glyph": {
+    "images": [
+     "glyphs/lashgari-2003_ds_tk.jpg"
+    ],
+    "dataset_variant": null
+   },
+   "semantic_id": "aux.type1",
+   "formal": "AuxNote(Type1, ∅, ∅)",
+   "model_class": "Aux",
+   "label": "Tekiyeh (light appoggiatura)",
+   "positional_rule": "above",
+   "position_confidence": "high",
+   "preface_page": null,
+   "raw_page": "13",
+   "source": "owner ruling",
+   "derived_from": null,
+   "transcription_school": "Vaziri",
+   "name_fa": "تکیه",
+   "status": "confirmed",
+   "note": "A bold 0 over or under the note; a 0 standing between two notes goes on the first of them. Not the open string (the owner, 2026-11-25). Crop from p. 58.",
+   "docx_mark": {
+    "highlighted": false,
+    "fill": "orange"
+   },
+   "candidates": [],
+   "suggested": null,
+   "src_rows": []
+  },
+  {
    "id": "tajvidi-1991:kr",
    "edition": "Tajvidi 1991",
    "abbr": "kr",

@@ -919,6 +919,33 @@
    ]
   },
   {
+   "name": "radifTekiyehSefr",
+   "codepoint": "U+F5FE",
+   "semantic_id": "aux.type1",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from lashgari-2003_ds_tk.jpg",
+   "gloss": "aux.type1: the form of lashgari-2003",
+   "books": [
+    "lashgari-2003"
+   ]
+  },
+  {
    "name": "radifNalehVaziri1936",
    "codepoint": "U+F5D0",
    "semantic_id": "vib.light",

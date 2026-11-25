@@ -39,6 +39,7 @@
     "radifTekiyehDayereh": 0.628,
     "radifTekiyehGerehdar": 0.696,
     "radifTekiyehShakhdar": 0.856,
+    "radifTekiyehSefr": 0.668,
     "radifNalehVaziri1936": 1.012,
     "radifNalehVaziri1933": 1.044,
     "radifNalehMoj": 1.6,
@@ -449,6 +450,16 @@
     "radifTekiyehShakhdar": {
       "bBoxNE": [
         0.856,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTekiyehSefr": {
+      "bBoxNE": [
+        0.668,
         0.8
       ],
       "bBoxSW": [
@@ -1246,6 +1257,13 @@
         "radif"
       ]
     },
+    "radifTekiyehSefr": {
+      "codepoint": "U+F5FE",
+      "description": "aux.type1: the form of lashgari-2003",
+      "classes": [
+        "radif"
+      ]
+    },
     "radifNalehVaziri1936": {
       "codepoint": "U+F5D0",
       "description": "vib.light: the form of vaziri-1936, nariman-2008",
@@ -1722,6 +1740,10 @@
       "radifTekiyehShakhdar": {
         "status": "drawn",
         "source": "traced from vohdani-1997_ds_tk.jpg"
+      },
+      "radifTekiyehSefr": {
+        "status": "drawn",
+        "source": "traced from lashgari-2003_ds_tk.jpg"
       },
       "radifNalehVaziri1936": {
         "status": "drawn",

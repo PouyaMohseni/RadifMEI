@@ -127,6 +127,10 @@ GLYPHS = [
      {"Vaziri": T("ebrahimi-and-samadpour-1998_ds_tka.jpg", height_sp=1.0)}),
     ("radifTekiyehShakhdar", "U+F5CF", "aux.type1", "sign", "Vaziri", ["vohdani-1997"],
      {"Vaziri": T("vohdani-1997_ds_tk.jpg", height_sp=0.8)}),
+    # Lashgari 2003's tekiyeh: a bold 0 over or under the note (one standing between two notes goes on the first); the
+    # owner's ruling (2026-11-25): not the open string. Traced from its p. 58 (book page), Abu-ata
+    ("radifTekiyehSefr", "U+F5FE", "aux.type1", "sign", "Vaziri", ["lashgari-2003"],
+     {"Vaziri": T("lashgari-2003_ds_tk.jpg", height_sp=0.8)}),
     ("radifNalehVaziri1936", "U+F5D0", "vib.light", "sign", "Vaziri", ["vaziri-1936", "nariman-2008"],
      {"Vaziri": T("vaziri-1936_ds_na.jpg", height_sp=0.9)}),
     ("radifNalehVaziri1933", "U+F5E9", "vib.light", "sign", "Vaziri", ["vaziri-1933"],
