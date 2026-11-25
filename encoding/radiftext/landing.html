@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Radif Editor</title>
-<meta name="description" content="Persian classical music (radif) in notation: read it, write it, hear it, and check it against the book.">
+<meta name="description" content="Iranian classical music (radif) in notation: read it, write it, hear it, and check it against the book.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -42,7 +42,13 @@
   .btn.main:hover, .btn.main:focus-visible { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
   figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
   .score { display: block; padding: 14px 16px 6px; overflow-x: auto; }
-  .score svg { display: block; width: 100%; height: auto; }
+  .score img { display: block; width: 100%; height: auto; aspect-ratio: 1248 / 240; object-fit: contain; object-position: left top; transition: opacity .25s; }
+  .score img.fade { opacity: 0; }
+  .pager { display: inline-flex; align-items: center; gap: 6px; }
+  .pager button { font: 15px/1 system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; width: 26px; height: 24px; cursor: pointer; padding: 0; }
+  .pager button:hover { border-color: var(--teal); color: var(--teal-dk); }
+  #snum { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+  #sopen { margin-left: 6px; }
   figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 16px; border-top: 1px solid var(--rule); background: var(--sheet); font-size: 14px; color: var(--muted); }
   figcaption a { color: var(--teal-dk); font-weight: 500; text-decoration: none; }
   figcaption a:hover { text-decoration: underline; }
@@ -85,7 +91,7 @@
     main { padding-top: 24px; gap: 28px; }
     .cols { grid-template-columns: 1fr; gap: 24px; }
     .score { padding: 10px 10px 4px; }
-    .score svg { width: 760px; max-width: none; }
+    .score img { width: 760px; max-width: none; }
   }
 </style>
 </head>
@@ -111,13 +117,13 @@
 </dialog>
 <main>
   <div class="hero">
-    <h1>Persian classical music in notation</h1>
+    <h1>Iranian classical music in notation</h1>
     <p class="lead">The radif as the books print it: read it, write it, hear it, and check it against the page it comes from.</p>
     <div class="go"><a class="btn main" href="/editor/">Open the editor</a><a class="btn" href="/books/">Books</a><a class="btn" href="/compare/">Compare</a></div>
   </div>
-  <figure>
-    <a class="score" href="/during-1995-shur-daramad/" aria-label="Open During 1995, Shur, Darāmad">{{SCORE_SVG}}</a>
-    <figcaption><span>During 1995 · Shur · Darāmad, in During's own signs</span><a href="/during-1995-shur-daramad/">Open and play</a></figcaption>
+  <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
+    <a class="score" id="slink" href="/"><img id="simg" alt="" width="1248" height="240" decoding="async"></a>
+    <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><span id="snum"></span><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
   </figure>
   <div class="cols">
     <section aria-labelledby="hbooks">
@@ -145,6 +151,32 @@
   </div>
   <footer><span>Radif Editor</span><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
 </main>
+<script>
+// the pieces at the top, one after another (each in its own book's signs): a new one every 7 seconds, from a random
+// first one; not while the pointer or the keyboard is on it, nor when the reader asks for less motion
+(() => {
+  const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id);
+  if (!S.length) { $("scores").hidden = true; return; }
+  let i = Math.floor(Math.random() * S.length), timer = null, held = false;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const show = (k, fade) => {
+    i = (k + S.length) % S.length; const x = S[i], img = $("simg");
+    const cap = `${x.book} · ${x.dastgah} · ${x.gusheh} · ${x.instrument}`;
+    const set = () => { img.src = "/scores/" + x.file; img.alt = cap; img.classList.remove("fade"); };
+    if (fade && !still) { img.classList.add("fade"); setTimeout(set, 220); } else set();
+    $("scap").textContent = cap; $("snum").textContent = `${i + 1} / ${S.length}`;
+    $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap);
+    new Image().src = "/scores/" + S[(i + 1) % S.length].file; // the next one, ready
+  };
+  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1, true), 7000); };
+  $("sprev").onclick = () => { show(i - 1, true); run(); };
+  $("snext").onclick = () => { show(i + 1, true); run(); };
+  const fig = $("scores");
+  fig.addEventListener("mouseenter", () => { held = true; run(); }); fig.addEventListener("mouseleave", () => { held = false; run(); });
+  fig.addEventListener("focusin", () => { held = true; run(); }); fig.addEventListener("focusout", () => { held = false; run(); });
+  show(i, false); run();
+})();
+</script>
 <script>
 (() => {
   const EDITIONS = {{EDITIONS_JSON}}, ORDER = ["tar", "setar", "santour", "oud", "violin", "voice", "piano"];

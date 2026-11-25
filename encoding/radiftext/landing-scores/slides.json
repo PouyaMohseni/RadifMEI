@@ -1,0 +1,82 @@
+[
+ {
+  "file": "hedayat-2013-shur.svg",
+  "book": "Hedayat 2013",
+  "instrument": "setar",
+  "dastgah": "Shur",
+  "gusheh": "Darāmad-e avval",
+  "href": "/books/#hedayat-2013",
+  "w": 1248.0,
+  "h": 210.0
+ },
+ {
+  "file": "talai-1995-mahur.svg",
+  "book": "Talai 1995",
+  "instrument": "setar",
+  "dastgah": "Mahur",
+  "gusheh": "Darāmad",
+  "href": "/books/#talai-1995",
+  "w": 1248.0,
+  "h": 218.0
+ },
+ {
+  "file": "ghafouri-2004-chahargah.svg",
+  "book": "Ghafouri 2004",
+  "instrument": "tar",
+  "dastgah": "Chahārgāh",
+  "gusheh": "Darāmad",
+  "href": "/books/#ghafouri-2004",
+  "w": 1248.0,
+  "h": 228.0
+ },
+ {
+  "file": "massoudieh-1985-segah.svg",
+  "book": "Massoudieh 1985",
+  "instrument": "voice",
+  "dastgah": "Segāh",
+  "gusheh": "Masnavi-ye mokhālef",
+  "href": "/massoudieh-1985-p151/",
+  "w": 1248.0,
+  "h": 232.0
+ },
+ {
+  "file": "during-1995-shur.svg",
+  "book": "During 1995",
+  "instrument": "tar",
+  "dastgah": "Shur",
+  "gusheh": "Darāmad",
+  "href": "/during-1995-shur-daramad/",
+  "w": 1248.0,
+  "h": 240.0
+ },
+ {
+  "file": "talai-1995-homayun.svg",
+  "book": "Talai 1995",
+  "instrument": "setar",
+  "dastgah": "Homāyun",
+  "gusheh": "Chahārmezrāb",
+  "href": "/books/#talai-1995",
+  "w": 1248.0,
+  "h": 210.0
+ },
+ {
+  "file": "maroufi-1963-shur.svg",
+  "book": "Maroufi 1963",
+  "instrument": "tar",
+  "dastgah": "Shur",
+  "gusheh": "Moqaddame",
+  "href": "/books/#maroufi-1963",
+  "w": 1248.0,
+  "h": 222.0
+ },
+ {
+  "file": "talai-1995-rast-panjgah.svg",
+  "book": "Talai 1995",
+  "instrument": "setar",
+  "dastgah": "Rāst-Panjgāh",
+  "gusheh": "Darāmad",
+  "href": "/books/#talai-1995",
+  "w": 1248.0,
+  "h": 210.0
+ }
+]

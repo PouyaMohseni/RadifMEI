@@ -382,10 +382,15 @@ def pieces(request):
                 ed.select_related("proofread_by__profile").prefetch_related("editors__profile")
             withproof = bool(request.GET.get("proof"))  # the Proofread page: each piece's align.proof (its reading left out) in this one answer
 
+            clip = lambda t: t if not isinstance(t, str) or len(t) <= 240 else t[:240].rstrip() + "…"
+
             def item(p):
                 d = piece_json(p, u, full=False)
-                if withproof and (p.align or {}).get("proof"):
-                    d["align"] = {"proof": {k: v for k, v in p.align["proof"].items() if k != "reading"}}
+                if withproof:  # the list shows each note's first line only: notes in full made the answer megabytes
+                    if isinstance(d.get("proof"), dict) and d["proof"].get("note"):
+                        d["proof"]["note"] = clip(d["proof"]["note"])
+                    if (p.align or {}).get("proof"):
+                        d["align"] = {"proof": {k: (clip(v) if k == "note" else v) for k, v in p.align["proof"].items() if k != "reading"}}
                 return d
             return {"pieces": [item(p) for p in qs], "editing": [item(p) for p in ed], "user": user_json(u)}
         qs = Piece.objects.filter(status=Piece.PUBLIC, example__isnull=True).select_related("owner__profile")
