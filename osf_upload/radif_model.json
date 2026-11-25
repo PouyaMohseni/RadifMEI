@@ -3653,6 +3653,16 @@
    "derived_from": null
   },
   {
+   "id": "lashgari-2003:ml-ba",
+   "glyph": "glyphs/lashgari-2003_ds_ml-ba.jpg",
+   "semantic_id": "vib.strong.up",
+   "positional_rule": "above",
+   "preface_page": "6",
+   "source": "preface consultation",
+   "edition": "Lashgari 2003",
+   "derived_from": null
+  },
+  {
    "id": "lashgari-2003:tr",
    "glyph": "glyphs/lashgari-2003_ds_tr.jpg",
    "semantic_id": "tr.trill",

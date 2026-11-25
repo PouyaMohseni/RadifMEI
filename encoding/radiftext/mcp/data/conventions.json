@@ -1103,6 +1103,13 @@
    "label": "Malesh toward lower note"
   },
   {
+   "abbr": "ml-ba",
+   "semantic_id": "vib.strong.up",
+   "formal": "Vibrato(Up, Strong)",
+   "model_class": "Vib",
+   "label": "Malesh toward higher note"
+  },
+  {
    "abbr": "ma-yk",
    "semantic_id": "vib.strong.onesided",
    "formal": "Vibrato(OneSided, Strong)",
@@ -9254,6 +9261,38 @@
    "src_rows": [
     "A230"
    ]
+  },
+  {
+   "id": "lashgari-2003:ml-ba",
+   "edition": "Lashgari 2003",
+   "abbr": "ml-ba",
+   "glyph": {
+    "images": [
+     "glyphs/lashgari-2003_ds_ml-ba.jpg"
+    ],
+    "dataset_variant": null
+   },
+   "semantic_id": "vib.strong.up",
+   "formal": "Vibrato(Up, Strong)",
+   "model_class": "Vib",
+   "label": "Malesh toward higher note",
+   "positional_rule": "above",
+   "position_confidence": "medium",
+   "preface_page": "6",
+   "raw_page": "6",
+   "source": "preface consultation",
+   "derived_from": null,
+   "transcription_school": "Vaziri",
+   "name_fa": "مالش انگشت به طرف نت بالاتر",
+   "status": "confirmed",
+   "note": "The preface (item 12) names two signs: ۵ toward the higher note, ♡ toward the lower; crop from p. 54 (the owner, 2026-11-25).",
+   "docx_mark": {
+    "highlighted": false,
+    "fill": null
+   },
+   "candidates": [],
+   "suggested": null,
+   "src_rows": []
   },
   {
    "id": "lashgari-2003:tr",

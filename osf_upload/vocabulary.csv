@@ -28,6 +28,7 @@ aux.type2+cp.dorrab,eshāreh be sevvomin not-e dorrāb,اشاره به سومی�
 vib.light,nāleh,ناله,light vibrato,Vib,"Vibrato(∅, Light)",10,10,7,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1933; Vaziri 1936; Massoudieh 1985; Massoudieh 1997; Mehrani 2001; Lashgari 2003; Nariman 2008; Hedayat 2012
 vib.strong,mālesh,مالش,strong vibrato,Vib,"Vibrato(∅, Strong)",12,11,7,Hedayat 1920,Hedayat 1920; Vaziri 1933; Vaziri 1936; Massoudieh 1985; Massoudieh 1997; Vohdani 1997; Mehrani 2001; Pirniakan 2001; Nariman 2008; Hedayat 2012; Hedayat 2013
 vib.strong.down,mālesh be taraf-e pāyin,مالش به طرف پایین,strong vibrato toward the lower note,Vib,"Vibrato(Down, Strong)",1,1,0,Lashgari 2003,Lashgari 2003
+vib.strong.up,mālesh be taraf-e not-e bālātar,مالش به طرف نت بالاتر,strong vibrato toward the higher note,Vib,"Vibrato(Up, Strong)",1,1,0,Lashgari 2003,Lashgari 2003
 vib.strong.onesided,tak mālesh-e yek-tarafeh,تک مالش یک طرفه,one-sided strong vibrato,Vib,"Vibrato(OneSided, Strong)",1,1,0,Vohdani 1997,Vohdani 1997
 perf.thumb,shast,شست,thumb,Perf,"Perf = (Thumb, ∅)",12,12,0,Hedayat 1920,Hedayat 1920; Vaziri 1922; Vaziri 1936; Saba 1951; Maroufi 1963; Mehrani 2001; Pirniakan 2001; Fereydouni 2004; Nariman 2008; Salehi 2011; Hedayat 2012; Hedayat 2013
 perf.open,dast-e bāz,دست باز,open string,Perf,"Perf = (0, ∅)",4,4,2,Vaziri 1933,Vaziri 1933; Vaziri 1936; Maroufi 1963; Vohdani 1997

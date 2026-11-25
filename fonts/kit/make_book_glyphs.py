@@ -106,6 +106,9 @@ GLYPHS = [
      {"Hedayat": T("hedayat-1920_ds_si-do.jpg", height_sp=0.9)}),
     ("radifMaleshPayin", "U+F5C6", "vib.strong vib.d.down", "sign", "Vaziri", None,
      {"Vaziri": T("lashgari-2003_ds_ml-pa.jpg", height_sp=1.0, erase=[(0, 28, 3, 40)])}),
+    # malesh toward the higher note: the 5-like sign (Lashgari 2003, its preface item 12; the owner's crop ml-ba)
+    ("radifMaleshBala", "U+F5FD", "vib.strong vib.d.up", "sign", "Vaziri", None,
+     {"Vaziri": T("lashgari-2003_ds_ml-ba.jpg", height_sp=1.0)}),
     ("radifMaleshYekTarafeh", "U+F5C7", "vib.strong vib.d.onesided", "sign", "Vaziri", None,
      {"Vaziri": T("vohdani-1997_ds_ma-yk.jpg", height_sp=1.0)}),
     ("radifVibratoBala", "U+F5C8", "vib.unspecified vib.d.up", "sign", "Vaziri", None,

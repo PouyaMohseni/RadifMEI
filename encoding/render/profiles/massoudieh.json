@@ -93,6 +93,13 @@
   {
    "tokens": [
     "vib.strong",
+    "vib.d.up"
+   ],
+   "glyph": "U+F5FD"
+  },
+  {
+   "tokens": [
+    "vib.strong",
     "vib.d.onesided"
    ],
    "glyph": "U+F5C7"
