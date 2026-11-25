@@ -48,6 +48,12 @@
     "radifRizKutahPeykan": 0.424,
     "radifBedunMezrabQolab": 0.348,
     "radifPortamentoTajvidi": 0.576,
+    "radifDorrabVohdani": 0.792,
+    "radifDorrabSevvomVohdani": 0.648,
+    "radifTerilTakSimVohdani": 1.132,
+    "radifMezrabChapSadeh": 0.988,
+    "radifMezrabRastSadeh": 0.988,
+    "radifVibratoLashgari": 1.3,
     "radifDastBazDayereh": 1.08,
     "radifKandan": 0.608,
     "radifTekiyehRizKutah": 1.124,
@@ -515,6 +521,66 @@
         0.0
       ]
     },
+    "radifDorrabVohdani": {
+      "bBoxNE": [
+        0.792,
+        0.8
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifDorrabSevvomVohdani": {
+      "bBoxNE": [
+        0.648,
+        1.5
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifTerilTakSimVohdani": {
+      "bBoxNE": [
+        1.132,
+        1.28
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMezrabChapSadeh": {
+      "bBoxNE": [
+        0.988,
+        1.04
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMezrabRastSadeh": {
+      "bBoxNE": [
+        0.988,
+        1.04
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifVibratoLashgari": {
+      "bBoxNE": [
+        1.3,
+        0.336
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifDastBazDayereh": {
       "bBoxNE": [
         1.08,
@@ -968,6 +1034,48 @@
         "radif"
       ]
     },
+    "radifDorrabVohdani": {
+      "codepoint": "U+F5F7",
+      "description": "cs.dorrab: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifDorrabSevvomVohdani": {
+      "codepoint": "U+F5F8",
+      "description": "cs.dorrab cs.dorrab.f3: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTerilTakSimVohdani": {
+      "codepoint": "U+F5F9",
+      "description": "tr.trill tr.k.singlestring: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMezrabChapSadeh": {
+      "codepoint": "U+F5FB",
+      "description": "st.chap: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifMezrabRastSadeh": {
+      "codepoint": "U+F5FC",
+      "description": "st.rast: the form of vohdani-1997",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifVibratoLashgari": {
+      "codepoint": "U+F5FA",
+      "description": "vib.unspecified: the form of lashgari-2003",
+      "classes": [
+        "radif"
+      ]
+    },
     "radifDastBazDayereh": {
       "codepoint": "U+F5F4",
       "description": "perf.fing perf.f.0: the form of vohdani-1997",
@@ -1200,6 +1308,30 @@
       "radifPortamentoTajvidi": {
         "status": "drawn",
         "source": "tajvidi-1991: traced from tajvidi-1991_ds_po.jpg"
+      },
+      "radifDorrabVohdani": {
+        "status": "drawn",
+        "source": "vohdani-1997: traced from vohdani-1997_ds_db.jpg"
+      },
+      "radifDorrabSevvomVohdani": {
+        "status": "drawn",
+        "source": "vohdani-1997: traced from vohdani-1997_ds_db-se.jpg"
+      },
+      "radifTerilTakSimVohdani": {
+        "status": "drawn",
+        "source": "vohdani-1997: Vohdani 1997, vohdani-1997_ds_tr.jpg with the bar of vohdani-1997_ds_ts.jpg over it"
+      },
+      "radifMezrabChapSadeh": {
+        "status": "drawn",
+        "source": "vohdani-1997: copied from styles/RadifEngraved/glyphs/radifMezrabChap.svg"
+      },
+      "radifMezrabRastSadeh": {
+        "status": "drawn",
+        "source": "vohdani-1997: copied from styles/RadifEngraved/glyphs/radifMezrabRast.svg"
+      },
+      "radifVibratoLashgari": {
+        "status": "drawn",
+        "source": "lashgari-2003: traced from lashgari-2003_ds_na.jpg"
       },
       "radifDastBazDayereh": {
         "status": "drawn",

@@ -24,7 +24,8 @@ Only the RadifText, nothing before or after it, no code fences:
   dotted or dashed line over a passage: `<< … >>[8 below]` around the notes it covers on this line (`[8 above]` when
   printed over), the notes as printed. If the line runs on to the next system, that system gets its own `<< … >>[8 below]`.
 - Measure repeats: a slash with two dots alone in a bar, `| ./. |`, plays the bar before again; the same sign standing on
-  the barline between two empty bars plays the two bars before again and is written once: `| .//. |`.
+  the barline between two empty bars plays the two bars before again and is written once: `| .//. |`; the sign with four slashes
+  (the four bars before again): `| .////. |`.
 - A passage played again, written as printed: a bracket under a group of notes (a line with hooks at its ends) and the
   sign after it, `./.` or `/`: `<< … >>[repeat bracket] ./.` (or `/`), one sign per repetition as printed. A box around
   notes with a number beside it: `<< … >>[repeat N]`. Do not invent barlines for these: `| ./. |` is only for the sign
