@@ -188,6 +188,9 @@ td .fa, .fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
 .cm-s-default .cm-def { color: var(--accent); font-weight: 600; }
 .cm-s-default .cm-string { color: #8a4b08; }
 .cm-s-default .cm-atom { color: #6b3fa0; }
+.cm-s-default .cm-unres { color: #8a3b00; background: rgba(245, 158, 11, .28); border-radius: 2px; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cm-s-default .cm-unres { color: #ffd08a; background: rgba(245, 158, 11, .25); } }
+:root[data-theme="dark"] .cm-s-default .cm-unres { color: #ffd08a; background: rgba(245, 158, 11, .25); }
 .cm-s-default .cm-variable { color: var(--ink); }
 .cm-s-default .cm-number { color: var(--muted); }
 .cm-s-default .cm-operator { color: var(--accent); font-weight: 600; }
@@ -4111,7 +4114,7 @@ if (window.CodeMirror) {
       { regex: /%.*/, token: "comment" },
       { regex: /[a-z][a-z-]*\s*:/i, sol: true, token: "def" },
       { regex: /"[^"]*"?/, token: "string" },
-      { regex: /\[(?:"[^"]*"|[^\]])*\]?/, token: "atom" },
+      { regex: /\[/, token: "atom", push: "sign" },
       { regex: /<<|>>/, token: "variable-2" },
       { regex: /\.\/\.|\/(?=\s|$|\|)|\([A-Z]\)/, token: "variable-3" },
       { regex: /\|\||\|:|:\||\|\.|-\||\|/, token: "operator" },
@@ -4119,6 +4122,13 @@ if (window.CodeMirror) {
       { regex: /~~?\{|\d+(?::\d+)?\{|[{}()]/, token: "bracket" },
       { regex: /[\^~]?[A-Ga-g][#bksn]?\d(?:\/\d+)?\.*-?/, token: "variable" },
       { regex: /[rx](?:\/?\d+)?\.*/, token: "number" },
+    ],
+    // inside [ … ]: an unresolved sign, [?name "what it looks like"], stands out (it waits for a name)
+    sign: [
+      { regex: /\]/, token: "atom", pop: true },
+      { regex: /\?[^,\]"]*(?:"[^"]*"[^,\]"]*)*/, token: "unres" },
+      { regex: /"[^"]*"?/, token: "atom" },
+      { regex: /[^\]?"]+/, token: "atom" },
     ],
     meta: { lineComment: "%" },
   });
