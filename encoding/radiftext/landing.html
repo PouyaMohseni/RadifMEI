@@ -22,7 +22,7 @@
   .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px 14px; font-size: 14px; background: var(--bg); border-bottom: 1px solid var(--rule);
          padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
   .brand { display: flex; margin-right: auto; }
-  .brand svg { width: 112px; height: auto; display: block; }
+  .brand svg { width: 140px; height: auto; display: block; }
   .tabs { display: flex; gap: 2px; }
   .tabs a, .top button, .top .who { font: 500 14px system-ui, sans-serif; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; cursor: pointer; text-decoration: none; }
   .tabs a:hover, .top button:hover, .top .who:hover { color: var(--teal-dk); border-color: var(--rule); }
@@ -41,13 +41,19 @@
   .btn.main { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
   .btn.main:hover, .btn.main:focus-visible { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
   figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
-  .score { display: block; padding: 14px 16px 6px; overflow-x: auto; }
-  .score img { display: block; width: 100%; height: auto; aspect-ratio: 1248 / 240; object-fit: contain; object-position: left top; transition: opacity .25s; }
-  .score img.fade { opacity: 0; }
+  .score { display: block; padding: 14px 16px 8px; overflow-x: auto; }
+  .stage { display: block; position: relative; width: 100%; aspect-ratio: 1248 / 259; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left top; opacity: 0; transition: opacity .6s ease; }
+  .stage img.on { opacity: 1; }
+  .prog { height: 2px; background: var(--rule); overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--teal); }
+  .prog i.run { width: 100%; transition: width linear var(--dur, 4s); }
   .pager { display: inline-flex; align-items: center; gap: 6px; }
   .pager button { font: 15px/1 system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; width: 26px; height: 24px; cursor: pointer; padding: 0; }
   .pager button:hover { border-color: var(--teal); color: var(--teal-dk); }
-  #snum { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 16px 0; }
+  .dots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--rule); cursor: pointer; }
+  .dots button[aria-current="true"] { background: var(--teal); }
   #sopen { margin-left: 6px; }
   figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 16px; border-top: 1px solid var(--rule); background: var(--sheet); font-size: 14px; color: var(--muted); }
   figcaption a { color: var(--teal-dk); font-weight: 500; text-decoration: none; }
@@ -91,7 +97,7 @@
     main { padding-top: 24px; gap: 28px; }
     .cols { grid-template-columns: 1fr; gap: 24px; }
     .score { padding: 10px 10px 4px; }
-    .score img { width: 760px; max-width: none; }
+    .stage { width: 760px; }
   }
 </style>
 </head>
@@ -122,8 +128,10 @@
     <div class="go"><a class="btn main" href="/editor/">Open the editor</a><a class="btn" href="/books/">Books</a><a class="btn" href="/compare/">Compare</a></div>
   </div>
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
-    <a class="score" id="slink" href="/"><img id="simg" alt="" width="1248" height="240" decoding="async"></a>
-    <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><span id="snum"></span><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
+    <a class="score" id="slink" href="/"><span class="stage"><img id="sa" alt="" decoding="async"><img id="sb" alt="" decoding="async"></span></a>
+    <div class="prog" aria-hidden="true"><i id="sbar"></i></div>
+    <div class="dots" id="sdots" role="tablist" aria-label="Pieces"></div>
+    <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
   </figure>
   <div class="cols">
     <section aria-labelledby="hbooks">
@@ -152,29 +160,35 @@
   <footer><span>Radif Editor</span><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
 </main>
 <script>
-// the pieces at the top, one after another (each in its own book's signs): a new one every 7 seconds, from a random
-// first one; not while the pointer or the keyboard is on it, nor when the reader asks for less motion
+// the pieces at the top, one after another (each in its own book's signs): a new one every 4 seconds, from a random
+// first one, the next crossfading over it; not while the pointer or the keyboard is on it, nor when the reader asks for less motion
 (() => {
-  const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id);
+  const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id), DUR = 4000;
   if (!S.length) { $("scores").hidden = true; return; }
-  let i = Math.floor(Math.random() * S.length), timer = null, held = false;
+  let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const show = (k, fade) => {
-    i = (k + S.length) % S.length; const x = S[i], img = $("simg");
-    const cap = `${x.book} · ${x.dastgah} · ${x.gusheh} · ${x.instrument}`;
-    const set = () => { img.src = "/scores/" + x.file; img.alt = cap; img.classList.remove("fade"); };
-    if (fade && !still) { img.classList.add("fade"); setTimeout(set, 220); } else set();
-    $("scap").textContent = cap; $("snum").textContent = `${i + 1} / ${S.length}`;
-    $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap);
+  const cap = (x) => `${x.book} · ${x.dastgah} · ${x.gusheh} · ${x.instrument}`;
+  $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
+  const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
+  const show = (k) => {
+    i = (k + S.length) % S.length; const x = S[i];
+    back.onload = () => { back.classList.add("on"); front.classList.remove("on"); [front, back] = [back, front]; };
+    back.alt = cap(x); back.src = "/scores/" + x.file;
+    if (back.complete && back.naturalWidth) back.onload();
+    $("scap").textContent = cap(x);
+    $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap(x));
+    for (const d of $("sdots").children) d.setAttribute("aria-current", String(+d.dataset.k === i));
     new Image().src = "/scores/" + S[(i + 1) % S.length].file; // the next one, ready
+    bar();
   };
-  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1, true), 7000); };
-  $("sprev").onclick = () => { show(i - 1, true); run(); };
-  $("snext").onclick = () => { show(i + 1, true); run(); };
+  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1), DUR); bar(); };
+  $("sprev").onclick = () => { show(i - 1); run(); };
+  $("snext").onclick = () => { show(i + 1); run(); };
+  $("sdots").onclick = (e) => { const d = e.target.closest("button[data-k]"); if (d) { show(+d.dataset.k); run(); } };
   const fig = $("scores");
   fig.addEventListener("mouseenter", () => { held = true; run(); }); fig.addEventListener("mouseleave", () => { held = false; run(); });
   fig.addEventListener("focusin", () => { held = true; run(); }); fig.addEventListener("focusout", () => { held = false; run(); });
-  show(i, false); run();
+  show(i); run();
 })();
 </script>
 <script>
