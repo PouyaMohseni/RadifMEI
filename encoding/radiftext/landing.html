@@ -14,50 +14,89 @@
   if (location.search || location.hash) location.replace("/editor/" + location.search + location.hash);
 </script>
 <style>
-  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; }
-  @media (prefers-color-scheme: dark) { :root { --ink: #e3ecee; --muted: #93a3a8; --teal: #3fb9bf; --teal-dk: #63cdd2; --rule: #2c3a3d; --bg: #131b1d; } }
+  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; --sheet: #f6f8f8; --paper: #ffffff; --on-teal: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e3ecee; --muted: #93a3a8; --teal: #3fb9bf; --teal-dk: #63cdd2; --rule: #2c3a3d; --bg: #131b1d; --sheet: #1a2427; --paper: #f4f6f6; --on-teal: #08282a; } }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px)); }
-  main { width: 100%; max-width: 34rem; display: grid; gap: 22px; }
-  .logo { width: 220px; height: auto; display: block; }
-  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  p { margin: 0; font-size: 18px; color: var(--ink); }
-  nav { display: flex; flex-wrap: wrap; gap: 10px; }
-  nav a { text-decoration: none; padding: 9px 16px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); font-weight: 500; }
-  nav a:hover, nav a:focus-visible { border-color: var(--teal); color: var(--teal-dk); outline: none; }
-  nav a.go { background: var(--teal); border-color: var(--teal); color: #fff; }
-  nav a.go:hover, nav a.go:focus-visible { background: var(--teal-dk); color: #fff; }
-  footer { font-size: 13px; color: var(--muted); }
-  footer a { color: var(--muted); }
-  .top { position: fixed; inset: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 14px;
-         padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--rule); background: var(--bg); }
-  .top button, .top a { font: 500 14px system-ui, sans-serif; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 3px; padding: 7px 14px; cursor: pointer; text-decoration: none; }
-  .top button:hover, .top a:hover { color: var(--teal-dk); border-color: var(--rule); }
-  .top .join { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .top .join:hover { background: var(--teal-dk); border-color: var(--teal-dk); color: #fff; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--teal-dk); }
+  .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px 14px; font-size: 14px; background: var(--bg); border-bottom: 1px solid var(--rule);
+         padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  .brand { display: flex; margin-right: auto; }
+  .brand svg { width: 112px; height: auto; display: block; }
+  .tabs { display: flex; gap: 2px; }
+  .tabs a, .top button, .top .who { font: 500 14px system-ui, sans-serif; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; cursor: pointer; text-decoration: none; }
+  .tabs a:hover, .top button:hover, .top .who:hover { color: var(--teal-dk); border-color: var(--rule); }
+  .top .join { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+  .top .join:hover { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
+  .acct { display: flex; gap: 6px; padding-left: 10px; border-left: 1px solid var(--rule); }
   .top .who { display: inline-flex; align-items: center; gap: 8px; }
-  .top .av { width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
+  .top .av { width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
+  main { max-width: 68rem; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 36px; }
+  .hero { display: grid; gap: 18px; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; max-width: 22em; }
+  .lead { margin: 0; font-size: 18px; color: var(--muted); max-width: 36em; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { text-decoration: none; padding: 9px 16px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); font-weight: 500; background: var(--bg); }
+  .btn:hover, .btn:focus-visible { border-color: var(--teal); color: var(--teal-dk); outline: none; }
+  .btn.main { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+  .btn.main:hover, .btn.main:focus-visible { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
+  figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
+  .score { display: block; padding: 14px 16px 6px; overflow-x: auto; }
+  .score svg { display: block; width: 100%; height: auto; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 16px; border-top: 1px solid var(--rule); background: var(--sheet); font-size: 14px; color: var(--muted); }
+  figcaption a { color: var(--teal-dk); font-weight: 500; text-decoration: none; }
+  figcaption a:hover { text-decoration: underline; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
+  section { min-width: 0; }
+  h2 { margin: 0 0 10px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .inst { display: grid; grid-template-columns: 5.5em 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+  .inst dt { color: var(--muted); }
+  .inst dd { margin: 0; }
+  .inst a { text-decoration: none; }
+  .inst a:hover { text-decoration: underline; }
+  form.q { display: flex; gap: 6px; }
+  form.q input { flex: 1; min-width: 0; font: 15px ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; }
+  form.q input:focus { outline: none; border-color: var(--teal); }
+  form.q button { font: 500 14px system-ui, sans-serif; background: var(--teal); color: var(--on-teal); border: 0; border-radius: 3px; padding: 8px 14px; cursor: pointer; }
+  form.q button:hover { background: var(--teal-dk); }
+  ul.links { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+  ul.links a { text-decoration: none; }
+  ul.links a:hover { text-decoration: underline; }
+  ul.links span { color: var(--muted); font-size: 13px; }
+  footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  footer a { color: var(--muted); }
   dialog { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); padding: 18px; width: min(340px, calc(100vw - 32px)); }
   dialog::backdrop { background: rgb(0 0 0 / .3); }
   dialog form { display: grid; gap: 10px; }
-  dialog h2 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  dialog h2 { margin: 0; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
   dialog h2 button { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
   dialog label { display: grid; gap: 3px; font-size: 13px; }
   dialog input { font: 15px system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 8px; }
   dialog .seg { display: inline-flex; justify-self: start; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
   dialog .seg button { border: 0; background: none; color: var(--ink); padding: 5px 12px; font: 13px system-ui, sans-serif; cursor: pointer; }
-  dialog .seg button[aria-pressed="true"] { background: var(--teal); color: #fff; }
-  dialog .send { background: var(--teal); color: #fff; border: 0; border-radius: 3px; padding: 9px; font: 500 14px system-ui, sans-serif; cursor: pointer; }
+  dialog .seg button[aria-pressed="true"] { background: var(--teal); color: var(--on-teal); }
+  dialog .send { background: var(--teal); color: var(--on-teal); border: 0; border-radius: 3px; padding: 9px; font: 500 14px system-ui, sans-serif; cursor: pointer; }
   dialog .msg { margin: 0; font-size: 13px; min-height: 1.2em; color: #c0392b; }
   [hidden] { display: none !important; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr 1fr; } .cols section:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 640px) {
+    .tabs { display: none; }
+    .acct { border-left: 0; padding-left: 0; }
+    main { padding-top: 24px; gap: 28px; }
+    .cols { grid-template-columns: 1fr; gap: 24px; }
+    .score { padding: 10px 10px 4px; }
+    .score svg { width: 760px; max-width: none; }
+  }
 </style>
 </head>
 <body>
-<header class="top" id="acct">
-  <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
-  <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>
+<header class="top">
+  <a class="brand" href="/" title="Radif Editor"><svg viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
+  <nav class="tabs" aria-label="Pages"><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/books/">Books</a><a href="/editor/">Editor</a></nav>
+  <span class="acct" id="acct">
+    <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
+    <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>
+  </span>
 </header>
 <dialog id="dlg" aria-labelledby="dlgh">
   <form id="form">
@@ -71,16 +110,58 @@
   </form>
 </dialog>
 <main>
-  <h1>Radif Editor</h1>
-  <svg class="logo" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg>
-  <p>Persian classical music (radif) in notation: read it, write it, hear it, and check it against the book.</p>
-  <nav aria-label="Main">
-    <a class="go" href="/editor/">Open the editor</a>
-    <a href="/books/">Books</a>
-    <a href="/primer/">Primer</a>
-    <a href="/about/">About</a>
-  </nav>
+  <div class="hero">
+    <h1>Persian classical music in notation</h1>
+    <p class="lead">The radif as the books print it: read it, write it, hear it, and check it against the page it comes from.</p>
+    <div class="go"><a class="btn main" href="/editor/">Open the editor</a><a class="btn" href="/books/">Books</a><a class="btn" href="/compare/">Compare</a></div>
+  </div>
+  <figure>
+    <a class="score" href="/during-1995-shur-daramad/" aria-label="Open During 1995, Shur, Darāmad">{{SCORE_SVG}}</a>
+    <figcaption><span>During 1995 · Shur · Darāmad, in During's own signs</span><a href="/during-1995-shur-daramad/">Open and play</a></figcaption>
+  </figure>
+  <div class="cols">
+    <section aria-labelledby="hbooks">
+      <h2 id="hbooks">Books</h2>
+      <dl class="inst" id="books"></dl>
+    </section>
+    <section aria-labelledby="hsearch">
+      <h2 id="hsearch">Search the notes</h2>
+      <form class="q" action="/search/" method="get" role="search"><input name="q" placeholder="Ak4 G4 F4" aria-label="Notes to find" autocomplete="off" spellcheck="false"><button type="submit">Search</button></form>
+      <ul class="links">
+        <li><a href="/compare/">Compare a gusheh across the books</a></li>
+        <li><a href="/dastgah/">The dastgahs</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="hlearn">
+      <h2 id="hlearn">Learn</h2>
+      <ul class="links" style="margin-top:0">
+        <li><a href="/primer/">Radif MEI Primer</a></li>
+        <li><a href="/signs-demo/">Every sign</a></li>
+        <li><a href="/ornaments-as-played/">Ornaments as played</a></li>
+        <li><a href="/editor/?help">RadifText syntax</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </section>
+  </div>
+  <footer><span>Radif Editor</span><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
 </main>
+<script>
+(() => {
+  const EDITIONS = {{EDITIONS_JSON}}, ORDER = ["tar", "setar", "santour", "oud", "violin", "voice", "piano"];
+  const slug = (b) => b.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const draw = (list) => {
+    const by = {};
+    for (const b of list) (by[b.instrument || "other"] ||= []).push(b);
+    const keys = Object.keys(by).sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99);
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    document.getElementById("books").innerHTML = keys.map((k) => `<dt>${esc(k)}</dt><dd>${by[k].sort((a, b) => (a.year || 0) - (b.year || 0))
+      .map((b) => `<a href="/books/#${slug(b.name)}">${esc(b.name)}</a>`).join(", ")}</dd>`).join("");
+  };
+  draw(EDITIONS);
+  const API = "{{API_URL}}".replace(/\/$/, "");
+  if (API) fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c && c.books && c.books.length) draw(c.books); }).catch(() => {});
+})();
+</script>
 <script>
 // the same account as the editor: its token is kept in this browser under radif-editor-token
 (() => {

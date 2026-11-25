@@ -318,7 +318,12 @@ def editor(js_data):
     editor = (site / "index.html").read_text()
     (site / "editor").mkdir(exist_ok=True)
     (site / "editor" / "index.html").write_text(editor.replace("</head>", '<base href="/">\n</head>', 1))
-    (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL))
+    # the main page: a score drawn by the editor (landing-score.svg) and the books, by instrument
+    eds = [{"name": k, "instrument": v.get("instrument", ""), "year": int(re.search(r"\d{4}", k).group(0)) if re.search(r"\d{4}", k) else 0}
+           for k, v in json.loads(re.search(r"const DATA = (\{.*?\});\n", js_data, re.S).group(1))["editions"].items()]
+    score = (HERE / "landing-score.svg").read_text() if (HERE / "landing-score.svg").exists() else ""
+    (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL)
+                                     .replace("{{SCORE_SVG}}", score).replace("{{EDITIONS_JSON}}", json.dumps(eds, ensure_ascii=False)))
     # the guide for agents, served at /AGENTS.md so an agent reads the current one every time
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.md")
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.txt")  # the same as plain text: browsers show it (a .md is downloaded)
