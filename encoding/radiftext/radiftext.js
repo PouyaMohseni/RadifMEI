@@ -472,7 +472,7 @@
         else if (S.type === "Vib") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${cls}${altsym}${place}/>`);
         else if (S.type === "Perf") cur.controls.push(`<fing xml:id="${note.id}-fing${(note.fings = (note.fings || 0) + 1) > 1 ? note.fings : ""}" staff="1" startid="#${note.id}"${cls}${altsym}${place}>${esc(text || "")}</fing>`);
         else if (S.el === "ornam") cur.controls.push(`<ornam staff="1" startid="#${note.id}"${altsym}${place || ' place="below"'}/>`);
-        else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur };
+        else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur, voice2: !!note.voice2 };
         else if (S.el === "arpeg") cur.controls.push(`<arpeg staff="1" plist="#${note.id}" startid="#${note.id}"/>`);
         else if (S.el === "dir") cur.controls.push(`<dir type="radif-${name}" staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
         else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${S.glyph ? ` glyph.auth="smufl" glyph.num="${S.glyph}"` : ""}${place}/>`);
@@ -838,7 +838,8 @@
       container().push(note);
       notesById[id] = note; measureOf[id] = cur;
       prevNote = lastNote; lastNote = note; lastRest = null;
-      if (glissFrom) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
+      // to the next note of its own voice: not the second voice (&) after it, which sounds from the bar's beginning
+      if (glissFrom && glissFrom.voice2 === note.voice2) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
       while (pendingSlur > 0) { openSlurs.push({ start: id, tok, m: cur }); pendingSlur--; }
       if (pendingTie) { cur.controls.push(`<tie staff="1" startid="#${pendingTie}" endid="#${id}"/>`); pendingTie = null; }
       if (tie) pendingTie = id;
