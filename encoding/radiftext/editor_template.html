@@ -2378,6 +2378,8 @@ $("shareclose").addEventListener("click", () => $("sharedlg").close());
 // A saved piece is "@<id>" in the piece menu and lives at /p/<id>/. Public pieces join the menu under "Shared".
 const API = (store.get("radif-editor-api") || "{{API_URL}}").replace(/\/$/, "");
 const ACCT = { token: store.get("radif-editor-token") || "", user: null, mine: [], examples: {} };
+// signed in last time in this browser: shown so from the first drawing (the server confirms it a moment later)
+if (ACCT.token) try { ACCT.user = JSON.parse(localStorage.getItem("radif-editor-user") || "null"); } catch (e) {}
 let CLOUD = null; // the saved piece showing: {id, title, folder, status, editable, mine, example}
 try { CLOUD = JSON.parse(store.get("radif-editor-cloud-v1") || "null"); } catch (e) {}
 async function call(method, path, data) {
@@ -2582,9 +2584,13 @@ async function loadExamples() {
     if (unedited) { src.value = p.rt; store.set("radif-editor-base-v3", p.rt); if (p.align && !store.get(alignKey())) { ALIGN = RadifText.toAlign(p.align); ALIGN.cur = 0; } update(); }
   }
 }
+// who is signed in: at once from this browser (the last answer, kept), then the server's short answer, then the pieces
 async function loadMe() {
-  if (!ACCT.token) { acctUi(); return; }
-  try { const out = await call("GET", "pieces?mine=1"); ACCT.user = out.user; ACCT.mine = out.pieces; ACCT.editing = out.editing || []; } catch (e) {}
+  if (!ACCT.token) { try { localStorage.removeItem("radif-editor-user"); } catch (e) {} acctUi(); return; }
+  if (!ACCT.user) { try { const k = JSON.parse(localStorage.getItem("radif-editor-user") || "null"); if (k) { ACCT.user = k; acctUi(); } } catch (e) {} }
+  try { const u = await call("GET", "me"); if (u && (u.email || u.name)) { ACCT.user = Object.assign({}, ACCT.user || {}, u); try { localStorage.setItem("radif-editor-user", JSON.stringify(ACCT.user)); } catch (e) {} acctUi(); } } catch (e) {}
+  try { const out = await call("GET", "pieces?mine=1"); ACCT.user = out.user; ACCT.mine = out.pieces; ACCT.editing = out.editing || [];
+    try { localStorage.setItem("radif-editor-user", JSON.stringify(out.user)); } catch (e) {} } catch (e) {}
   acctUi();
 }
 function acctUi() {

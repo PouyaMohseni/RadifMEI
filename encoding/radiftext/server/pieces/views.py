@@ -386,9 +386,10 @@ def pieces(request):
 
             def item(p):
                 d = piece_json(p, u, full=False)
-                if withproof:  # the list shows each note's first line only: notes in full made the answer megabytes
-                    if isinstance(d.get("proof"), dict) and d["proof"].get("note"):
-                        d["proof"]["note"] = clip(d["proof"]["note"])
+                # a list shows each note's first line only: notes in full made the answer megabytes (the piece itself has it all)
+                if isinstance(d.get("proof"), dict) and d["proof"].get("note"):
+                    d["proof"]["note"] = clip(d["proof"]["note"])
+                if withproof:
                     if (p.align or {}).get("proof"):
                         d["align"] = {"proof": {k: (clip(v) if k == "note" else v) for k, v in p.align["proof"].items() if k != "reading"}}
                 return d
