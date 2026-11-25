@@ -2304,7 +2304,8 @@ ${close}</body>
     for (const a of doc.getElementsByTagNameNS(NS, "artic")) {
       const code = variant(a) || P.glyphs[head(a)];
       if (code && !a.getAttribute("glyph.num")) { a.setAttribute("glyph.auth", "smufl"); a.setAttribute("glyph.num", code); }
-      if (!a.getAttribute("place")) a.setAttribute("place", toks(a).some((t) => (P.below || []).includes(t)) ? "below" : "above");
+      // a dot or an accent, as printed and engraved, at the notehead (Verovio's own side: under a stem-up note); every other sign above, unless written below
+      if (!a.getAttribute("place") && !["stacc", "stacciss", "acc", "ten", "marc"].includes(a.getAttribute("artic"))) a.setAttribute("place", toks(a).some((t) => (P.below || []).includes(t)) ? "below" : "above");
       // a setting printed as a numeral by its sign (dorrab 2 / 3: the finger of the last note), like a fingering
       for (const t of toks(a)) {
         const fm = (P.facet_marks || {})[t];
