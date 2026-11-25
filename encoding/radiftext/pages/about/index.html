@@ -12,19 +12,29 @@
   :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; }
   @media (prefers-color-scheme: dark) { :root { --ink: #e3ecee; --muted: #93a3a8; --teal: #3fb9bf; --teal-dk: #63cdd2; --rule: #2c3a3d; --bg: #131b1d; } }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         padding: 40px max(16px, env(safe-area-inset-left, 0px)) 40px max(16px, env(safe-area-inset-right, 0px)); }
-  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { display: flex; align-items: center; gap: 8px 14px; font-size: 14px; border-bottom: 1px solid var(--rule);
+         padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  .brand { display: flex; margin-right: auto; }
+  .brand svg { width: 112px; height: auto; display: block; }
+  .tabs { display: flex; gap: 2px; }
+  .tabs a { font: 500 14px system-ui, sans-serif; color: var(--ink); border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; text-decoration: none; }
+  .tabs a:hover { color: var(--teal-dk); border-color: var(--rule); }
+  @media (max-width: 520px) { .brand svg { width: 90px; } .top { gap: 8px; } .tabs a { padding: 6px 6px; font-size: 13px; } }
+  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px;
+         padding: 36px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
   a { color: var(--teal-dk); }
-  .home { text-decoration: none; font-weight: 600; color: var(--teal-dk); }
   h1 { font-size: 26px; margin: 8px 0 0; }
   p { margin: 0; }
   footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="/" title="Radif Editor"><svg viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
+  <nav class="tabs" aria-label="Pages"><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/books/">Books</a><a href="/editor/">Editor</a></nav>
+</header>
 <main>
-  <a class="home" href="/">← Radif Editor</a>
   <h1>About</h1>
   <p>The Radif Editor writes the radif, the repertoire of Persian classical music, in RadifText, a short plain-text notation. It turns it into MEI, draws it with the book's own signs, plays it, and shows it beside the page it comes from.</p>
   <footer><a href="/editor/">Open the editor</a> · <a href="/primer/">Primer</a> · <a href="/books/">Books</a></footer>
