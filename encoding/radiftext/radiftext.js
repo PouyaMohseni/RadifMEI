@@ -379,8 +379,15 @@
         }
         // [8 below] / [8 above]: the note as printed, sounding an octave lower / higher (an 8 under or over it)
         if (name === "8") {
-          const side = words[0];
-          if (side !== "below" && side !== "above") { err(tok, `write [8 below] (an octave lower) or [8 above] (an octave higher)`); continue; }
+          // [8 below II] / [8 above I]: a book's II8 / I8 (Lashgari 2003): the octave only on the repeat / only the first
+          // time. No @oct.ges then (the note sounds there on one pass only); the player reads the <octave>'s type
+          const side = words[0], pass = words[1] || "";
+          if ((side !== "below" && side !== "above") || words.length > 2 || (pass && pass !== "I" && pass !== "II")) { err(tok, `write [8 below] (an octave lower) or [8 above] (an octave higher); I or II after it when the book prints I8 or II8 (the first time only, the repeat only): [8 below II]`); continue; }
+          if (pass) {
+            if (!isSpan) { err(tok, `I8 / II8 stand under or over a phrase: << … >>[8 ${side} ${pass}]`); continue; }
+            (cur || newMeasure(), cur).controls.push(`<octave xml:id="o8p${pass.length}-${isSpan.start}" type="radif-pass${pass.length}" staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" dis="8" dis.place="${side}" extender="true"/>`);
+            continue;
+          }
           if (isSpan) { // << … >>[8 below]: a passage under an 8va bassa (8va) line, every note of it at the octave it sounds
             const ids = Object.keys(notesById), a = ids.indexOf(isSpan.start), b = ids.indexOf(isSpan.end);
             for (const id of ids.slice(a, b + 1)) notesById[id].attrs = notesById[id].attrs.replace(/ oct="(\d+)"/, (m, o) => `${m} oct.ges="${+o + (side === "below" ? -1 : 1)}"`);
@@ -1968,7 +1975,10 @@ ${close}</body>
     if (sfx && !svg.includes(`id="E502-${sfx}"`)) svg = svg.replace(new RegExp(`(<g id="E501-${sfx}">)`), `<g id="E502-${sfx}"><path transform="scale(1,-1)" d="${REPEAT4}" /></g>$1`);
     return svg;
   };
-  const fixSVG = (svg) => fourBars(svg)
+  // a book's I8 / II8 (<octave type="radif-pass1|2">): the I or II before the 8, as printed
+  const passMarks = (svg) => !/radif-pass\d/.test(svg) ? svg : svg.replace(/(<g\b[^>]*class="octave[^"]*radif-pass(\d)[^"]*"[^>]*>\s*)(<use\b[^>]*transform="translate\(([\d.-]+), ([\d.-]+)\) scale\(([\d.]+), [\d.]+\)"[^>]*>)/g,
+    (m, open, n, use, x, y, sc) => `${open}<text x="${(+x - 40 * +sc).toFixed(0)}" y="${y}" font-family="Times, 'Times New Roman', serif" font-size="${(500 * +sc).toFixed(0)}px" text-anchor="end">${n === "2" ? "II" : "I"}</text>${use}`);
+  const fixSVG = (svg) => passMarks(fourBars(svg))
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
   return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, placeBreaths, spaceRows, SIGNS, PARAMS, NESTED_CS };
