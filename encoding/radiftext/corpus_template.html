@@ -1587,17 +1587,39 @@ function proofreadPage() {
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
   if (!API || !tok) { $("pstatus").innerHTML = 'Sign in <a href="/editor/">in the editor</a> to see the pieces you check.'; return; }
   const get = async (path) => { const r = await fetch(API + "/api/" + path, { headers: { Authorization: "Bearer " + tok } }); if (!r.ok) throw new Error(r.status === 401 ? "Sign in again in the editor." : "The server did not answer."); return r.json(); };
-  $("pstatus").textContent = "Loading…";
-  (async () => {
+  // the list of the last visit at once (kept in this browser, for this account), then the server's own
+  const KEY = API + "/api/pieces?mine=1&proof=1&for=" + tok.slice(-10);
+  const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");
+  const FOLD = new Map();  // batches opened or closed by hand; a batch all proofread starts closed
+  let queues = [], todos = [], wired = false;
+  const slim = (p) => ({ id: p.id, title: p.title, folder: p.folder, status: p.status, proof: p.proof ? { proofread: p.proof.proofread } : null,
+    align: { proof: Object.fromEntries(Object.entries(p.align.proof).filter(([k]) => k !== "reading").map(([k, v]) => [k, k === "note" && typeof v === "string" && v.length > 240 ? v.slice(0, 240) + "…" : v])) } });
+  let busy = false, last = 0;
+  const load = async (first) => {
+    if (busy) return; busy = true; last = Date.now();
+    try { await loadOnce(first); } finally { busy = false; }
+  };
+  // back on this tab (after approving pieces in the editor): the server's list again
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 3000) load(false); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) load(false); });
+  load(true);
+  async function loadOnce(first) {
+    const box = typeof caches !== "undefined" ? await caches.open("radif-corpus-v1").catch(() => null) : null;
+    let kept = null; try { const r = box && await box.match(KEY); kept = r ? await r.json() : null; } catch (e) {}
+    if (first) { if (kept && kept.length) draw(kept); else $("pstatus").textContent = "Loading…"; }
     let list;
-    try { const out = await get("pieces?mine=1&proof=1"); list = [...out.pieces, ...(out.editing || [])]; } catch (e) { $("pstatus").textContent = e.message; return; }
+    try { const out = await get("pieces?mine=1&proof=1"); list = [...out.pieces, ...(out.editing || [])]; } catch (e) { if (!kept && first) $("pstatus").textContent = e.message; return; }
     const seen = new Set(), cand = list.filter((p) => !seen.has(p.id) && seen.add(p.id) && ((p.align && p.align.proof) || /\(batch \d+/i.test(p.title || "")));  // a model's reading: by its align.proof, whatever the piece is named
     const full = cand.filter((p) => p.align && p.align.proof), more = cand.filter((p) => !(p.align && p.align.proof));  // an older server sends no align: fetch those one by one
     for (let i = 0; i < more.length; i += 6) full.push(...(await Promise.all(more.slice(i, i + 6).map((p) => get("pieces/" + encodeURIComponent(p.id)).catch(() => null)))).filter(Boolean));
-    const ps = full.filter((p) => p.align && p.align.proof);
-    const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");
-    const FOLD = new Map();  // batches opened or closed by hand; a batch all proofread starts closed
-    if (!ps.length) { $("pstatus").textContent = "Nothing to check."; return; }
+    const ps = full.filter((p) => p.align && p.align.proof).map(slim);
+    const txt = JSON.stringify(ps);
+    if (kept && JSON.stringify(kept) === txt) return;
+    try { if (box) box.put(KEY, new Response(txt)); } catch (e) {}
+    draw(ps);
+  }
+  function draw(ps) {
+    if (!ps.length) { $("pstatus").textContent = "Nothing to check."; $("batches").innerHTML = ""; return; }
     $("pstatus").textContent = "";
     const groups = new Map();
     for (const p of ps) { const k = (p.align.proof.book || "") + "\n" + p.align.proof.batch; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
@@ -1621,11 +1643,13 @@ function proofreadPage() {
         <table class="contents"><tbody>${rows}</tbody></table></section>`;
     }).join("");
     // opening a piece sets the editor's queue: this batch, in order
-    const queues = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.map((p) => p.id));
-    const todos = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.filter((p) => !isDone(p)).map((p) => p.id));
+    queues = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.map((p) => p.id));
+    todos = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.filter((p) => !isDone(p)).map((p) => p.id));
+    if (wired) return;
+    wired = true;
     $("batches").addEventListener("click", (e) => { const f = e.target.closest("button[data-fold]"); if (f) { const sec = f.closest(".batch"), open = sec.classList.toggle("closed") === false; f.setAttribute("aria-expanded", String(open)); FOLD.set(f.dataset.fold, open); return; } });
     $("batches").addEventListener("click", (e) => { const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); localStorage.setItem("radif-proof-todo", JSON.stringify(todos[+a.dataset.q])); } catch (err) {} });
-  })();
+  }
 }
 if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage();
 </script>
