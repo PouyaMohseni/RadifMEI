@@ -3703,6 +3703,16 @@
    "derived_from": "vaziri:rep.repeat"
   },
   {
+   "id": "lashgari-2003:tk",
+   "glyph": "glyphs/lashgari-2003_ds_tk.jpg",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "owner ruling",
+   "edition": "Lashgari 2003",
+   "derived_from": null
+  },
+  {
    "id": "tajvidi-1991:kr",
    "glyph": "glyphs/tajvidi-1991_ds_kr.jpg",
    "semantic_id": "acc.koron",
