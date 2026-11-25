@@ -328,6 +328,7 @@ def editor(js_data):
     # the pieces at its top (landing-scores/: each drawn by the editor in its book's signs, with slides.json)
     sl = HERE / "landing-scores"
     slides = json.loads((sl / "slides.json").read_text()) if (sl / "slides.json").exists() else []
+    shutil.rmtree(site / "scores", ignore_errors=True)  # only this set: no slide left from an earlier one
     (site / "scores").mkdir(exist_ok=True)
     for x in slides:
         shutil.copy(sl / x["file"], site / "scores" / x["file"])
