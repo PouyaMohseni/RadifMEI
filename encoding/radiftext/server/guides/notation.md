@@ -76,6 +76,8 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
 - `[dorrab]`, `[trill]` (settings `koron` `sori` `flat` for the upper note); `[trill lower]` a trill with the note below,
   its accidental then the lower note's: `[trill lower koron-flat]`.
 - Ornament figures: `[tekiyeh]` `[payin]` `[bala-payin]` `[payin-bala]` `[zinat]`.
+  A tekiyeh printed in the gap between two notes (not straight over or under one) belongs to the first of them, never
+  the next.
 - Vibrato: `[naleh]` `[malesh]` `[vibrato]` (its way, where the book gives one: `up` or `down`, as `[naleh up]`; `below`
   only says where it is printed).
 - Slides: `[glissando]` a straight line to the next note, `[glissando wavy]` a wavy or zig-zag one; `[portamento]` the
