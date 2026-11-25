@@ -43,7 +43,7 @@
   figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
   .score { display: block; padding: 14px 16px 8px; overflow-x: auto; }
   .stage { display: block; position: relative; width: 100%; aspect-ratio: 1248 / 259; }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left top; opacity: 0; transition: opacity .6s ease; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left top; opacity: 0; transition: opacity .35s ease; }
   .stage img.on { opacity: 1; }
   .prog { height: 2px; background: var(--rule); overflow: hidden; }
   .prog i { display: block; height: 100%; width: 0; background: var(--teal); }
@@ -160,10 +160,10 @@
   <footer><span>Radif Editor</span><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
 </main>
 <script>
-// the pieces at the top, one after another (each in its own book's signs): a new one every 4 seconds, from a random
+// the pieces at the top, one after another (each in its own book's signs): a new one every 2.5 seconds, from a random
 // first one, the next crossfading over it; not while the pointer or the keyboard is on it, nor when the reader asks for less motion
 (() => {
-  const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id), DUR = 4000;
+  const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id), DUR = 2500;
   if (!S.length) { $("scores").hidden = true; return; }
   let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb"), seq = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
