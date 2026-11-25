@@ -165,16 +165,18 @@
 (() => {
   const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id), DUR = 4000;
   if (!S.length) { $("scores").hidden = true; return; }
-  let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb");
+  let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb"), seq = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cap = (x) => `${x.book} · ${x.dastgah} · ${x.gusheh} · ${x.instrument}`;
   $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
   const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
   const show = (k) => {
     i = (k + S.length) % S.length; const x = S[i];
-    back.onload = () => { back.classList.add("on"); front.classList.remove("on"); [front, back] = [back, front]; };
-    back.alt = cap(x); back.src = "/scores/" + x.file;
-    if (back.complete && back.naturalWidth) back.onload();
+    // the next picture loads behind the one shown, then takes its place; only the last asked for (quick clicks)
+    const tok = ++seq, img = front.getAttribute("src") ? back : front, other = img === front ? back : front;
+    img.alt = cap(x); img.src = "/scores/" + x.file;
+    const swap = () => { if (tok !== seq) return; img.classList.add("on"); other.classList.remove("on"); front = img; back = other; };
+    (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);
     $("scap").textContent = cap(x);
     $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap(x));
     for (const d of $("sdots").children) d.setAttribute("aria-current", String(+d.dataset.k === i));
