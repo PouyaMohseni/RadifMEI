@@ -378,6 +378,19 @@
    "editions_list": "Lashgari 2003"
   },
   {
+   "identifier": "vib.strong.up",
+   "persian_term": "mālesh be taraf-e not-e bālātar",
+   "persian_script": "مالش به طرف نت بالاتر",
+   "english_gloss": "strong vibrato toward the higher note",
+   "model_class": "Vib",
+   "formal_expression": "Vibrato(Up, Strong)",
+   "entries": 1,
+   "editions": 1,
+   "uncertainty_candidates": 0,
+   "earliest_edition": "Lashgari 2003",
+   "editions_list": "Lashgari 2003"
+  },
+  {
    "identifier": "vib.strong.onesided",
    "persian_term": "tak mālesh-e yek-tarafeh",
    "persian_script": "تک مالش یک طرفه",

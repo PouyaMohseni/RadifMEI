@@ -605,6 +605,7 @@
     "vib.light": "vib.light",
     "vib.strong": "vib.strong",
     "vib.strong.down": "vib.strong vib.d.down",
+    "vib.strong.up": "vib.strong vib.d.up",
     "vib.strong.onesided": "vib.strong vib.d.onesided",
     "vib.up": "vib.unspecified vib.d.up",
     "perf.thumb": "perf.fing perf.f.thumb",

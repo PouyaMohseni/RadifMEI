@@ -711,6 +711,30 @@
    "gloss": "vib.strong vib.d.down: the Vaziri lineage's form"
   },
   {
+   "name": "radifMaleshBala",
+   "codepoint": "U+F5FD",
+   "semantic_id": "vib.strong vib.d.up",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from lashgari-2003_ds_ml-ba.jpg",
+   "gloss": "vib.strong vib.d.up: the Vaziri lineage's form"
+  },
+  {
    "name": "radifMaleshYekTarafeh",
    "codepoint": "U+F5C7",
    "semantic_id": "vib.strong vib.d.onesided",

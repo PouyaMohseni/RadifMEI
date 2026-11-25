@@ -27,6 +27,7 @@
     "radifShast": 0.896,
     "radifShastShin": 1.104,
     "radifMaleshPayin": 0.692,
+    "radifMaleshBala": 0.676,
     "radifMaleshYekTarafeh": 0.744,
     "radifVibratoBala": 1.6,
     "radifTakSim": 0.9,
@@ -304,6 +305,16 @@
     "radifMaleshPayin": {
       "bBoxNE": [
         0.692,
+        1.0
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "radifMaleshBala": {
+      "bBoxNE": [
+        0.676,
         1.0
       ],
       "bBoxSW": [
@@ -887,6 +898,13 @@
         "radif"
       ]
     },
+    "radifMaleshBala": {
+      "codepoint": "U+F5FD",
+      "description": "vib.strong vib.d.up: the Vaziri lineage's form",
+      "classes": [
+        "radif"
+      ]
+    },
     "radifMaleshYekTarafeh": {
       "codepoint": "U+F5C7",
       "description": "vib.strong vib.d.onesided: the Vaziri lineage's form",
@@ -1224,6 +1242,10 @@
       "radifMaleshPayin": {
         "status": "drawn",
         "source": "Vaziri lineage: traced from lashgari-2003_ds_ml-pa.jpg, lineage form"
+      },
+      "radifMaleshBala": {
+        "status": "drawn",
+        "source": "Vaziri lineage: traced from lashgari-2003_ds_ml-ba.jpg, lineage form"
       },
       "radifMaleshYekTarafeh": {
         "status": "drawn",
