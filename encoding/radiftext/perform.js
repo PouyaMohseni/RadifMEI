@@ -358,7 +358,9 @@
     for (const a of aux.slice().reverse()) {
       const head = a.T.find((t) => /^aux\.(type\d|unspecified)$/.test(t)) || "aux.unspecified";
       const o = option(G, head, choices); labels.push(head + ":" + o.name);
-      const ctxA = { ...ctx, pitchOf: (w, s) => ctx.pitchOf(w, s, a) };
+      // [tekiyeh third]: the auxiliary note a third away (a fourth: [… fourth]), not the next step
+      const far = a.T.includes("aux.t.interval3") ? "2" : a.T.includes("aux.t.interval4") ? "3" : "";
+      const ctxA = { ...ctx, pitchOf: (w, s) => ctx.pitchOf(far && (w === "upper" || w === "lower") ? w + far : w, s, a) };
       const m = a.T.filter((t) => t.startsWith("aux.m."));
       const f = G.gestures["aux.facets"];
       const repl = m.map((t) => f[t] && f[t].replace).filter(Boolean).pop();
@@ -433,7 +435,7 @@
     const keyAcc = (pname) => S.key[pname] || null;
     const pitchOf = (which, seg, ctl) => {
       if (which === "main") return {};
-      const k = { upper: 1, lower: -1, upper2: 2, upper3: 3 }[which] || 0;
+      const k = { upper: 1, lower: -1, upper2: 2, upper3: 3, lower2: -2, lower3: -3 }[which] || 0;
       const p = stepFrom(seg, k);
       let accid = keyAcc(p.pname);
       if (ctl && ctl.el) {

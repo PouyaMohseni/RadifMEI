@@ -56,6 +56,16 @@
   },
   "cs.dorrab.f3": {
    "text": "3"
+  },
+  "aux.t.interval3": {
+   "glyphs": [
+    "U+E083"
+   ]
+  },
+  "aux.t.interval4": {
+   "glyphs": [
+    "U+E084"
+   ]
   }
  },
  "repeat": {

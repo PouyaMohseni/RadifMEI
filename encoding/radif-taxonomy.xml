@@ -171,6 +171,14 @@
             <label>m.dorrab</label>
             <desc>Parameter m = Dorrab(Standard, ∅) (for aux.*).</desc>
           </category>
+          <category xml:id="aux.t.interval3">
+            <label>t.interval3</label>
+            <desc>Parameter i = Interval3 (for aux.*).</desc>
+          </category>
+          <category xml:id="aux.t.interval4">
+            <label>t.interval4</label>
+            <desc>Parameter i = Interval4 (for aux.*).</desc>
+          </category>
         </category>
         <category xml:id="type.vib">
           <label>Vib: Vibrato</label>

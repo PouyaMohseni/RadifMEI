@@ -274,6 +274,17 @@
           "for": "aux.*",
           "param": "m",
           "value": "Dorrab(Standard, ∅)"
+        },
+        "aux.t.interval3": {
+          "for": "aux.*",
+          "param": "i",
+          "value": "Interval3",
+          "note": "the auxiliary note a third away, not a step (Lashgari 2003: 3—, its footnote)"
+        },
+        "aux.t.interval4": {
+          "for": "aux.*",
+          "param": "i",
+          "value": "Interval4"
         }
       },
       "exclusive_facet_groups": [
@@ -285,6 +296,10 @@
         [
           "aux.m.riz.short",
           "aux.m.riz.long"
+        ],
+        [
+          "aux.t.interval3",
+          "aux.t.interval4"
         ]
       ]
     },
