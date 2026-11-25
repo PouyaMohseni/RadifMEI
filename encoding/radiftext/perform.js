@@ -122,7 +122,17 @@
     for (const ms of S.measures) for (const it of ms.voice2 || []) if (it.id) v2[it.id] = it;
     for (const ms of S.measures) for (const c of ms.controls) {
       const n = c.localName, start = ref(c, "startid"), end = ref(c, "endid"), T = toks(c);
-      if (n === "dir" && T.includes("rep.repeat")) { repeats.push({ el: c, start, end, T }); continue; }
+      if (n === "dir" && T.includes("rep.repeat")) {
+        // a repeat that begins or ends on the second voice (& …; a ./. over a bar of two voices ends on its low note):
+        // from / to the first voice's first / last note of that measure, which the second voice sounds beside
+        const inMain = (id, last) => {
+          if (id in order || !v2[id]) return id;
+          const its = v2[id].measure.items.filter((x) => x.id && x.id in order);
+          return its.length ? its[last ? its.length - 1 : 0].id : id;
+        };
+        repeats.push({ el: c, start: inMain(start, false), end: inMain(end, true), T });
+        continue;
+      }
       if (n === "tie") { ties[start] = end; continue; }
       if (n === "gliss") { gliss[start] = end; continue; }
       if (n === "dynam") { dyn[start] = (c.textContent || "").trim(); continue; }
