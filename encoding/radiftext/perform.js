@@ -429,6 +429,22 @@
     const scale = firstMark ? bpm / firstMark : 1;
     let beatSec = 60 / bpm;
     let seq = opts.expandRepeats === false ? S.seq.filter((it) => it.kind !== "repeat-sign").map((it) => ({ ...it, src: it.id, shift: 0 })) : expandRepeats(S, A);
+    // octave lines (<octave>): the notes under one sound an octave lower (dis.place below) or higher (@oct is the note
+    // as printed); a book's I8 / II8 (type radif-pass1 / radif-pass2) only the first time / only on the repeat
+    const written = {};
+    S.seq.forEach((it, i) => { if (it.id) written[it.id] = i; });
+    const lines = P.els(P.doc, "octave").map((o) => ({ a: written[P.ref(o, "startid")], b: written[P.ref(o, "endid")],
+      d: (o.getAttribute("dis.place") === "above" ? 1 : -1) * Math.max(1, Math.round((+o.getAttribute("dis") || 8) / 7)),
+      pass: +(((o.getAttribute("type") || "").match(/radif-pass(\d)/) || [])[1] || 0) })).filter((l) => l.a != null && l.b != null);
+    if (lines.length) seq = seq.map((it) => {
+      const i = written[it.src || it.id];
+      if (i == null) return it;
+      let d = 0;
+      for (const l of lines) if (i >= l.a && i <= l.b && (!l.pass || (l.pass === 2) === !!it.copy)) d += l.d;
+      if (!d) return it;
+      const up = (p) => ({ ...p, oct: String(+p.oct + d) });
+      return { ...up(it), chordWith: it.chordWith && it.chordWith.map(up) };
+    });
     // ties: one sounding note
     const tiedTo = new Set(Object.values(A.ties));
     // key and the measure's accidentals give the neighbours

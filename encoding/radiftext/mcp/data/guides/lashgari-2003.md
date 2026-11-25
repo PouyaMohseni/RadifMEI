@@ -13,5 +13,8 @@ Signs (as the user's examples show them):
 - A koron: a small flag before the note (`Bk4`); a sori: a sharp with a flag (`Fs4`).
 - Repeats (the bracket and `./.`, boxes): as in the shared notation.
 - A comma-like breath mark over the staff: `[breath]`.
+- `I8……` / `II8……` under or over a repeated phrase (the preface, items 10 and 11): the octave the first time only /
+  on the repeat only, `<< … >>[8 below II]` around the whole repeated phrase, even where the dashes stop after a few
+  notes. In those repeats the fingers over the notes are the first time's, those under them (`[f4 below]`) the repeat's.
 
 Key and pieces: the key printed at the start of the gusheh's first system; `heading:` the title as printed (Persian).

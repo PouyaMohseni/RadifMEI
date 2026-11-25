@@ -23,6 +23,9 @@ Only the RadifText, nothing before or after it, no code fences:
 - An 8 printed under one note: `[8 below]` on it (over it: `[8 above]`); still write the note as printed. An 8 with a
   dotted or dashed line over a passage: `<< … >>[8 below]` around the notes it covers on this line (`[8 above]` when
   printed over), the notes as printed. If the line runs on to the next system, that system gets its own `<< … >>[8 below]`.
+- I8 or II8 with a dotted line (the octave the first time only, or on the repeat only): `<< … >>[8 below I]`,
+  `<< … >>[8 below II]` (`[8 above I]`, `[8 above II]` when printed over) around the whole phrase it marks, the
+  repeated passage, even when the dashes stop sooner; no "I" or "II" text of its own. The notes as printed.
 - Measure repeats: a slash with two dots alone in a bar, `| ./. |`, plays the bar before again; the same sign standing on
   the barline between two empty bars plays the two bars before again and is written once: `| .//. |`; the sign with four slashes
   (the four bars before again): `| .////. |`.
