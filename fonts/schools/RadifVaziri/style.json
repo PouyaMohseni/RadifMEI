@@ -51,6 +51,12 @@
     "radifNoteheadSlashWhiteSmall": "Vaziri lineage: short open slash notehead, for half and whole notes, lineage form",
     "radifKandan": "ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998: traced from ghafouri-2004_ds_ka.jpg",
     "radifPortamentoTajvidi": "tajvidi-1991: traced from tajvidi-1991_ds_po.jpg",
-    "radifDastBazDayereh": "vohdani-1997: Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"
+    "radifDastBazDayereh": "vohdani-1997: Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)",
+    "radifDorrabVohdani": "vohdani-1997: traced from vohdani-1997_ds_db.jpg",
+    "radifDorrabSevvomVohdani": "vohdani-1997: traced from vohdani-1997_ds_db-se.jpg",
+    "radifTerilTakSimVohdani": "vohdani-1997: Vohdani 1997, vohdani-1997_ds_tr.jpg with the bar of vohdani-1997_ds_ts.jpg over it",
+    "radifMezrabChapSadeh": "vohdani-1997: copied from styles/RadifEngraved/glyphs/radifMezrabChap.svg",
+    "radifMezrabRastSadeh": "vohdani-1997: copied from styles/RadifEngraved/glyphs/radifMezrabRast.svg",
+    "radifVibratoLashgari": "lashgari-2003: traced from lashgari-2003_ds_na.jpg"
   }
 }

@@ -1406,6 +1406,168 @@
    ]
   },
   {
+   "name": "radifDorrabVohdani",
+   "codepoint": "U+F5F7",
+   "semantic_id": "cs.dorrab",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_db.jpg",
+   "gloss": "cs.dorrab: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifDorrabSevvomVohdani",
+   "codepoint": "U+F5F8",
+   "semantic_id": "cs.dorrab cs.dorrab.f3",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from vohdani-1997_ds_db-se.jpg",
+   "gloss": "cs.dorrab cs.dorrab.f3: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifTerilTakSimVohdani",
+   "codepoint": "U+F5F9",
+   "semantic_id": "tr.trill tr.k.singlestring",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "Vohdani 1997, vohdani-1997_ds_tr.jpg with the bar of vohdani-1997_ds_ts.jpg over it",
+   "gloss": "tr.trill tr.k.singlestring: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifMezrabChapSadeh",
+   "codepoint": "U+F5FB",
+   "semantic_id": "st.chap",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "copied from styles/RadifEngraved/glyphs/radifMezrabChap.svg",
+   "gloss": "st.chap: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifMezrabRastSadeh",
+   "codepoint": "U+F5FC",
+   "semantic_id": "st.rast",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "copied from styles/RadifEngraved/glyphs/radifMezrabRast.svg",
+   "gloss": "st.rast: the form of vohdani-1997",
+   "books": [
+    "vohdani-1997"
+   ]
+  },
+  {
+   "name": "radifVibratoLashgari",
+   "codepoint": "U+F5FA",
+   "semantic_id": "vib.unspecified",
+   "category": "sign",
+   "optional": true,
+   "school": "Vaziri",
+   "fonts": [
+    "Engraved",
+    "Vaziri"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from lashgari-2003_ds_na.jpg",
+   "gloss": "vib.unspecified: the form of lashgari-2003",
+   "books": [
+    "lashgari-2003"
+   ]
+  },
+  {
    "name": "radifDastBazDayereh",
    "codepoint": "U+F5F4",
    "semantic_id": "perf.fing perf.f.0",
@@ -1936,15 +2098,6 @@
    "form": "caesura (//): Tajvidi 1991's pause, written [breath], drawn as its //"
   },
   {
-   "semantic_id": "tr.trill tr.k.singlestring",
-   "codepoint": "U+F5CC",
-   "school": "Vaziri",
-   "books": [
-    "vohdani-1997"
-   ],
-   "form": "radifTakSim: Vohdani 1997 prints the single-string trill as its dash alone, no tr"
-  },
-  {
    "semantic_id": "st.rast cs.riz",
    "codepoint": "U+F5AE",
    "school": "Hedayat",
@@ -1961,6 +2114,15 @@
     "massoudieh-1985"
    ],
    "form": "radifTekiyehDayerehKuchak: Massoudieh 1985's ornament circle, under the note (from below)"
+  },
+  {
+   "semantic_id": "vib.light",
+   "codepoint": "U+F5FA",
+   "school": "Vaziri",
+   "books": [
+    "lashgari-2003"
+   ],
+   "form": "radifVibratoLashgari: Lashgari 2003's short wave, for [naleh] too"
   }
  ]
 }

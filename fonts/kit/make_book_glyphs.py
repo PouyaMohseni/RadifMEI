@@ -43,6 +43,13 @@ def arc_dots(n, width, sag, r):
     return "".join(out)
 
 
+def tr_bar():
+    import re as _re
+    p = trace("vohdani-1997_ds_tr.jpg", height_sp=0.9)
+    w = max(float(v) for v in _re.findall(r"(-?\d+\.\d+),", p))
+    return p + f'<rect x="{w * 0.18:.0f}" y="-95" width="{w * 0.72:.0f}" height="30" fill="black"/>'
+
+
 DRAWN = {
     # During 1995 (ds_rz-le): eight dots on a shallow arc, sagging in the middle
     "riz-long-arc": (lambda: arc_dots(8, 700, 150, 26), "During 1995, during-1995_ds_rz-le.jpg (dots on an arc)"),
@@ -63,6 +70,8 @@ DRAWN = {
     # half a staff space, as its pages print it
     "small-circle": (lambda: '<ellipse cx="0" cy="0" rx="66" ry="70" fill="none" stroke="black" stroke-width="26"/>',
                      "Massoudieh 1985 (a small open circle, measured on its pages)"),
+    # Vohdani 1997's trill on a single string: its tr (traced) with the bar of tak sim over it
+    "tr-bar": (lambda: tr_bar(), "Vohdani 1997, vohdani-1997_ds_tr.jpg with the bar of vohdani-1997_ds_ts.jpg over it"),
     # the consensus thumb: a plain cross (9 of 12 editions print +)
     "plus": (lambda: plus(105, 36), "consensus form: + (9 of 12 editions)"),
 }
@@ -156,6 +165,21 @@ GLYPHS = [
      {"Engraved": T("massoudieh-1985_ds_kr.jpg", origin=(15, 15.5), k=20.8)}),
     ("radifTekiyehDayerehKuchak", "U+F5F6", "aux.type1", "sign", "Massoudieh", ["massoudieh-1985"],
      {"Engraved": D("small-circle")}),
+    # --- Vohdani 1997's own: its dorrab a bold M (db), with the 3 over it (db-se); its trill on one string, tr with a bar
+    # over it; its strokes a plain V and Λ (the consensus shapes, not the Vaziri lineage's)
+    ("radifDorrabVohdani", "U+F5F7", "cs.dorrab", "sign", "Vaziri", ["vohdani-1997"],
+     {"Vaziri": T("vohdani-1997_ds_db.jpg", height_sp=0.8)}),
+    ("radifDorrabSevvomVohdani", "U+F5F8", "cs.dorrab cs.dorrab.f3", "sign", "Vaziri", ["vohdani-1997"],
+     {"Vaziri": T("vohdani-1997_ds_db-se.jpg", height_sp=1.5)}),
+    ("radifTerilTakSimVohdani", "U+F5F9", "tr.trill tr.k.singlestring", "sign", "Vaziri", ["vohdani-1997"],
+     {"Vaziri": D("tr-bar")}),
+    ("radifMezrabChapSadeh", "U+F5FB", "st.chap", "sign", "Vaziri", ["vohdani-1997"],
+     {"Vaziri": C(ENGR + "radifMezrabChap.svg")}),
+    ("radifMezrabRastSadeh", "U+F5FC", "st.rast", "sign", "Vaziri", ["vohdani-1997"],
+     {"Vaziri": C(ENGR + "radifMezrabRast.svg")}),
+    # Lashgari 2003's vibrato: a short wave (its na), drawn for [vibrato] and [naleh]
+    ("radifVibratoLashgari", "U+F5FA", "vib.unspecified", "sign", "Vaziri", ["lashgari-2003"],
+     {"Vaziri": T("lashgari-2003_ds_na.jpg", width_sp=1.3)}),
     # Vohdani 1997 prints the open string as a circle (its dbz), not the numeral 0
     ("radifDastBazDayereh", "U+F5F4", "perf.fing perf.f.0", "sign", "Vaziri", ["vohdani-1997"],
      {"Vaziri": D("open-circle")}),

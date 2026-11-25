@@ -97,7 +97,7 @@
             if (out.voice) it.voice = out.voice;
             out.items.push(it); if (out.all) out.all.push(it);
             beat += it.beats;
-          } else if (n === "mRpt" || n === "mRpt2") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; out.items.push(it); if (out.all) out.all.push(it); }
+          } else if (n === "mRpt" || n === "mRpt2" || n === "multiRpt") { const it = { kind: "repeat-sign", el: c, id: idOf(c), beat, beats: 0, measure: ms }; out.items.push(it); if (out.all) out.all.push(it); }
         }
       };
       const staff1 = els(m, "staff").find((s) => s.getAttribute("n") === "1" || !s.getAttribute("n"));

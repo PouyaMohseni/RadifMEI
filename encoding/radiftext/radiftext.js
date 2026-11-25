@@ -145,6 +145,7 @@
       if (c === "|") { push("bar", "|", i); i++; continue; }
       const L = line.slice(i).match(/^\(([A-Z])\)/);
       if (L) { push("rptletter", L[1], i); i += 3; continue; }
+      if (line.startsWith(".////.", i)) { push("rptsimile4", ".////.", i); i += 6; continue; }
       if (line.startsWith(".//.", i)) { push("rptsimile2", ".//.", i); i += 4; continue; }
       if (line.startsWith("./.", i)) { push("rptsimile", "./.", i); i += 3; continue; }
       if (c === "/" && (i + 1 >= line.length || /[\s|]/.test(line[i + 1]))) { push("rptslash", "/", i); i++; continue; }
@@ -351,8 +352,10 @@
     function addSign(note, tok, isSpan) {
       for (const part of splitSigns(tok.text)) {
         if (!part) continue;
-        if (part.startsWith('"')) { // free text direction
-          (cur || newMeasure(), cur).controls.push(`<dir staff="1" startid="#${note.id}" place="above">${esc(part.replace(/^"|"$/g, ""))}</dir>`);
+        if (part.startsWith('"')) { // free text direction: ["rall."], ["II" below] where the book prints it under the staff
+          const m = part.match(/^"([^"]*)"\s*(below|above)?\s*$/);
+          if (!m) { err(tok, `printed words go in quotes, then below or above if you like: ["II" below]`); continue; }
+          (cur || newMeasure(), cur).controls.push(`<dir staff="1" startid="#${note.id}" place="${m[2] || "above"}">${esc(m[1])}</dir>`);
           continue;
         }
         if (part.startsWith("?")) { unresolvedMark(note, part.slice(1), tok); continue; }
@@ -565,7 +568,11 @@
           // nothing marks the phrase: the last beam group, else the last measure (./.) or two (.//.), else the last note
           const prevBar = measures.length > 1 && !cur.events.length ? measures[measures.length - 2] : null;
           const prev2 = measures.length > 2 && !cur.events.length ? measures[measures.length - 3] : null;
-          if (kind === "simile2") {
+          if (kind === "simile4") {
+            const prev4 = measures.length > 4 && !cur.events.length ? measures[measures.length - 5] : null;
+            if (!(prev4 && prev4.first && prevBar.last)) { err(tok, ".////. repeats the four measures before it, but there are not four"); return; }
+            span = { start: prev4.first, end: prevBar.last };
+          } else if (kind === "simile2") {
             if (!(prev2 && prev2.first && prevBar.last)) { err(tok, ".//. repeats the two measures before it, but there are not two"); return; }
             span = { start: prev2.first, end: prevBar.last };
           } else if (kind === "simile" && prevBar && prevBar.first && !(lastGroup && prevTok && prevTok.kind === "}")) span = { start: prevBar.first, end: prevBar.last };
@@ -575,25 +582,27 @@
             : lastNote ? { start: lastNote.id, end: lastNote.id } : null;
           if (!span) { err(tok, `${tok.text} repeats the phrase before it, but there is none`); return; }
           // a measure repeat names its measures; only a / after loose notes leaves the phrase unknown
-          const byBar = (kind === "simile2" || kind === "simile") && measures.some((m) => m.first === span.start) && measures.some((m) => m.last === span.end);
+          const byBar = (kind === "simile4" || kind === "simile2" || kind === "simile") && measures.some((m) => m.first === span.start) && measures.some((m) => m.last === span.end);
           if (!byBar) warn(tok, `${tok.text}: the source does not mark which notes repeat; read as ${span.start}–${span.end}. Mark it with << … >> if you know.`);
-          r = repeatSign(span, "", [], tok, kind === "simile2" ? "simile" : kind);
-        } else r = repeatSign(span, "", [], tok, kind === "simile2" ? "simile" : kind);
+          r = repeatSign(span, "", [], tok, kind === "simile2" || kind === "simile4" ? "simile" : kind);
+        } else r = repeatSign(span, "", [], tok, kind === "simile2" || kind === "simile4" ? "simile" : kind);
       }
-      if (r.mark === "box") r.mark = kind === "simile2" ? "simile" : kind;
+      if (r.mark === "box") r.mark = kind === "simile2" || kind === "simile4" ? "simile" : kind;
       // the books print a bracket's sign as ./. (Maroufi, Lashgari, Shahnazi …) or as /: both are written as printed,
       // and both stand inside the line (a free-meter phrase), so ./. here is drawn as the in-line sign, not a measure repeat
       if (r.mark === "bracket" && kind === "simile") kind = "slash";
-      if (r.mark === "bracket" && kind === "simile2") warn(tok, `a bracket's sign is ./. or /, not ${tok.text}`);
+      if (r.mark === "bracket" && (kind === "simile2" || kind === "simile4")) warn(tok, `a bracket's sign is ./. or /, not ${tok.text}`);
       r.signs++;
       if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
       // ./. is an <mRpt>; a / is a <space label="/"> (MEI 5.1's <beatRpt> does not validate), drawn as a slash
-      if (kind === "simile2") {
-        // Verovio draws <mRpt2> as two bars in one measure, with its own barline under the sign: the measure alone holds both bars
-        if (cur.events.length || stack.length) err(tok, ".//. stands alone between barlines: | .//. |");
-        cur.events.push(`<mRpt2 xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`);
+      if (kind === "simile2" || kind === "simile4") {
+        // Verovio draws <mRpt2> as two bars in one measure, with its own barline under the sign: the measure alone holds both
+        // bars; .////. (Vohdani's four bars again) is a <multiRpt num="4">, drawn with SMuFL's four-bar sign (fixSVG)
+        if (cur.events.length || stack.length) err(tok, `${tok.text} stands alone between barlines: | ${tok.text} |`);
+        cur.events.push(kind === "simile4" ? `<multiRpt xml:id="${r.id}s${r.signs}" num="4" type="radif-repeat-sign" corresp="#${r.id}"/>`
+          : `<mRpt2 xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`);
         cur.time = (cur.time || 0) + spanTime(r.span);
-        cur.rpt2 = tok; cur.rpt2n = cur.events.length;
+        cur.rpt2 = tok; cur.rpt2n = cur.events.length; cur.rptBars = kind === "simile4" ? 4 : 2;
         keepRep = true;
         return;
       }
@@ -683,7 +692,7 @@
               if (pm && (!pm.explicit || pm.right === "single") && tok.text !== "|") { pm.right = { "||": "dbl", ":|": "rptend", "|.": "end", "-|": "dashed" }[tok.text]; pm.explicit = true; }
               break;
             }
-            if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, ".//. stands alone between barlines (| .//. |)");
+            if (cur.rpt2 && cur.events.length > cur.rpt2n) err(cur.rpt2, `${cur.rpt2.text} stands alone between barlines (| ${cur.rpt2.text} |)`);
             closeMeasure({ "|": "single", "||": "dbl", ":|": "rptend", "|.": "end", "-|": "dashed" }[tok.text]);
             if (tok.text !== "|" && tok.text !== "-|") ending = null; // an ending runs to the :| (or ||, |.) that closes it
             break;
@@ -728,6 +737,7 @@
           case "rptslash": repeatMark(tok, "slash"); break;
           case "rptsimile": repeatMark(tok, "simile"); break;
           case "rptsimile2": repeatMark(tok, "simile2"); break;
+          case "rptsimile4": repeatMark(tok, "simile4"); break;
           case "rptletter": repeatLetter(tok, tok.text); recentSpan = null; break;
           case "spanopen": spans.push({ startIndex: nid + 1, tok }); break;
           case "spanclose": {
@@ -844,7 +854,7 @@
     // ---------------------------------------------------------------- measure checks
     measures.forEach((m, i) => { // the first and last measure may be short (an upbeat, an ending)
       const M = m.meter, edge = i === 0 || i === measures.length - 1;
-      const bars = m.rpt2 ? 2 : 1; // a .//. measure stands for two bars
+      const bars = m.rpt2 ? m.rptBars || 2 : 1; // a .//. measure stands for two bars, a .////. one for four
       if (M && m.time && Math.abs(m.time - bars * M.count / M.unit) > 1e-6 && !edge)
         warn(m.at || null, `measure ${i + 1} holds ${+(m.time * M.unit).toFixed(3)} beats, not ${bars * M.count} (time: ${M.count}/${M.unit}): its barlines are kept as written`);
       const u = M ? M.unit : 4;
@@ -1053,7 +1063,12 @@ ${close}</body>
     // line along a <dir> with an end, whatever @extender says)
     for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) if (d.getAttribute("type") === "radif-poem") d.removeAttribute("endid");
     // numbers go under the staff: fingers and strings (and dorrāb's finger, below), unless written [… above]
-    for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) if (!f.getAttribute("place")) f.setAttribute("place", "below");
+    // (a book that prints them over the notes says so: Lashgari 2003); a book that prints them in Persian digits has them so (Vohdani 1997)
+    const ED = sid ? Object.values(DATA.editions).find((e) => e.sid === sid) || {} : {};
+    for (const f of Array.from(doc.getElementsByTagNameNS(NS, "fing"))) {
+      if (!f.getAttribute("place")) f.setAttribute("place", ED.fingers === "above" ? "above" : "below");
+      if (ED.digits === "persian" && /[0-9]/.test(f.textContent)) f.textContent = f.textContent.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
     const VARIANTS = [...own, ...(P.variants || []).filter((v) => (!v.conv || declared.has(v.conv)) && v.scope !== "note")]
       .sort((a, b) => (b.named ? 1 : 0) - (a.named ? 1 : 0) || b.tokens.length - a.tokens.length); // a form the text names first; then most specific; the book's own before the school's
     // a book form "named" for one of the book's conventions (its second printed form of a sign) is used only where the
@@ -1224,9 +1239,10 @@ ${close}</body>
       // a dot or an accent, as printed and engraved, at the notehead (Verovio's own side: under a stem-up note); every other sign above, unless written below
       if (!a.getAttribute("place") && !["stacc", "stacciss", "acc", "ten", "marc"].includes(a.getAttribute("artic"))) a.setAttribute("place", toks(a).some((t) => (P.below || []).includes(t)) ? "below" : "above");
       // a setting printed as a numeral by its sign (dorrab 2 / 3: the finger of the last note), like a fingering
+      const drawnAs = VARIANTS.find((v) => fits(v, new Set(toks(a)), a)); // a book's glyph that prints the numeral itself (Vohdani's 3 over its M)
       for (const t of toks(a)) {
         const fm = (P.facet_marks || {})[t];
-        if (!fm || !fm.text) continue;
+        if (!fm || !fm.text || (drawnAs && drawnAs.tokens.includes(t))) continue;
         const note = a.parentNode, m = note && note.closest ? note.closest("measure") : null;
         if (!m) continue;
         const f = doc.createElementNS(NS, "fing");
@@ -1453,7 +1469,7 @@ ${close}</body>
     for (const o of doc.getElementsByTagNameNS(NS, "ornam"))
       if (!o.getAttribute("xml:id") && o.getAttribute("startid")) o.setAttribute("xml:id", "ctr-" + o.getAttribute("startid").replace(/^#/, "") + "--" + Math.random().toString(36).slice(2, 9));
     const byId = (id) => Array.from(doc.getElementsByTagNameNS(NS, "*")).find((n) => n.getAttribute("xml:id") === id);
-    for (const k of ["mRpt", "mRpt2"]) for (const m of doc.getElementsByTagNameNS(NS, k)) m.setAttribute("num.visible", "false");
+    for (const k of ["mRpt", "mRpt2", "multiRpt"]) for (const m of doc.getElementsByTagNameNS(NS, k)) m.setAttribute("num.visible", "false");
     // a glissando between notes too close for Verovio to draw it (a sixteenth beamed to the next note): an unseen
     // grace note before the second note gives the line its room. Only here, in the drawn copy: playback reads the
     // converter's MEI, where the notes are as written
@@ -1938,7 +1954,21 @@ ${close}</body>
   const forVerovio = (mei) => String(mei).replace(/<symName>[\s\S]*?<\/symName>|<symProp>[\s\S]*?<\/symProp>/g, "");
   // Verovio 6.2 numbers the measure repeats whatever @num.visible says (2, 3… over a run of ./., a 2 over <mRpt2>);
   // the books print the sign alone. Only inside the sign's own group, so no other digit goes.
-  const fixSVG = (svg) => svg
+  // .////. (<multiRpt num="4">): SMuFL's four-bar sign (repeat4Bars, Leipzig's), not Verovio's two-bar sign with a 4
+  const REPEAT4 = 'M1234 242l-362 -484h-146l362 484h146zM992 242l-362 -484h-146l362 484h146zM750 242l-362 -484h-146l362 484h146zM508 242l-362 -484h-146l362 484h146zM52 118c0 13 4 25 13 34s19 14 32 15c14 0 26 -4 35 -12s14 -19 15 -33c0 -13 -4 -25 -13 -34s-19 -14 -32 -15 c-14 0 -26 4 -35 12s-14 19 -15 33zM1087 -121c0 13 4 25 13 34s19 14 32 15c14 0 26 -4 35 -12s14 -19 15 -33c0 -13 -4 -25 -13 -34s-19 -14 -32 -15c-14 0 -26 4 -35 12s-14 19 -15 33z';
+  const fourBars = (svg) => {
+    if (!/class="multiRpt/.test(svg)) return svg;
+    let sfx = null;
+    svg = svg.replace(/(<g\b[^>]*class="multiRpt\b[^"]*"[^>]*>)((?:(?!<\/g>)[\s\S])*?)<\/g>/g, (m, open, body) => {
+      body = body.replace(/<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "").replace(/<path\b[^>]*\/>/g, "")
+        .replace(/xlink:href="#E501-([\w-]+)" transform="translate\(([\d.-]+), ([\d.-]+)\) scale\(([\d.]+), ([\d.]+)\)"/,
+          (u, x, tx, ty, sx, sy) => { sfx = x; return `xlink:href="#E502-${x}" transform="translate(${(+tx - (1234 - 750) / 2 * +sx).toFixed(0)}, ${ty}) scale(${sx}, ${sy})"`; });
+      return open + body + "</g>";
+    });
+    if (sfx && !svg.includes(`id="E502-${sfx}"`)) svg = svg.replace(new RegExp(`(<g id="E501-${sfx}">)`), `<g id="E502-${sfx}"><path transform="scale(1,-1)" d="${REPEAT4}" /></g>$1`);
+    return svg;
+  };
+  const fixSVG = (svg) => fourBars(svg)
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
   return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, placeBreaths, spaceRows, SIGNS, PARAMS, NESTED_CS };

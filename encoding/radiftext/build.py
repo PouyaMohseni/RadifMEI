@@ -45,6 +45,9 @@ SCHOOLS = [("consensus", "RadifEngraved", "styles"), ("vaziri", "RadifVaziri", "
 # books that print an accidental once and let it hold for that note to the end of the system (as Western print does
 # to the barline): the notes after it sound it; every other book prints the accidental on each note that has it
 ACCID_HOLDS = {"Talai 1995"}
+# books that print the finger numbers over the notes (every other book: under the staff), and those that print them in Persian digits
+FINGERS_ABOVE = {"Lashgari 2003"}
+PERSIAN_DIGITS = {"Vohdani 1997"}
 
 
 def data():
@@ -62,6 +65,7 @@ def data():
                                  work=P["work"], manifestation=P["manifestation"], conventions=P["conventions"],
                                  conv=[i for k, i in ids if k == "conv"], unc=[i for k, i in ids if k == "unc"],
                                  accid_holds=e["id"] in ACCID_HOLDS,
+                                 **({"fingers": "above"} if e["id"] in FINGERS_ABOVE else {}), **({"digits": "persian"} if e["id"] in PERSIAN_DIGITS else {}),
                                  # the grammar heads this book prints under the note (its positional_rule "below")
                                  below=sorted({t for c in edition_header.M["transcription_convention"]
                                                if c["edition"] == e["id"] and c.get("positional_rule") == "below"
