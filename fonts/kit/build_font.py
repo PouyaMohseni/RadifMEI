@@ -431,6 +431,26 @@ def build(style_dir):
         text_glyphs[name] = dict(spec={"name": name, "codepoint": f"U+{code}", "existing_smufl": True, "gloss": name,
                                        "semantic_id": ""},
                                  outline=p, bounds=(xmin, ymin, xmax, ymax), adv=round(xmax), status="drawn", provenance="straight stroke")
+    # the wavy slide into a note (Mehrani 2001's wavy line before the note: [scoop wavy]), along the scoop's own rise:
+    # one outline, the wave offset to each side by half the stroke
+    import math as _m
+    x0, y0, x1, y1 = 0, 0, 360, 290; dx, dy = x1 - x0, y1 - y0; ln = (dx * dx + dy * dy) ** 0.5; ux, uy = dx / ln, dy / ln
+    N, A, W = 80, 40, 17
+    pts = [(x0 + dx * k / N - uy * A * _m.sin(k / N * 2 * _m.pi * 2.5), y0 + dy * k / N + ux * A * _m.sin(k / N * 2 * _m.pi * 2.5)) for k in range(N + 1)]
+    left, right = [], []
+    for k, (px, py) in enumerate(pts):
+        ax, ay = pts[max(0, k - 1)]; bx, by = pts[min(N, k + 1)]
+        tx, ty = bx - ax, by - ay; tl = (tx * tx + ty * ty) ** 0.5 or 1; nx, ny = -ty / tl * W, tx / tl * W
+        left.append((px + nx, py + ny)); right.append((px - nx, py - ny))
+    p = pathops.Path(); pen = p.getPen(); ring = left + right[::-1]
+    pen.moveTo(ring[0])
+    for q in ring[1:]: pen.lineTo(q)
+    pen.closePath()
+    p = pathops.simplify(p)
+    p = rounded(transformed(p, (1, 0, 0, 1, -p.bounds[0], -p.bounds[1])))
+    xmin, ymin, xmax, ymax = p.bounds
+    text_glyphs["radifScoopMowj"] = dict(spec={"name": "radifScoopMowj", "codepoint": "U+F600", "existing_smufl": False, "gloss": "wavy slide into the note",
+                                               "semantic_id": ""}, outline=p, bounds=(xmin, ymin, xmax, ymax), adv=round(xmax), status="drawn", provenance="wavy stroke")
     specimen_glyphs = dict(glyphs)
     glyphs.update(text_glyphs)
 

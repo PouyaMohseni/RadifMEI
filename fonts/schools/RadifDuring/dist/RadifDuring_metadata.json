@@ -38,7 +38,8 @@
     "augmentationDot": 0.74,
     "brassScoop": 1.408,
     "brassFallSmoothShort": 1.408,
-    "brassDoitShort": 1.408
+    "brassDoitShort": 1.408,
+    "radifScoopMowj": 1.528
   },
   "glyphBBoxes": {
     "accidentalKoron": {
@@ -400,6 +401,16 @@
         0.0,
         0.0
       ]
+    },
+    "radifScoopMowj": {
+      "bBoxNE": [
+        1.528,
+        1.26
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
     }
   },
   "optionalGlyphs": {
@@ -546,6 +557,13 @@
     "radifPortamentoDuring2006": {
       "codepoint": "U+F5F3",
       "description": "x.portamento: the form of during-2006",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifScoopMowj": {
+      "codepoint": "U+F600",
+      "description": "wavy slide into the note",
       "classes": [
         "radif"
       ]
@@ -732,6 +750,10 @@
       "brassDoitShort": {
         "status": "drawn",
         "source": "straight stroke"
+      },
+      "radifScoopMowj": {
+        "status": "drawn",
+        "source": "wavy stroke"
       }
     }
   }

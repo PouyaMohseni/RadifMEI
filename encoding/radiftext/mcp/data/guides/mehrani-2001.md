@@ -14,7 +14,8 @@ Signs (as the user's conventions show them):
 - A small loop over a note: kandan (the left hand plucks the string): `[pizz-left]`.
 - A vertical wavy line before a chord: zakhmeh (the chord struck across the strings, from the lowest note): `[arpeggio]`
   on the chord, `C3+G3+C4/4 [arpeggio]`.
-- A wavy line from one note to the next: `[glissando wavy]`.
+- A wavy line from one note to the next: `[glissando wavy]`. A wavy line coming into a note from the left, with no note
+  before it: a wavy slide into that note, `[scoop wavy]`.
 - `tr`: `[trill]`. The word "Vib." (small letters) under a note: malesh, `[malesh]`; "VIB." (capitals): naleh, `[naleh]`.
 - A koron: a small flag before the note (`Bk4`).
 
