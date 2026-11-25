@@ -34,7 +34,7 @@
     // Tr, trill: a <trill>
     trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "lower (to the note below), koron | sori | flat | natural | koron-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
     // Aux, eshāreh figures: <ornam>, or <mordent> for the two-neighbour figures
-    tekiyeh: { type: "Aux", head: "aux.type1", el: "ornam", accid: "accidupper", fa: "تکیه", set: "koron | sori | flat | natural | koron-flat, trill | riz | riz-short | riz-long | dorrab" },
+    tekiyeh: { type: "Aux", head: "aux.type1", el: "ornam", accid: "accidupper", fa: "تکیه", set: "koron | sori | flat | natural | koron-flat, trill | riz | riz-short | riz-long | dorrab, third | fourth (the note a third or a fourth away)" },
     payin: { type: "Aux", head: "aux.type2", el: "ornam", accid: "accidlower", fa: "اشاره به پایین", set: "as tekiyeh" },
     "bala-payin": { type: "Aux", head: "aux.type3", el: "mordent", form: "upper", accid: "accidupper", fa: "اشاره به بالا و پایین", set: "as tekiyeh" },
     "payin-bala": { type: "Aux", head: "aux.type4", el: "mordent", form: "lower", accid: "accidlower", fa: "اشاره به پایین و بالا", set: "as tekiyeh" },
@@ -98,7 +98,7 @@
   const PARAMS = {
     CS: { inverted: "cs.dorrab.inverted", 2: "cs.dorrab.f2", 3: "cs.dorrab.f3", short: "cs.riz.short", long: "cs.riz.long" },
     Tr: { "koron-flat": "tr.a.koron-flat", third: "tr.t.interval3", fourth: "tr.t.interval4", "single-string": "tr.k.singlestring", lower: "tr.d.lower" },
-    Aux: { "koron-flat": "aux.a.koron-flat", trill: "aux.m.trill" },
+    Aux: { "koron-flat": "aux.a.koron-flat", trill: "aux.m.trill", third: "aux.t.interval3", fourth: "aux.t.interval4" },
     Vib: { up: "vib.d.up", down: "vib.d.down", both: "vib.d.both", "one-sided": "vib.d.onesided" },
     Perf: {},
   };
