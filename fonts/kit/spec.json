@@ -1354,6 +1354,58 @@
    ]
   },
   {
+   "name": "accidentalKoronMassoudieh",
+   "codepoint": "U+F5F5",
+   "semantic_id": "acc.koron",
+   "category": "accidental",
+   "optional": true,
+   "school": "Massoudieh",
+   "fonts": [
+    "Engraved"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "traced from massoudieh-1985_ds_kr.jpg",
+   "gloss": "acc.koron: the form of massoudieh-1985",
+   "books": [
+    "massoudieh-1985"
+   ]
+  },
+  {
+   "name": "radifTekiyehDayerehKuchak",
+   "codepoint": "U+F5F6",
+   "semantic_id": "aux.type1",
+   "category": "sign",
+   "optional": true,
+   "school": "Massoudieh",
+   "fonts": [
+    "Engraved"
+   ],
+   "size_sp": {
+    "w": [
+     0.2,
+     3.2
+    ],
+    "h": [
+     0.15,
+     3.0
+    ]
+   },
+   "form": "Massoudieh 1985 (a small open circle, measured on its pages)",
+   "gloss": "aux.type1: the form of massoudieh-1985",
+   "books": [
+    "massoudieh-1985"
+   ]
+  },
+  {
    "name": "radifDastBazDayereh",
    "codepoint": "U+F5F4",
    "semantic_id": "perf.fing perf.f.0",
@@ -1900,6 +1952,15 @@
     "hedayat-1920"
    ],
    "form": "radifRizKutah, the Hedayat font's: a riz with a right stroke, printed as one sign (rz-tk)"
+  },
+  {
+   "semantic_id": "aux.type2",
+   "codepoint": "U+F5F6",
+   "school": "Massoudieh",
+   "books": [
+    "massoudieh-1985"
+   ],
+   "form": "radifTekiyehDayerehKuchak: Massoudieh 1985's ornament circle, under the note (from below)"
   }
  ]
 }

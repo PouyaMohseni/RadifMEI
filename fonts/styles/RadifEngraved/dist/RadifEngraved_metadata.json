@@ -55,6 +55,8 @@
     "radifPortamentoTajvidi": 0.576,
     "radifPortamentoDuring1995": 1.4,
     "radifPortamentoDuring2006": 1.024,
+    "accidentalKoronMassoudieh": 1.192,
+    "radifTekiyehDayerehKuchak": 0.632,
     "radifDastBazDayereh": 1.08,
     "radifKandan": 0.608,
     "radifRizT": 0.68,
@@ -81,7 +83,10 @@
     "noteQuarterUp": 1.208,
     "note8thUp": 2.008,
     "note16thUp": 2.064,
-    "augmentationDot": 0.74
+    "augmentationDot": 0.74,
+    "brassScoop": 1.408,
+    "brassFallSmoothShort": 1.408,
+    "brassDoitShort": 1.408
   },
   "glyphBBoxes": {
     "accidentalKoron": {
@@ -604,6 +609,26 @@
         0.0
       ]
     },
+    "accidentalKoronMassoudieh": {
+      "bBoxNE": [
+        1.192,
+        0.468
+      ],
+      "bBoxSW": [
+        0.0,
+        -1.988
+      ]
+    },
+    "radifTekiyehDayerehKuchak": {
+      "bBoxNE": [
+        0.632,
+        0.664
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
     "radifDastBazDayereh": {
       "bBoxNE": [
         1.08,
@@ -872,6 +897,36 @@
       "bBoxSW": [
         0.0,
         -0.26
+      ]
+    },
+    "brassScoop": {
+      "bBoxNE": [
+        1.408,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "brassFallSmoothShort": {
+      "bBoxNE": [
+        1.408,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "brassDoitShort": {
+      "bBoxNE": [
+        1.408,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
       ]
     }
   },
@@ -1222,6 +1277,20 @@
     "radifPortamentoDuring2006": {
       "codepoint": "U+F5F3",
       "description": "x.portamento: the form of during-2006",
+      "classes": [
+        "radif"
+      ]
+    },
+    "accidentalKoronMassoudieh": {
+      "codepoint": "U+F5F5",
+      "description": "acc.koron: the form of massoudieh-1985",
+      "classes": [
+        "radif"
+      ]
+    },
+    "radifTekiyehDayerehKuchak": {
+      "codepoint": "U+F5F6",
+      "description": "aux.type1: the form of massoudieh-1985",
       "classes": [
         "radif"
       ]
@@ -1592,6 +1661,14 @@
         "status": "drawn",
         "source": "traced from during-2006_ds_po.jpg"
       },
+      "accidentalKoronMassoudieh": {
+        "status": "drawn",
+        "source": "traced from massoudieh-1985_ds_kr.jpg"
+      },
+      "radifTekiyehDayerehKuchak": {
+        "status": "drawn",
+        "source": "Massoudieh 1985 (a small open circle, measured on its pages)"
+      },
       "radifDastBazDayereh": {
         "status": "drawn",
         "source": "Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"
@@ -1699,6 +1776,18 @@
       "augmentationDot": {
         "status": "leipzig",
         "source": "Leipzig (metronome mark)"
+      },
+      "brassScoop": {
+        "status": "drawn",
+        "source": "straight stroke"
+      },
+      "brassFallSmoothShort": {
+        "status": "drawn",
+        "source": "straight stroke"
+      },
+      "brassDoitShort": {
+        "status": "drawn",
+        "source": "straight stroke"
       }
     }
   }

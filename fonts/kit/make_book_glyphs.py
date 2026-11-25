@@ -59,6 +59,10 @@ DRAWN = {
     # Vohdani 1997's open string (its dbz): an open circle a little taller than wide; its scan is too faint to trace
     "open-circle": (lambda: '<ellipse cx="0" cy="0" rx="118" ry="130" fill="none" stroke="black" stroke-width="34"/>',
                     "Vohdani 1997, vohdani-1997_ds_dbz.jpg (an open circle, measured)"),
+    # Massoudieh 1985's ornament circle (over the note: from above, tekiyeh; under it: from below, payin): small, about
+    # half a staff space, as its pages print it
+    "small-circle": (lambda: '<ellipse cx="0" cy="0" rx="66" ry="70" fill="none" stroke="black" stroke-width="26"/>',
+                     "Massoudieh 1985 (a small open circle, measured on its pages)"),
     # the consensus thumb: a plain cross (9 of 12 editions print +)
     "plus": (lambda: plus(105, 36), "consensus form: + (9 of 12 editions)"),
 }
@@ -146,6 +150,12 @@ GLYPHS = [
      {"During": T("during-1995_ds_po.jpg", width_sp=1.4)}),
     ("radifPortamentoDuring2006", "U+F5F3", "x.portamento", "sign", "During", ["during-2006"],
      {"During": T("during-2006_ds_po.jpg", height_sp=1.0)}),
+    # --- Massoudieh 1985 (drawn in the consensus font, its own profile): its koron, a flag at the top of a stem, the
+    # flag at the pitch (its kr), and its ornament circle
+    ("accidentalKoronMassoudieh", "U+F5F5", "acc.koron", "accidental", "Massoudieh", ["massoudieh-1985"],
+     {"Engraved": T("massoudieh-1985_ds_kr.jpg", origin=(15, 15.5), k=20.8)}),
+    ("radifTekiyehDayerehKuchak", "U+F5F6", "aux.type1", "sign", "Massoudieh", ["massoudieh-1985"],
+     {"Engraved": D("small-circle")}),
     # Vohdani 1997 prints the open string as a circle (its dbz), not the numeral 0
     ("radifDastBazDayereh", "U+F5F4", "perf.fing perf.f.0", "sign", "Vaziri", ["vohdani-1997"],
      {"Vaziri": D("open-circle")}),

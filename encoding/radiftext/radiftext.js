@@ -68,6 +68,15 @@
     "down-bow": { type: null, el: "artic", artic: "dnbow", west: true }, // a bowed instrument's ⊓ (violin, kamancheh)
     "up-bow": { type: null, el: "artic", artic: "upbow", west: true },     // and its V
     "pizz-left": { type: null, el: "artic", artic: "lhpizz", west: true }, // a + over the note: plucked with the left hand
+    // the note itself: a cross for its head, a weak note of uncertain pitch (Massoudieh 1985's crossed small note);
+    // a stem with no head (its stem and flag only); a slide up into the note from below (from about a fourth: the
+    // scoop), and a slanted stroke after it, falling off it (the fall) or rising (the doit): MEI's own values, drawn
+    // beside the head
+    ghost: { type: null, el: "head", attr: ' head.shape="x"', west: true },
+    headless: { type: null, el: "head", attr: ' head.visible="false"', west: true },
+    scoop: { type: null, el: "artic", artic: "scoop", glyph: "U+E5D0", west: true },
+    fall: { type: null, el: "artic", artic: "fall", glyph: "U+E5DA", west: true },
+    doit: { type: null, el: "artic", artic: "doit", glyph: "U+E5D4", west: true },
     fermata: { type: null, el: "fermata", west: true },
     breath: { type: null, el: "breath", west: true },
     turn: { type: null, el: "turn", west: true },
@@ -456,7 +465,8 @@
         else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur };
         else if (S.el === "arpeg") cur.controls.push(`<arpeg staff="1" plist="#${note.id}" startid="#${note.id}"/>`);
         else if (S.el === "dir") cur.controls.push(`<dir type="radif-${name}" staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
-        else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${place}/>`);
+        else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${S.glyph ? ` glyph.auth="smufl" glyph.num="${S.glyph}"` : ""}${place}/>`);
+        else if (S.el === "head") { if (!note.attrs.includes(S.attr.trim().split("=")[0])) note.attrs += S.attr; }
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
         else if (S.el === "tempo") {
           // the words as printed, then the note and "= 56": the note and its dots as the music font's metronome glyphs
@@ -1036,7 +1046,7 @@ ${close}</body>
     const edSchool = sid ? (Object.values(DATA.editions).find((e) => e.sid === sid) || {}).school : null;
     const own = sid && P.school === edSchool ? (DATA.bookForms || []).filter((b) => b.books.includes(sid)) : [];
     // where the book prints a sign: under the note when its table says so (Pirniakan's tekiyeh circle)
-    const bookBelow = sid && P.school === edSchool ? ((Object.values(DATA.editions).find((e) => e.sid === sid) || {}).below || []) : [];
+    const bookBelow = [...(sid && P.school === edSchool ? ((Object.values(DATA.editions).find((e) => e.sid === sid) || {}).below || []) : []), ...(P.ornam_below || [])];  // and its school's eshārehs printed under the note (Massoudieh's payin circle)
     if (bookBelow.length) for (const el of Array.from(doc.getElementsByTagNameNS(NS, "*")))
       if (el.getAttribute("class") && !el.getAttribute("place") && toks(el).some((t) => bookBelow.includes(t))) el.setAttribute("place", "below");
     // a line of the poem keeps in the MEI the notes it stands under; drawn, it is its text alone (Verovio draws a dashed
@@ -1794,6 +1804,21 @@ ${close}</body>
       const next = items.filter((x) => x.r.x > right - 1).sort((p, q) => p.r.x - q.r.x)[0];
       const to = next ? (right + next.r.x) / 2 : right + bb.width;
       b.setAttribute("transform", `translate(${to - cx} 0) ${b.getAttribute("transform") || ""}`.trim());
+    }
+    // a scoop (a slide up into the note, [scoop]) stands left of its head (and of its accidental), its top end at the
+    // middle of the head; a fall ([fall]) right of the head and its dots, falling off it, a doit ([doit]) rising (Verovio
+    // draws them over the note)
+    for (const a of container.querySelectorAll("svg g.artic")) {
+      const u = a.querySelector("use"), href = (u && (u.getAttribute("xlink:href") || u.getAttribute("href"))) || "";
+      const kind = /^#E5D0/.test(href) ? "scoop" : /^#E5DA/.test(href) ? "fall" : /^#E5D4/.test(href) ? "doit" : null;
+      const note = kind && a.closest("g.note"), head = note && note.querySelector(".notehead");
+      const hb = head && box(head), ab = box(a);
+      if (!hb || !ab) continue;
+      const acc = note.querySelector(".accid"), cb = acc && box(acc), dots = note.querySelector(".dots"), db = dots && box(dots);
+      const gap = hb.width * 0.2, cy = hb.y + hb.height / 2;
+      const dx = kind === "scoop" ? Math.min(hb.x, cb ? cb.x : hb.x) - gap - (ab.x + ab.width) : Math.max(hb.x + hb.width, db ? db.x + db.width : 0) + gap - ab.x;
+      const dy = kind === "doit" ? cy - (ab.y + ab.height) : cy - ab.y;  // a doit rises from the middle of the head
+      a.setAttribute("transform", `translate(${dx} ${dy}) ${a.getAttribute("transform") || ""}`.trim());
     }
   }
   function fixPersian(container) {

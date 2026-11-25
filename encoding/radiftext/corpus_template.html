@@ -721,7 +721,7 @@ function notesOf(it) {
 let tk = null;
 const ready = new Promise((res) => {
   if (typeof verovio === "undefined") return res(false);
-  const go = () => { if (tk) return res(true); try { tk = new verovio.toolkit(); tk.setOptions({ fontAddCustom: FONTS.map((f) => f.zip) }); res(true); } catch (e) { /* not yet */ } };
+  const go = () => { if (tk) return res(true); try { tk = new verovio.toolkit(); tk.setOptions({ fontAddCustom: FONTS.map((f) => f.zip).filter(Boolean) }); res(true); } catch (e) { /* not yet */ } };
   verovio.module.onRuntimeInitialized = go;
   if (verovio.module.calledRun) go();
   let n = 0; const iv = setInterval(() => { if (tk || ++n > 160) { clearInterval(iv); if (!tk) res(false); } else go(); }, 250);

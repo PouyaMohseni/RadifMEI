@@ -38,7 +38,8 @@ NS = {"m": "http://www.music-encoding.org/ns/mei"}
 XMLID = "{http://www.w3.org/XML/1998/namespace}id"
 FONTS = ROOT.parent / "fonts"
 VEROVIO = "6.3.0"
-SCHOOLS = [("consensus", "RadifEngraved", "styles"), ("vaziri", "RadifVaziri", "schools"), ("hedayat", "RadifHedayat", "schools"), ("during", "RadifDuring", "schools"), ("talai", "RadifTalai", "schools"), ("western", "RadifWestern", "schools")]
+SCHOOLS = [("consensus", "RadifEngraved", "styles"), ("vaziri", "RadifVaziri", "schools"), ("hedayat", "RadifHedayat", "schools"), ("during", "RadifDuring", "schools"), ("talai", "RadifTalai", "schools"), ("western", "RadifWestern", "schools"),
+           ("massoudieh", "RadifEngraved", "styles")]
 
 
 # books that print an accidental once and let it hold for that note to the end of the system (as Western print does
@@ -266,7 +267,7 @@ def editor(js_data):
     fonts = []
     for school, fid, base in SCHOOLS:
         z = FONTS / base / fid / "dist" / f"{fid}.zip"
-        fonts.append({"school": school, "font": fid, "zip": base64.b64encode(z.read_bytes()).decode()})
+        fonts.append({"school": school, "font": fid, "zip": None if any(f["font"] == fid for f in fonts) else base64.b64encode(z.read_bytes()).decode()})  # a font two schools share is loaded once
     examples = {rt.stem: rt.read_text() for rt in sorted((HERE / "examples").glob("*.rt"))}
     signs = json.loads(subprocess.run(["node", "-e", "const R=require('./radiftext.js');console.log(JSON.stringify(R.SIGNS))"],
                                       cwd=HERE, capture_output=True, text=True).stdout)
