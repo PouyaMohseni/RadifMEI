@@ -125,6 +125,10 @@ GLYPHS = [
      {"Vaziri": T("payvar-2007_ds_tk.jpg", height_sp=0.6)}),
     ("radifTekiyehGerehdar", "U+F5CE", "aux.type1", "sign", "Vaziri", [],  # Hormozi's knotted form (tk-1, booklet 5): not used while only booklets 1-3 are read
      {"Vaziri": T("ebrahimi-and-samadpour-1998_ds_tka.jpg", height_sp=1.0)}),
+    # Mehrani 2001's chap on the fifth string (its up-pa, مضراب چپ سیم پنج): the chap V with both arms curled back like
+    # horns (♈), over the note; [chap, s5] in the text, the two signs drawn as this one (the dash beside it erased)
+    ("radifChapSimPanj", "U+F5FF", "st.chap perf.fing perf.s.5", "sign", "Vaziri", ["mehrani-2001"],
+     {"Vaziri": T("mehrani-2001_ds_up-pa.jpg", height_sp=1.0, erase=[(24, 16, 28, 30)])}),
     ("radifTekiyehShakhdar", "U+F5CF", "aux.type1", "sign", "Vaziri", ["vohdani-1997"],
      {"Vaziri": T("vohdani-1997_ds_tk.jpg", height_sp=0.8)}),
     # Lashgari 2003's tekiyeh: a bold 0 over or under the note (one standing between two notes goes on the first); the

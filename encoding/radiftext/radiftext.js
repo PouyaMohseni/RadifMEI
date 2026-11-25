@@ -1109,7 +1109,8 @@ ${close}</body>
           const pick = heads.map((h) => els.find((e) => head(e) === h));
           if (pick.some((e) => !e || !e.parentNode) || new Set(pick).size !== pick.length) continue;
           if (!v.tokens.every((t) => pick.some((e) => toks(e).includes(t)))) continue;
-          const keep = pick.find((e) => e.localName !== "artic") || pick[pick.length - 1];
+          // (a string's number is text: a stroke merged with it is drawn by the stroke's artic, over the note: Mehrani's chap on the fifth string)
+          const keep = pick.find((e) => e.localName !== "artic" && e.localName !== "fing") || pick.find((e) => e.localName === "artic") || pick[pick.length - 1];
           keep.setAttribute("class", pick.map((e) => e.getAttribute("class")).join(" "));
           for (const e of pick) if (e !== keep) e.parentNode.removeChild(e);
           if (keep.localName === "artic") { keep.setAttribute("glyph.auth", "smufl"); keep.setAttribute("glyph.num", v.glyph); }
