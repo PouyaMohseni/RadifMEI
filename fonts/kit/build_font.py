@@ -53,6 +53,7 @@ SP = SPEC["staffSpace"]
 UPM = SPEC["unitsPerEm"]
 SVGNS = "{http://www.w3.org/2000/svg}"
 METRONOME = ["E1D2", "E1D3", "E1D5", "E1D7", "E1D9", "E1E7"]  # whole, half, quarter, 8th, 16th (stems up), dot
+SLIDES = {"E5D0": ("brassScoop", (0, 0), (330, 290)), "E5DA": ("brassFallSmoothShort", (0, 290), (330, 0)), "E5D4": ("brassDoitShort", (0, 0), (330, 290))}  # font units, y up
 
 # --------------------------------------------------------------------------- SVG -> outline
 
@@ -415,6 +416,21 @@ def build(style_dir):
                                              "gloss": "metronome mark", "semantic_id": ""},
                                        outline=p, bounds=(xmin, ymin, xmax, ymax), adv=int(b.get("h-a-x")),
                                        status="leipzig", provenance="Leipzig (metronome mark)")
+    # a slide up into a note (SMuFL brassScoop), a fall off it (brassFallSmoothShort) and a rise off it (brassDoitShort),
+    # drawn beside the head: the straight strokes Massoudieh 1985 prints (Verovio's own fonts have none of them)
+    for code, (name, (x0, y0), (x1, y1)) in SLIDES.items():
+        dx, dy = x1 - x0, y1 - y0
+        ln = (dx * dx + dy * dy) ** 0.5
+        nx, ny = -dy / ln * 17, dx / ln * 17  # half the stroke's width
+        p = pathops.Path()
+        pen = p.getPen()
+        pen.moveTo((x0 + nx, y0 + ny)); pen.lineTo((x1 + nx, y1 + ny)); pen.lineTo((x1 - nx, y1 - ny)); pen.lineTo((x0 - nx, y0 - ny))
+        pen.closePath()
+        p = rounded(transformed(p, (1, 0, 0, 1, -p.bounds[0], -p.bounds[1])))
+        xmin, ymin, xmax, ymax = p.bounds
+        text_glyphs[name] = dict(spec={"name": name, "codepoint": f"U+{code}", "existing_smufl": True, "gloss": name,
+                                       "semantic_id": ""},
+                                 outline=p, bounds=(xmin, ymin, xmax, ymax), adv=round(xmax), status="drawn", provenance="straight stroke")
     specimen_glyphs = dict(glyphs)
     glyphs.update(text_glyphs)
 

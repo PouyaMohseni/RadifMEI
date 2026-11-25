@@ -36,7 +36,10 @@
     "noteQuarterUp": 1.208,
     "note8thUp": 2.008,
     "note16thUp": 2.064,
-    "augmentationDot": 0.74
+    "augmentationDot": 0.74,
+    "brassScoop": 1.408,
+    "brassFallSmoothShort": 1.408,
+    "brassDoitShort": 1.408
   },
   "glyphBBoxes": {
     "accidentalKoron": {
@@ -378,6 +381,36 @@
         0.0,
         -0.26
       ]
+    },
+    "brassScoop": {
+      "bBoxNE": [
+        1.408,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "brassFallSmoothShort": {
+      "bBoxNE": [
+        1.408,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
+    },
+    "brassDoitShort": {
+      "bBoxNE": [
+        1.408,
+        1.264
+      ],
+      "bBoxSW": [
+        0.0,
+        0.0
+      ]
     }
   },
   "optionalGlyphs": {
@@ -709,6 +742,18 @@
       "augmentationDot": {
         "status": "leipzig",
         "source": "Leipzig (metronome mark)"
+      },
+      "brassScoop": {
+        "status": "drawn",
+        "source": "straight stroke"
+      },
+      "brassFallSmoothShort": {
+        "status": "drawn",
+        "source": "straight stroke"
+      },
+      "brassDoitShort": {
+        "status": "drawn",
+        "source": "straight stroke"
       }
     }
   }

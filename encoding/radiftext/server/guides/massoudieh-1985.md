@@ -9,7 +9,11 @@ Signs (from the book's own legend, vol. 1 pp. 1–4, and the user's rulings):
 - Small notes (ornament notes): grace notes at their printed pitch, `~G4/32`.
 - A small circle over a note: an ornament from the note above, `[tekiyeh]`; under the note: from below, `[payin]`. An
   accidental printed over the circle is the ornament note's: `[tekiyeh flat]`, `[tekiyeh koron]`.
-- A small note with a cross through its head: a note of uncertain pitch, `[?gh x.indeterminate-pitch "crossed small note"]`.
+- A small note with a cross through its head (a weak note of uncertain pitch): the grace note at its printed place with
+  `[ghost]`, `~A4/16 [ghost]`; a note of the line printed so: `[ghost]` on it.
+- A stem and flag (or beam) with no notehead (the legend's detached note): the note at the stem's pitch with `[headless]`.
+- A short straight line rising into a note from below (the legend's slide up from a fourth): `[scoop]` on the note.
+- A short line after a note going off it, with no note at its end: falling `[fall]`, rising `[doit]`.
 - A straight line joining two notes (a slide between them, legend nos. 24-30): `[glissando]` on the first note; a wavy
   line joining them, or a wavy line after a long note into the next: `[glissando wavy]`.
 - A wavy line over beamed notes (vibrato): the legend's strong vibrato `[malesh]`, its light one `[naleh]`, as the user's
