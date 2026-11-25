@@ -42,7 +42,7 @@
   .btn.main:hover, .btn.main:focus-visible { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
   figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
   .score { display: block; padding: 14px 16px 8px; overflow-x: auto; }
-  .stage { display: block; position: relative; width: 100%; aspect-ratio: 1248 / 259; }
+  .stage { display: block; position: relative; width: 100%; aspect-ratio: 1248 / 120; }
   .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left top; opacity: 0; transition: opacity .35s ease; }
   .stage img.on { opacity: 1; }
   .prog { height: 2px; background: var(--rule); overflow: hidden; }
@@ -164,10 +164,12 @@
 // first one, the next crossfading over it; not while the pointer or the keyboard is on it, nor when the reader asks for less motion
 (() => {
   const S = {{SLIDES_JSON}}, $ = (id) => document.getElementById(id), DUR = 2500;
+  // the frame as tall as the tallest slide (as wide as any), so no slide leaves an empty band under it
+  if (S.length) document.querySelector(".stage").style.aspectRatio = `${Math.max(...S.map((x) => x.w))} / ${Math.max(...S.map((x) => x.h))}`;
   if (!S.length) { $("scores").hidden = true; return; }
   let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb"), seq = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cap = (x) => `${x.book} · ${x.dastgah} · ${x.gusheh} · ${x.instrument}`;
+  const cap = (x) => [x.book, x.dastgah, x.gusheh, x.instrument, x.notation].filter(Boolean).join(" · ");
   $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
   const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
   const show = (k) => {

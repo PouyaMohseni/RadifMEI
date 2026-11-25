@@ -4,179 +4,65 @@
   "book": "Hedayat 2013",
   "instrument": "setar",
   "dastgah": "Shur",
-  "gusheh": "Darāmad-e avval",
+  "gusheh": "Darāmad-e dovvom (Rahāvi)",
+  "notation": "Hedayat notation",
   "href": "/books/#hedayat-2013",
   "w": 1248.0,
-  "h": 210.0
- },
- {
-  "file": "talai-1995-mahur.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Mahur",
-  "gusheh": "Darāmad",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 218.0
- },
- {
-  "file": "lashgari-2003-shur.svg",
-  "book": "Lashgari 2003",
-  "instrument": "violin",
-  "dastgah": "Shur",
-  "gusheh": "Pish-darāmad",
-  "href": "/books/#lashgari-2003",
-  "w": 1248.0,
-  "h": 259.0
- },
- {
-  "file": "ghafouri-2004-chahargah.svg",
-  "book": "Ghafouri 2004",
-  "instrument": "tar",
-  "dastgah": "Chahārgāh",
-  "gusheh": "Darāmad",
-  "href": "/books/#ghafouri-2004",
-  "w": 1248.0,
-  "h": 228.0
- },
- {
-  "file": "talai-1995-afshari.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Afshāri",
-  "gusheh": "Darāmad",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 210.0
- },
- {
-  "file": "massoudieh-1985-segah.svg",
-  "book": "Massoudieh 1985",
-  "instrument": "voice",
-  "dastgah": "Segāh",
-  "gusheh": "Masnavi-ye mokhālef",
-  "href": "/massoudieh-1985-p151/",
-  "w": 1248.0,
-  "h": 232.0
- },
- {
-  "file": "ebrahimi-samadpour-1998-shur.svg",
-  "book": "Ebrahimi and Samadpour 1998",
-  "instrument": "setar",
-  "dastgah": "Shur",
-  "gusheh": "Darāmad-e avval",
-  "href": "/books/#ebrahimi-and-samadpour-1998",
-  "w": 1248.0,
-  "h": 230.0
- },
- {
-  "file": "talai-1995-homayun.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Homāyun",
-  "gusheh": "Chahārmezrāb",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 210.0
- },
- {
-  "file": "during-1995-shur.svg",
-  "book": "During 1995",
-  "instrument": "tar",
-  "dastgah": "Shur",
-  "gusheh": "Darāmad",
-  "href": "/during-1995-shur-daramad/",
-  "w": 1248.0,
-  "h": 240.0
- },
- {
-  "file": "talai-1995-bayat-e-tork.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Bayāt-e Tork",
-  "gusheh": "Darāmad-e avval",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 212.0
- },
- {
-  "file": "maroufi-1963-shur.svg",
-  "book": "Maroufi 1963",
-  "instrument": "tar",
-  "dastgah": "Shur",
-  "gusheh": "Moqaddame",
-  "href": "/books/#maroufi-1963",
-  "w": 1248.0,
-  "h": 222.0
- },
- {
-  "file": "talai-1995-nava.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Navā",
-  "gusheh": "Chahārmezrāb",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 210.0
- },
- {
-  "file": "fereydouni-2004-shur.svg",
-  "book": "Fereydouni 2004",
-  "instrument": "tar",
-  "dastgah": "Shur",
-  "gusheh": "Darāmad-e avval (Khārā)",
-  "href": "/books/#fereydouni-2004",
-  "w": 1248.0,
-  "h": 245.0
- },
- {
-  "file": "talai-1995-dashti.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Dashti",
-  "gusheh": "Darāmad",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 210.0
- },
- {
-  "file": "pirniakan-2001-shur.svg",
-  "book": "Pirniakan 2001",
-  "instrument": "tar",
-  "dastgah": "Shur",
-  "gusheh": "Darāmad-e avval",
-  "href": "/books/#pirniakan-2001",
-  "w": 1248.0,
-  "h": 223.0
- },
- {
-  "file": "talai-1995-bayat-e-esfahan.svg",
-  "book": "Talai 1995",
-  "instrument": "setar",
-  "dastgah": "Bayāt-e Esfahān",
-  "gusheh": "Darāmad",
-  "href": "/books/#talai-1995",
-  "w": 1248.0,
-  "h": 210.0
+  "h": 106.0
  },
  {
   "file": "during-2006-shur.svg",
   "book": "During 2006",
   "instrument": "tar",
   "dastgah": "Shur",
-  "gusheh": "Darāmad-e avval",
+  "gusheh": "Qarache",
+  "notation": "During notation",
   "href": "/books/#during-2006",
   "w": 1248.0,
-  "h": 223.0
+  "h": 106.0
  },
  {
-  "file": "talai-1995-rast-panjgah.svg",
+  "file": "massoudieh-1985-chupani.svg",
+  "book": "Massoudieh 1985",
+  "instrument": "voice",
+  "dastgah": "",
+  "gusheh": "Chupāni",
+  "notation": "Massoudieh notation",
+  "href": "/books/#massoudieh-1985",
+  "w": 1248.0,
+  "h": 113.0
+ },
+ {
+  "file": "talai-1995-segah.svg",
   "book": "Talai 1995",
   "instrument": "setar",
-  "dastgah": "Rāst-Panjgāh",
-  "gusheh": "Darāmad",
+  "dastgah": "Segāh",
+  "gusheh": "Reng-e Delgoshā",
+  "notation": "Talai notation",
   "href": "/books/#talai-1995",
   "w": 1248.0,
-  "h": 210.0
+  "h": 110.0
+ },
+ {
+  "file": "lashgari-2003-shur.svg",
+  "book": "Lashgari 2003",
+  "instrument": "violin",
+  "dastgah": "Shur",
+  "gusheh": "Chahār-mezrāb-e avval",
+  "notation": "Vaziri notation",
+  "href": "/books/#lashgari-2003",
+  "w": 1248.0,
+  "h": 116.0
+ },
+ {
+  "file": "pirniakan-2001-mahur-western.svg",
+  "book": "Pirniakan 2001",
+  "instrument": "tar",
+  "dastgah": "Māhur",
+  "gusheh": "Feyli",
+  "notation": "Western notation",
+  "href": "/books/#pirniakan-2001",
+  "w": 1248.0,
+  "h": 107.0
  }
 ]
