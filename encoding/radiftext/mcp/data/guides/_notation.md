@@ -61,7 +61,9 @@ Only the RadifText, nothing before or after it, no code fences:
   inside its bar starts with `x`, time that passes with nothing printed: `& x/4 E3/2`.
 - `|` `||` barlines as printed (free-meter radif usually has none inside a system).
 - A tempo printed over the music goes on the note under it, as printed, with no spaces in the metronome mark:
-  `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`.
+  `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`. Words with a dashed line after them over a passage (rit.- - -,
+  rall.- - -, accel.- - -): `<< … >>[tempo "rit."]` around the notes the line covers, the words as printed (`[tempo "rall." above]`
+  when printed over the staff).
 - Where the key signature changes, a line `key: ...` of its own before the system where the new one starts.
 - Where the book's next page starts inside a piece, a line `page: N` of its own before its first system.
 

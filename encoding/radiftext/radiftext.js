@@ -74,7 +74,7 @@
     // beside the head
     ghost: { type: null, el: "head", attr: ' head.shape="x"', west: true },
     headless: { type: null, el: "head", attr: ' head.visible="false"', west: true },
-    scoop: { type: null, el: "artic", artic: "scoop", glyph: "U+E5D0", west: true },
+    scoop: { type: null, el: "artic", artic: "scoop", glyph: "U+E5D0", west: true, set: "wavy (a wavy line into the note, as Mehrani 2001 prints it)" },
     fall: { type: null, el: "artic", artic: "fall", glyph: "U+E5DA", west: true },
     doit: { type: null, el: "artic", artic: "doit", glyph: "U+E5D4", west: true },
     fermata: { type: null, el: "fermata", west: true },
@@ -413,7 +413,7 @@
         if (!S) { const near = nearest(name, Object.keys(SIGNS)); err(tok, near ? `unknown sign "${name}": ${near}?` : `unknown sign "${name}". Known: ${Object.keys(SIGNS).join(", ")}`); continue; }
         if (S.type === "Rep") { err(tok, "repeat belongs after a phrase: << … >>[repeat 3]"); continue; }
         const facets = (S.facets || []).slice(), attrs = [];
-        let text = S.text, place = "", lform = "", metro = null;
+        let text = S.text, place = "", lform = "", metro = null, aglyph = S.glyph, atype = "";
         for (let w of words) {
           // a metronome mark, as printed: [tempo 4=72], a dotted quarter [tempo 4.=56]
           if (S.el === "tempo" && /=/.test(w)) {
@@ -424,6 +424,7 @@
             continue;
           }
           if (S.el === "gliss" && w === "wavy") { lform = ' lform="wavy"'; continue; }
+          if (name === "scoop" && w === "wavy") { atype = ' type="radif-wavy"'; continue; } // the wavy slide into the note: Verovio places the scoop, fixSVG draws it wavy
           if (w.startsWith('"')) { text = w.slice(1, -1); continue; }
           if (w === "below" || w === "above") { place = ` place="${w}"`; continue; }
           if (S.type === "Tr" || S.type === "Aux") {
@@ -462,7 +463,15 @@
         if (isSpan) {
           if (S.type === "Tr") { cur.controls.push(`<trill staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" extender="true"${cls}${a}${altsym}${place}/>`); continue; }
           if (S.el === "hairpin") { cur.controls.push(`<hairpin staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}" form="${S.form}"${place}/>`); continue; }
-          if (S.type !== "St") { err(tok, `only a stroke, a trill, a repeat or cresc/dim can span a passage << … >>`); continue; }
+          // a change of speed over a passage, its words as printed with a dashed line under it (rit.- - -, accel., rall.):
+          // << … >>[tempo "rit."]; the player slows down (rit., rall. …) or speeds up (accel. …) across it
+          if (S.el === "tempo") {
+            if (metro) { err(tok, `a metronome mark stands on its note, not over a passage: [tempo 4=72]`); continue; }
+            if (!text) { err(tok, `write the words as printed over the passage: << … >>[tempo "rit."]`); continue; }
+            cur.controls.push(`<dir type="radif-tempo-change" staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}"${place || ' place="below"'} extender="true"><rend fontstyle="italic">${esc(text)}</rend></dir>`);
+            continue;
+          }
+          if (S.type !== "St") { err(tok, `only a stroke, a trill, a repeat, cresc/dim or a tempo's words can span a passage << … >>`); continue; }
           cur.controls.push(`<dir staff="1" startid="#${isSpan.start}" endid="#${isSpan.end}"${cls}${altsym} extender="true">${esc(text || "")}</dir>`);
           continue;
         }
@@ -475,7 +484,7 @@
         else if (S.el === "gliss") glissFrom = { id: note.id, altsym: altsym + lform, measure: cur, voice2: !!note.voice2 };
         else if (S.el === "arpeg") cur.controls.push(`<arpeg staff="1" plist="#${note.id}" startid="#${note.id}"/>`);
         else if (S.el === "dir") cur.controls.push(`<dir type="radif-${name}" staff="1" startid="#${note.id}"${place || ' place="above"'}><rend fontstyle="italic">${esc(S.text)}</rend></dir>`);
-        else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${S.glyph ? ` glyph.auth="smufl" glyph.num="${S.glyph}"` : ""}${place}/>`);
+        else if (S.el === "artic") note.artics.push(`<artic artic="${S.artic}"${atype}${aglyph ? ` glyph.auth="smufl" glyph.num="${aglyph}"` : ""}${place}/>`);
         else if (S.el === "head") { if (!note.attrs.includes(S.attr.trim().split("=")[0])) note.attrs += S.attr; }
         else if (S.el === "dynam") cur.controls.push(`<dynam staff="1" startid="#${note.id}"${place || ' place="below"'}>${esc(S.text)}</dynam>`);
         else if (S.el === "tempo") {
@@ -1836,7 +1845,8 @@ ${close}</body>
     // draws them over the note)
     for (const a of container.querySelectorAll("svg g.artic")) {
       const u = a.querySelector("use"), href = (u && (u.getAttribute("xlink:href") || u.getAttribute("href"))) || "";
-      const kind = /^#E5D0/.test(href) ? "scoop" : /^#E5DA/.test(href) ? "fall" : /^#E5D4/.test(href) ? "doit" : null;
+      const kind = /^#(E5D0|F600)/.test(href) ? "scoop" :  // F600: the wavy one ([scoop wavy])
+        /^#E5DA/.test(href) ? "fall" : /^#E5D4/.test(href) ? "doit" : null;
       const note = kind && a.closest("g.note"), head = note && note.querySelector(".notehead");
       const hb = head && box(head), ab = box(a);
       if (!hb || !ab) continue;
@@ -1980,7 +1990,17 @@ ${close}</body>
   // a book's I8 / II8 (<octave type="radif-pass1|2">): the I or II before the 8, as printed
   const passMarks = (svg) => !/radif-pass\d/.test(svg) ? svg : svg.replace(/(<g\b[^>]*class="octave[^"]*radif-pass(\d)[^"]*"[^>]*>\s*)(<use\b[^>]*transform="translate\(([\d.-]+), ([\d.-]+)\) scale\(([\d.]+), [\d.]+\)"[^>]*>)/g,
     (m, open, n, use, x, y, sc) => `${open}<text x="${(+x - 40 * +sc).toFixed(0)}" y="${y}" font-family="Times, 'Times New Roman', serif" font-size="${(500 * +sc).toFixed(0)}px" text-anchor="end">${n === "2" ? "II" : "I"}</text>${use}`);
-  const fixSVG = (svg) => passMarks(fourBars(svg))
+  // [scoop wavy] (<artic artic="scoop" type="radif-wavy">): placed by Verovio as the scoop it is, beside the head, then drawn
+  // with our fonts' wavy slide (radifScoopMowj, U+F600: its outline here, as Verovio puts only the glyphs it uses in the SVG)
+  const WAVY = 'M1 0 35 1 34 11V28L35 35L36 41L38 47L39 48H40L43 49H52L59 48L67 47L76 45L85 42L95 40L105 37L114 35L124 34H134L143 35L153 38L161 43L168 51L173 59L176 68L178 78L179 88V117L178 127V144L179 151L180 157L182 163L183 164H184L187 165H196L203 164L211 163L220 161L229 158L239 156L249 153L258 151L268 150H278L287 151L297 154L305 159L312 167L317 175L320 184L322 194L323 204V233L322 243V260L323 267L324 273L326 279L327 280H328L331 281H340L347 280L355 279L364 277L373 274L382 307L372 310L363 312L353 314L343 315H334L324 314L315 311L306 306L299 299L294 290L291 281L289 271L288 262V242L289 232V205L288 198L287 193L286 189L285 187L283 185L280 184H271L264 185L256 187L238 191L228 194L219 196L209 198L199 199H190L180 198L171 195L162 190L155 183L150 174L147 165L145 155L144 146V126L145 116V89L144 82L143 77L142 73L141 71L139 69L136 68H127L120 69L112 71L94 75L84 78L75 80L65 82L55 83H46L36 82L27 79L18 74L11 67L6 58L3 49L1 39L0 30V10Z';
+  const wavyScoops = (svg) => {
+    if (!/class="artic[^"]*radif-wavy/.test(svg)) return svg;
+    let sfx = null;
+    svg = svg.replace(/(<g\b[^>]*class="artic[^"]*radif-wavy[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)#E5D0-([\w-]+)/g, (m, pre, x) => { sfx = x; return `${pre}#F600-${x}`; });
+    if (sfx && !svg.includes(`id="F600-${sfx}"`)) svg = svg.replace(new RegExp(`(<g id="E5D0-${sfx}">)`), `<g id="F600-${sfx}"><path transform="scale(1,-1)" d="${WAVY}" /></g>$1`);
+    return svg;
+  };
+  const fixSVG = (svg) => wavyScoops(passMarks(fourBars(svg)))
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
   return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, placeBreaths, spaceRows, SIGNS, PARAMS, NESTED_CS };

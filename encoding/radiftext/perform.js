@@ -505,11 +505,23 @@
       for (const o of out) { o.rizFrom = seg.t; o.rizTo = seg.t + seg.dur; }
       return { segs: out, next: last.t + c.step, stroke };
     };
+    // a change of speed over a passage (<< … >>[tempo "rit."]: a <dir type="radif-tempo-change">): gradually slower to its
+    // end for rit., rall., allarg. …, faster for accel. …, from the speed at its start; other words change nothing
+    const slow = {};
+    for (const d of P.els(P.doc, "dir")) {
+      if (d.getAttribute("type") !== "radif-tempo-change") continue;
+      const a = written[P.ref(d, "startid")], b = written[P.ref(d, "endid")], w = (d.textContent || "").toLowerCase();
+      const to = /rit|rall|allarg|calando|morendo|smorz|slent/.test(w) ? 1.5 : /accel|string|stretto|affrett|mosso/.test(w) ? 0.67 : 1;
+      if (a == null || b == null || to === 1) continue;
+      for (let i = a; i <= b; i++) { const id = S.seq[i] && S.seq[i].id; if (id) slow[id] = 1 + (to - 1) * (b > a ? (i - a) / (b - a) : 1); }
+    }
+    let baseBeat = beatSec;
     const plays = []; // each time a measure begins to sound: its time and speed, for its second voice
     let lastPlay = null;
     for (let i = 0; i < order.length; i++) {
       const it = order[i];
-      if (tempoAt[it.src]) { beatSec = 60 / (tempoAt[it.src] * scale); ctx.beatSec = beatSec; }
+      if (tempoAt[it.src]) baseBeat = 60 / (tempoAt[it.src] * scale);
+      beatSec = baseBeat * (slow[it.src] || 1); ctx.beatSec = beatSec;
       if (!it.grace && it.measure && Math.abs(it.beat - it.measure.start) < 1e-9 && (!lastPlay || lastPlay.m !== it.measure || it.beat <= lastPlay.beat)) {
         // a note tied over from the bar before has sounded already: the measure began that much earlier
         let held = 0;
