@@ -324,6 +324,7 @@
     const spans = []; // open << … >> spans
     let pendingSlur = 0, pendingLeft = null, openWord = null, glissFrom = null;
     const notesById = {}, measureOf = {}; // each note, and the measure it is in
+    const timeline = []; // notes and rests in order, with their time: what a passage lasts (a ./. or .//. repeats its rests too)
     let ending = null, endingRun = 0; // the open [N ending: its number, and which one (two in a row each get their own)
     const symbolDefs = []; // extra unresolved glyphs declared by [?id]
     const strAlone = []; // [trill, s2]: strings written without a finger
@@ -570,7 +571,7 @@
     }
     function spanTime(span) {
       let t = 0, on = false;
-      for (const id in notesById) { if (id === span.start) on = true; if (on && !notesById[id].voice2) t += notesById[id].t || 0; if (id === span.end) break; } // a second voice (&) adds no time
+      for (const it of timeline) { if (it.id === (span.from || span.start)) on = true; if (on && !it.voice2) t += it.t || 0; if (it.id === span.end) break; } // a second voice (&) adds no time; a rest inside the passage does
       return t;
     }
     // a / or ./. after a phrase
@@ -815,7 +816,7 @@
         container().push(`<rest xml:id="${id}" dur="${d}"${m[3] ? ` dots="${m[3].length}"` : ""}/>`);
         lastRest = { id, attrs: "", artics: [], verses: [], types: new Set() };
         for (const sp of spans) if (sp.startIndex === nid + 1 && !sp.from) sp.from = id; // << r/4 …: the phrase starts with its rest
-        addTime(d, m[3].length, false);
+        timeline.push({ id, voice2: !!cur.layer2, t: addTime(d, m[3].length, false) });
         return;
       }
       // a chord: its notes joined by +, from the lowest (D3+A3/4); signs go on the chord
@@ -847,7 +848,7 @@
       if (chordPitches) note.chord = chordPitches.map((q) => { const [, L, A, O] = q.match(/^([A-Ga-g])([#bksn])?(\d)$/); const pn = L.toLowerCase();
         return { pname: pn, oct: String(+O - octDown), accid: A ? ACC[A] : null, ges: !A && keyAccid[pn] ? keyAccid[pn] : null }; });
       container().push(note);
-      notesById[id] = note; measureOf[id] = cur;
+      notesById[id] = note; measureOf[id] = cur; timeline.push(note);
       prevNote = lastNote; lastNote = note; lastRest = null;
       // to the next note of its own voice: not the second voice (&) after it, which sounds from the bar's beginning
       if (glissFrom && glissFrom.voice2 === note.voice2) { glissFrom.measure.controls.push(`<gliss xml:id="${glissFrom.id}-gliss" staff="1" startid="#${glissFrom.id}" endid="#${id}"${glissFrom.altsym}/>`); glissFrom = null; }
