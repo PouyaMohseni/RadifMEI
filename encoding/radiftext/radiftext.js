@@ -882,13 +882,14 @@
     });
 
     // ---------------------------------------------------------------- write MEI
-    function writeItems(items, ind) {
+    // a tuplet beams its notes; inside a beam ({ 3{A B C} D. }) it is part of that beam, not a beam of its own
+    function writeItems(items, ind, inBeam = false) {
       return items.map((it) => {
         if (typeof it === "string") return ind + it;
         if (it.kind === "beam" || it.kind === "tuplet") {
-          const inner = writeItems(it.items, ind + "  ");
-          if (it.kind === "beam") return `${ind}<beam>\n${inner}\n${ind}</beam>`;
-          return `${ind}<tuplet num="${it.num}" numbase="${it.numbase}">\n${ind}  <beam>\n${writeItems(it.items, ind + "    ")}\n${ind}  </beam>\n${ind}</tuplet>`;
+          if (it.kind === "beam") return `${ind}<beam>\n${writeItems(it.items, ind + "  ", true)}\n${ind}</beam>`;
+          if (inBeam) return `${ind}<tuplet num="${it.num}" numbase="${it.numbase}">\n${writeItems(it.items, ind + "  ", true)}\n${ind}</tuplet>`;
+          return `${ind}<tuplet num="${it.num}" numbase="${it.numbase}">\n${ind}  <beam>\n${writeItems(it.items, ind + "    ", true)}\n${ind}  </beam>\n${ind}</tuplet>`;
         }
         const n = it;
         if (n.chord) { // <chord> with the written notes, lowest first, and the signs on the chord
