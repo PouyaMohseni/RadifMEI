@@ -624,7 +624,7 @@
         return;
       }
       container().push(kind === "simile" ? `<mRpt xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`
-        : `<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}" label="/"/>`);
+        : `<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}" label="${tok.text === "./." ? "./." : "/"}"/>`);
       cur.time = (cur.time || 0) + spanTime(r.span);
       keepRep = true;
     }
@@ -1528,9 +1528,18 @@ ${close}</body>
       if (a.getAttribute("place") !== "below") signed.add(a.parentNode.getAttribute("xml:id"));
     for (const f of doc.getElementsByTagNameNS(NS, "fing"))
       if ((f.getAttribute("class") || "").includes("#perf.fing") && f.getAttribute("place") === "above" && !signed.has((f.getAttribute("startid") || "").slice(1))) f.setAttribute("vo", "4");
-    for (const sp of Array.from(doc.getElementsByTagNameNS(NS, "space")).filter((x) => x.getAttribute("label") === "/")) {
+    // a / or ./. inside the line (after a bracket, or among the notes of a free-meter line) is drawn where it stands:
+    // a <beatRpt> (Verovio's slash); a ./. keeps the printed sign, its dots too (type radif-simile, inlineSimile()).
+    // A ./. alone between barlines stays a measure repeat. It keeps its link to the repeat (corresp), so a bracket can
+    // be drawn under it
+    const inline = Array.from(doc.getElementsByTagNameNS(NS, "space")).filter((x) => ["/", "./."].includes(x.getAttribute("label")))
+      .concat(Array.from(doc.getElementsByTagNameNS(NS, "mRpt")).filter((x) => Array.from(x.parentNode.children).some((c) => c !== x && c.localName !== "mRpt")
+        || Array.from(x.parentNode.children).filter((c) => c.localName === "mRpt").length > 1));
+    for (const sp of inline) {
       const b = doc.createElementNS(NS, "beatRpt");
       b.setAttribute("xml:id", sp.getAttribute("xml:id"));
+      if (sp.getAttribute("corresp")) b.setAttribute("corresp", sp.getAttribute("corresp"));
+      if (sp.localName === "mRpt" || sp.getAttribute("label") === "./.") b.setAttribute("type", "radif-simile");
       sp.parentNode.replaceChild(b, sp);
     }
     for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
@@ -2026,7 +2035,16 @@ ${close}</body>
     if (sfx && !svg.includes(`id="F600-${sfx}"`)) svg = svg.replace(new RegExp(`(<g id="E5D0-${sfx}">)`), `<g id="F600-${sfx}"><path transform="scale(1,-1)" d="${WAVY}" /></g>$1`);
     return svg;
   };
-  const fixSVG = (svg) => wavyScoops(passMarks(fourBars(svg)))
+  // a ./. inside the line (<beatRpt type="radif-simile">): SMuFL's repeat1Bar (Leipzig's) for Verovio's plain slash
+  const REPEAT1 = 'M508 242l-362 -484h-146l362 484h146zM52 118c0 13 4 25 13 34s19 14 32 15c14 0 26 -4 35 -12s14 -19 15 -33c0 -13 -4 -25 -13 -34s-19 -14 -32 -15c-14 0 -26 4 -35 12s-14 19 -15 33zM361 -121c0 13 4 25 13 34s19 14 32 15c14 0 26 -4 35 -12s14 -19 15 -33 c0 -13 -4 -25 -13 -34s-19 -14 -32 -15c-14 0 -26 4 -35 12s-14 19 -15 33z';
+  const inlineSimile = (svg) => {
+    if (!/class="beatRpt radif-simile/.test(svg)) return svg;
+    let sfx = null;
+    svg = svg.replace(/(<g\b[^>]*class="beatRpt radif-simile[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)xlink:href="#E50[0-9A-F]-([\w-]+)"/g, (m, head, x) => { sfx = x; return `${head}xlink:href="#E500-${x}"`; });
+    if (sfx && !svg.includes(`id="E500-${sfx}"`)) svg = svg.replace(/(<defs>)/, `$1<g id="E500-${sfx}"><path transform="scale(1,-1)" d="${REPEAT1}" /></g>`);
+    return svg;
+  };
+  const fixSVG = (svg) => inlineSimile(wavyScoops(passMarks(fourBars(svg))))
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
   return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, placeBreaths, spaceRows, SIGNS, PARAMS, NESTED_CS };
