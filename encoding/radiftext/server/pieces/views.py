@@ -171,8 +171,8 @@ def apply_proof(p, data, user):
         p.transcription = t
     if "note" in pd:
         n = str(pd["note"] or "").strip()
-        if len(n) > 20000:
-            raise Problem("The proofreading note is too long (over 20 thousand characters).")
+        if len(n) > 200000:  # the readers' notes of a long gusheh run to tens of thousands (Maroufi's Shahr-ashub, 17 pages: 64k)
+            raise Problem("The proofreading note is too long (over 200 thousand characters).")
         p.proof_note = n
     if "changes" in pd:
         c = pd["changes"]
