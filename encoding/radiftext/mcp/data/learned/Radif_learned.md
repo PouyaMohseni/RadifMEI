@@ -10,6 +10,7 @@ What the corrections mean (an interpretation, kept by hand):
 - Write the heading as printed, in its own script (Persian on these books: `heading: زنگوله`), not transliterated.
 - Write the time signature where the page prints one (`time: 6/16` in the headers, `| 2/4 …` after a later barline), and measure repeats as printed (`| ./. |`, `| .//. |`): do not write the repeated bars out.
 - A repeat box only where a box is printed: a passage played twice is not a box unless the page draws it.
+- A slash (or two) printed after a phrase is a repeat sign: the phrase is played again once for each slash. Write each one after the phrase, `{…} / /` for `//`; do not drop it (Payvar 1996's Feyli: the reading left out its `//` twice).
 - A small grace note is written as printed (its flag count), not as a 32nd by default.
 - Corrections marked "(Gemini, not yet checked)" are Gemini's proofreading of pieces no person has approved yet: follow them less firmly than the others.
 
