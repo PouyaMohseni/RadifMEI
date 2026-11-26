@@ -2990,7 +2990,39 @@ ${close}</body>
 
   // a little room between the figures of an eshāreh sequence drawn as one row
   // (and between the flat and the koron of a koron-flat)
+  // a line of the poem ([poem "…"]) in a system that also has syllables under its notes goes under the syllables, as the
+  // books print it (Verovio puts a <dir> below the staff above the lyrics); the systems after it move down to make room
+  function poemsBelowLyrics(container) {
+    const box = (g) => { try { const b = g.getBBox(); return b.width || b.height ? b : null; } catch (e) { return null; } };
+    for (const svg of Array.from(container.querySelectorAll("svg")).filter((x) => !x.parentElement || !x.parentElement.closest("svg"))) {
+      let shift = 0;
+      for (const sys of svg.querySelectorAll("g.system")) {
+        if (shift) sys.setAttribute("transform", `translate(0 ${shift}) ${sys.getAttribute("transform") || ""}`.trim());
+        const poems = Array.from(sys.querySelectorAll("g.dir.radif-poem")), syls = Array.from(sys.querySelectorAll("g.verse")).map(box).filter(Boolean);
+        if (!poems.length || !syls.length) continue;
+        const before = box(sys); if (!before) continue;
+        const low = Math.max(...syls.map((b) => b.y + b.height));
+        let bottom = before.y + before.height;
+        for (const p of poems) {
+          const b = box(p); if (!b) continue;
+          const dy = low + b.height * 0.35 - b.y;
+          if (dy <= 0) continue;
+          p.setAttribute("transform", `translate(0 ${dy}) ${p.getAttribute("transform") || ""}`.trim());
+          bottom = Math.max(bottom, b.y + b.height + dy);
+        }
+        shift += Math.max(0, bottom - (before.y + before.height));
+      }
+      if (!shift) continue;
+      const inner = svg.querySelector("svg[viewBox]") || svg, vb = (inner.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+      if (vb.length === 4 && vb[3]) {
+        const k = (vb[3] + shift) / vb[3];
+        inner.setAttribute("viewBox", `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3] + shift}`);
+        for (const el of new Set([svg, inner])) { const h = el.getAttribute("height"); if (h && parseFloat(h)) el.setAttribute("height", h.replace(/^[\d.]+/, (n) => String(+n * k))); }
+      }
+    }
+  }
   function spaceRows(container) {
+    try { poemsBelowLyrics(container); } catch (e) { console.warn(e); }
     // a held stroke (Vohdani 1997's ……V), under the staff: dots from the first note of the passage, the stroke under the last
     for (const g of container.querySelectorAll('g[id^="sus-"]')) {
       const [s, e] = g.id.slice(4).split("--");
