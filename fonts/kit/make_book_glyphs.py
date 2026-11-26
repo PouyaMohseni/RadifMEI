@@ -51,6 +51,12 @@ def tr_bar():
 
 
 DRAWN = {
+    # Tajvidi 1991's portamento as its pieces print it (u4e31ad7 p. 79, tajvidi-1991_po_panj.png, 13 x 14 px): a plain
+    # Persian five (۵), a teardrop with its point up and a heavier base; the crop is too faint to trace whole
+    "panj-tajvidi": (lambda: '<path d="M80,6 C58,56 14,118 14,170 C14,210 42,228 80,228 C118,228 146,210 146,170 C146,118 102,56 80,6 Z" '
+                     'fill="none" stroke="black" stroke-width="24" stroke-linejoin="round"/>'
+                     '<path d="M26,206 C50,224 110,224 134,206" fill="none" stroke="black" stroke-width="20" stroke-linecap="round"/>',
+                     "Tajvidi 1991, tajvidi-1991_po_panj.png (the printed ۵)"),
     # During 1995 (ds_rz-le): eight dots on a shallow arc, sagging in the middle
     "riz-long-arc": (lambda: arc_dots(8, 700, 150, 26), "During 1995, during-1995_ds_rz-le.jpg (dots on an arc)"),
     # Vaziri 1933 (ds_na, 33x40 px, faint on toned paper): a ring (centre 22,14; 6.5 x 7 px) and a thin tail from its
@@ -165,7 +171,8 @@ GLYPHS = [
      {"Vaziri": T("mehrani-2001_ds_np.jpg", height_sp=1.0)}),
     # portamento ([portamento], no grammar value): books that print a mark of their own for it, drawn instead of "port."
     ("radifPortamentoTajvidi", "U+F5F1", "x.portamento", "sign", "Vaziri", ["tajvidi-1991"],
-     {"Vaziri": T("tajvidi-1991_ds_po.jpg", height_sp=0.9)}),
+     {"Vaziri": ("drawn", "panj-tajvidi")}),  # the plain ۵ its pieces print (p. 79) and its footnote
+    # names; the preface's crop (tajvidi-1991_ds_po.jpg) is blurred into a tail
     ("radifPortamentoDuring1995", "U+F5F2", "x.portamento", "sign", "During", ["during-1995"],
      {"During": T("during-1995_ds_po.jpg", width_sp=1.4)}),
     ("radifPortamentoDuring2006", "U+F5F3", "x.portamento", "sign", "During", ["during-2006"],
