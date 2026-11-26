@@ -1080,6 +1080,10 @@ ${close}</body>
     const doc = new DOMParser().parseFromString(mei, "application/xml");
     const NS = "http://www.music-encoding.org/ns/mei";
     const toks = (el) => (el.getAttribute("class") || "").split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean);
+    // a ghost note ([ghost], a weak note of indefinite pitch: Massoudieh 1985 prints its stem with no head) is drawn
+    // with no head; the meaning stays head.shape="x" in the MEI
+    for (const n of Array.from(doc.getElementsByTagNameNS(NS, "note")))
+      if (n.getAttribute("head.shape") === "x") { n.removeAttribute("head.shape"); n.setAttribute("head.visible", "false"); }
     // a dorrab played on into a riz ([dorrab riz]): drawn as the book prints it, the riz's sign next to the note and the
     // dorrab's over it (an extra riz mark in the drawn copy only; the meaning stays one dorrab)
     for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
@@ -1521,7 +1525,7 @@ ${close}</body>
       // the next note, rest or chord in the layer, across beam groups ({… E5/16 [glissando wavy]} {(G5/16 …)})
       let layer = a.parentNode; while (layer && layer.localName !== "layer") layer = layer.parentNode;
       if (!layer) continue;
-      const seq = Array.from(layer.getElementsByTagNameNS(NS, "*")).filter((x) => ["note", "chord", "rest"].includes(x.localName) && !(x.localName === "note" && x.parentNode.localName === "chord") && x.getAttribute("grace") == null);
+      const seq = Array.from(layer.getElementsByTagNameNS(NS, "*")).filter((x) => ["note", "chord", "rest"].includes(x.localName) && !(x.localName === "note" && x.parentNode.localName === "chord") && !String(x.getAttribute("xml:id") || "").includes("-glissroom"));  // grace notes too: a slide from one (Massoudieh's ghost notes)
       const ia = seq.indexOf(a.parentNode.localName === "chord" ? a.parentNode : a);
       if (ia < 0 || seq[ia + 1] !== (b.parentNode.localName === "chord" ? b.parentNode : b)) continue; // notes apart: Verovio has room
       const room = +(a.getAttribute("dur") || 4) >= 8 ? 2 : 1; // a short first note (eighth or less) leaves least room
