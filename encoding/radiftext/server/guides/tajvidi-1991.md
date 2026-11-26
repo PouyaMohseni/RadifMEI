@@ -16,6 +16,8 @@ Signs (as the user's examples show them):
 - A small open circle over a note: tekiyeh, `[tekiyeh]` (not an open string: that is the number 0).
 - A short wavy line under or over a note: the preface (p. 65) calls it Iranian vibrato toward the higher pitch, so
   naleh with its way up, `[naleh up]`. `below` only says where it is printed: `[naleh up below]` when under the note.
+- A wavy line BEFORE a note, rising into its head from the left (often after a rest or a grace note): a slide up into
+  the note, `[scoop wavy]` on that note. Not naleh (that wave stands over or under the note) and not a glissando.
 - A zig-zag line rising or falling from one note to the next: a wavy slide, `[glissando wavy]` on the first note.
 - A small teardrop-like mark over a note (like a Persian ۵): portamento (up a half step and back), `[portamento]`.
 - "Pos. 2" (a position) with a dashed line under a passage: `["Pos. 2"]` on its first note.
