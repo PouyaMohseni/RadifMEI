@@ -8,6 +8,7 @@ Signs (as the user's conventions and rulings show them):
   this book does not print). A flat or natural beside or on the circle:
   the ornament note's accidental, `[tekiyeh flat]`, `[tekiyeh natural]`.
 - A small triangle-like mark (like a Persian ۵): portamento, `[portamento]`.
-- `tr`: `[trill]`. A slash with two dots in a bar, under a bracket: the bar or group played again (shared notation).
+- `tr` (the letters): `[trill]`. A short wave with two humps (like ʷʷ) over or under a note is not a trill: it is the
+  vibrato, `[vibrato]` (`[vibrato below]` under the note). A slash with two dots in a bar, under a bracket: the bar or group played again (shared notation).
 - A koron: a small flag before the note (`Bk4`); a sori: a sharp with one stroke (`Fs4`).
 - A gusheh's name printed beside or over a line: `["Owj"]` on the note it stands by.
