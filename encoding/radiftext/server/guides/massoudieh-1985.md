@@ -9,8 +9,10 @@ Signs (from the book's own legend, vol. 1 pp. 1–4, and the user's rulings):
 - Small notes (ornament notes): grace notes at their printed pitch, `~G4/32`.
 - A small circle over a note: an ornament from the note above, `[tekiyeh]`; under the note: from below, `[payin]`. An
   accidental printed over the circle is the ornament note's: `[tekiyeh flat]`, `[tekiyeh koron]`.
-- A small note with a cross through its head (a weak note of uncertain pitch): the grace note at its printed place with
-  `[ghost]`, `~A4/16 [ghost]`; a note of the line printed so: `[ghost]` on it.
+- Small notes: look at the foot of the small stem. A small filled oval head is a grace note: `~~` when a slash crosses
+  its stem or flag, `~` without. NO oval head, the stem ending in a small cross (x) where the head would be, is the
+  preface's weak note of uncertain pitch: `~A4/16 [ghost]` (often a slide runs from it). A slash crossing low near a
+  real oval head is not a cross: look for the oval. Count the flags for the duration: one /8, two /16.
 - A stem and flag (or beam) with no notehead (the legend's detached note): the note at the stem's pitch with `[headless]`.
 - A short straight line rising into a note from below (the legend's slide up from a fourth): `[scoop]` on the note.
 - A short line after a note going off it, with no note at its end: falling `[fall]`, rising `[doit]`.
