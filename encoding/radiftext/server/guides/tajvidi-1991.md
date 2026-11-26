@@ -6,7 +6,8 @@ ends with `||`. Small numbers over notes are fingers: `[f1]` … `[f4]`, `0` the
 Signs (as the user's examples show them):
 - A small hook-like sign over a note (like a little ر, not the ɤ-shaped tekiyeh): dorrab. RadifText has no dorrab for the violin: write
   `[?db x.dorrab "dorrab sign"]`. Never write riz on a violin note.
-- `//` over the staff: a caesura (a pause after the note), `[breath]`.
+- A comma over the staff after a note: a breath, `[breath]` (the pieces print the comma; the preface's `//` caesura
+  is not used in them).
 - A `4` with a short dash after it: tekiyeh with the fourth finger, `[tekiyeh, f4]`.
 - `tr`: `[trill]`.
 - Down-bow ⊓ and up-bow V: `[down-bow]`, `[up-bow]` (no other strokes in this book).
