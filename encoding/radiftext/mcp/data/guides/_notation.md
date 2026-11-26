@@ -92,8 +92,9 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
   nearest the note first, `[f0, f4]` for a 4 printed over a 0.
 - Western signs: `[staccato]` `[staccatissimo]` `[accent]` `[tenuto]` `[marcato]` `[fermata]` `[breath]` (a comma over the
   staff), `[caesura]` (a `//` over the staff: a sudden stop); on a bowed instrument `[down-bow]` (⊓), `[up-bow]` (V) and `[pizz-left]` (a + over the note). A dynamic on the note
-  under it: `[p]` `[mf]` `[f]` `[sf]` … Printed words over or under the music (ad lib, Pos. 2, a gusheh's name in the
-  line): `["ad lib"]` on the note they stand by.
+  under it: `[p]` `[mf]` `[f]` `[sf]` … Printed words over or under the music (ad lib, Pos. 2): `["ad lib"]` on the note they
+  stand by. A gusheh's name printed inside the music (a subtitle where a new section begins) is written in quotes
+  right after the note it begins at, before that note's signs: `(~E5/8 "کرشمه حصار" [tekiyeh below] …`.
 - Text printed with the music that explains the notation (a footnote on how a sign is played) is not written. Words
   of the poem printed under a system, and words about the performance, are kept: the sung syllables under their notes
   as lyrics (`G4 "pā"`); a line of the poem printed as one run under a phrase, not split under its notes, as

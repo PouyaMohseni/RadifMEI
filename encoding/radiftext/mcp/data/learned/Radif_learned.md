@@ -15,7 +15,7 @@ What the corrections mean (an interpretation, kept by hand):
 - Corrections marked "(Gemini, not yet checked)" are Gemini's proofreading of pieces no person has approved yet: follow them less firmly than the others.
 
 The corrections, counted:
-- Durations: read each duration from its printed flags and beams. Most often 16 written where the page has 8 (763); 8 written where the page has 16 (383); 32 written where the page has 16 (220); 8 written where the page has 4 (148). In 1195 of 1744 a beam or flag too many was counted: count each beam (one = 8th, two = 16th, three = 32nd). (corrected 603 times)
+- Durations: read each duration from its printed flags and beams. Most often 16 written where the page has 8 (770); 8 written where the page has 16 (405); 32 written where the page has 16 (228); 8 written where the page has 4 (149). In 1215 of 1806 a beam or flag too many was counted: count each beam (one = 8th, two = 16th, three = 32nd). (corrected 635 times)
     Pirniakan 2001, Baqiyeh-ye Ozzal (no. 21): duration read from the printed flag or beam
       read:      {(F#4/8. G4/16 [chap]
       corrected: {(F#4/16. F4/32 [chap]
@@ -25,7 +25,7 @@ The corrections, counted:
     Pirniakan 2001, Chahar-gusheh (no. 26): duration read from the printed flag or beam
       read:      {C5/16 C5 [chap]
       corrected: {C5/16 C5/16 [chap]
-- Accidentals: write the accidental the page prints, not the notes file's. A note with no sign before it takes the key signature (an A under a key with Ak is a koron, even where the notes file says Ab). Most often flat written where the page has no sign (the key) (76); no sign (the key) written where the page has koron (67); koron written where the page has no sign (the key) (57). (corrected 252 times)
+- Accidentals: write the accidental the page prints, not the notes file's. A note with no sign before it takes the key signature (an A under a key with Ak is a koron, even where the notes file says Ab). Most often sharp written where the page has no sign (the key) (100); flat written where the page has no sign (the key) (76); koron written where the page has no sign (the key) (70). (corrected 343 times)
     Pirniakan 2001, Bozorg (no. 14): Bk4/4) -> ~~B4/8)
       read:      {A4/16
       corrected: r/8 {A4/16
@@ -35,7 +35,7 @@ The corrections, counted:
     Pirniakan 2001, Dobeyti (no. 16): E4 -> E4/16
       read:      {D4/16 F4 (E4/16} D4/8)
       corrected: {D4/8 F4/16 (E4/8} D4/8)
-- Notes: where the page prints a different note from the notes file, write the page's note (the check allows a few such places). (corrected 246 times)
+- Notes: where the page prints a different note from the notes file, write the page's note (the check allows a few such places). (corrected 272 times)
     Pirniakan 2001, Baqiyeh-ye Ozzal (no. 21): note as printed
       read:      {(F#4/8. G4/16 [chap]
       corrected: {(F#4/16. F4/32 [chap]
@@ -45,7 +45,7 @@ The corrections, counted:
     Pirniakan 2001, Chahar-gusheh (no. 26): note as printed
       read:      {C5/16 C5 [chap]
       corrected: {C5/16 C5/16 [chap]
-- Beams and slurs: group notes by the printed beam or slur, whatever their durations; an eighth beamed with the sixteenths after it goes inside the same { }. (corrected 241 times)
+- Beams and slurs: group notes by the printed beam or slur, whatever their durations; an eighth beamed with the sixteenths after it goes inside the same { }. (corrected 267 times)
     Pirniakan 2001, Bozorg (no. 14): beam { } or slur ( ) placed as printed
       read:      {A4/16
       corrected: r/8 {A4/16
@@ -55,7 +55,7 @@ The corrections, counted:
     Pirniakan 2001, Chaharmezrab (no. 20): beam { } or slur ( ) placed as printed
       read:      | 6/16 {G3/16
       corrected: {G3/16
-- Repeat boxes: start and end each box exactly where the printed box starts and ends. Counts misread: [repeat 3] for [repeat 2] (2), [repeat 2] for [repeat 3] (2), [repeat 3] for [repeat 5] (1): read the number printed by the box. (corrected 232 times)
+- Repeat boxes: start and end each box exactly where the printed box starts and ends. Counts misread: [repeat 3] for [repeat 2] (2), [repeat 2] for [repeat 3] (2), [repeat 3] for [repeat 5] (1): read the number printed by the box. (corrected 257 times)
     Pirniakan 2001, Kereshmeh-ye Razavi (no. 30): repeat box placed as printed
       read:      ~~G5/16 {(G5/8 ~~F5/16 G5/8) (E5/8 G5/16 E5/8)} |
       corrected: (G5/8 E5/16) (G5/4 E5/16) |
@@ -65,7 +65,7 @@ The corrections, counted:
     Pirniakan 2001, Owj dar payin-dasteh (no. 25): repeat box placed as printed
       read:      << {G4/8
       corrected: {G4/8
-- Signs above or below: look at each note on its own; write `below` only when the sign is printed under that note. Most often [riz] for [riz below] (319), [dorrab] for [dorrab below] (149): dots printed under the note are `below`. (corrected 143 times)
+- Signs above or below: look at each note on its own; write `below` only when the sign is printed under that note. Most often [riz] for [riz below] (319), [dorrab] for [dorrab below] (149), [staccato] for [staccato below] (13), [tekiyeh] for [tekiyeh below] (6): dots printed under the note are `below`. (corrected 154 times)
     Pirniakan 2001, Dobeyti (no. 16): [tekiyeh] printed above the note, not below
       read:      {D4/16 F4 (E4/16} D4/8)
       corrected: {D4/8 F4/16 (E4/8} D4/8)
@@ -75,7 +75,7 @@ The corrections, counted:
     Pirniakan 2001, Shahnaz (no. 37): [tekiyeh] printed above the note, not below
       read:      (G4/8 [dorrab]
       corrected: (C5/8 [dorrab]
-- Rests: write a rest only where one is printed. A system that starts further right (lined up under the first) does not start with a rest. (corrected 99 times)
+- Rests: write a rest only where one is printed. A system that starts further right (lined up under the first) does not start with a rest. (corrected 138 times)
     Pirniakan 2001, Bozorg (no. 14): rest added
       read:      {A4/16
       corrected: r/8 {A4/16
@@ -85,7 +85,7 @@ The corrections, counted:
     Pirniakan 2001, Kereshmeh-ye Razavi (no. 30): rest added
       read:      {F5/16 [trill]
       corrected: {F5/8 [trill]
-- Strokes and signs go on the note they are printed over: count the notes under a beam and put each V on its own note. (corrected 13 times)
+- Strokes and signs go on the note they are printed over: count the notes under a beam and put each V on its own note. (corrected 15 times)
     Pirniakan 2001, Daramad-e dovvom (no. 2): sign moved to the note it is printed over
       read:      {G3/8. [dorrab]
       corrected: {G3/16. [dorrab]
@@ -95,3 +95,23 @@ The corrections, counted:
     Pirniakan 2001, Qaracheh (no. 33): sign moved to the note it is printed over
       read:      {E5/16 F5 [tekiyeh] E5 F5 [tekiyeh] E5 F5 E5} {F5/16 [tekiyeh] E5/16
       corrected: {E5/16 F5/16 [tekiyeh above] E5/16
+- Repeat signs after a phrase: write every / (or ./., .//.) the page prints after a phrase, one for each time it is played again (// is two: `/ /`); do not leave them out or write the phrase out. (corrected 10 times)
+    Pirniakan 2001, Daramad-e sevvom ya Panjeh-sho'ri (no. 3): repeat sign after a phrase written as printed
+      read:      B4/2 B3/4
+      corrected: B3/4
+    Tajvidi 1991, Naghmeh (no. 16): repeat sign after a phrase written as printed
+      read:      E4/4 [f0, "pos 3"] F4/4 [f2, ?db x.dorrab "dorrab sign"] {(F4/8.
+      corrected: E4+F4/4 [f0, f2, "pos 3"] {(F4/8.
+    Tajvidi 1991, Qate-ye zarbi (no. 27): repeat sign after a phrase written as printed
+      read:      {(G5/8. [down-bow] F5/16)
+      corrected: {(G5/8. [tempo 4=104, down-bow] F5/16)
+- A wavy line that rises INTO a note from its left, before the head (often after a rest), is a slide up into the note: `[scoop wavy]`. Only a short wavy line printed over or under the note itself is the book's vibrato (`[naleh …]`, `[vibrato]`), and a wavy line FROM a note to the next is `[glissando wavy]` on the first. Look where the wave stands: before the head and rising into it, over or under it, or between two notes. (corrected 4 times)
+    Tajvidi 1991, Gusheh-ye Mokhalef-e Chahargah (no. 19): a wavy line rising into the note is [scoop wavy] (read as a vibrato, a wavy glissando or missed)
+      read:      / ~F4/16 [down-bow, glissando wavy] {(E4/8.
+      corrected: / << (~~F4/8 [down-bow, scoop wavy] "ما" {(E4/8.
+    Tajvidi 1991, Kereshme-ye Hesar (no. 13): a wavy line rising into the note is [scoop wavy] (read as a vibrato, a wavy glissando or missed)
+      read:      F5/4 [f3] {(E5/16
+      corrected: F5/4 [f3, scoop wavy] {(E5/16
+    Tajvidi 1991, She'r dar Hesar (no. 17): a wavy line rising into the note is [scoop wavy] (read as a vibrato, a wavy glissando or missed)
+      read:      F5/4 {(E5/8.
+      corrected: F5/4 [scoop wavy] {(E5/8.

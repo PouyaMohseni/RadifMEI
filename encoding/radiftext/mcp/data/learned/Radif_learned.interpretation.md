@@ -9,4 +9,7 @@
 - A repeat box only where a box is printed: a passage played twice is not a box unless the page draws it.
 - A slash (or two) printed after a phrase is a repeat sign: the phrase is played again once for each slash. Write each one after the phrase, `{…} / /` for `//`; do not drop it (Payvar 1996's Feyli: the reading left out its `//` twice).
 - A small grace note is written as printed (its flag count), not as a 32nd by default.
+- A wavy line that rises into a note from its left, before the head (Tajvidi 1991 prints it after a rest or a grace
+  note), is `[scoop wavy]`: not the book's vibrato (a short wave over or under the note, `[naleh up]`), not a wavy
+  glissando (a wave from one note to the next). The owner corrected seven such waves read as naleh or as a glissando.
 - Corrections marked "(Gemini, not yet checked)" are Gemini's proofreading of pieces no person has approved yet: follow them less firmly than the others.
