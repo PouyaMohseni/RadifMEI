@@ -1029,7 +1029,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         </dl>
         <h3>Lyrics, after the note</h3>
         <dl>
-          <dt>"bi"  "aq-"  "de="  "lo_"</dt><dd>a whole word; <code>-</code> the word goes on (printed dash); <code>=</code> it goes on with nothing printed; <code>_</code> a melisma line.</dd>
+          <dt>"bi"  "aq-"  "de="  "lo_"  ""</dt><dd>a whole word; <code>-</code> the word goes on (printed dash); <code>=</code> it goes on with nothing printed; <code>_</code> a melisma line; <code>""</code> on a later note: the line stops before it.</dd>
           <dt>"ey|ke"</dt><dd>first and second verse on one note.</dd>
           <dt>"+jā-"  "*ʿešq"</dt><dd>a word the singer adds (<code>+</code>) or repeats (<code>*</code>).</dd>
         </dl>
@@ -1729,6 +1729,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 
     function lyric(note, tok) {
       if (!note) { err(tok, "a lyric must follow a note"); return; }
+      // "" : no syllable, the held line (an extender, "a_") stops before this note, as the book prints it
+      if (tok.text === "") { note.verses.push(`<verse n="1"><syl/></verse>`); if (openWord) openWord[0] = null; return; }
       const verses = tok.text.split("|");
       verses.forEach((raw, vi) => {
         if (!raw) return;

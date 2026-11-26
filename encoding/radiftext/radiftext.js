@@ -642,6 +642,8 @@
 
     function lyric(note, tok) {
       if (!note) { err(tok, "a lyric must follow a note"); return; }
+      // "" : no syllable, the held line (an extender, "a_") stops before this note, as the book prints it
+      if (tok.text === "") { note.verses.push(`<verse n="1"><syl/></verse>`); if (openWord) openWord[0] = null; return; }
       const verses = tok.text.split("|");
       verses.forEach((raw, vi) => {
         if (!raw) return;
