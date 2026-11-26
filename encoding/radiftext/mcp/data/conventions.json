@@ -1103,6 +1103,13 @@
    "label": "Malesh toward lower note"
   },
   {
+   "abbr": "vib",
+   "semantic_id": "vib.unspecified",
+   "formal": "Vibrato(∅, ∅)",
+   "model_class": "Vib",
+   "label": "Vibrato"
+  },
+  {
    "abbr": "ml-ba",
    "semantic_id": "vib.strong.up",
    "formal": "Vibrato(Up, Strong)",
@@ -10374,6 +10381,38 @@
     "A264"
    ],
    "review_comment": "The owner, 2026-11-25: the small circle is the book's tekiyeh, printed over the note or under it ([tekiyeh below]); not a payin and not a vibrato."
+  },
+  {
+   "id": "payvar-1996:vib",
+   "edition": "Payvar 1996",
+   "abbr": "vib",
+   "glyph": {
+    "images": [
+     "glyphs/payvar-1996_ds_vib.jpg"
+    ],
+    "dataset_variant": null
+   },
+   "semantic_id": "vib.unspecified",
+   "formal": "Vibrato(∅, ∅)",
+   "model_class": "Vib",
+   "label": "Vibrato",
+   "positional_rule": "above",
+   "position_confidence": "high",
+   "preface_page": null,
+   "raw_page": "-",
+   "source": "owner ruling",
+   "derived_from": null,
+   "transcription_school": "Vaziri",
+   "name_fa": "ویبراسیون",
+   "status": "confirmed",
+   "note": "A short wave with two humps over (or under) the note: the vibrato, not a trill (its trill is the letters tr). Crop from Shekasteh, p. 61 (the owner, 2026-11-25).",
+   "docx_mark": {
+    "highlighted": false,
+    "fill": null
+   },
+   "candidates": [],
+   "suggested": null,
+   "src_rows": []
   },
   {
    "id": "massoudieh-1997:kr",
