@@ -45,7 +45,7 @@ A sign is `[name setting setting …]`, after the note. Three rules make every n
 | Type | Names |
 |---|---|
 | St | `rast` `chap` `unplucked` |
-| CS | `riz` (short, long) · `dorrab` (inverted, 2, 3) |
+| CS | `riz` (short, long) · `dorrab` (inverted, 2, 3, riz) |
 | Tr | `trill` (koron, sori, flat, natural, koron-flat, sori-flat, third, fourth, single-string, riz…, dorrab…) |
 | Aux | `tekiyeh` `payin` `bala-payin` `payin-bala` `zinat` (an accidental: koron, sori, flat, natural, koron-flat, sori-flat; trill, riz…, dorrab) |
 | Vib | `naleh` `malesh` `vibrato` (up, down, both, one-sided) |

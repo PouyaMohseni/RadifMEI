@@ -342,7 +342,13 @@
         if (tokens.includes("cs.dorrab.inverted")) parts = o.facets["cs.dorrab.inverted"].pattern;
         // the quick strokes of a dorrāb are marked, so the tar plays them from other recordings; their weight
         // (light, light, strong) comes from each part's vel in gestures.json
-        return applyPattern(s, parts, ctx).map((x, i) => ({ ...x, kind: "dorrab", quick: parts[i].len !== "rest" ? i + 1 : 0 }));
+        const out = applyPattern(s, parts, ctx).map((x, i) => ({ ...x, kind: "dorrab", quick: parts[i].len !== "rest" ? i + 1 : 0 }));
+        // a dorrab played on into a riz ([dorrab riz]): its last note goes on as the riz's tremolo
+        if (tokens.includes("cs.dorrab.riz") && out.length) {
+          const r = option(G, "cs.riz", choices); labels.push("riz:" + r.name);
+          out.splice(out.length - 1, 1, ...applyTremolo(out[out.length - 1], { ...r.spec.tremolo }, ctx));
+        }
+        return out;
       }
       return [s];
     };

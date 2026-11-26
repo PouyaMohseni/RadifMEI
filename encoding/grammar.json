@@ -74,7 +74,7 @@
           "persian": "ریز"
         },
         "cs.dorrab": {
-          "value": "Dorrab(v, f)",
+          "value": "Dorrab(v, f, r)",
           "persian": "دراب"
         }
       },
@@ -103,6 +103,12 @@
           "for": "cs.dorrab",
           "param": "f",
           "value": "Finger3"
+        },
+        "cs.dorrab.riz": {
+          "for": "cs.dorrab",
+          "param": "r",
+          "value": "Riz",
+          "note": "a dorrab played on into a riz: the dorrab's sign printed over the riz's (Ebrahimi and Samadpour 1998's arrow over its T)"
         }
       },
       "exclusive_facet_groups": [
