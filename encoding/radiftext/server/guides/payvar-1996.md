@@ -4,7 +4,8 @@ Voice, treble clef (`clef: G`). Two book pages to a scan. The song texts (tasnif
 write only the music. Where syllables stand under the notes, write them as lyrics.
 
 Signs (as the user's conventions and rulings show them):
-- A small circle over a note: tekiyeh, `[tekiyeh]` (`[payin]` under the note). A flat or natural stacked on the circle:
+- A small circle over or under a note: tekiyeh, `[tekiyeh]` (under the note: `[tekiyeh below]`; never `[payin]`, which
+  this book does not print). A flat or natural beside or on the circle:
   the ornament note's accidental, `[tekiyeh flat]`, `[tekiyeh natural]`.
 - A small triangle-like mark (like a Persian ۵): portamento, `[portamento]`.
 - `tr`: `[trill]`. A slash with two dots in a bar, under a bracket: the bar or group played again (shared notation).

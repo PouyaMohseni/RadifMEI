@@ -10338,6 +10338,44 @@
    ]
   },
   {
+   "id": "payvar-1996:unk",
+   "edition": "Payvar 1996",
+   "abbr": null,
+   "glyph": {
+    "images": [
+     "glyphs/payvar-1996_A264_0.png"
+    ],
+    "dataset_variant": null
+   },
+   "semantic_id": "aux.type1",
+   "formal": "AuxNote(Type1, ∅, ∅)",
+   "model_class": "Aux",
+   "label": "Tekiyeh (light appoggiatura)",
+   "positional_rule": "above",
+   "position_confidence": "high",
+   "preface_page": "40",
+   "raw_page": "40",
+   "source": "preface consultation",
+   "derived_from": null,
+   "transcription_school": "Vaziri",
+   "name_fa": "تکیه",
+   "status": "resolved",
+   "note": "Circle above the staff (p. 40), without explanation. It may denote tekiyeh or a light vibrato.",
+   "docx_mark": {
+    "highlighted": false,
+    "fill": null
+   },
+   "candidates": [
+    "aux.type1",
+    "vib.light"
+   ],
+   "suggested": "aux.type1",
+   "src_rows": [
+    "A264"
+   ],
+   "review_comment": "The owner, 2026-11-25: the small circle is the book's tekiyeh, printed over the note or under it ([tekiyeh below]); not a payin and not a vibrato."
+  },
+  {
    "id": "massoudieh-1997:kr",
    "edition": "Massoudieh 1997",
    "abbr": "kr",
@@ -12332,43 +12370,6 @@
    "suggested": null,
    "src_rows": [
     "A260"
-   ]
-  },
-  {
-   "id": "payvar-1996:unk",
-   "edition": "Payvar 1996",
-   "abbr": null,
-   "glyph": {
-    "images": [
-     "glyphs/payvar-1996_A264_0.png"
-    ],
-    "dataset_variant": null
-   },
-   "semantic_id": null,
-   "formal": null,
-   "model_class": null,
-   "label": null,
-   "positional_rule": "above",
-   "position_confidence": "medium",
-   "preface_page": "40",
-   "raw_page": "40",
-   "source": "preface consultation",
-   "derived_from": null,
-   "transcription_school": "Vaziri",
-   "name_fa": "",
-   "status": "uncertain",
-   "note": "Circle above the staff (p. 40), without explanation. It may denote tekiyeh or a light vibrato.",
-   "docx_mark": {
-    "highlighted": false,
-    "fill": null
-   },
-   "candidates": [
-    "aux.type1",
-    "vib.light"
-   ],
-   "suggested": "aux.type1",
-   "src_rows": [
-    "A264"
    ]
   },
   {
