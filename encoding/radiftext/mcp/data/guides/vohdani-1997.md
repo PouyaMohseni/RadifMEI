@@ -24,7 +24,9 @@ Trills:
 - `tr` with a bar over it, and a short dash under or over a note (tak sim, one string of the pair): `[trill single-string]`
   (with `♭`, `3` or `4` after the tr: `[trill single-string flat]`, `… third`, `… fourth`). `–……` … `……–` under a passage:
   `<< … >>[trill single-string]`; `V–……` … `……–V`: `<< … >>[chap, trill single-string]`.
-- `tr` followed by a wavy line over several notes: `<< … >>[trill]`.
+- `tr` followed by a wavy line: the trill, then the book's glissando wave (its preface writes the glissando as a sign
+  followed by a wavy line, Λ~~): `[trill, glissando wavy]` on the note, the wave running to the next note; no `<< >>`.
+  `tr` with a short straight dash beside it (not a wave): the tak sim dash, `[trill single-string]`.
 - `T` over two noteheads a second apart (both trill notes together): the chord, `D4+E4/8 [riz]`.
 - `B` followed by a wavy line: an optional single trill, `[?tak-te x.tak-teri "B with a wavy line"]`.
 
