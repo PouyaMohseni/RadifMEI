@@ -119,7 +119,7 @@ GLYPHS = [
      {"Vaziri": T("vohdani-1997_ds_ts.jpg", width_sp=0.9)}),
     # --- forms of single books (Vaziri lineage)
     ("radifTekiyehDayereh", "U+F5CD", "aux.type1", "sign", "Vaziri",
-     ["saba-1951", "lotfi-1976", "payvar-2007", "nariman-2008", "ghafouri-2004", "salehi-2011", "mehrani-2001", "pirniakan-2001",
+     ["saba-1951", "lotfi-1976", "payvar-1996", "payvar-2007", "nariman-2008", "ghafouri-2004", "salehi-2011", "mehrani-2001", "pirniakan-2001",
       "ebrahimi-and-samadpour-1998",  # Hormozi prints a circle in booklets 1-3 (the user's tk-2)
       "maroufi-1963"],  # Maroufi: the circle (its tk-2), on the user's ruling
      {"Vaziri": T("payvar-2007_ds_tk.jpg", height_sp=0.6)}),

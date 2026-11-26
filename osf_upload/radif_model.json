@@ -3963,6 +3963,16 @@
    "derived_from": "vaziri:rep.repeat"
   },
   {
+   "id": "payvar-1996:unk",
+   "glyph": "glyphs/payvar-1996_A264_0.png",
+   "semantic_id": "aux.type1",
+   "positional_rule": "above",
+   "preface_page": "40",
+   "source": "preface consultation",
+   "edition": "Payvar 1996",
+   "derived_from": null
+  },
+  {
    "id": "massoudieh-1997:kr",
    "glyph": "glyphs/massoudieh-1997_ds_kr.jpg",
    "semantic_id": "acc.koron",
