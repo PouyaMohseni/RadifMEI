@@ -90,6 +90,10 @@
             <label>a.koron-flat</label>
             <desc>Parameter t = Koron+Flat (for tr.trill).</desc>
           </category>
+          <category xml:id="tr.a.sori-flat">
+            <label>a.sori-flat</label>
+            <desc>Parameter t = Sori+Flat (for tr.trill).</desc>
+          </category>
           <category xml:id="tr.k.singlestring">
             <label>k.singlestring</label>
             <desc>Parameter k = SingleString (for tr.trill).</desc>
@@ -150,6 +154,10 @@
           <category xml:id="aux.a.koron-flat">
             <label>a.koron-flat</label>
             <desc>Parameter a = Koron+Flat (for aux.*).</desc>
+          </category>
+          <category xml:id="aux.a.sori-flat">
+            <label>a.sori-flat</label>
+            <desc>Parameter a = Sori+Flat (for aux.*).</desc>
           </category>
           <category xml:id="aux.m.trill">
             <label>m.trill</label>

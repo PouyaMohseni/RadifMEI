@@ -18,6 +18,10 @@
     "Koron+Flat": {
       "facet_suffix": "a.koron-flat",
       "note": "No MEI value yet; carried as a facet until data.ACCIDENTAL.persian gains a combined value."
+    },
+    "Sori+Flat": {
+      "facet_suffix": "a.sori-flat",
+      "note": "A sori and a flat printed together over the sign. No MEI value; carried as a facet, as Koron+Flat."
     }
   },
   "types": {
@@ -123,7 +127,7 @@
         }
       },
       "params": {
-        "t": "@accidupper (Koron, Sori, Flat) or facet tr.a.koron-flat, OR one interval facet; the two kinds are disjoint",
+        "t": "@accidupper (Koron, Sori, Flat) or facet tr.a.koron-flat / tr.a.sori-flat, OR one interval facet; the two kinds are disjoint",
         "k": "facet tr.k.singlestring",
         "c": "one tr.c.* facet group naming a CS value",
         "d": "facet tr.d.lower: the trill goes to the note below (then t names the lower note's accidental, @accidlower)"
@@ -143,6 +147,11 @@
           "for": "tr.trill",
           "param": "t",
           "value": "Koron+Flat"
+        },
+        "tr.a.sori-flat": {
+          "for": "tr.trill",
+          "param": "t",
+          "value": "Sori+Flat"
         },
         "tr.k.singlestring": {
           "for": "tr.trill",
@@ -188,6 +197,7 @@
           "tr.t.interval3",
           "tr.t.interval4",
           "tr.a.koron-flat",
+          "tr.a.sori-flat",
           "@accidupper"
         ],
         [
@@ -247,6 +257,11 @@
           "for": "aux.*",
           "param": "a",
           "value": "Koron+Flat"
+        },
+        "aux.a.sori-flat": {
+          "for": "aux.*",
+          "param": "a",
+          "value": "Sori+Flat"
         },
         "aux.m.trill": {
           "for": "aux.*",

@@ -21,7 +21,7 @@
   function accCents(a, T) {
     switch (a) {
       case "s": return 100; case "f": return -100; case "ss": case "x": return 200; case "ff": return -200;
-      case "koron": return T.koron; case "sori": return T.sori; case "kf": return -100 + T.koron;
+      case "koron": return T.koron; case "sori": return T.sori; case "kf": return -100 + T.koron; case "sf": return -100 + T.sori;
       default: return 0;
     }
   }
@@ -468,6 +468,7 @@
         const a = k > 0 ? ctl.el.getAttribute("accidupper") : ctl.el.getAttribute("accidlower");
         if (a) accid = a;
         if (ctl.T && ctl.T.some((t) => /\.a\.koron-flat$/.test(t))) accid = "kf";
+        if (ctl.T && ctl.T.some((t) => /\.a\.sori-flat$/.test(t))) accid = "sf";
       }
       return { pname: p.pname, oct: p.oct, accid };
     };
@@ -690,7 +691,7 @@
       const n = doc.createElementNS(NS, "note");
       n.setAttribute("pname", p.pname); n.setAttribute("oct", String(p.oct)); n.setAttribute("dur", durStr);
       if (dots) n.setAttribute("dots", String(dots));
-      const a = p.accid === "kf" ? "f" : p.accid || null;
+      const a = p.accid === "kf" || p.accid === "sf" ? "f" : p.accid || null;
       if (a !== (key[p.pname] || null)) n.setAttribute("accid.ges", a || "n");
       else if (a) n.setAttribute("accid.ges", a);
       n.setAttribute("vel", String(meta.vel)); n.setAttribute("type", "radif-gesture"); n.setAttribute("corresp", "#" + meta.src);
