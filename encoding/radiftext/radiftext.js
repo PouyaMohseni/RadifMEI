@@ -1081,7 +1081,9 @@ ${close}</body>
     const declared = new Set(convIds.map((i) => i.split(".").pop()));
     // The book's own forms (fonts/kit/spec.json "optional" and "book_forms_smufl", with "books"): used only
     // in its own lineage's profile, never in consensus or another school's
-    const sid = convIds.length ? convIds[0].split(".")[1] : null;
+    // the edition: from its conventions, or (a book with none of its own, Pirniakan 2011) from its manifestation's id
+    const edId = Array.from(doc.getElementsByTagNameNS(NS, "manifestation")).map((e) => e.getAttribute("xml:id") || "").find((i) => i.startsWith("ed."));
+    const sid = convIds.length ? convIds[0].split(".")[1] : edId ? edId.slice(3) : null;
     const edSchool = sid ? (Object.values(DATA.editions).find((e) => e.sid === sid) || {}).school : null;
     const own = sid && P.school === edSchool ? (DATA.bookForms || []).filter((b) => b.books.includes(sid)) : [];
     // where the book prints a sign: under the note when its table says so (Pirniakan's tekiyeh circle)

@@ -119,7 +119,7 @@ GLYPHS = [
      {"Vaziri": T("vohdani-1997_ds_ts.jpg", width_sp=0.9)}),
     # --- forms of single books (Vaziri lineage)
     ("radifTekiyehDayereh", "U+F5CD", "aux.type1", "sign", "Vaziri",
-     ["saba-1951", "lotfi-1976", "payvar-1996", "payvar-2007", "nariman-2008", "ghafouri-2004", "salehi-2011", "mehrani-2001", "pirniakan-2001",
+     ["saba-1951", "lotfi-1976", "payvar-1996", "payvar-2007", "nariman-2008", "ghafouri-2004", "salehi-2011", "mehrani-2001", "pirniakan-2001", "pirniakan-2011",
       "ebrahimi-and-samadpour-1998",  # Hormozi prints a circle in booklets 1-3 (the user's tk-2)
       "maroufi-1963"],  # Maroufi: the circle (its tk-2), on the user's ruling
      {"Vaziri": T("payvar-2007_ds_tk.jpg", height_sp=0.6)}),
@@ -196,7 +196,8 @@ GLYPHS = [
      {"Vaziri": D("open-circle")}),
     # kandan, the left hand plucks: written [pizz-left] (a Western sign, no grammar value); these books print a small
     # horned loop (their own crops ghafouri-2004_ds_ka, mehrani-2001_ds_ka; Hormozi: the user's screenshot), drawn instead of the Western +
-    ("radifKandan", "U+F5EB", "x.kandan", "sign", "Vaziri", ["ghafouri-2004", "mehrani-2001", "ebrahimi-and-samadpour-1998"],  # Hormozi: the user's screenshot (Golriz, p. 7), the loop under a grace note
+    ("radifKandan", "U+F5EB", "x.kandan", "sign", "Vaziri", ["ghafouri-2004", "mehrani-2001", "ebrahimi-and-samadpour-1998", "salehi-2011", "pirniakan-2011"],  # Salehi 2011: its ka; Pirniakan 2011 prints the same (the owner)
+      # Hormozi: the user's screenshot (Golriz, p. 7), the loop under a grace note
      {"Vaziri": T("ghafouri-2004_ds_ka.jpg", height_sp=0.9)}),
     # --- Talai lineage: Fereydouni 2004 prints riz and dorrab as Vaziri's school does
     ("radifRizT", "U+F5DD", "cs.riz", "sign", "Talai", ["fereydouni-2004"],
