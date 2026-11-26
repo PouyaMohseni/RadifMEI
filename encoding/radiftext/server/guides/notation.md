@@ -98,7 +98,8 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
 - Text printed with the music that explains the notation (a footnote on how a sign is played) is not written. Words
   of the poem printed under a system, and words about the performance, are kept: the sung syllables under their notes
   as lyrics (`G4 "pā"`; a line printed after a syllable, held under the next notes: `"pā_"`, and where the line stops
-  before the next syllable, `""` on the first note it does not reach); a line of the poem printed as one run under a phrase, not split under its notes, as
+  before the next syllable, `""` on the first note it does not reach; a line that starts under a later note, with no
+  syllable of its own: `"_"` on the note it starts at); a line of the poem printed as one run under a phrase, not split under its notes, as
   `<< … >>[poem "the line as printed"]` over the notes it stands under (its verse number too, if printed).
 - Over a passage: `<< ... >>[dim]` a diminuendo hairpin from its first to its last note, `<< ... >>[cresc]`.
 

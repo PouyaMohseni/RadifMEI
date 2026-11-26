@@ -657,6 +657,9 @@
           if (c === "=") cont = true;
           if (c === "_") con = "u";
         }
+        // "_" alone: no syllable, a line from this note to the next syllable (the book's line starting under a later
+        // note); Verovio draws no line from an empty syllable, so it holds an invisible word joiner
+        if (!t && con === "u") t = "\u2060";
         const key = vi;
         const started = openWord && openWord[key];
         const wp = started ? (cont ? "m" : "t") : (cont ? "i" : "s");
