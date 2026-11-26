@@ -3144,7 +3144,7 @@ if (cm && cm.showHint) {
 }
 
 // ---------------------------------------------------------------- click a sign in the score: select its [ … ] in the text
-const SIGN_CLASSES = ["ornam", "trill", "mordent", "fing", "dir", "artic", "dynam", "fermata", "hairpin", "tempo", "turn", "gliss", "breath"];
+const SIGN_CLASSES = ["ornam", "trill", "mordent", "fing", "dir", "artic", "dynam", "fermata", "hairpin", "tempo", "turn", "gliss", "breath", "caesura"];
 function signClick(e) {
   const g = e.target.closest(SIGN_CLASSES.map((c) => "g." + c).join(","));
   if (!g || !last) return false;

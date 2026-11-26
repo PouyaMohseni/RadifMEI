@@ -90,8 +90,8 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
   chord.
 - Fingers: `[f1]` to `[f4]`, `[f0]` open string. Two numbers stacked on one note (a choice of fingers): both, the one
   nearest the note first, `[f0, f4]` for a 4 printed over a 0.
-- Western signs: `[staccato]` `[staccatissimo]` `[accent]` `[tenuto]` `[marcato]` `[fermata]` `[breath]` (a comma or
-  `//` over the staff); on a bowed instrument `[down-bow]` (⊓), `[up-bow]` (V) and `[pizz-left]` (a + over the note). A dynamic on the note
+- Western signs: `[staccato]` `[staccatissimo]` `[accent]` `[tenuto]` `[marcato]` `[fermata]` `[breath]` (a comma over the
+  staff), `[caesura]` (a `//` over the staff: a sudden stop); on a bowed instrument `[down-bow]` (⊓), `[up-bow]` (V) and `[pizz-left]` (a + over the note). A dynamic on the note
   under it: `[p]` `[mf]` `[f]` `[sf]` … Printed words over or under the music (ad lib, Pos. 2, a gusheh's name in the
   line): `["ad lib"]` on the note they stand by.
 - Text printed with the music that explains the notation (a footnote on how a sign is played) is not written. Words

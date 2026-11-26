@@ -79,6 +79,7 @@
     doit: { type: null, el: "artic", artic: "doit", glyph: "U+E5D4", west: true },
     fermata: { type: null, el: "fermata", west: true },
     breath: { type: null, el: "breath", west: true },
+    caesura: { type: null, el: "caesura", west: true }, // a // over the staff: a sudden stop, a short silence (Tajvidi 1991)
     turn: { type: null, el: "turn", west: true },
     tempo: { type: null, el: "tempo", west: true },
     cresc: { type: null, el: "hairpin", form: "cres", west: true },
@@ -1165,8 +1166,7 @@ ${close}</body>
       if (a.getAttribute("artic") !== "lhpizz") continue;
       a.removeAttribute("artic"); a.setAttribute("glyph.auth", "smufl"); a.setAttribute("glyph.num", kandan.glyph);
     }
-    // (a breath is drawn as the comma the books print, Tajvidi 1991's too: its pieces print the comma, not the
-    // preface's // caesura)
+    // (a breath is the comma the books print; Tajvidi 1991's // is its own sign, [caesura])
     // portamento, written [portamento]: a book that prints a mark of its own (Tajvidi 1991, During) has it instead of "port."
     const porta = own.find((b) => b.tokens.includes("x.portamento"));
     if (porta) for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
