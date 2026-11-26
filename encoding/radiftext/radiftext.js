@@ -1503,16 +1503,24 @@ ${close}</body>
     // converter's MEI, where the notes are as written
     for (const gl of Array.from(doc.getElementsByTagNameNS(NS, "gliss"))) {
       const a = byId((gl.getAttribute("startid") || "").slice(1)), b = byId((gl.getAttribute("endid") || "").slice(1));
-      if (!a || !b || a.parentNode !== b.parentNode) continue;
-      let k = a.nextElementSibling; while (k && k.localName !== "note" && k.localName !== "chord" && k.localName !== "rest") k = k.nextElementSibling;
-      if (k !== b) continue; // notes apart: Verovio has room
+      if (!a || !b) continue;
+      // the next note, rest or chord in the layer, across beam groups ({… E5/16 [glissando wavy]} {(G5/16 …)})
+      let layer = a.parentNode; while (layer && layer.localName !== "layer") layer = layer.parentNode;
+      if (!layer) continue;
+      const seq = Array.from(layer.getElementsByTagNameNS(NS, "*")).filter((x) => ["note", "chord", "rest"].includes(x.localName) && !(x.localName === "note" && x.parentNode.localName === "chord") && x.getAttribute("grace") == null);
+      const ia = seq.indexOf(a.parentNode.localName === "chord" ? a.parentNode : a);
+      if (ia < 0 || seq[ia + 1] !== (b.parentNode.localName === "chord" ? b.parentNode : b)) continue; // notes apart: Verovio has room
       const room = +(a.getAttribute("dur") || 4) >= 8 ? 2 : 1; // a short first note (eighth or less) leaves least room
+      // the room goes before the group the second note begins (in it, the beam would reach back over the room)
+      const firstIn = (g) => { for (const x of Array.from(g.getElementsByTagNameNS(NS, "*"))) if (["note", "chord", "rest"].includes(x.localName)) return x; return null; };
+      let at = b.parentNode.localName === "chord" ? b.parentNode : b;
+      while (at.parentNode && ["beam", "tuplet"].includes(at.parentNode.localName) && firstIn(at.parentNode) === (at.localName === "note" || at.localName === "chord" ? at : firstIn(at))) at = at.parentNode;
       for (let r = 0; r < room; r++) {
         const sp = doc.createElementNS(NS, "note");
         for (const at of ["pname", "oct"]) if (b.getAttribute(at)) sp.setAttribute(at, b.getAttribute(at));
         sp.setAttribute("dur", "32"); sp.setAttribute("grace", "unacc"); sp.setAttribute("visible", "false");
         sp.setAttribute("xml:id", b.getAttribute("xml:id") + "-glissroom" + r);
-        b.parentNode.insertBefore(sp, b);
+        at.parentNode.insertBefore(sp, at);
       }
     }
     // every finger number sits at one height, high enough for a string's half circle below it;
