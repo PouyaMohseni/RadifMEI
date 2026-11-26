@@ -669,7 +669,7 @@
       const km = lines[li].replace(/%.*/, "").match(/^(\s*key\s*:\s*)(.*?)\s*$/i);
       if (km) { // a key change: from the next system on (before any music, it is the opening key)
         const where = (k) => ({ line: li + 1, col: lines[li].indexOf(k, km[1].length) + 1, len: k.length });
-        if (cur) err({ line: li + 1, col: 1, len: 3 }, "a key change comes between systems: put key: on a line of its own");
+        if (cur) err({ line: li + 1, col: 1, len: 3 }, "a key: line stands between systems; inside a system, write the change right after its barline: | [key: Bb4 Ek5] …");
         const list = readKey(km[2], where);
         if (!measures.length) { keyList.length = 0; keyList.push(...list); } else pendingKey = list;
         setKey(list);
@@ -766,6 +766,14 @@
             lastSpan = sp; lastSpanTok = true; recentSpan = sp; continue;
           }
           case "signs": {
+            // a key change printed inside a system, right after a barline: | [key: Bb4 Ek5] … (the key from this bar on;
+            // [key:] alone: no key). Between systems it is a key: line of its own
+            if (/^\s*key\s*:/i.test(tok.text)) {
+              if (cur.events.length) { err(tok, "a key change goes right after a barline: | [key: Bb4 Ek5] …"); continue; }
+              const list = readKey(tok.text.replace(/^\s*key\s*:/i, ""), () => tok);
+              cur.key = list; setKey(list);
+              continue;
+            }
             if (lastSpanTok && lastSpan) { addSign(notesById[lastSpan.end], tok, lastSpan); lastSpanTok = false; if (keepRep) { keepRep = false; prevTok = tok; continue; } openRep = null; continue; }
             if (lastRest) { // over a rest: a tempo, words, a dynamic; a sign of the note itself (riz, chap…) has no note here
               const r = lastRest, n0 = r.artics.length, c0 = cur.controls.length;

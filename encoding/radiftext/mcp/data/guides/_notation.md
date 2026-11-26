@@ -47,6 +47,8 @@ Only the RadifText, nothing before or after it, no code fences:
 - `key:` lists the key signature's accidentals in printed order, each with the note and octave of the staff
   position it sits on: `key: Bb4 Eb5 Ak4 Dk5` (b flat, k koron, # sharp, s sori). `clef: G8` for a treble clef
   with a small 8 below it, `clef: G` for a plain treble clef.
+- A key printed again inside a system (a new key after a barline, often after a double bar): `| [key: F#5 C#5] …`
+  right after that barline, the new key in printed order.
 - `r/8` a rest.
 - `~G4/32` a small grace note; `~~G4/8` a grace note with a slash through its stem; `~{A4/16 G4}` a beamed group
   of grace notes.
