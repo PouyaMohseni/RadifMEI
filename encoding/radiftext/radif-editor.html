@@ -2252,12 +2252,8 @@ ${close}</body>
       if (a.getAttribute("artic") !== "lhpizz") continue;
       a.removeAttribute("artic"); a.setAttribute("glyph.auth", "smufl"); a.setAttribute("glyph.num", kandan.glyph);
     }
-    // a pause the book prints as a caesura (Tajvidi 1991's //), written [breath]: drawn as its caesura
-    if (own.some((b) => b.tokens.includes("x.caesura"))) for (const b of Array.from(doc.getElementsByTagNameNS(NS, "breath"))) {
-      const c = doc.createElementNS(NS, "caesura");
-      for (const at of Array.from(b.attributes)) c.setAttribute(at.name, at.value);
-      b.parentNode.replaceChild(c, b);
-    }
+    // (a breath is drawn as the comma the books print, Tajvidi 1991's too: its pieces print the comma, not the
+    // preface's // caesura)
     // portamento, written [portamento]: a book that prints a mark of its own (Tajvidi 1991, During) has it instead of "port."
     const porta = own.find((b) => b.tokens.includes("x.portamento"));
     if (porta) for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
