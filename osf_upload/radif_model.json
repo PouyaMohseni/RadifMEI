@@ -3973,6 +3973,16 @@
    "derived_from": null
   },
   {
+   "id": "payvar-1996:vib",
+   "glyph": "glyphs/payvar-1996_ds_vib.jpg",
+   "semantic_id": "vib.unspecified",
+   "positional_rule": "above",
+   "preface_page": null,
+   "source": "owner ruling",
+   "edition": "Payvar 1996",
+   "derived_from": null
+  },
+  {
    "id": "massoudieh-1997:kr",
    "glyph": "glyphs/massoudieh-1997_ds_kr.jpg",
    "semantic_id": "acc.koron",

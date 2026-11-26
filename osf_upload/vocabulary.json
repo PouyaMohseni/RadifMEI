@@ -378,6 +378,19 @@
    "editions_list": "Lashgari 2003"
   },
   {
+   "identifier": "vib.unspecified",
+   "persian_term": "vibrāsiyon",
+   "persian_script": "ویبراسیون",
+   "english_gloss": "vibrato, its kind not printed",
+   "model_class": "Vib",
+   "formal_expression": "Vibrato(∅, ∅)",
+   "entries": 1,
+   "editions": 1,
+   "uncertainty_candidates": 0,
+   "earliest_edition": "Payvar 1996",
+   "editions_list": "Payvar 1996"
+  },
+  {
    "identifier": "vib.strong.up",
    "persian_term": "mālesh be taraf-e not-e bālātar",
    "persian_script": "مالش به طرف نت بالاتر",
