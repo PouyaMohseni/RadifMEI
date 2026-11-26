@@ -30,7 +30,7 @@
     unplucked: { type: "St", head: "st.nostroke", fa: "بدون مضراب", set: "" },
     // CS, compound stroke: an <artic>
     riz: { type: "CS", head: "cs.riz", fa: "ریز", set: "short | long" },
-    dorrab: { type: "CS", head: "cs.dorrab", fa: "دراب", set: "inverted, 2 | 3 (finger of the last note)" },
+    dorrab: { type: "CS", head: "cs.dorrab", fa: "دراب", set: "inverted, 2 | 3 (finger of the last note), riz (played on into a riz: its sign over the riz's)" },
     // Tr, trill: a <trill>
     trill: { type: "Tr", head: "tr.trill", fa: "تریل", set: "lower (to the note below), koron | sori | flat | natural | koron-flat | sori-flat | third | fourth, single-string, riz | riz-short | riz-long | dorrab | dorrab-inverted" },
     // Aux, eshāreh figures: <ornam>, or <mordent> for the two-neighbour figures
@@ -97,7 +97,7 @@
   const NESTED_CS = { riz: ["c.riz"], "riz-short": ["c.riz", "c.riz.short"], "riz-long": ["c.riz", "c.riz.long"],
     dorrab: ["c.dorrab"], "dorrab-inverted": ["c.dorrab", "c.dorrab.inverted"] };
   const PARAMS = {
-    CS: { inverted: "cs.dorrab.inverted", 2: "cs.dorrab.f2", 3: "cs.dorrab.f3", short: "cs.riz.short", long: "cs.riz.long" },
+    CS: { inverted: "cs.dorrab.inverted", 2: "cs.dorrab.f2", 3: "cs.dorrab.f3", riz: "cs.dorrab.riz", short: "cs.riz.short", long: "cs.riz.long" },
     Tr: { "koron-flat": "tr.a.koron-flat", "sori-flat": "tr.a.sori-flat", third: "tr.t.interval3", fourth: "tr.t.interval4", "single-string": "tr.k.singlestring", lower: "tr.d.lower" },
     Aux: { "koron-flat": "aux.a.koron-flat", "sori-flat": "aux.a.sori-flat", trill: "aux.m.trill", third: "aux.t.interval3", fourth: "aux.t.interval4" },
     Vib: { up: "vib.d.up", down: "vib.d.down", both: "vib.d.both", "one-sided": "vib.d.onesided" },
@@ -1075,6 +1075,15 @@ ${close}</body>
     const doc = new DOMParser().parseFromString(mei, "application/xml");
     const NS = "http://www.music-encoding.org/ns/mei";
     const toks = (el) => (el.getAttribute("class") || "").split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean);
+    // a dorrab played on into a riz ([dorrab riz]): drawn as the book prints it, the riz's sign next to the note and the
+    // dorrab's over it (an extra riz mark in the drawn copy only; the meaning stays one dorrab)
+    for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
+      if (!toks(a).includes("cs.dorrab.riz")) continue;
+      const r = doc.createElementNS(NS, "artic");
+      r.setAttribute("class", "#cs.riz");
+      if (a.getAttribute("place")) r.setAttribute("place", a.getAttribute("place"));
+      a.parentNode.insertBefore(r, a);
+    }
     // A combined sign belongs to the lineage that prints it: only that school's profile has it, and there it is
     // drawn as one glyph only when the file declares the book's convention (conv.<edition>.<conv>);
     // otherwise, and in every other profile, the real signs it combines are drawn.

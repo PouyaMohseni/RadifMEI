@@ -47,7 +47,7 @@
           <category xml:id="cs.dorrab">
             <label>dorrāb</label>
             <label xml:lang="fa">دراب</label>
-            <desc>Dorrab(v, f). right–left–right triple stroke.</desc>
+            <desc>Dorrab(v, f, r). right–left–right triple stroke.</desc>
           </category>
           <category xml:id="cs.riz.short">
             <label>riz.short</label>
@@ -68,6 +68,10 @@
           <category xml:id="cs.dorrab.f3">
             <label>dorrab.f3</label>
             <desc>Parameter f = Finger3 (for cs.dorrab).</desc>
+          </category>
+          <category xml:id="cs.dorrab.riz">
+            <label>dorrab.riz</label>
+            <desc>Parameter r = Riz (for cs.dorrab).</desc>
           </category>
         </category>
         <category xml:id="type.tr">
