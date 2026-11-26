@@ -59,10 +59,22 @@
     "U+E460"
    ]
   },
+  "tr.a.sori-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E461"
+   ]
+  },
   "aux.a.koron-flat": {
    "glyphs": [
     "U+E260",
     "U+E460"
+   ]
+  },
+  "aux.a.sori-flat": {
+   "glyphs": [
+    "U+E260",
+    "U+E461"
    ]
   },
   "cs.dorrab.f2": {
