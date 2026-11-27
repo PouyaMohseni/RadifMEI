@@ -130,7 +130,7 @@ def examples(edition: str) -> dict:
     """{sign abbreviation: [its example crops]}: a crop is named <abbr>.jpg or <abbr>-<variant>.jpg (a, b, 02 ...)."""
     d = DATA / "examples" / re.sub(r"[^a-z0-9]+", "-", edition.lower()).strip("-")
     files = sorted(d.glob("*.jpg")) if d.exists() else []
-    abbrs = {x["abbr"] for x in _conv()["conventions"] if x["edition"] == edition}
+    abbrs = {x["abbr"] for x in _conv()["conventions"] if x["edition"] == edition and x.get("abbr")}  # an entry with no abbreviation has no crop name
     out = {}
     for f in files:
         for ab in sorted(abbrs, key=len, reverse=True):  # rz-ku before rz
