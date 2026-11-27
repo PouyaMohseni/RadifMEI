@@ -40,7 +40,6 @@ Echo and slides:
 Other signs:
 - A small circle with two horns (like ♉), mostly under the note: tekiyeh, `[tekiyeh below]` (over: `[tekiyeh]`); with an
   accidental beside it: `[tekiyeh flat]`, `[tekiyeh koron]`.
-- A small `o` with no horns, under or over a note: open string, `[f0]`.
 - `+` under a note: the thumb, `[thumb]`.
 - `8……` under the first note of a passage and `……8` under its last: `<< … >>[8 below]` over the notes it covers on this
   line (the passage can run on for lines and pages: run it to the end of the line when the closing mark is not there).
