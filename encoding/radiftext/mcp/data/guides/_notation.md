@@ -79,6 +79,8 @@ setting `below`. The names (use only these; a mark the book's signs do not name:
 - Tremolo: `[riz]`, `[riz short]`, `[riz long]` (a riz carried on into the next note).
 - `[dorrab]`, `[trill]` (settings `koron` `sori` `flat` for the upper note); `[trill lower]` a trill with the note below,
   its accidental then the lower note's: `[trill lower koron-flat]`.
+- A trill over more than one note (tr with its wavy line running over them): `<< … >>[trill]` around the notes it
+  covers on this line, with the trill's settings as for one note (`<< … >>[trill koron]`).
 - Ornament figures: `[tekiyeh]` `[payin]` `[bala-payin]` `[payin-bala]` `[zinat]`.
   A tekiyeh printed in the gap between two notes (not straight over or under one) belongs to the first of them, never
   the next.
