@@ -19,7 +19,7 @@ The corrections, counted:
     Pirniakan 2001, Chaharmezrab (no. 20): [f3] taken out
       read:      | 6/16 {G3/16
       corrected: {G3/16
-- Other corrections: follow these examples. (corrected 22 times)
+- Other corrections: follow these examples. (corrected 18 times)
     Pirniakan 2001, Chaharmezrab (no. 20)
       read:      -
       corrected: time: 6/16
