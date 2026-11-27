@@ -1657,6 +1657,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       return r;
     }
     function spanTime(span) {
+      // a bar repeat (./., .//.) lasts as long as the bars it repeats, a rest that ends them included
+      if (span.bars && span.bars.every((b) => b && b.time != null)) return span.bars.reduce((a, b) => a + (b.time1 != null ? Math.max(b.time1, b.time) : b.time), 0);
       let t = 0, on = false;
       for (const it of timeline) { if (it.id === (span.from || span.start)) on = true; if (on && !it.voice2) t += it.t || 0; if (it.id === span.end) break; } // a second voice (&) adds no time; a rest inside the passage does
       return t;
@@ -1675,14 +1677,14 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           if (kind === "simile4") {
             const prev4 = measures.length > 4 && !cur.events.length ? measures[measures.length - 5] : null;
             if (!(prev4 && prev4.first && prevBar.last)) { err(tok, ".////. repeats the four measures before it, but there are not four"); return; }
-            span = { start: prev4.first, end: prevBar.last };
+            span = { start: prev4.first, end: prevBar.last, bars: measures.slice(-5, -1) };
           } else if (kind === "simile2") {
             if (!(prev2 && prev2.first && prevBar.last)) { err(tok, ".//. repeats the two measures before it, but there are not two"); return; }
-            span = { start: prev2.first, end: prevBar.last };
-          } else if (kind === "simile" && prevBar && prevBar.first && !(lastGroup && prevTok && prevTok.kind === "}")) span = { start: prevBar.first, end: prevBar.last };
+            span = { start: prev2.first, end: prevBar.last, bars: [prev2, prevBar] };
+          } else if (kind === "simile" && prevBar && prevBar.first && !(lastGroup && prevTok && prevTok.kind === "}")) span = { start: prevBar.first, end: prevBar.last, bars: [prevBar] };
           else
           span = lastGroup && prevTok && prevTok.kind === "}" ? lastGroup
-            : kind === "simile" && prevBar && prevBar.first ? { start: prevBar.first, end: prevBar.last }
+            : kind === "simile" && prevBar && prevBar.first ? { start: prevBar.first, end: prevBar.last, bars: [prevBar] }
             : lastNote ? { start: lastNote.id, end: lastNote.id } : null;
           if (!span) { err(tok, `${tok.text} repeats the phrase before it, but there is none`); return; }
           // a measure repeat names its measures; only a / after loose notes leaves the phrase unknown
