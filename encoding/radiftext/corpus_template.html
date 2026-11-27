@@ -254,6 +254,8 @@ article.piece.closed .meta { color: var(--muted); }
 .batch > header { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
 .batch > header h2 { margin: 0; font-size: 15px; } .batch > header .meta { font-size: 12.5px; color: var(--muted); }
 .batch > header .go { margin-left: auto; }
+#proofreadpage .toc > header .np { font-size: 12.5px; color: var(--muted); } #proofreadpage .toc > header .go { margin-left: auto; }
+#proofreadpage .fold .go { margin-left: auto; font-size: 13px; }
 .pstate { display: inline-block; font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--pane-line); color: var(--muted); }
 .pstate.approved { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .pstate.flagged { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
@@ -363,7 +365,7 @@ table.ladder td.none { color: var(--muted); }
 
 <main id="proofreadpage" hidden>
   <div class="status" id="pstatus"></div>
-  <div id="batches"></div>
+  <div class="books"><nav class="booklist" id="pbooklist" aria-label="Books"></nav><div id="ptoc"></div></div>
 </main>
 
 <main id="dastgahpage" hidden>
@@ -1590,7 +1592,7 @@ function proofreadPage() {
   // the list of the last visit at once (kept in this browser, for this account), then the server's own
   const KEY = API + "/api/pieces?mine=1&proof=1&for=" + tok.slice(-10);
   const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");
-  const FOLD = new Map();  // batches opened or closed by hand; a batch all proofread starts closed
+  const FOLD = new Map();  // dastgahs opened or closed by hand; one all proofread starts closed
   let queues = [], todos = [], wired = false;
   const slim = (p) => ({ id: p.id, title: p.title, folder: p.folder, status: p.status, proof: p.proof ? { proofread: p.proof.proofread } : null,
     align: { proof: Object.fromEntries(Object.entries(p.align.proof).filter(([k]) => k !== "reading").map(([k, v]) => [k, k === "note" && typeof v === "string" && v.length > 240 ? v.slice(0, 240) + "…" : v])) } });
@@ -1618,37 +1620,44 @@ function proofreadPage() {
     try { if (box) box.put(KEY, new Response(txt)); } catch (e) {}
     draw(ps);
   }
+  // the pieces as the books are: a book at a time, its dastgahs in the book's order, each piece by its number
+  const slugB = (b) => (b || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "book";
+  const numP = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
+  const info = (p) => { const pr = p.align.proof, f = (p.folder || "").split(" / ");
+    return { book: pr.book || (p.title || "").split(",")[0], mode: f.length > 1 ? f[0] : "", gusheh: f.length > 1 ? f.slice(1).join(" / ") : (p.folder || p.title),
+      number: ((p.title || "").match(/\(no\. ([^)]+)\)/) || [])[1] || "", page: pr.pages || "", note: pr.note || "", status: pr.status || "" }; };
+  let PS = [];
   function draw(ps) {
-    if (!ps.length) { $("pstatus").textContent = "Nothing to check."; $("batches").innerHTML = ""; return; }
+    PS = ps;
+    if (!ps.length) { $("pstatus").textContent = "Nothing to check."; $("pbooklist").innerHTML = ""; $("ptoc").innerHTML = ""; return; }
     $("pstatus").textContent = "";
-    const groups = new Map();
-    for (const p of ps) { const k = (p.align.proof.book || "") + "\n" + p.align.proof.batch; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
-    const per100 = (n, d) => (d ? (100 * n / d).toFixed(1) : "–");
-    const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
-    $("batches").innerHTML = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([k, v], gi) => {
-      v.sort((a, b) => (a.align.proof.order || 0) - (b.align.proof.order || 0));
-      const pr0 = v[0].align.proof, ok = v.filter((p) => p.align.proof.status === "approved"), fl = v.filter((p) => p.align.proof.status === "flagged");
-      const st = ok.map((p) => p.align.proof.stats).filter(Boolean), notes = st.reduce((a, x) => a + (x.notes || 0), 0);
-      const nCh = st.reduce((a, x) => a + x.notes_added + x.notes_removed, 0), dCh = st.reduce((a, x) => a + x.durations, 0), sCh = st.reduce((a, x) => a + sum(x.signs_added) + sum(x.signs_removed), 0);
-      const next = v.find((p) => !isDone(p)) || v[0];
-      const rows = v.map((p) => { const pr = p.align.proof, x = pr.stats;
-        return `<tr><td class="n">${esc(pr.order || "")}</td><td>${esc(p.folder || p.title)}${pr.note ? ` <span class="muted clip1" title="${esc(pr.note)}">· ${esc(pr.note)}</span>` : ""}</td><td class="pg">${pr.pages ? "p. " + esc(pr.pages) : ""}</td>
-          <td><span class="pstate ${esc(pr.status || "")}">${esc(pr.status === "approved" ? "approved" : pr.status === "flagged" ? "flagged" : "to check")}</span></td>
-          <td class="pg">${x ? esc(`${x.notes_added + x.notes_removed} notes · ${x.durations} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs changed`) : ""}</td>
-          <td class="lk"><a href="/p/${esc(encodeURIComponent(p.id))}/?proof" data-q="${gi}">Open</a></td></tr>`; }).join("");
-      const done = v.every(isDone), key = (pr0.book || "") + "|" + pr0.batch, open = FOLD.has(key) ? FOLD.get(key) : !done;
-      return `<section class="batch${open ? "" : " closed"}"><header><button type="button" class="twist" data-fold="${esc(key)}" aria-expanded="${open}">${esc(pr0.book || "")} · batch ${esc(pr0.batch)}</button>
-        <span class="meta">${esc([pr0.reader, `${ok.length} of ${v.length} approved`, fl.length ? fl.length + " flagged" : "", st.length ? `per 100 notes: ${per100(nCh, notes)} notes, ${per100(dCh, notes)} durations, ${per100(sCh, notes)} signs changed` : ""].filter(Boolean).join(" · "))}</span>
-        <a class="go" href="/p/${esc(encodeURIComponent(next.id))}/?proof" data-q="${gi}">${ok.length === v.length ? "Open" : ok.length ? "Go on" : "Start"}</a></header>
-        <table class="contents"><tbody>${rows}</tbody></table></section>`;
-    }).join("");
-    // opening a piece sets the editor's queue: this batch, in order
-    queues = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.map((p) => p.id));
-    todos = [...groups].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([, v]) => v.filter((p) => !isDone(p)).map((p) => p.id));
+    const books = new Map();
+    for (const p of ps) { const i = info(p); if (!books.has(i.book)) books.set(i.book, []); books.get(i.book).push({ p, ...i }); }
+    const list = [...books].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+    const want = decodeURIComponent(location.hash.slice(1));
+    const cur = list.find(([b]) => slugB(b) === want) || list.find(([, v]) => v.some((x) => !isDone(x.p))) || list[0];
+    $("pbooklist").innerHTML = list.map(([b, v]) => { const d = v.filter((x) => isDone(x.p)).length;
+      return `<a href="#${esc(slugB(b))}"${cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${d} of ${v.length} proofread</span></a>`; }).join("");
+    const [b, v] = cur, modes = new Map();
+    for (const x of v) { if (!modes.has(x.mode)) modes.set(x.mode, []); modes.get(x.mode).push(x); }
+    const order = (x, y) => numP(x.page) - numP(y.page) || numP(x.number) - numP(y.number);
+    const ms = [...modes].map(([m, xs]) => [m, xs.sort(order)]).sort((x, y) => order(x[1][0], y[1][0]));
+    queues = ms.map(([, xs]) => xs.map((x) => x.p.id)); todos = ms.map(([, xs]) => xs.filter((x) => !isDone(x.p)).map((x) => x.p.id));
+    const state = (x) => isDone(x.p) ? '<span class="pdone">proofread</span>' : x.status === "flagged" ? '<span class="pstate flagged">flagged</span>' : "";
+    const sections = ms.map(([m, xs], qi) => { const key = b + "|" + m, d = xs.filter((x) => isDone(x.p)).length, next = xs.find((x) => !isDone(x.p));
+      const open = FOLD.has(key) ? FOLD.get(key) : d < xs.length;
+      return `<div class="fold"><button type="button" class="twist" data-fold="${esc(key)}" aria-expanded="${open}">${esc(m || "(no dastgah)")}</button><span class="np">${xs.length} · ${d} proofread</span>${next ? ` <a class="go" href="/p/${esc(encodeURIComponent(next.p.id))}/?proof" data-q="${qi}">${d ? "Go on" : "Start"}</a>` : ""}</div>
+      <table class="contents"${open ? "" : " hidden"}><tbody>${xs.map((x) => `<tr><td class="n">${esc(x.number)}</td><td>${esc(x.gusheh)} ${state(x)}${x.note && !isDone(x.p) ? ` <span class="muted clip1" title="${esc(x.note)}">· ${esc(x.note)}</span>` : ""}</td><td class="pg">${x.page ? "p. " + esc(x.page) : ""}</td><td class="lk"><a href="/p/${esc(encodeURIComponent(x.p.id))}/?proof" data-q="${qi}">Open</a></td></tr>`).join("")}</tbody></table>`; }).join("");
+    const left = v.filter((x) => !isDone(x.p)).length, firstTodo = ms.findIndex(([, xs]) => xs.some((x) => !isDone(x.p)));
+    const go = firstTodo >= 0 ? ms[firstTodo][1].find((x) => !isDone(x.p)) : null;
+    $("ptoc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="np">${v.length - left} of ${v.length} proofread</span>${go ? ` <a class="go" href="/p/${esc(encodeURIComponent(go.p.id))}/?proof" data-q="${firstTodo}">Go on</a>` : ""}</header>${sections}</section>`;
     if (wired) return;
     wired = true;
-    $("batches").addEventListener("click", (e) => { const f = e.target.closest("button[data-fold]"); if (f) { const sec = f.closest(".batch"), open = sec.classList.toggle("closed") === false; f.setAttribute("aria-expanded", String(open)); FOLD.set(f.dataset.fold, open); return; } });
-    $("batches").addEventListener("click", (e) => { const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); localStorage.setItem("radif-proof-todo", JSON.stringify(todos[+a.dataset.q])); } catch (err) {} });
+    window.addEventListener("hashchange", () => draw(PS));
+    $("ptoc").addEventListener("click", (e) => {
+      const f = e.target.closest("button[data-fold]"); if (f) { const t = f.closest(".fold").nextElementSibling, open = t.hidden; t.hidden = !open; f.setAttribute("aria-expanded", String(open)); FOLD.set(f.dataset.fold, open); return; }
+      const a = e.target.closest("a[data-q]"); if (a) try { localStorage.setItem("radif-proof-queue", JSON.stringify(queues[+a.dataset.q])); localStorage.setItem("radif-proof-todo", JSON.stringify(todos[+a.dataset.q])); } catch (err) {}
+    });
   }
 }
 if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage();
