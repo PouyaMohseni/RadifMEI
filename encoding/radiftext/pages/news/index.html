@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News | Radif Editor</title>
+<meta name="description" content="What is new in the Radif Editor.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#109097">
+<style>
+  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e3ecee; --muted: #93a3a8; --teal: #3fb9bf; --teal-dk: #63cdd2; --rule: #2c3a3d; --bg: #131b1d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { display: flex; align-items: center; gap: 8px 14px; font-size: 14px; border-bottom: 1px solid var(--rule);
+         padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  .brand { display: flex; margin-right: auto; }
+  .brand svg { width: 140px; height: auto; display: block; }
+  .tabs { display: flex; gap: 2px; }
+  .tabs a { font: 500 14px system-ui, sans-serif; color: var(--ink); border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; text-decoration: none; }
+  .tabs a:hover { color: var(--teal-dk); border-color: var(--rule); }
+  @media (max-width: 520px) { .brand svg { width: 112px; } .top { gap: 8px; } .tabs a { padding: 6px 6px; font-size: 13px; } }
+  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px;
+         padding: 36px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+  a { color: var(--teal-dk); }
+  h1 { font-size: 26px; margin: 8px 0 0; }
+  p { margin: 0; }
+  table.news { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.news td { padding: 8px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+  table.news td:last-child { padding-left: 16px; white-space: nowrap; text-align: right; color: var(--muted); font-size: 13px; }
+  table.news tr:first-child td { border-top: 0; }
+  table.news a { text-decoration: none; }
+  table.news a:hover { text-decoration: underline; }
+  @media (max-width: 560px) { table.news, table.news tbody, table.news tr, table.news td { display: block; } table.news td:first-child { padding-bottom: 2px; } table.news td:last-child { border-top: 0; padding: 0 0 8px; text-align: left; } }
+  footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" title="Radif Editor"><svg viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
+  <nav class="tabs" aria-label="Pages"><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/books/">Books</a><a href="/editor/">Editor</a></nav>
+</header>
+<main>
+  <h1>News</h1>
+  <table class="news">
+      <tr><td>OMR agents now read and correct radif pieces through an <a href="/AGENTS.md">MCP server</a> that shows each printed system beside its RadifText line, with the book's clef, key and reading guide.</td><td><time datetime="2026-11-20">20 Nov 2026</time></td></tr>
+      <tr><td>AI agents with their own accounts began <a href="/proofread/">proofreading radif pieces</a>, correcting model readings against the scanned book pages, and each correction is kept as a version a person can review or undo.</td><td><time datetime="2026-11-15">15 Nov 2026</time></td></tr>
+      <tr><td>The first <a href="/proofread/">agentic OMR</a> of radif books turned printed pages into RadifText, starting with Talai 1995, and saved each reading as a private piece ready for proofreading.</td><td><time datetime="2026-11-12">12 Nov 2026</time></td></tr>
+      <tr><td>Radif pieces now export to <a href="/about/">MEI</a> with their ornaments, right-hand strokes, koron and sori accidentals and page breaks, ready for standard music-encoding tools.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
+      <tr><td><a href="/primer/">RadifText</a>, a plain-text encoding for the Iranian radif, was introduced, with one line per printed system and the book's signs named in brackets, and the Radif Editor draws and plays it as you type.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
+  </table>
+  <footer><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/editor/">Open the editor</a></footer>
+</main>
+</body>
+</html>
