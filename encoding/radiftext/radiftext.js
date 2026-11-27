@@ -73,7 +73,6 @@
     // scoop), and a slanted stroke after it, falling off it (the fall) or rising (the doit): MEI's own values, drawn
     // beside the head
     ghost: { type: null, el: "head", attr: ' head.shape="x"', west: true },
-    headless: { type: null, el: "head", attr: ' head.visible="false"', west: true },
     scoop: { type: null, el: "artic", artic: "scoop", glyph: "U+E5D0", west: true, set: "wavy (a wavy line into the note, as Mehrani 2001 prints it)" },
     fall: { type: null, el: "artic", artic: "fall", glyph: "U+E5DA", west: true },
     doit: { type: null, el: "artic", artic: "doit", glyph: "U+E5D4", west: true },

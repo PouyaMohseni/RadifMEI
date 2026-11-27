@@ -16,7 +16,8 @@ Signs (from the book's own legend, vol. 1 pp. 1–4, and the user's rulings):
 - Slides: the book's slide from one note to the next is wavy, `[glissando wavy]`.
 - Lines under the syllables as printed: `"dā_"` for a syllable with a line under the next notes; `""` on the first
   note a line does not reach; `"_"` where a line starts under a later note with no syllable of its own.
-- A stem and flag (or beam) with no notehead (the legend's detached note): the note at the stem's pitch with `[headless]`.
+- A stem and flag (or beam) whose head is missing or only a dot: a weak note, `[ghost]` at the stem's pitch (there is no
+  `[headless]`).
 - A short straight line rising into a note from below (the legend's slide up from a fourth): `[scoop]` on the note.
 - A short line after a note going off it, with no note at its end: falling `[fall]`, rising `[doit]`.
 - A straight line joining two notes (a slide between them, legend nos. 24-30): `[glissando]` on the first note; a wavy
