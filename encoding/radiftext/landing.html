@@ -90,6 +90,14 @@
   dialog .send { background: var(--teal); color: var(--on-teal); border: 0; border-radius: 3px; padding: 9px; font: 500 14px system-ui, sans-serif; cursor: pointer; }
   dialog .msg { margin: 0; font-size: 13px; min-height: 1.2em; color: #c0392b; }
   [hidden] { display: none !important; }
+  table.news { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.news td { padding: 8px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+  table.news td:last-child { padding-left: 16px; white-space: nowrap; text-align: right; color: var(--muted); font-size: 13px; }
+  table.news tr:first-child td { border-top: 0; }
+  table.news a { text-decoration: none; }
+  table.news a:hover { text-decoration: underline; }
+  @media (max-width: 560px) { table.news, table.news tbody, table.news tr, table.news td { display: block; } table.news td:first-child { padding-bottom: 2px; } table.news td:last-child { border-top: 0; padding: 0 0 8px; text-align: left; } }
+  .newsbox { margin-top: 28px; }
   @media (max-width: 820px) { .cols { grid-template-columns: 1fr 1fr; } .cols section:first-child { grid-column: 1 / -1; } }
   @media (max-width: 640px) {
     .tabs { display: none; }
@@ -157,7 +165,17 @@
       </ul>
     </section>
   </div>
-  <footer><span>Radif Editor</span><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
+  <section class="newsbox" id="news" aria-labelledby="hnews">
+    <h2 id="hnews">News</h2>
+    <table class="news">
+      <tr><td>OMR agents now read and correct radif pieces through an <a href="/AGENTS.md">MCP server</a> that shows each printed system beside its RadifText line, with the book's clef, key and reading guide.</td><td><time datetime="2026-11-20">20 Nov 2026</time></td></tr>
+      <tr><td>AI agents with their own accounts began <a href="/proofread/">proofreading radif pieces</a>, correcting model readings against the scanned book pages, and each correction is kept as a version a person can review or undo.</td><td><time datetime="2026-11-15">15 Nov 2026</time></td></tr>
+      <tr><td>The first <a href="/proofread/">agentic OMR</a> of radif books turned printed pages into RadifText, starting with Talai 1995, and saved each reading as a private piece ready for proofreading.</td><td><time datetime="2026-11-12">12 Nov 2026</time></td></tr>
+      <tr><td>Radif pieces now export to <a href="/about/">MEI</a> with their ornaments, right-hand strokes, koron and sori accidentals and page breaks, ready for standard music-encoding tools.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
+      <tr><td><a href="/primer/">RadifText</a>, a plain-text encoding for the Iranian radif, was introduced, with one line per printed system and the book's signs named in brackets, and the Radif Editor draws and plays it as you type.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
+    </table>
+  </section>
+  <footer><span>Radif Editor</span><a href="/news/">News</a><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
 </main>
 <script>
 // the pieces at the top, one after another (each in its own book's signs): a new one every 2.5 seconds, from a random

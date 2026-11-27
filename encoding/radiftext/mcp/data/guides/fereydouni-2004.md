@@ -8,6 +8,9 @@ Eshāreh signs:
 - `»` an eshāreh to the higher note: `[tekiyeh]`; `«` to the lower note: `[payin]`.
 - `∩` (upper arc) to the higher note and back: `[bala-payin]`; `∪` (lower arc) to the lower note and back: `[payin-bala]`.
 - When printed under the note, add the setting `below`: `[tekiyeh below]`.
+- A small koron (or flat, sori, natural) printed with the `»` or `«`, beside or under it, is the accidental of the
+  ornament's note: a setting of the sign, `[tekiyeh koron]`, under the note `[tekiyeh below koron]`,
+  `[payin below koron]`. It is not a sign of its own.
 - Ties and slurs are played with a single riz unless the first note carries another stroke.
 
 Strokes:
