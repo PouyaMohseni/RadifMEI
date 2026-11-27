@@ -1080,10 +1080,10 @@ ${close}</body>
     const doc = new DOMParser().parseFromString(mei, "application/xml");
     const NS = "http://www.music-encoding.org/ns/mei";
     const toks = (el) => (el.getAttribute("class") || "").split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean);
-    // a ghost note ([ghost], a weak note of indefinite pitch: Massoudieh 1985 prints its stem with no head) is drawn
-    // with no head; the meaning stays head.shape="x" in the MEI
+    // a ghost note ([ghost], a weak note of indefinite pitch: Massoudieh 1985 prints it with a tiny head, a dot at the
+    // end of its stem) is drawn with a small head (ghostHeads); the meaning stays head.shape="x" in the MEI
     for (const n of Array.from(doc.getElementsByTagNameNS(NS, "note")))
-      if (n.getAttribute("head.shape") === "x") { n.removeAttribute("head.shape"); n.setAttribute("head.visible", "false"); }
+      if (n.getAttribute("head.shape") === "x") { n.removeAttribute("head.shape"); n.setAttribute("type", ((n.getAttribute("type") || "") + " radif-ghost").trim()); }
     // a dorrab played on into a riz ([dorrab riz]): drawn as the book prints it, the riz's sign next to the note and the
     // dorrab's over it (an extra riz mark in the drawn copy only; the meaning stays one dorrab)
     for (const a of Array.from(doc.getElementsByTagNameNS(NS, "artic"))) {
@@ -2098,7 +2098,19 @@ ${close}</body>
     if (sfx && !svg.includes(`id="E500-${sfx}"`)) svg = svg.replace(/(<defs>)/, `$1<g id="E500-${sfx}"><path transform="scale(1,-1)" d="${REPEAT1}" /></g>`);
     return svg;
   };
-  const fixSVG = (svg) => inlineSimile(wavyScoops(passMarks(fourBars(svg))))
+  // a ghost note's head (<note type="radif-ghost">) at half its size, kept against its stem like the book's dot
+  const ghostHeads = (svg) => {
+    if (!/class="note[^"]*radif-ghost/.test(svg)) return svg;
+    return svg.replace(/(<g\b[^>]*class="note[^"]*radif-ghost[^"]*"[^>]*>)([\s\S]*?)(<\/g>\s*<\/g>|<g\b[^>]*class="(?:note|chord|rest|beam)\b)/g, (all, open, body, tail) => {
+      const st = body.match(/class="stem"[^>]*>\s*<path d="M(-?[\d.]+) /);
+      body = body.replace(/(<g class="notehead">\s*<use\b[^>]*transform="translate\()(-?[\d.]+), (-?[\d.]+)\) scale\(([\d.]+), ([\d.]+)\)/, (u, pre, x, y, sx, sy) => {
+        const k = 0.5, w = 295 * +sx, nx = st && +st[1] > +x + w / 2 ? +x + w * (1 - k) : +x;  // stem on the right: keep the right edge
+        return `${pre}${nx.toFixed(0)}, ${y}) scale(${(+sx * k).toFixed(3)}, ${(+sy * k).toFixed(3)})`;
+      });
+      return open + body + tail;
+    });
+  };
+  const fixSVG = (svg) => ghostHeads(inlineSimile(wavyScoops(passMarks(fourBars(svg)))))
     .replace(/<g class="mRptNum">(?:(?!<\/g>)[\s\S])*<\/g>/g, "")
     .replace(/(<g\b[^>]*class="mRpt2\b[^"]*"[^>]*>(?:(?!<\/g>)[\s\S])*?)<use\b[^>]*#E08[0-9A-F]-[^>]*>(?:<\/use>)?/g, "$1");
   return { fixSVG, convert, toAlign, fromAlign, splitAlign, ALIGN_KEYS, display, frameRepeats, forVerovio, drawStrings, drawUnpluckedFeet, fixPersian, placeBreaths, spaceRows, SIGNS, PARAMS, NESTED_CS };

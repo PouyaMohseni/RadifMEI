@@ -9,10 +9,13 @@ Signs (from the book's own legend, vol. 1 pp. 1–4, and the user's rulings):
 - Small notes (ornament notes): grace notes at their printed pitch, `~G4/32`.
 - A small circle over a note: an ornament from the note above, `[tekiyeh]`; under the note: from below, `[payin]`. An
   accidental printed over the circle is the ornament note's: `[tekiyeh flat]`, `[tekiyeh koron]`.
-- Small notes: look at the foot of the small stem. A small filled oval head is a grace note: `~~` when a slash crosses
-  its stem or flag, `~` without. NO oval head, the stem ending in a small cross (x) where the head would be, is the
-  preface's weak note of uncertain pitch: `~A4/16 [ghost]` (often a slide runs from it). A slash crossing low near a
-  real oval head is not a cross: look for the oval. Count the flags for the duration: one /8, two /16.
+- Weak notes (the preface's note of indefinite pitch): a note printed with a TINY head, a dot at the end of its stem,
+  takes `[ghost]`, small note or note of the line alike (`{E4/16 [ghost] F4/16}`, `~~E4/8 [ghost]` when slashed); a
+  full-size head never does. A tiny-headed note in the line keeps its own value (it is not a grace note). Grace notes
+  with a normal small head: `~~` with a slash, `~` without. Count the flags for the duration: one /8, two /16.
+- Slides: the book's slide from one note to the next is wavy, `[glissando wavy]`.
+- Lines under the syllables as printed: `"dā_"` for a syllable with a line under the next notes; `""` on the first
+  note a line does not reach; `"_"` where a line starts under a later note with no syllable of its own.
 - A stem and flag (or beam) with no notehead (the legend's detached note): the note at the stem's pitch with `[headless]`.
 - A short straight line rising into a note from below (the legend's slide up from a fourth): `[scoop]` on the note.
 - A short line after a note going off it, with no note at its end: falling `[fall]`, rising `[doit]`.
