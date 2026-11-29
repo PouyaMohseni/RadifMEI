@@ -1666,6 +1666,10 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     function repeatAgain(words, tok) {
       if (!cur) newMeasure();
       let r = lastRepeat;
+      // << >>[repeat bracket] (no step, no words) is no sign of its own: it marks the phrase before it as repeated, the
+      // signs after it in brackets
+      const own = words.some((w) => ["higher", "lower", "same"].includes(w) || w.startsWith('"'));
+      if (!own && r && lastRepNid === nid && r.mark !== "letter") { r.mark = "bracket"; r.unmarked = true; return; }
       if (!r || lastRepNid !== nid || r.mark === "letter") {
         // none just before: it marks the phrase before it as repeated (the last beam group, else the last measure, else
         // the last note), as a ./. alone does; the book draws no bracket under that phrase, only under the signs after
@@ -2781,6 +2785,8 @@ ${close}</body>
       const c = d.getAttribute("class") || "";
       const mark = (c.match(/#rep\.mark\.(\w+)/) || [, "box"])[1];
       if (mark === "bracket") { bracketRepeat(d, doc, container, order); continue; }
+      // a repeat of any kind whose signs include words (Saba's ./. then بیشتر, کمتر): the chain of brackets
+      if (signsOf(d, doc).some((s) => container.querySelector(`g[id="${s.getAttribute("xml:id")}-lab"]`))) { bracketRepeat(d, doc, container, order, false); continue; }
       if (mark === "letter") { letterRepeat(d, doc, container, order); continue; }
       if (mark !== "box") continue;
       const { k: a, lead } = firstAt(d), { k: b, trail } = lastAt(d);
@@ -2927,8 +2933,8 @@ ${close}</body>
   };
   const signsOf = (d, doc) => Array.from(doc.getElementsByTagNameNS(d.namespaceURI, "*")).filter((x) => x.getAttribute("corresp") === "#" + d.getAttribute("xml:id"));
   // bracket under the phrase and under each of its / signs
-  function bracketRepeat(d, doc, container, order) {
-    if (d.getAttribute("type") !== "radif-unmarked") drawBracket(phraseIds(d, order), container);
+  function bracketRepeat(d, doc, container, order, phrase = true) {
+    if (phrase && d.getAttribute("type") !== "radif-unmarked") drawBracket(phraseIds(d, order), container);
     const signs = signsOf(d, doc), lab = (s) => container.querySelector(`g[id="${s.getAttribute("xml:id")}-lab"]`);
     if (signs.some(lab)) return repeatChain(signs, lab, container);
     for (const s of signs) drawBracket([s.getAttribute("xml:id")], container);
