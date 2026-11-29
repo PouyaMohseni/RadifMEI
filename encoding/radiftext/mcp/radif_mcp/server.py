@@ -34,6 +34,10 @@ RadifText); each book's guide and the notation every book shares (get_book_guide
 proofreading so far, general and per book (get_learned); saving one system or the whole text (replace_system,
 save_piece).
 
+Proofread the headers as well as the music: the gusheh's name (gusheh:, heading:), dastgah:, page:, number:, clef:,
+key: and time: should say what the book prints; a wrong name, page or number is as wrong as a wrong note. A piece cut
+in the wrong place is flag_division.
+
 The rules: change only what the page shows differently; where unsure, keep the text and say so in a proof note;
 save with the base_version you read and a short note of what you changed; others' proof notes are kept (yours are
 added). A save that would not convert, or that comes after someone else's, is refused."""
