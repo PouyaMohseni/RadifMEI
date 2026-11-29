@@ -162,7 +162,17 @@
       seq.forEach((it, i) => { if (it.src === r.end) e = i; });
       if (s < 0 || e < s) continue;
       const phrase = seq.slice(s, e + 1), add = [];
-      for (let k = 1; k < r.n; k++) for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + k * r.dir * r.d });
+      // a sign with its own step (Saba's << >>[repeat higher] after a repeat): repetition k moves from repetition k-1 by
+      // that sign's step; a sign without one by the repeat's own
+      const rid = r.el.getAttribute("xml:id"), signs = S.seq.filter((it) => it.kind === "repeat-sign" && it.el.getAttribute("corresp") === "#" + rid);
+      const stepOf = (el) => { const c = (el && el.getAttribute("class")) || "", d = +((c.match(/#rep\.d\.(\d)/) || [])[1] || 1);
+        return /#rep\.p\.higher/.test(c) ? d : /#rep\.p\.lower/.test(c) ? -d : null; };
+      let at = 0;
+      for (let k = 1; k < r.n; k++) {
+        const own = stepOf(signs[k - 1] && signs[k - 1].el);
+        at += own != null ? own : r.dir * r.d;
+        for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + at });
+      }
       seq.splice(e + 1, 0, ...add);
     }
     return dalSegno(S, seq, playMeasures(S, seq));

@@ -1193,6 +1193,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 
   const DUR = { 1: 1, 2: 2, 4: 4, 8: 8, 16: 16, 32: 32, 64: 64 };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // a book that prints a word for a repetition played higher or lower, in a bracket of its own (Saba 1981: بیشتر, کمتر)
+  const REPEAT_WORDS = { "Saba 1981": { higher: "بیشتر", lower: "کمتر" } };
   const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const isPersian = (s) => /[؀-ۿ]/.test(s);
 
@@ -1461,6 +1463,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         if (!name) { if (altsym) note.attrs += altsym; continue; } // [@glyph]: the note itself
         if (name === "repeat") {
           if (!isSpan) { err(tok, `a repetition belongs after a phrase: << … >>[${part}]`); continue; }
+          if (isSpan.empty) { repeatAgain(words, tok); keepRep = true; continue; }
           let n = "";
           if (words.length && /^\d+$/.test(words[0])) n = words.shift();
           repeatSign(isSpan, n, words, tok); keepRep = true; continue;
@@ -1653,8 +1656,31 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       cur.controls.push(r);
       reps.push(r);
       if (label) { if (labels[label]) err(tok, `phrase ${label} is already marked`); labels[label] = r; r.first = true; }
-      openRep = r;
+      openRep = r; lastRepeat = r; lastRepNid = nid;
       return r;
+    }
+    // << >>[repeat lower] right after a repeat: its phrase once more, in a bracket (or box) of its own, moved from the
+    // repetition before by its own step (Saba's chain of brackets: ./., then بیشتر a note higher, کمتر a note lower …)
+    let lastRepeat = null, lastRepNid = -1;
+    function repeatAgain(words, tok) {
+      if (!cur) newMeasure();
+      const r = lastRepeat;
+      if (!r || lastRepNid !== nid || r.mark === "letter") { err(tok, "an empty << >>[repeat …] plays again the phrase of the repeat just before it, but there is none"); return; }
+      let p = "same", d = 1, printed = "";
+      for (const w of words) {
+        if (["higher", "lower", "same"].includes(w)) p = w;
+        else if (/^[123]$/.test(w)) d = +w;
+        else if (w === "bracket") continue;
+        else if (w.startsWith('"')) printed = w.slice(1, -1);
+        else err(tok, `"${w}" is not a setting of a phrase played again (higher, lower, same, a step 1–3, or the printed "text")`);
+      }
+      r.signs++;
+      if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
+      const word = printed || (REPEAT_WORDS[H.book] || {})[p] || "./.";
+      const cls = p === "same" ? "" : ` class="#rep.p.${p} #rep.d.${d}"`;
+      container().push(`<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}"${cls} label="${esc(word)}"/>`);
+      cur.time = (cur.time || 0) + spanTime(r.span);
+      lastRepNid = nid;
     }
     function spanTime(span) {
       // a bar repeat (./., .//.) lasts as long as the bars it repeats, a rest that ends them included
@@ -1715,6 +1741,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       container().push(kind === "simile" ? `<mRpt xml:id="${r.id}s${r.signs}" type="radif-repeat-sign" corresp="#${r.id}"/>`
         : `<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}" label="${tok.text === "./." ? "./." : "/"}"/>`);
       cur.time = (cur.time || 0) + spanTime(r.span);
+      lastRepeat = r; lastRepNid = nid;
       keepRep = true;
     }
     // (A): phrase A comes back here
@@ -1855,6 +1882,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
             const sp = spans.pop();
             if (!sp) { err(tok, ">> closes no << phrase"); break; }
             sp.start = pre + sp.startIndex; sp.end = lastNote ? lastNote.id : null;
+            sp.empty = nid + 1 === sp.startIndex; // << >> with no note: the phrase of the repeat before it, played again
             // a phrase that ends with a rest (… r/8 >>): a repeat takes the rest in (its bracket runs under it, it sounds again)
             sp.endRest = lastRest ? lastRest.id : null;
             lastSpan = sp; lastSpanTok = true; recentSpan = sp; continue;
@@ -2652,6 +2680,18 @@ ${close}</body>
       if (sp.localName === "mRpt" || sp.getAttribute("label") === "./.") b.setAttribute("type", "radif-simile");
       sp.parentNode.replaceChild(b, sp);
     }
+    // a repetition printed as a word in its own bracket (Saba's بیشتر, کمتر): the word under the staff where it stands,
+    // its bracket drawn under it by bracketRepeat()
+    for (const sp of Array.from(doc.getElementsByTagNameNS(NS, "space")).filter((x) => /radif-repeat-sign/.test(x.getAttribute("type") || "")
+      && x.getAttribute("label") && !["/", "./."].includes(x.getAttribute("label")))) {
+      const t = doc.createElementNS(NS, "dir");
+      t.setAttribute("xml:id", sp.getAttribute("xml:id") + "-lab");
+      t.setAttribute("staff", "1"); t.setAttribute("startid", "#" + sp.getAttribute("xml:id")); t.setAttribute("place", "below");
+      t.setAttribute("type", "radif-repeat-word");
+      t.textContent = sp.getAttribute("label");
+      let m = sp; while (m && m.localName !== "measure") m = m.parentNode;
+      if (m) m.appendChild(t);
+    }
     for (const d of Array.from(doc.getElementsByTagNameNS(NS, "dir"))) {
       const c = d.getAttribute("class") || "";
       if (!c.includes("#rep.repeat")) continue;
@@ -2877,7 +2917,10 @@ ${close}</body>
   // bracket under the phrase and under each of its / signs
   function bracketRepeat(d, doc, container, order) {
     drawBracket(phraseIds(d, order), container);
-    for (const s of signsOf(d, doc)) drawBracket([s.getAttribute("xml:id")], container);
+    for (const s of signsOf(d, doc)) {
+      const id = s.getAttribute("xml:id");
+      drawBracket([container.querySelector(`g[id="${id}-lab"]`) ? id + "-lab" : id], container); // a word: the bracket under it
+    }
   }
   // bracket + circled letter under the phrase; the circled letter in the staff where it comes back (Tajvidi 1991)
   function letterRepeat(d, doc, container, order) {
