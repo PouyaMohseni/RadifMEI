@@ -21,6 +21,11 @@ Every piece after it is checked against these. They come before anything else sa
 - **Beams as printed**: a pair or group the page beams is in `{ }` (`{A4/16 "ma" …}` where the text had lost it).
 - Pitches and syllables are read again where they are doubtful (a small note E4 was A4; "sar" was "ar").
 
+## From every approved piece (first reading -> last approved)
+
+- See publication_learned.interpretation.md's rules from the owner's Ghamangiz corrections: tiny-headed notes `[ghost]` (+30), slides `[glissando wavy]` (+14, plain glissando -8), syllable lines as printed (`_`, `""`, `"_"`).
+- Grace notes that are really tiny-headed line notes were turned into line notes (-12 notes).
+
 The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [glissando] corrected to [glissando wavy] (8); [?below-mark "▷"] corrected to [ghost] (1). (corrected 8 times)
     Massoudieh 1985, Ghamangiz (no. 7): [staccato] added

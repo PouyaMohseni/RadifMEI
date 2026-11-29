@@ -1,12 +1,14 @@
 Lessons from the proofreading of this book only: its own signs and how it prints them.
 
 What the corrections mean (an interpretation, kept by hand):
-- Count the carets over a note: one Λ is rast `[rast]`, two ^^ are dorrab `[dorrab]`. Readers wrote dorrab for most single carets (the proofreader made 77 of them rast).
-- The tekiyeh circle is over the note in most of this book: `[tekiyeh above]`; `[tekiyeh]` only for a circle under it.
-- A finger numeral with a half circle under it is on string 1: `[f3 s1]`, `[f2 s1]`; readers dropped the string.
-- The chap V stands over one note of a beam: count the notes under the beam and put each V on its own note.
-- A dot over the note head is `[staccato]`; a dot after the head is the note's own dot (D5/8.).
-- A measured gusheh prints its time signature after the clef: `time: 2/4` in the headers; where free meter returns, `time: none`.
+# Pirniakan 2001: what the readings got wrong, read from the owner's approved texts (first reading -> last approved)
+
+The reader of this book follows these before anything else; the counts are net changes over the approved pieces.
+
+- The tekiyeh is printed over the note here: `[tekiyeh above]` (+172; plain tekiyeh -146).
+- The rast caret over a note (+82) was missed; finger with the string's half circle is `[f3 s1]` (+58), not plain `[f3]` (-32).
+- Readers added notes (-169): count heads, and do not double a note.
+- Slashed small notes `~~` (+55).
 
 The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [tekiyeh] corrected to [tekiyeh above] (131); [f3] corrected to [f3 s1] (27); [tekiyeh below] corrected to [tekiyeh] (5); [f2] corrected to [f2 s1] (2); [trill koron] corrected to [trill flat] (1). (corrected 276 times)
