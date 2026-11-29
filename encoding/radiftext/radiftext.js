@@ -1831,37 +1831,48 @@ ${close}</body>
   // bracket under the phrase and under each of its / signs
   function bracketRepeat(d, doc, container, order) {
     drawBracket(phraseIds(d, order), container);
-    for (const s of signsOf(d, doc)) {
-      const id = s.getAttribute("xml:id"), lab = container.querySelector(`g[id="${id}-lab"]`);
-      if (lab) { repeatWord(lab, id, container); continue; }
-      drawBracket([id], container);
-    }
+    const signs = signsOf(d, doc), lab = (s) => container.querySelector(`g[id="${s.getAttribute("xml:id")}-lab"]`);
+    if (signs.some(lab)) return repeatChain(signs, lab, container);
+    for (const s of signs) drawBracket([s.getAttribute("xml:id")], container);
   }
-  // a repetition printed as a word (Saba's بیشتر, کمتر): the word slanted on the staff where the ./. would stand, a
-  // bracket of the ./.'s size under the staff, as the book prints them
-  function repeatWord(lab, id, container) {
+  // a chain of repetitions printed as words (Saba's ./. بیشتر کمتر …): each sign over a bracket as wide as its share of
+  // the line, just under the staff, the brackets one after another; a word slanted up across the staff, as the book
+  // prints them
+  function repeatChain(signs, lab, container) {
     const SVGNS = "http://www.w3.org/2000/svg";
-    const word = lab.textContent.trim(), sys = lab.closest("g.system"), measure = lab.closest("g.measure");
-    const lines = measure ? Array.from(measure.querySelectorAll("g.staff > path")) : [];
-    const bb = lab.getBBox();
-    lab.parentNode.removeChild(lab);
-    if (!sys || lines.length < 5) return;
-    const top = lines[0].getBBox().y, bottom = lines[lines.length - 1].getBBox().y, h = bottom - top;
-    const x = bb.x + bb.width / 2, y = top + h * 0.7;
-    const g = document.createElementNS(SVGNS, "g");
-    g.setAttribute("class", "radif-repeat-word");
-    const t = document.createElementNS(SVGNS, "text");
-    t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "middle");
-    t.setAttribute("font-size", Math.round(h * 0.62)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
-    t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-28 ${x} ${y})`);
-    t.textContent = word;
-    g.appendChild(t); sys.appendChild(g);
-    const w = Math.max(h * 0.9, t.getBBox().width * 0.75), yb = bottom + 120, d = 70;
-    const p = document.createElementNS(SVGNS, "path");
-    p.setAttribute("d", `M${x - w / 2 - d} ${yb - d} L${x - w / 2} ${yb} L${x + w / 2} ${yb} L${x + w / 2 + d} ${yb + d}`);
-    p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "30");
-    p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
-    sys.appendChild(p);
+    const at = [];
+    for (const s of signs) {
+      const id = s.getAttribute("xml:id"), w = lab(s), g = w || container.querySelector(`g[id="${id}"]`);
+      if (!g) continue;
+      const bb = g.getBBox(), sys = g.closest("g.system"), measure = g.closest("g.measure");
+      const lines = measure ? Array.from(measure.querySelectorAll("g.staff > path")) : [];
+      if (!sys || lines.length < 5) continue;
+      at.push({ x: bb.x + bb.width / 2, sys, top: lines[0].getBBox().y, bottom: lines[lines.length - 1].getBBox().y,
+                word: w ? w.textContent.trim() : "" });
+      if (w) w.parentNode.removeChild(w);
+    }
+    if (!at.length) return;
+    const h = at[0].bottom - at[0].top;
+    const gaps = at.slice(1).map((a, k) => a.sys === at[k].sys ? a.x - at[k].x : Infinity).filter(Number.isFinite);
+    const slot = gaps.length ? Math.min(...gaps) : 1.6 * h;
+    for (const a of at) {
+      if (a.word) {
+        const g = document.createElementNS(SVGNS, "g");
+        g.setAttribute("class", "radif-repeat-word");
+        const t = document.createElementNS(SVGNS, "text"), x = a.x - slot * 0.12, y = a.bottom - h * 0.05;
+        t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "start");
+        t.setAttribute("font-size", Math.round(h * 0.7)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
+        t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-38 ${x} ${y})`);
+        t.textContent = a.word;
+        g.appendChild(t); a.sys.appendChild(g);
+      }
+      const x1 = a.x - slot * 0.45, x2 = a.x + slot * 0.45, y = a.bottom + h * 0.09, d = h * 0.2;
+      const p = document.createElementNS(SVGNS, "path"); // up at its left end, down at its right, as Saba prints it
+      p.setAttribute("d", `M${x1} ${y - d} L${x1} ${y} L${x2} ${y} L${x2} ${y + d}`);
+      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "34");
+      p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
+      a.sys.appendChild(p);
+    }
   }
   // bracket + circled letter under the phrase; the circled letter in the staff where it comes back (Tajvidi 1991)
   function letterRepeat(d, doc, container, order) {
