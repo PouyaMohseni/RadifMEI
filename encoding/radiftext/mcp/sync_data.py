@@ -16,7 +16,10 @@ import shutil
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "data"
 LEARNED_BOOKS = {"pirniakan": "Pirniakan 2001", "talai": "Talai 1995", "during2006": "During 2006", "during": "During 1995",
-                 "maroufi": "Maroufi 1963"}
+                 "maroufi": "Maroufi 1963", "shahnazi": "Pirniakan 2011", "payvar": "Payvar 1996", "lashgari": "Lashgari 2003",
+                 "davami": "Fereydouni 2004", "vohdani": "Vohdani 1997", "mehrani": "Mehrani 2001", "tajvidi": "Tajvidi 1991",
+                 "saba": "Saba 1981", "ghafouri": "Ghafouri 2004", "hormozi": "Ebrahimi and Samadpour 1998",
+                 "solhi": "Hedayat 2013", "massoudieh": "Massoudieh 1985"}
 
 
 def slug(edition: str) -> str:
