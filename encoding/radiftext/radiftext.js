@@ -591,7 +591,8 @@
       if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
       const word = printed || (REPEAT_WORDS[H.book] || {})[p] || "./.";
       const cls = p === "same" ? "" : ` class="#rep.p.${p} #rep.d.${d}"`;
-      container().push(`<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}"${cls} label="${esc(word)}"/>`);
+      // a word takes the room of a half note on the line (drawn only: a repeat sign takes no time of its own)
+      container().push(`<space xml:id="${r.id}s${r.signs}" dur="${word === "./." ? 4 : 2}" type="radif-repeat-sign" corresp="#${r.id}"${cls} label="${esc(word)}"/>`);
       cur.time = (cur.time || 0) + spanTime(r.span);
       lastRepNid = nid;
     }
@@ -1831,9 +1832,36 @@ ${close}</body>
   function bracketRepeat(d, doc, container, order) {
     drawBracket(phraseIds(d, order), container);
     for (const s of signsOf(d, doc)) {
-      const id = s.getAttribute("xml:id");
-      drawBracket([container.querySelector(`g[id="${id}-lab"]`) ? id + "-lab" : id], container); // a word: the bracket under it
+      const id = s.getAttribute("xml:id"), lab = container.querySelector(`g[id="${id}-lab"]`);
+      if (lab) { repeatWord(lab, id, container); continue; }
+      drawBracket([id], container);
     }
+  }
+  // a repetition printed as a word (Saba's بیشتر, کمتر): the word slanted on the staff where the ./. would stand, a
+  // bracket of the ./.'s size under the staff, as the book prints them
+  function repeatWord(lab, id, container) {
+    const SVGNS = "http://www.w3.org/2000/svg";
+    const word = lab.textContent.trim(), sys = lab.closest("g.system"), measure = lab.closest("g.measure");
+    const lines = measure ? Array.from(measure.querySelectorAll("g.staff > path")) : [];
+    const bb = lab.getBBox();
+    lab.parentNode.removeChild(lab);
+    if (!sys || lines.length < 5) return;
+    const top = lines[0].getBBox().y, bottom = lines[lines.length - 1].getBBox().y, h = bottom - top;
+    const x = bb.x + bb.width / 2, y = top + h * 0.7;
+    const g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("class", "radif-repeat-word");
+    const t = document.createElementNS(SVGNS, "text");
+    t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", Math.round(h * 0.62)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
+    t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-28 ${x} ${y})`);
+    t.textContent = word;
+    g.appendChild(t); sys.appendChild(g);
+    const w = Math.max(h * 0.9, t.getBBox().width * 0.75), yb = bottom + 120, d = 70;
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", `M${x - w / 2 - d} ${yb - d} L${x - w / 2} ${yb} L${x + w / 2} ${yb} L${x + w / 2 + d} ${yb + d}`);
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "30");
+    p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
+    sys.appendChild(p);
   }
   // bracket + circled letter under the phrase; the circled letter in the staff where it comes back (Tajvidi 1991)
   function letterRepeat(d, doc, container, order) {
