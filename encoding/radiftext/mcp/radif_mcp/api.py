@@ -46,6 +46,12 @@ class Radif:
     def versions(self, pid: str):
         return self._call("GET", f"pieces/{pid}/versions").get("versions", [])
 
+    def version(self, pid: str, n: int):
+        return self._call("GET", f"pieces/{pid}/versions/{n}")
+
+    def corpus(self):
+        return self._call("GET", "corpus").get("pieces", [])
+
     def save(self, pid: str, rt: str, base: int | None, note: str, proof_note: str | None = None):
         body = {"rt": rt, "note": note}
         if base is not None:

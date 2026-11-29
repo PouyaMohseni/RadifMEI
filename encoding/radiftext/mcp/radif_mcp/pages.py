@@ -161,6 +161,15 @@ class Page:
                 part[y0 - top: y0 - top + n][m[:n]] = paper
         return Image.fromarray(part)
 
+    def zoom(self, k: int, start: float, end: float, scale: float = 2.5) -> Image.Image:
+        """Part of system k alone, from start to end (0 = where the staff begins, 1 = the right edge), enlarged."""
+        im = self.system(k)
+        x0 = self.start(k) - 20
+        w = im.width - x0
+        a, b = max(0, int(x0 + w * min(start, end))), min(im.width, int(x0 + w * max(start, end)))
+        part = im.crop((max(0, a - 15), 0, min(im.width, b + 15), im.height))
+        return part.resize((max(1, int(part.width * scale)), max(1, int(part.height * scale))), Image.LANCZOS)
+
     def key_strip(self, k: int) -> Image.Image:
         x = self.start(k)
         ys, sp = self.lines(k, left=True)

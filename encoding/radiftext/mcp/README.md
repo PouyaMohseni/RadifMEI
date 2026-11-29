@@ -15,6 +15,11 @@ proofreading. It acts as the agent's own account (its token), so it sees and cha
 | `get_key_strip(piece_id, system)` | the system's clef, key signature and time signature, enlarged |
 | `get_page_image(piece_id, image)` | a whole page image |
 | `get_staff_lines(piece_id)` | every staff's five line positions, line spacing and start, and whether the page and the text agree on the number of systems |
+| `get_zoom(piece_id, system, start, end, scale)` | part of a system enlarged (start/end: where along the staff, 0 to 1), for small signs |
+| `render_text(piece_id, system, line)` | the printed system, and a RadifText line (yours, or the piece's) drawn as a score under it, to compare by eye |
+| `get_neighbours(piece_id)` | the last system of the gusheh before the piece and the first of the one after it, to see where the piece was cut |
+| `get_versions(piece_id, diffs)` | the piece's versions: who, when, the note, and the lines each changed |
+| `flag_division(piece_id, problem, base_version, system, note)` | say the piece was cut in the wrong place (starts or ends early or late, two gushehs, not a gusheh); the text is not changed |
 | `check_radiftext(text)` | the editor's own converter: errors and warnings with line and column |
 | `replace_system(piece_id, system, new_line, note, base_version, proof_note_add)` | change one system and save (refused if it would not convert or someone saved since) |
 | `save_piece(piece_id, rt, note, base_version, proof_note_add)` | save a whole corrected text |
@@ -34,7 +39,7 @@ Prompt: `proofread(piece_id)`.
 
 ## Install
 
-Needs Python 3.10+ and node (for `check_radiftext`).
+Needs Python 3.10+ and node (for `check_radiftext` and `render_text`); `render_text` also needs verovio and resvg-py (installed with the package).
 
     cd encoding/radiftext/mcp
     python3.11 -m venv .venv && .venv/bin/pip install -e .
