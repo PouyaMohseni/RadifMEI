@@ -1,10 +1,15 @@
 Lessons from the proofreading of this book only: its own signs and how it prints them.
 
 What the corrections mean (an interpretation, kept by hand):
-- Look above every » and « for a tiny koron, flat or natural: it belongs to the sign, [tekiyeh koron], [payin koron], [payin natural]; readers missed it most often of all of Talai's signs.
-- The small group of dots Talai prints over or under a held note is riz even when it looks like three dots: the proofreader made every such doubtful mark a riz.
-- A fingering printed with a string number is written with both, [f3 s1]: readers kept the finger and dropped the string.
-- The chap V stands over one note of a beam: count the notes under the beam and put each V on its own note.
+# Talai 1995: what the readings got wrong, read from the owner's approved texts (first reading -> last approved)
+
+The reader of this book follows these before anything else; the counts are net changes over the approved pieces.
+
+- Riz is printed under the note: `[riz below]` (+193; plain riz -99); dorrab too: `[dorrab below]` (+93; plain -92).
+- The chap is over the note (+142; below -15).
+- Rests were invented (-160): write a rest only where one is printed.
+- Tekiyeh over-read (-88); payin with its koron `[payin koron]` where printed (+49 payin).
+- Fingers over the note `[f1 above]`… (+46) and with strings `f3 s1` (+66).
 
 The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [f3] corrected to [f3 s1] (21); [f2] corrected to [f2 s1] (19); [f1] corrected to [f1 above] (17); [tekiyeh] corrected to [tekiyeh koron] (15); [payin] corrected to [payin koron] (13). (corrected 676 times)

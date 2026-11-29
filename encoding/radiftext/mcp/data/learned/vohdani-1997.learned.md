@@ -1,5 +1,17 @@
 Lessons from the proofreading of this book only: its own signs and how it prints them.
 
+What the corrections mean (an interpretation, kept by hand):
+# Vohdani 1997: what the readings got wrong, read from the owner's approved texts (first reading -> last approved)
+
+The reader of this book follows these before anything else; the counts are net changes over the approved pieces.
+
+- Slashed small notes `~~` (+74); notes were added (-146).
+- The chap V is over the note: `[chap]` (+66; below -64). Accents under the note `[accent below]` (+54).
+- Fingers are printed over the notes in Persian digits: `[f1 above]`, `[f2 above]` (+88); `f0` was invented (-44).
+- Its malesh was over-read (-83): the B with a wave is the one-sided malesh, check before writing malesh.
+- A 3 over a tekiyeh circle is `[tekiyeh third]` (+19); tr~~ is `[trill, glissando wavy]`, tr with a short dash `[trill single-string]`.
+
+The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [chap below] corrected to [chap] (16); [f2] corrected to [f2 above] (11); [f1] corrected to [f1 above] (10); [thumb] corrected to [thumb above] (8); [f1 below] corrected to [f1] (7). (corrected 520 times)
     Vohdani 1997, Bozorg (no. 12): [accent below] added
       read:      r/4 r/8

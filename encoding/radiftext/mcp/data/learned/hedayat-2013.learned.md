@@ -1,5 +1,17 @@
 Lessons from the proofreading of this book only: its own signs and how it prints them.
 
+What the corrections mean (an interpretation, kept by hand):
+# Hedayat 2013: what the readings got wrong, read from the owner's approved texts (first reading -> last approved)
+
+The reader of this book follows these before anything else; the counts are net changes over the approved pieces.
+
+- Notes were missed (+156): read every head of a dense group.
+- The chap under the note is `[chap below]` (+90) and malesh under it `[malesh below]` (+44): this edition prints many signs under the notes.
+- Riz is plain `[riz]` (+58); riz short and riz long were wrongly specified (-34, -29).
+- `[bala-payin below]` and `[dorrab below]` were invented (-30 each): check the sign before naming it.
+- Beams were regrouped often (197 grouping): a beam joins exactly what it joins.
+
+The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [riz long] corrected to [riz] (26); [riz short] corrected to [riz] (22); [staccato below] corrected to [staccato] (2); [?number "۲"] corrected to [f2] (1); [?curve-below "small curved stroke under the note"] corrected to [chap below] (1). (corrected 266 times)
     Hedayat 2013, Avaz (no. 4): [chap below] taken out
       read:      [chap below] B3/16 A3/16)}

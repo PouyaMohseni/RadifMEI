@@ -1,5 +1,16 @@
 Lessons from the proofreading of this book only: its own signs and how it prints them.
 
+What the corrections mean (an interpretation, kept by hand):
+# Mehrani 2001: what the readings got wrong, read from the owner's approved texts (first reading -> last approved)
+
+The reader of this book follows these before anything else; the counts are net changes over the approved pieces.
+
+- Slashed small notes `~~` (+43, `~` -42): look for the slash.
+- Dots over the note `[staccato]` (+35, below -18); chap and rast over the note (+21 each), not below (-10).
+- Riz is plain `[riz]` (+25, riz short -13); arpeggio was invented (-11).
+- Its chap on string 5 is one sign; finger/string `f2 s1` etc. (+16).
+
+The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [staccato below] corrected to [staccato] (19); [riz short] corrected to [riz] (13); [f2 s2] corrected to [f2 s1] (6); [?dot "dot printed under the note"] corrected to [staccato] (3); [trill] corrected to [trill koron-flat] (2). (corrected 147 times)
     Mehrani 2001, Chahar-mezrab-e Dashti (1) (no. 3): [arpeggio] taken out
       read:      {3{D3+D4/16 [tempo 4=125, arpeggio, f1 s1] A4/16

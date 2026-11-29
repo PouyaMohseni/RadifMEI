@@ -1,5 +1,17 @@
 Lessons from the proofreading of this book only: its own signs and how it prints them.
 
+What the corrections mean (an interpretation, kept by hand):
+# Payvar 1996: what the readings got wrong, read from the owner's approved texts (first reading -> last approved)
+
+The reader of this book follows these before anything else; the counts are net changes over the approved pieces.
+
+- The small circle is the tekiyeh, over or under the note: `[tekiyeh below]` (+89); it was misread as payin (-103).
+- Boxes and brackets of repeats were missed (+92 `<< >>`): write each printed box or bracket around its notes.
+- Breath commas (+33) and tenuto lines (+23) are printed and were missed; portamento was invented (-46).
+- Its vibrato wave and its tr letters are different signs: `[vibrato]` vs `[trill]`.
+- Unknown placeholders (-66): name the book's signs from its guide.
+
+The corrections, counted:
 - Signs: write the signs the page prints over or under each note, no more and no fewer; the chap V is the one most often misplaced: count the notes under each beam and put each V on the note it stands over. Most often [?name "و"] corrected to [breath] (5); [?dash "horizontal line over the note"] corrected to [tenuto] (4); [tekiyeh flat] corrected to [tekiyeh natural] (3); [?waw "و"] corrected to [breath] (2); [?name "thick curved stroke"] corrected to ["محیر"] (1). (corrected 215 times)
     Payvar 1996, Abol (no. 5): [tekiyeh below] added
       read:      {(G4/16 A4/16
