@@ -1050,6 +1050,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>.//.</dt><dd>The last two measures again: the sign printed on the barline between two empty measures, written once between barlines: <code>| .//. |</code>.</dd>
           <dt>.////.</dt><dd>The last four measures again (four slashes between two dots), written once between barlines: <code>| .////. |</code>.</dd>
           <dt>&lt;&lt; … &gt;&gt;[repeat bracket] ./.</dt><dd>a bracket under the phrase, its ends slanting off, and the sign after it as printed: <code>./.</code> or <code>/</code>, one per repetition.</dd>
+          <dt>&lt;&lt; &gt;&gt;[repeat higher]</dt><dd>right after a repeat (its sign or another one of these): its phrase once more, in a bracket of its own, a step higher (<code>lower</code>, <code>same</code>; a step 1–3) than the repetition before; a book that prints a word there draws it (Saba 1981: بیشتر higher, کمتر lower).</dd>
           <dt>&lt;&lt; … &gt;&gt;[repeat A] … (A)</dt><dd>a bracket with a circled Ⓐ under the phrase; <code>(A)</code> prints Ⓐ in the staff where it comes back, in place of a repeat sign (Tajvidi 1991).</dd>
           <dt>&lt;&lt; … &gt;&gt;[chap]  &lt;&lt; … &gt;&gt;[trill]</dt><dd>one stroke or one trill over a passage.</dd>
           <dt>[rast@up]  [@aux]  [mark@aux-2]</dt><dd>the book's own glyph from its table: for a sign, for the note itself, or a mark with no grammar value.</dd>
@@ -1678,7 +1679,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       if (r.n && r.signs > r.n - 1) warn(tok, `x${r.n} sounds ${r.n} times, but ${r.signs} signs follow`);
       const word = printed || (REPEAT_WORDS[H.book] || {})[p] || "./.";
       const cls = p === "same" ? "" : ` class="#rep.p.${p} #rep.d.${d}"`;
-      container().push(`<space xml:id="${r.id}s${r.signs}" dur="4" type="radif-repeat-sign" corresp="#${r.id}"${cls} label="${esc(word)}"/>`);
+      // a word takes the room of a half note on the line (drawn only: a repeat sign takes no time of its own)
+      container().push(`<space xml:id="${r.id}s${r.signs}" dur="${word === "./." ? 4 : 2}" type="radif-repeat-sign" corresp="#${r.id}"${cls} label="${esc(word)}"/>`);
       cur.time = (cur.time || 0) + spanTime(r.span);
       lastRepNid = nid;
     }
@@ -2918,9 +2920,36 @@ ${close}</body>
   function bracketRepeat(d, doc, container, order) {
     drawBracket(phraseIds(d, order), container);
     for (const s of signsOf(d, doc)) {
-      const id = s.getAttribute("xml:id");
-      drawBracket([container.querySelector(`g[id="${id}-lab"]`) ? id + "-lab" : id], container); // a word: the bracket under it
+      const id = s.getAttribute("xml:id"), lab = container.querySelector(`g[id="${id}-lab"]`);
+      if (lab) { repeatWord(lab, id, container); continue; }
+      drawBracket([id], container);
     }
+  }
+  // a repetition printed as a word (Saba's بیشتر, کمتر): the word slanted on the staff where the ./. would stand, a
+  // bracket of the ./.'s size under the staff, as the book prints them
+  function repeatWord(lab, id, container) {
+    const SVGNS = "http://www.w3.org/2000/svg";
+    const word = lab.textContent.trim(), sys = lab.closest("g.system"), measure = lab.closest("g.measure");
+    const lines = measure ? Array.from(measure.querySelectorAll("g.staff > path")) : [];
+    const bb = lab.getBBox();
+    lab.parentNode.removeChild(lab);
+    if (!sys || lines.length < 5) return;
+    const top = lines[0].getBBox().y, bottom = lines[lines.length - 1].getBBox().y, h = bottom - top;
+    const x = bb.x + bb.width / 2, y = top + h * 0.7;
+    const g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("class", "radif-repeat-word");
+    const t = document.createElementNS(SVGNS, "text");
+    t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", Math.round(h * 0.62)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
+    t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-28 ${x} ${y})`);
+    t.textContent = word;
+    g.appendChild(t); sys.appendChild(g);
+    const w = Math.max(h * 0.9, t.getBBox().width * 0.75), yb = bottom + 120, d = 70;
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", `M${x - w / 2 - d} ${yb - d} L${x - w / 2} ${yb} L${x + w / 2} ${yb} L${x + w / 2 + d} ${yb + d}`);
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "30");
+    p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
+    sys.appendChild(p);
   }
   // bracket + circled letter under the phrase; the circled letter in the staff where it comes back (Tajvidi 1991)
   function letterRepeat(d, doc, container, order) {
@@ -3414,7 +3443,17 @@ ${close}</body>
       seq.forEach((it, i) => { if (it.src === r.end) e = i; });
       if (s < 0 || e < s) continue;
       const phrase = seq.slice(s, e + 1), add = [];
-      for (let k = 1; k < r.n; k++) for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + k * r.dir * r.d });
+      // a sign with its own step (Saba's << >>[repeat higher] after a repeat): repetition k moves from repetition k-1 by
+      // that sign's step; a sign without one by the repeat's own
+      const rid = r.el.getAttribute("xml:id"), signs = S.seq.filter((it) => it.kind === "repeat-sign" && it.el.getAttribute("corresp") === "#" + rid);
+      const stepOf = (el) => { const c = (el && el.getAttribute("class")) || "", d = +((c.match(/#rep\.d\.(\d)/) || [])[1] || 1);
+        return /#rep\.p\.higher/.test(c) ? d : /#rep\.p\.lower/.test(c) ? -d : null; };
+      let at = 0;
+      for (let k = 1; k < r.n; k++) {
+        const own = stepOf(signs[k - 1] && signs[k - 1].el);
+        at += own != null ? own : r.dir * r.d;
+        for (const it of phrase) add.push({ ...it, copy: true, shift: it.shift + at });
+      }
       seq.splice(e + 1, 0, ...add);
     }
     return dalSegno(S, seq, playMeasures(S, seq));
