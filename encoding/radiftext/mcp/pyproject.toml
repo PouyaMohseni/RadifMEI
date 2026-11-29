@@ -3,7 +3,7 @@ name = "radif-mcp"
 version = "1.0.0"
 description = "MCP server for agents proofreading radif transcriptions (RadifText) against the scanned pages"
 requires-python = ">=3.10"
-dependencies = ["mcp>=2.3,<3", "numpy", "pillow", "scipy", "httpx"]
+dependencies = ["mcp>=2.3,<3", "numpy", "pillow", "scipy", "httpx", "verovio", "resvg-py"]
 
 [project.scripts]
 radif-mcp = "radif_mcp.server:main"

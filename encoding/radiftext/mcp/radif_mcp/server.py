@@ -7,14 +7,16 @@ from proofreading, and RadifText itself.
 
 Run: RADIF_TOKEN=<token> python -m radif_mcp            (stdio; --http for streamable HTTP on :8765)
 """
+import difflib
 import json
+import re
 import sys
 import time
 
 from mcp.server.mcpserver import Image, MCPServer
 from mcp.types import ToolAnnotations
 
-from . import encoding, knowledge
+from . import encoding, knowledge, render
 from .api import ApiError, Radif, page_urls
 from .pages import Page, png
 
@@ -23,7 +25,9 @@ exactly what the page prints.
 
 What is here: your pieces (list_pieces, get_piece); the page (get_page_image), every staff's position
 (get_staff_lines), one system alone beside its text line (get_system), a system's clef and key enlarged
-(get_key_strip); RadifText checking (check_radiftext) and its reference (radiftext_reference); each book's signs
+(get_key_strip), part of a system enlarged for small signs (get_zoom), a line drawn as a score under the printed
+system (render_text), the systems just before and after the piece in the book (get_neighbours), a piece's earlier
+versions and what each changed (get_versions); saying the piece was cut in the wrong place (flag_division); RadifText checking (check_radiftext) and its reference (radiftext_reference); each book's signs
 with their meaning, the owner's example crop and their RadifText (get_conventions, search_conventions by meaning or
 shape, get_sign_example; get_sign_sheet: all of a book's example crops in one picture, each with its meaning and
 RadifText); each book's guide and the notation every book shares (get_book_guide); the lessons from
@@ -63,6 +67,13 @@ def _layout(pid: str) -> list[dict]:
         for k in range(len(_page(u).staves)):
             out.append({"system": len(out) + 1, "image": i, "on_page": k + 1, "url": u})
     return out
+
+
+def _mismatch(pid: str, lay: list) -> str:
+    """A warning when the staves found on the images and the text's systems differ: the crops may be wrong then."""
+    n = len(encoding.systems(_piece(pid).get("rt") or ""))
+    return "" if n == len(lay) else (f"\nWarning: {len(lay)} systems were found on the page images but the text has {n}: "
+                                      "this crop may not be the right system; look at the whole page (get_page_image).")
 
 
 def _book(p: dict) -> str:
@@ -166,7 +177,7 @@ def get_system(piece_id: str, system: int, max_width: int = 1800, blank_neighbou
         line = sy[system - 1] if system <= len(sy) else None
         text = (f"System {system} of {len(lay)} (page image {s['image']}, system {s['on_page']} on it). Book: {_book(p)}.\n"
                 + (f"clef: {line['clef']}   key: {line['key']}\nRadifText line {line['line_number']}:\n{line['text']}"
-                   if line else f"The text has only {len(sy)} systems: this one has no line."))
+                   if line else f"The text has only {len(sy)} systems: this one has no line.") + _mismatch(piece_id, lay))
         return [Image(data=png(im, max_width), format="png"), text]
     except ApiError as e:
         return _err(e)
@@ -185,6 +196,120 @@ def get_key_strip(piece_id: str, system: int) -> list | str:
         return [Image(data=png(strip), format="png"),
                 "Count the signs between the clef and the first note; name each with its line or space "
                 "(bottom line E4, F4, G4, A4, B4 middle line, C5, D5, E5, F5 top line)."]
+    except ApiError as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=READ, structured_output=False)  # an image and a text, not JSON
+def get_zoom(piece_id: str, system: int, start: float = 0.0, end: float = 0.5, scale: float = 2.5) -> list | str:
+    """Part of one system, enlarged, to read small signs (a tekiyeh's horns, a koron, a finger number, a dot): start and
+    end are where along the staff (0 = where it begins, 1 = its right end), e.g. 0.25-0.5 for its second quarter.
+    Costs about as much as one get_system and shows far more."""
+    try:
+        lay = _layout(piece_id)
+        if not 1 <= system <= len(lay):
+            return f"The page images hold {len(lay)} systems."
+        s = lay[system - 1]
+        im = _page(s["url"]).zoom(s["on_page"] - 1, start, end, scale)
+        return [Image(data=png(im, 1800), format="png"), f"System {system}, from {start:.2f} to {end:.2f} of its width, x{scale:g}." + _mismatch(piece_id, lay)]
+    except ApiError as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=READ, structured_output=False)  # an image and a text, not JSON
+def render_text(piece_id: str, system: int, line: str = "") -> list | str:
+    """The printed system above, and below it a RadifText line drawn as a score (line: yours; empty: the piece's current
+    line for that system), with the clef and key in force: compare the two by eye (notes, rhythm, beams, accidentals,
+    barlines, slurs). Some of the radif's own signs are not drawn here; check those against the page."""
+    try:
+        p = _piece(piece_id)
+        lay = _layout(piece_id)
+        sy = encoding.systems(p.get("rt") or "")
+        if not 1 <= system <= len(lay):
+            return f"The page images hold {len(lay)} systems."
+        cur = sy[system - 1] if system <= len(sy) else None
+        text_line = line.strip() or (cur["text"] if cur else "")
+        if not text_line:
+            return "No line to draw: give one."
+        h = encoding.headers(p.get("rt") or "")
+        head = [f"book: {h.get('book', '')}"] if h.get("book") else []
+        head += [f"clef: {cur['clef'] if cur else h.get('clef', 'G')}", f"key: {cur['key'] if cur else h.get('key', '')}"]
+        if h.get("time"):
+            head.append(f"time: {h['time']}")
+        out = render.to_mei("\n".join(head + [text_line]) + "\n")
+        if out.get("errors"):
+            return "The line does not convert: " + "; ".join(e.get("msg", "") for e in out["errors"][:5])
+        s = lay[system - 1]
+        page_im = _page(s["url"]).system(s["on_page"] - 1)
+        return [Image(data=png(page_im, 1800), format="png"), Image(data=render.png(out["mei"], 1800), format="png"),
+                f"System {system}: the page (first image), the text drawn (second):\n{text_line}"]
+    except ImportError:
+        return "Drawing needs the verovio and resvg-py packages: pip install verovio resvg-py"
+    except (ApiError, ValueError) as e:
+        return _err(e)
+
+
+_corpus: list | None = None
+
+
+def _order(book: str, mode: str) -> list[dict]:
+    """The book's pieces in one dastgah, in the book's order (first page, then number)."""
+    global _corpus
+    if _corpus is None:
+        _corpus = _api.corpus()
+    num = lambda x: float(re.sub(r"[^0-9.]", "", str(x)) or 1e9)
+    ps = [c for c in _corpus if c.get("book") == book and c.get("mode") == mode]
+    return sorted(ps, key=lambda c: (num(c.get("page")), num(c.get("number"))))
+
+
+@mcp.tool(annotations=READ, structured_output=False)  # images and a text, not JSON
+def get_neighbours(piece_id: str) -> list | str:
+    """Where the piece was cut from the book: the last system of the gusheh before it and the first system of the one
+    after it (as the book orders them), to see whether this gusheh really starts and ends where its images do. When the
+    cut looks wrong, say so with flag_division."""
+    try:
+        p = _piece(piece_id)
+        h = encoding.headers(p.get("rt") or "")
+        book, mode = h.get("book", ""), h.get("dastgah") or h.get("avaz", "")
+        ps = _order(book, mode)
+        i = next((k for k, c in enumerate(ps) if c.get("id") == piece_id), None)
+        if i is None:
+            return f"This piece is not among the book's pieces ({book}, {mode})."
+        out, said = [], []
+        for side, k, which in (("before", i - 1, -1), ("after", i + 1, 0)):
+            if not 0 <= k < len(ps):
+                said.append(f"No piece {side} it in {mode}.")
+                continue
+            nb = ps[k]
+            try:
+                lay = _layout(nb["id"])
+            except ApiError:
+                said.append(f"The piece {side} it ({nb.get('gusheh')}, p. {nb.get('page')}) is not open to this account.")
+                continue
+            s = lay[which]
+            out.append(Image(data=png(_page(s["url"]).system(s["on_page"] - 1), 1800), format="png"))
+            said.append(f"Image {len(out)}: the {'last' if which else 'first'} system of the piece {side} it: "
+                        f"{nb.get('gusheh')} (p. {nb.get('page')}, id {nb['id']}).")
+        return out + ["\n".join(said)]
+    except ApiError as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=READ)
+def get_versions(piece_id: str, diffs: bool = True) -> dict | str:
+    """The piece's versions, newest first: who saved each, when and with what note; with diffs, what each changed in the
+    text (the lines removed and added), to review the last reader's or agent's work instead of starting over."""
+    try:
+        vs = _api.versions(piece_id)
+        out = []
+        for k, v in enumerate(vs):
+            d = {x: v.get(x) for x in ("n", "saved_by", "saved_at", "note")}
+            if diffs and k + 1 < len(vs):
+                new, old = _api.version(piece_id, v["n"]).get("rt") or "", _api.version(piece_id, vs[k + 1]["n"]).get("rt") or ""
+                d["changed"] = [l for l in difflib.unified_diff(old.split("\n"), new.split("\n"), lineterm="", n=0)
+                                if l[:1] in "+-" and not l.startswith(("+++", "---"))][:60]
+            out.append(d)
+        return {"piece": piece_id, "versions": out}
     except ApiError as e:
         return _err(e)
 
@@ -230,6 +355,24 @@ def save_piece(piece_id: str, rt: str, note: str, base_version: int, proof_note_
     """Save the whole corrected text (send all of it) as a new version. Same rules as replace_system."""
     try:
         return _save(piece_id, rt, note, base_version, proof_note_add)
+    except ApiError as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+def flag_division(piece_id: str, problem: str, base_version: int, system: int = 0, note: str = "") -> dict | str:
+    """Say the piece was cut from the book in the wrong place (the text is not changed; a person fixes the cut):
+    problem is one of "starts_late" (the gusheh starts before its first system), "starts_early" (its first system(s)
+    belong to the gusheh before), "ends_early" (it goes on past its last system), "ends_late" (its last system(s) belong
+    to the next gusheh), "two_gushehs" (a second gusheh starts inside it), "not_a_gusheh"; system: where, if it applies;
+    note: what you see (the title printed, where)."""
+    kinds = {"starts_late", "starts_early", "ends_early", "ends_late", "two_gushehs", "not_a_gusheh"}
+    if problem not in kinds:
+        return f"problem must be one of: {', '.join(sorted(kinds))}"
+    try:
+        p = _piece(piece_id, fresh=True)
+        what = f"Division: {problem}" + (f" at system {system}" if system else "") + (f": {note.strip()}" if note.strip() else "")
+        return _save(piece_id, p.get("rt") or "", f"division flagged: {problem}", base_version, what)
     except ApiError as e:
         return _err(e)
 
