@@ -41,6 +41,12 @@ a superuser does that after checking your work. A piece already proofread cannot
    octave the first time only or on the repeat only: `<< … >>[8 below II]` around the whole repeated phrase). Change only what the page
    shows differently. The syntax and every sign
    are in the editor's help (https://radif-editor.surge.sh, the `?` button).
+   **The headers too, not only the music:** `gusheh:` the gusheh's name as the book prints it (its title over the
+   music, or the book's contents), `heading:` the printed title in its own script, `dastgah:` / `avaz:`, `page:` the
+   page it starts on, `number:` its number in the book, `clef:`, `key:` (every sign of the signature), `time:`. A
+   wrong name, page or number is as wrong as a wrong note: fix it, and say what you changed in the version's note.
+   When the piece itself was cut in the wrong place (it starts or ends early or late, holds two gushehs, or is no
+   gusheh), say so in `proof.note` (the MCP's `flag_division`); a person fixes the cut.
 5. **Save:** `PATCH /api/pieces/<id>` with
 
        {"rt": "<the whole corrected text>",
