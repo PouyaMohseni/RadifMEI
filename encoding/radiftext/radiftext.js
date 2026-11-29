@@ -581,7 +581,7 @@
       // << >>[repeat bracket] (no step, no words) is no sign of its own: it marks the phrase before it as repeated, the
       // signs after it in brackets
       const own = words.some((w) => ["higher", "lower", "same"].includes(w) || w.startsWith('"'));
-      if (!own && r && lastRepNid === nid && r.mark !== "letter") { r.mark = "bracket"; r.unmarked = true; return; }
+      if (!own && r && lastRepNid === nid && r.mark !== "letter") { if (r.mark !== "bracket") { r.mark = "bracket"; r.unmarked = true; } return; }
       if (!r || lastRepNid !== nid || r.mark === "letter") {
         // none just before: it marks the phrase before it as repeated (the last beam group, else the last measure, else
         // the last note), as a ./. alone does; the book draws no bracket under that phrase, only under the signs after
@@ -1875,17 +1875,18 @@ ${close}</body>
       if (a.word) {
         const g = document.createElementNS(SVGNS, "g");
         g.setAttribute("class", "radif-repeat-word");
-        const t = document.createElementNS(SVGNS, "text"), x = a.x - slot * 0.22, y = a.bottom - h * 0.2;
+        const t = document.createElementNS(SVGNS, "text"), x = a.x - slot * 0.18, y = a.bottom - h * 0.25;
         t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "start");
-        t.setAttribute("font-size", Math.round(h * 0.6)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
+        t.setAttribute("font-size", Math.round(h * 0.42)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
         t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-30 ${x} ${y})`);
         t.textContent = a.word;
         g.appendChild(t); a.sys.appendChild(g);
       }
-      const x1 = a.x - slot * 0.45, x2 = a.x + slot * 0.45, y = a.bottom, d = h * 0.3;
-      const p = document.createElementNS(SVGNS, "path"); // up at its left end, down at its right, as Saba prints it
-      p.setAttribute("d", `M${x1} ${y - d} L${x1} ${y} L${x2} ${y} L${x2} ${y + d}`);
-      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "42");
+      // the site's own repeat bracket (drawBracket's shape, thickness and place under the staff), as wide as the sign's share
+      const x1 = a.x - slot * 0.4, x2 = a.x + slot * 0.4, y = a.bottom + 120, d = 70;
+      const p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("d", `M${x1 - d} ${y - d} L${x1} ${y} L${x2} ${y} L${x2 + d} ${y + d}`);
+      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "30");
       p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
       a.sys.appendChild(p);
     }
