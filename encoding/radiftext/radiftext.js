@@ -564,7 +564,7 @@
         if (nn && !fs.some((f) => f.startsWith("rep.n."))) fs.push("rep.n." + nn);
         fs.push("rep.mark." + r.mark);
         const text = r.mark === "letter" ? (r.first ? r.label : "") : r.mark === "box" ? r.printed : "";
-        return `<dir xml:id="${r.id}" staff="1" startid="#${r.span.from || r.span.start}" endid="#${r.span.endRest || r.span.end}" class="${fs.map((t) => "#" + t).join(" ")}"${r.mark === "letter" ? ` place="below" label="${r.label}"` : ""}>${esc(text)}</dir>`;
+        return `<dir xml:id="${r.id}" staff="1" startid="#${r.span.from || r.span.start}" endid="#${r.span.endRest || r.span.end}" class="${fs.map((t) => "#" + t).join(" ")}"${r.unmarked ? ' type="radif-unmarked"' : ""}${r.mark === "letter" ? ` place="below" label="${r.label}"` : ""}>${esc(text)}</dir>`;
       };
       cur.controls.push(r);
       reps.push(r);
@@ -577,8 +577,18 @@
     let lastRepeat = null, lastRepNid = -1;
     function repeatAgain(words, tok) {
       if (!cur) newMeasure();
-      const r = lastRepeat;
-      if (!r || lastRepNid !== nid || r.mark === "letter") { err(tok, "an empty << >>[repeat …] plays again the phrase of the repeat just before it, but there is none"); return; }
+      let r = lastRepeat;
+      if (!r || lastRepNid !== nid || r.mark === "letter") {
+        // none just before: it marks the phrase before it as repeated (the last beam group, else the last measure, else
+        // the last note), as a ./. alone does; the book draws no bracket under that phrase, only under the signs after
+        const prevBar = measures.length > 1 && !(cur && cur.events.length) ? measures[measures.length - 2] : null;
+        const span = lastGroup || (prevBar && prevBar.first ? { start: prevBar.first, end: prevBar.last, bars: [prevBar] } : lastNote ? { start: lastNote.id, end: lastNote.id } : null);
+        if (!span) { err(tok, "an empty << >>[repeat …] repeats the phrase before it, but there is none"); return; }
+        warn(tok, `the source does not mark which notes repeat; read as ${span.start}–${span.end}. Mark it with << … >> if you know.`);
+        r = repeatSign(span, "", words.filter((w) => w === "bracket" || w.startsWith('"') || /^[A-Z]$/.test(w)), tok);
+        r.unmarked = true;
+        return;
+      }
       let p = "same", d = 1, printed = "";
       for (const w of words) {
         if (["higher", "lower", "same"].includes(w)) p = w;
@@ -1830,7 +1840,7 @@ ${close}</body>
   const signsOf = (d, doc) => Array.from(doc.getElementsByTagNameNS(d.namespaceURI, "*")).filter((x) => x.getAttribute("corresp") === "#" + d.getAttribute("xml:id"));
   // bracket under the phrase and under each of its / signs
   function bracketRepeat(d, doc, container, order) {
-    drawBracket(phraseIds(d, order), container);
+    if (d.getAttribute("type") !== "radif-unmarked") drawBracket(phraseIds(d, order), container);
     const signs = signsOf(d, doc), lab = (s) => container.querySelector(`g[id="${s.getAttribute("xml:id")}-lab"]`);
     if (signs.some(lab)) return repeatChain(signs, lab, container);
     for (const s of signs) drawBracket([s.getAttribute("xml:id")], container);
@@ -1859,17 +1869,17 @@ ${close}</body>
       if (a.word) {
         const g = document.createElementNS(SVGNS, "g");
         g.setAttribute("class", "radif-repeat-word");
-        const t = document.createElementNS(SVGNS, "text"), x = a.x - slot * 0.12, y = a.bottom - h * 0.05;
+        const t = document.createElementNS(SVGNS, "text"), x = a.x - slot * 0.22, y = a.bottom - h * 0.2;
         t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "start");
-        t.setAttribute("font-size", Math.round(h * 0.7)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
-        t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-38 ${x} ${y})`);
+        t.setAttribute("font-size", Math.round(h * 0.6)); t.setAttribute("font-family", "'Vazirmatn', 'Noto Naskh Arabic', serif");
+        t.setAttribute("fill", "currentColor"); t.setAttribute("transform", `rotate(-30 ${x} ${y})`);
         t.textContent = a.word;
         g.appendChild(t); a.sys.appendChild(g);
       }
-      const x1 = a.x - slot * 0.45, x2 = a.x + slot * 0.45, y = a.bottom + h * 0.09, d = h * 0.2;
+      const x1 = a.x - slot * 0.45, x2 = a.x + slot * 0.45, y = a.bottom, d = h * 0.3;
       const p = document.createElementNS(SVGNS, "path"); // up at its left end, down at its right, as Saba prints it
       p.setAttribute("d", `M${x1} ${y - d} L${x1} ${y} L${x2} ${y} L${x2} ${y + d}`);
-      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "34");
+      p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "42");
       p.setAttribute("stroke-linejoin", "round"); p.setAttribute("class", "radif-repeat-bracket");
       a.sys.appendChild(p);
     }
