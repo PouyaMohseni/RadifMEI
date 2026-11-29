@@ -222,7 +222,8 @@ def notation() -> str:
 
 def learned(book: str | None = None) -> str:
     ix = _index()
-    key = "general" if not book else resolve(book)
+    # a book with lessons of its own is asked by its own name (Pirniakan 2011 is read with 2001's guide, not its lessons)
+    key = "general" if not book else book.strip() if book.strip() in ix["learned"] else resolve(book)
     files = ix["learned"].get(key, [])
     if not files:
         return f"No proofreading lessons for {key} yet." + ("" if key == "general" else " The general ones: get_learned() with no book.")
