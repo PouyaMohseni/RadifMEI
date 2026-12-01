@@ -241,6 +241,8 @@
   }
   function convert(text, opts) {
     opts = opts || {};
+    // a piano's grand staff: a system's lower staff on the next line, starting with + (clef: G F)
+    if (!opts.staff && /^[ \t]*\+/m.test(text)) return grandStaff(text, opts);
     const errors = [], warnings = [];
     // each message keeps where it happens: the line, the column, and how many characters (the token) it is about
     const at = (t) => ({ line: t ? t.line : 0, col: t ? t.col : 0, len: t ? (t.len != null ? t.len : t.text ? t.text.length : 0) : 0 });
@@ -282,9 +284,18 @@
     const sid = ed ? ed.sid : "x";
     const instrument = (H.instrument || (ed && ed.instrument) || "tar").toLowerCase();
     // clef: G (treble), or G8 (treble with an 8 below: it sounds an octave lower, as many tar books print it)
-    let clefDis = "", octDown = 0;
-    if (H.clef) { if (/^G8$/i.test(H.clef.trim())) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; } else if (!/^G$/i.test(H.clef.trim())) err(hdr("clef"), `clef "${H.clef}": write G, or G8 for the treble clef with an 8 below`); }
-    const pre = H.ids ? H.ids.trim() : "n";
+    // F: the bass clef. Two clefs (clef: G F) are a grand staff's, the upper staff's then the lower's (its lines start with +)
+    let clefDis = "", octDown = 0, clefShape = "G", clefLine = "2";
+    const clefs = (H.clef || "").trim().split(/\s+/).filter(Boolean);
+    if (clefs.length > 2) err(hdr("clef"), `clef "${H.clef}": one clef, or two for a grand staff (clef: G F)`);
+    if (clefs.length === 2 && !opts.staff) err(hdr("clef"), `two clefs are a grand staff's: write each system's lower staff on the next line, starting with +`);
+    const clef = clefs[opts.staff === 2 ? 1 : 0] || (opts.staff === 2 ? "F" : "");
+    if (clef) {
+      if (/^G8$/i.test(clef)) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; }
+      else if (/^F$/i.test(clef)) { clefShape = "F"; clefLine = "4"; }
+      else if (!/^G$/i.test(clef)) err(hdr("clef", clef), `clef "${clef}": write G, G8 for the treble clef with an 8 below, or F for the bass clef`);
+    }
+    const pre = (H.ids ? H.ids.trim() : "n") + (opts.staff === 2 ? "b" : "");
     const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
 
     // key signature: in the header, and again on a line of its own between systems where the book changes it
@@ -1096,7 +1107,7 @@ ${open}<score>
 <scoreDef${prefFont ? ` music.name="${esc(prefFont)}"` : ""}>
 ${ed || symbolDefs.length ? `<symbolTable>\n${ed ? ed.conventions : ""}\n${symbolDefs.join("\n")}\n</symbolTable>` : ""}
 ${headings ? `<pgHead func="first">${headings}</pgHead>` : ""}
-<staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"${clefDis} label="${esc(instrument)}">${keySig}${meterSig}</staffDef></staffGrp>
+<staffGrp><staffDef n="1" lines="5" clef.shape="${clefShape}" clef.line="${clefLine}"${clefDis} label="${esc(instrument)}">${keySig}${meterSig}</staffDef></staffGrp>
 </scoreDef>
 <section>
 ${pb}${mParts.join("\n")}
@@ -1114,7 +1125,61 @@ ${close}</body>
     const link = (id, attr) => { const at = `<note xml:id="${id}"`; if (meiOut.includes(at)) meiOut = meiOut.replace(at, at + attr); else warn({ line: 1, col: 1 }, `${id} in facs:/sync: is not a note of this piece`); };
     if (H.scan) for (const [id] of facsAnchors) link(id, ` facs="#z.${id}"`);
     for (const [id] of syncFirst) link(id, ` when="#w.${id}"`);
-    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H, tempos, tempo: tempos[0] || null };
+    const bars = measures.map((m) => ({ time: m.time || 0, sb: !!m.sb }));
+    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H, tempos, tempo: tempos[0] || null, bars };
+  }
+
+  // A grand staff (piano): each system's upper staff on its line, its lower staff on the next line starting with +.
+  // Both are converted on their own (the lower with the second clef, its ids ending in b), then the lower staff of
+  // every bar goes into the same bar of the upper as <staff n="2">, with its signs; the two staves of a system must
+  // have the same bars, each lasting as long as the other's.
+  function grandStaff(text, opts) {
+    const lines = text.split(/\r?\n/);
+    const low = (l) => /^[ \t]*\+/.test(l);
+    const meta = (l) => { const t = l.replace(/%.*/, "").trim(); return !t || (/^[a-z][a-z-]*\s*:/i.test(t) && !/^[A-Ga-g][#bksn]?\d/.test(t)); };
+    const upText = lines.map((l) => (low(l) ? "" : l)).join("\n");
+    const lowText = lines.map((l) => (low(l) ? l.replace("+", " ") : meta(l) ? l : "")).join("\n");
+    const up = convert(upText, Object.assign({}, opts, { staff: 1 })), lo = convert(lowText, Object.assign({}, opts, { staff: 2 }));
+    const seen = new Set(), errors = [], warnings = [];
+    const add = (list, out) => { for (const e of list) { const k = `${e.line}:${e.col}:${e.msg}`; if (!seen.has(k)) { seen.add(k); out.push(e); } } };
+    add(up.errors, errors); add(lo.errors, errors); add(up.warnings, warnings); add(lo.warnings, warnings);
+    // the systems: each music line and the + line under it
+    const sys = [];
+    lines.forEach((l, i) => {
+      if (meta(l)) return;
+      if (low(l)) { const s = sys[sys.length - 1]; if (!s || s.low != null) errors.push({ line: i + 1, col: 1, len: 1, msg: "a + line is the lower staff of the system on the line above it: one + line under each system" }); else s.low = i; }
+      else sys.push({ up: i, low: null });
+    });
+    for (const s of sys) if (s.low == null) errors.push({ line: s.up + 1, col: 1, len: 1, msg: "a grand staff: this system has no lower staff (the next line, starting with +)" });
+    // the bars of each system, in both staves
+    const per = (bars) => { const out = [[]]; for (const b of bars) { out[out.length - 1].push(b); if (b.sb) out.push([]); } return out.filter((x) => x.length); };
+    const A = per(up.bars || []), B = per(lo.bars || []);
+    sys.forEach((s, k) => {
+      if (s.low == null || !A[k] || !B[k]) return;
+      if (A[k].length !== B[k].length) errors.push({ line: s.low + 1, col: 1, len: lines[s.low].length, msg: `the lower staff has ${B[k].length} bar${B[k].length === 1 ? "" : "s"}, the upper ${A[k].length}: a system's two staves have the same bars` });
+      else A[k].forEach((b, j) => { if (Math.abs(b.time - B[k][j].time) > 1e-6) errors.push({ line: s.low + 1, col: 1, len: lines[s.low].length, msg: `bar ${j + 1} of this system lasts ${+B[k][j].time.toFixed(3)} in the lower staff and ${+b.time.toFixed(3)} in the upper (in whole notes): the two staves of a bar last alike` }); });
+    });
+    // the lower staff's bars, into the upper's
+    const lowBars = [];
+    lo.mei.replace(/<measure [^>]*>\n([\s\S]*?)\n<\/measure>/g, (m, body) => {
+      const st = body.match(/^ {2}<staff n="1">[\s\S]*?\n {2}<\/staff>/m);
+      const ren = (x) => x.replace(/(xml:id="|#)r(\d+)/g, "$1rb$2");
+      lowBars.push({ staff: ren(st ? st[0] : "").replace('<staff n="1">', '<staff n="2">'), controls: ren(body.replace(st ? st[0] : "", "")).replace(/ staff="1"/g, ' staff="2"').replace(/^\n+|\n+$/g, "") });
+      return m;
+    });
+    let k = 0;
+    let mei = up.mei.replace(/(<measure [^>]*>\n {2}<staff n="1">[\s\S]*?\n {2}<\/staff>)/g, (m) => { const b = lowBars[k++]; return b ? `${m}\n${b.staff}${b.controls ? "\n" + b.controls : ""}` : m; });
+    // the key's accidentals stand two octaves lower on the bass staff (Bb4 on the treble's middle line, Bb2 on the bass's
+    // second): a key change between systems names each staff's own
+    const down2 = (k) => k.replace(/(<keyAccid [^>]*?oct=")(\d+)"/g, (m, a, o) => `${a}${+o - 2}"`);
+    const lowDef = down2((lo.mei.match(/<staffDef n="1"[\s\S]*?<\/staffDef>/) || [""])[0].replace('n="1"', 'n="2"').replace(/ label="[^"]*"/, ""));
+    mei = mei.replace(/<staffGrp>(<staffDef n="1"[\s\S]*?<\/staffDef>)<\/staffGrp>/, (m, d) => {
+      const label = (d.match(/ label="([^"]*)"/) || [])[1] || "";
+      return `<staffGrp symbol="brace" bar.thru="true"${label ? ` label="${label}"` : ""}>${d.replace(/ label="[^"]*"/, "")}${lowDef}</staffGrp>`;
+    });
+    mei = mei.replace(/<scoreDef>(<keySig>[\s\S]*?<\/keySig>)([\s\S]*?)<\/scoreDef>/g, (m, ks, rest) => /oct="/.test(ks)
+      ? `<scoreDef>${rest}<staffGrp><staffDef n="1">${ks}</staffDef><staffDef n="2">${down2(ks)}</staffDef></staffGrp></scoreDef>` : m);
+    return Object.assign({}, up, { mei, errors, warnings, positions: Object.assign({}, up.positions, lo.positions), bars: up.bars, staves: 2 });
   }
 
   // ------------------------------------------------------------------ display copy for Verovio

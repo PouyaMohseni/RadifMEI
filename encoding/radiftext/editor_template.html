@@ -743,6 +743,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <span class="morelist filelist" id="filelist" hidden>
           <span class="mh">Download</span>
           <button type="button" id="download" title="The music with its alignment (Ctrl/⌘ S)">MEI <small>.mei</small></button>
+          <button type="button" id="savexml" title="music21, MuseScore, Finale, Sibelius, Dorico">MusicXML <small>.musicxml</small></button>
+          <button type="button" id="savemidi" title="As played: ornaments and repeats written out, koron and sori bent">MIDI <small>.mid</small></button>
           <button type="button" id="pdf" title="Ctrl/⌘ P">Score <small>PDF</small></button>
           <button type="button" id="fileaudio">Audio <small>.wav</small></button>
           <button type="button" id="copy">Copy MEI</button>
@@ -998,7 +1000,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>dastgah: avaz: gusheh:</dt><dd>where the piece sits; <code>piece:</code> for something that is not a gusheh. <code>number:</code> as printed. <code>order: 2</code> when it is the second gusheh starting on its page: with <code>page:</code> it gives the piece's place in its book (the folders follow the books' order).</dd>
           <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on; inside a system, right after the barline where it is printed: <code>| [key: F#5 C#5] D5/4 …</code> (<code>[key:]</code> alone: no key from there). Likewise <code>page: 13</code> on a line of its own: the book's next page starts with the next system.</dd>
           <dt>time:</dt><dd><code>3/4</code>, or <code>free</code> (or <code>none</code>) for free meter.</dd>
-          <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>G</code> is the default.</dd>
+          <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>F</code> the bass clef; <code>G</code> is the default.</dd>
+          <dt>clef: G F  ·  + | …</dt><dd>a grand staff (piano): each system's lower staff on the next line, starting with <code>+</code>; the two staves have the same bars, each as long as the other's.</dd>
           <dt>time:</dt><dd>The time signature, <code>time: 4/4</code> (free or none for free meter). A change printed in the music: the meter right after its barline, <code>| 6/4 C5/4 …</code>, or <code>| free …</code> (or <code>| none …</code>) for free meter from there. Your <code>|</code> barlines are kept; a measure that does not fill its meter is only a warning.</dd>
           <dt>[8 below]</dt><dd>An 8 under one note: written as printed, sounds an octave lower (<code>[8 above]</code>: higher). Over a passage with a dotted line: <code>&lt;&lt; … &gt;&gt;[8 below]</code>, one on each printed line it runs over. I8 or II8 (the octave the first time only, or on the repeat only): <code>&lt;&lt; … &gt;&gt;[8 below II]</code>, <code>[8 above I]</code>, around the whole phrase it is printed under or over.</dd>
           <dt>poem: poet: form:</dt><dd>the poem sung, its poet and form. <code>couplet: half-line / half-line</code> for a poem printed apart.</dd>
@@ -1079,6 +1082,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </script>
 <script>
 {{PERFORM_JS}}
+</script>
+<script>
+{{MUSICXML_JS}}
 </script>
 <script>
 const FONTS = {{FONTS_JSON}};
@@ -1856,6 +1862,20 @@ async function saveEverything() {
   document.addEventListener("click", (e) => { if (!$("filelist").hidden && !e.target.closest("#filemenu")) close(); });
   $("filelist").addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
   $("fileaudio").addEventListener("click", () => $("audiobtn").click());
+  $("savexml").addEventListener("click", () => {
+    close();
+    if (!last || !last.mei || (last.errors || []).length) { setStatus("MusicXML: fix the errors first", "bad"); return; }
+    try { save(RadifMusicXML.toMusicXML(last.mei, { signs: SIGNS }), base() + ".musicxml", "application/vnd.recordare.musicxml+xml"); }
+    catch (e) { setStatus("MusicXML: " + e.message, "bad"); }
+  });
+  $("savemidi").addEventListener("click", () => {
+    close();
+    if (!last || !last.mei || (last.errors || []).length) { setStatus("MIDI: fix the errors first", "bad"); return; }
+    try {
+      const r = RadifPerform.perform(last.mei, GESTURES, playOpts());
+      save(RadifPerform.toMidi(r, { instrument: ((last.mei.match(/<staffGrp[^>]*\slabel="([^"]*)"/) || last.mei.match(/<staffDef[^>]*\slabel="([^"]*)"/) || [])[1] || ""), title: base() }), base() + ".mid", "audio/midi");
+    } catch (e) { setStatus("MIDI: " + e.message, "bad"); }
+  });
   $("savert").addEventListener("click", () => { close(); save(src.value.endsWith("\n") ? src.value : src.value + "\n", base() + ".rt", "text/plain"); });
   $("saveal").addEventListener("click", () => { close(); save(alignText(), base() + ".align.json", "application/json"); });
   $("savezip").addEventListener("click", () => { close(); saveEverything(); });

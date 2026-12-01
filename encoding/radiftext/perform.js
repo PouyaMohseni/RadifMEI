@@ -106,6 +106,11 @@
       ms.end = beat;
       const second = layers.find((l, i) => i > 0 && l.getAttribute("n") === "2");
       if (second) { ms.voice2 = []; out = { items: ms.voice2, voice: 2 }; beat = ms.start; walk(second, 1); beat = ms.end; }
+      // a grand staff's lower staff (staff 2, a piano's left hand): its voices sound beside the first, as a second voice does
+      for (const st of els(m, "staff").filter((s) => s.getAttribute("n") && s.getAttribute("n") !== "1"))
+        for (const l of Array.from(st.children).filter((c) => c.localName === "layer" && c.getAttribute("type") !== "radif-gesture")) {
+          ms.voice2 = ms.voice2 || []; out = { items: ms.voice2, voice: 2 }; beat = ms.start; walk(l, 1); beat = ms.end;
+        }
       for (const c of Array.from(m.children)) if (c.localName !== "staff") ms.controls.push(c);
       measures.push(ms);
     }
@@ -1081,5 +1086,48 @@
     const P = parse(mei), S = sequence(P), A = attach(P, S);
     return { seq: expandRepeats(S, A).filter((it) => it.kind === "note").map((it) => ({ src: it.src, shift: it.shift || 0, copy: !!it.copy })), key: S.key };
   }
-  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder };
+  // ------------------------------------------------------------------ MIDI file
+  // The piece as played (perform's events: ornaments and repeats written out) as a standard MIDI file. koron and sori
+  // sound as they do in the player: each note on a channel of its own bend (the usual ±2 semitones), so notes with
+  // different bends that sound together never share a channel; a slide bends to its note. One beat is one second at
+  // the tempo played (a tempo of 60), so the file keeps the player's timing exactly.
+  const GM = { piano: 0, santur: 15, tar: 104, setar: 104, violin: 40, kamancheh: 110, ney: 73, voice: 52, tombak: 116, oud: 24, barbat: 24 };
+  function toMidi(result, opts = {}) {
+    const PPQ = 960, TICKS = PPQ; // a beat is a second
+    const tick = (sec) => Math.max(0, Math.round(sec * TICKS));
+    const chans = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15].map((c) => ({ c, free: 0, bend: 8192 }));
+    const bendOf = (semis) => Math.max(0, Math.min(16383, Math.round(8192 + semis / 2 * 8192)));
+    const ev = []; // [tick, order, bytes]
+    for (const e of (result.events || []).filter((x) => x.cents != null && x.dur > 0).sort((a, b) => a.t - b.t)) {
+      const m = e.cents / 100, key = Math.max(0, Math.min(127, Math.round(m))), b = bendOf(m - key);
+      const t0 = tick(e.t), t1 = Math.max(t0 + 1, tick(e.t + e.dur));
+      // a channel free at this time, with this bend if one is
+      const free = chans.filter((c) => c.free <= t0);
+      const ch = free.find((c) => c.bend === b) || free.sort((x, y) => x.free - y.free)[0] || chans.slice().sort((x, y) => x.free - y.free)[0];
+      if (ch.bend !== b) { ev.push([t0, 1, [0xe0 | ch.c, b & 0x7f, b >> 7]]); ch.bend = b; }
+      const vel = Math.max(1, Math.min(127, Math.round((e.vel > 1.5 ? e.vel / 127 : e.vel || 0.7) * 100)));
+      ev.push([t0, 2, [0x90 | ch.c, key, vel]]);
+      if (e.slide && e.slide.to != null) { // a slide: the bend moves to the note it reaches, in steps
+        const from = Math.max(t0, tick(e.slide.from)), to = (e.slide.to / 100) - key, steps = 8;
+        for (let i = 1; i <= steps; i++) { const bb = bendOf(Math.max(-2, Math.min(2, (m - key) + ((to - (m - key)) * i) / steps))); ev.push([from + Math.round((t1 - from) * i / steps) - 1, 1, [0xe0 | ch.c, bb & 0x7f, bb >> 7]]); ch.bend = bb; }
+      }
+      ev.push([t1, 0, [0x80 | ch.c, key, 0]]);
+      ch.free = t1;
+    }
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const prog = GM[(opts.instrument || "").toLowerCase()] ?? 104;
+    const head = [[0, 0, [0xff, 0x51, 0x03, 0x0f, 0x42, 0x40]]]; // tempo 60: a beat is 1,000,000 µs
+    if (opts.title) { const t = Array.from(new TextEncoder().encode(String(opts.title).slice(0, 120))); head.push([0, 0, [0xff, 0x03, t.length, ...t]]); }
+    for (const c of chans) head.push([0, 0, [0xc0 | c.c, prog]], [0, 0, [0xe0 | c.c, 0, 64]]);
+    const all = head.concat(ev);
+    const vlq = (n) => { const out = [n & 0x7f]; while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80); return out; };
+    const track = [];
+    let last = 0;
+    for (const [t, , bytes] of all) { track.push(...vlq(Math.max(0, t - last)), ...bytes); last = Math.max(last, t); }
+    track.push(0, 0xff, 0x2f, 0x00);
+    const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+    return new Uint8Array([0x4d, 0x54, 0x68, 0x64, ...u32(6), 0, 0, 0, 1, PPQ >> 8, PPQ & 255, 0x4d, 0x54, 0x72, 0x6b, ...u32(track.length), ...track]);
+  }
+
+  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder, toMidi };
 });

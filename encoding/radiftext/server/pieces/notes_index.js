@@ -23,17 +23,19 @@ function index(rt) {
     }
     if (!l) { where.push(null); continue; }
     inHead = false;
-    sys += 1;
+    if (!l.startsWith("+")) sys += 1; // a grand staff's lower staff (+) is the same system as the line above
     where.push([page, sys]);
   }
   const lineOf = new Map(Object.entries(r.positions).map(([id, p]) => [id, p.line]));
   const out = [];
-  let bar = "", second = false;
-  // the melody: a bar's second voice (& in the text, layer 2) is left out
-  const re = /<measure\b[^>]*>|<layer\b[^>]*>|<note\b[^>]*?\/?>(?:\s*<accid\b[^>]*\/>)?/g;
+  let bar = "", second = false, lower = false;
+  // the melody: a bar's second voice (& in the text, layer 2) is left out, and a grand staff's lower staff (staff 2)
+  const re = /<measure\b[^>]*>|<staff\b[^>]*>|<layer\b[^>]*>|<note\b[^>]*?\/?>(?:\s*<accid\b[^>]*\/>)?/g;
   for (const m of r.mei.matchAll(re)) {
     const tag = m[0];
     if (tag.startsWith("<measure")) { bar = attr(tag, "n"); continue; }
+    if (tag.startsWith("<staff")) { lower = attr(tag, "n") !== "1"; continue; }
+    if (lower) continue;
     if (tag.startsWith("<layer")) { second = attr(tag, "n") !== "1"; continue; }
     if (second) continue;
     const id = attr(tag, "xml:id"), ln = lineOf.get(id);
