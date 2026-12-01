@@ -6,6 +6,14 @@ the book's edition record and its glyph table, and draws it with the school's fo
 - **Editor:** `radif-editor.html` (also published as a web page). Type on the left, see the score on
   the right, copy or download the MEI. The `?` button lists the syntax and every sign.
 - **Command line:** `node radiftext.js page.rt > page.mei`
+- **MusicXML:** `node musicxml.js page.rt > page.musicxml` (or from a `.mei`; in the editor, File → MusicXML).
+  koron and sori are MusicXML's own `koron` / `sori` accidentals (alter -0.5 / +0.5); signs with a MusicXML equivalent
+  become it, every other radif sign an `<other-technical>` with its name; a grand staff is one part on two staves.
+- **MIDI:** in the editor, File → MIDI: the piece as the player plays it (ornaments and repeats written out),
+  koron and sori as pitch bends.
+- **music21:** `encoding/tools/radif_music21.py`: `load("page.rt")` gives a music21 Score (through the MusicXML);
+  `python3 encoding/tools/radif_music21.py page.rt` prints its notes, accidentals and signs. For Humdrum, convert
+  the MusicXML (humlib's `musicxml2hum`).
 - **Build and test:** `python build.py` writes `radiftext-data.js` from the dataset, converts every
   `examples/*.rt`, validates against MEI 5.1, writes out repeats, runs `radif_check.py` (no errors
   allowed), and rebuilds the editor.

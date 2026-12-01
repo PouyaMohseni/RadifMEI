@@ -749,6 +749,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <span class="morelist filelist" id="filelist" hidden>
           <span class="mh">Download</span>
           <button type="button" id="download" title="The music with its alignment (Ctrl/⌘ S)">MEI <small>.mei</small></button>
+          <button type="button" id="savexml" title="music21, MuseScore, Finale, Sibelius, Dorico">MusicXML <small>.musicxml</small></button>
+          <button type="button" id="savemidi" title="As played: ornaments and repeats written out, koron and sori bent">MIDI <small>.mid</small></button>
           <button type="button" id="pdf" title="Ctrl/⌘ P">Score <small>PDF</small></button>
           <button type="button" id="fileaudio">Audio <small>.wav</small></button>
           <button type="button" id="copy">Copy MEI</button>
@@ -1004,7 +1006,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>dastgah: avaz: gusheh:</dt><dd>where the piece sits; <code>piece:</code> for something that is not a gusheh. <code>number:</code> as printed. <code>order: 2</code> when it is the second gusheh starting on its page: with <code>page:</code> it gives the piece's place in its book (the folders follow the books' order).</dd>
           <dt>key:</dt><dd>in printed order: <code>F#5 Bb4 Ek5</code> (# sharp, b flat, k koron, s sori). Notes then sound with it. Where the book changes the key, a <code>key:</code> line of its own between two systems: the new key from the next system on; inside a system, right after the barline where it is printed: <code>| [key: F#5 C#5] D5/4 …</code> (<code>[key:]</code> alone: no key from there). Likewise <code>page: 13</code> on a line of its own: the book's next page starts with the next system.</dd>
           <dt>time:</dt><dd><code>3/4</code>, or <code>free</code> (or <code>none</code>) for free meter.</dd>
-          <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>G</code> is the default.</dd>
+          <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>F</code> the bass clef; <code>G</code> is the default.</dd>
+          <dt>clef: G F  ·  + | …</dt><dd>a grand staff (piano): each system's lower staff on the next line, starting with <code>+</code>; the two staves have the same bars, each as long as the other's.</dd>
           <dt>time:</dt><dd>The time signature, <code>time: 4/4</code> (free or none for free meter). A change printed in the music: the meter right after its barline, <code>| 6/4 C5/4 …</code>, or <code>| free …</code> (or <code>| none …</code>) for free meter from there. Your <code>|</code> barlines are kept; a measure that does not fill its meter is only a warning.</dd>
           <dt>[8 below]</dt><dd>An 8 under one note: written as printed, sounds an octave lower (<code>[8 above]</code>: higher). Over a passage with a dotted line: <code>&lt;&lt; … &gt;&gt;[8 below]</code>, one on each printed line it runs over. I8 or II8 (the octave the first time only, or on the repeat only): <code>&lt;&lt; … &gt;&gt;[8 below II]</code>, <code>[8 above I]</code>, around the whole phrase it is printed under or over.</dd>
           <dt>poem: poet: form:</dt><dd>the poem sung, its poet and form. <code>couplet: half-line / half-line</code> for a poem printed apart.</dd>
@@ -1329,6 +1332,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   }
   function convert(text, opts) {
     opts = opts || {};
+    // a piano's grand staff: a system's lower staff on the next line, starting with + (clef: G F)
+    if (!opts.staff && /^[ \t]*\+/m.test(text)) return grandStaff(text, opts);
     const errors = [], warnings = [];
     // each message keeps where it happens: the line, the column, and how many characters (the token) it is about
     const at = (t) => ({ line: t ? t.line : 0, col: t ? t.col : 0, len: t ? (t.len != null ? t.len : t.text ? t.text.length : 0) : 0 });
@@ -1370,9 +1375,18 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     const sid = ed ? ed.sid : "x";
     const instrument = (H.instrument || (ed && ed.instrument) || "tar").toLowerCase();
     // clef: G (treble), or G8 (treble with an 8 below: it sounds an octave lower, as many tar books print it)
-    let clefDis = "", octDown = 0;
-    if (H.clef) { if (/^G8$/i.test(H.clef.trim())) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; } else if (!/^G$/i.test(H.clef.trim())) err(hdr("clef"), `clef "${H.clef}": write G, or G8 for the treble clef with an 8 below`); }
-    const pre = H.ids ? H.ids.trim() : "n";
+    // F: the bass clef. Two clefs (clef: G F) are a grand staff's, the upper staff's then the lower's (its lines start with +)
+    let clefDis = "", octDown = 0, clefShape = "G", clefLine = "2";
+    const clefs = (H.clef || "").trim().split(/\s+/).filter(Boolean);
+    if (clefs.length > 2) err(hdr("clef"), `clef "${H.clef}": one clef, or two for a grand staff (clef: G F)`);
+    if (clefs.length === 2 && !opts.staff) err(hdr("clef"), `two clefs are a grand staff's: write each system's lower staff on the next line, starting with +`);
+    const clef = clefs[opts.staff === 2 ? 1 : 0] || (opts.staff === 2 ? "F" : "");
+    if (clef) {
+      if (/^G8$/i.test(clef)) { clefDis = ' clef.dis="8" clef.dis.place="below"'; octDown = 1; }
+      else if (/^F$/i.test(clef)) { clefShape = "F"; clefLine = "4"; }
+      else if (!/^G$/i.test(clef)) err(hdr("clef", clef), `clef "${clef}": write G, G8 for the treble clef with an 8 below, or F for the bass clef`);
+    }
+    const pre = (H.ids ? H.ids.trim() : "n") + (opts.staff === 2 ? "b" : "");
     const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
 
     // key signature: in the header, and again on a line of its own between systems where the book changes it
@@ -2184,7 +2198,7 @@ ${open}<score>
 <scoreDef${prefFont ? ` music.name="${esc(prefFont)}"` : ""}>
 ${ed || symbolDefs.length ? `<symbolTable>\n${ed ? ed.conventions : ""}\n${symbolDefs.join("\n")}\n</symbolTable>` : ""}
 ${headings ? `<pgHead func="first">${headings}</pgHead>` : ""}
-<staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"${clefDis} label="${esc(instrument)}">${keySig}${meterSig}</staffDef></staffGrp>
+<staffGrp><staffDef n="1" lines="5" clef.shape="${clefShape}" clef.line="${clefLine}"${clefDis} label="${esc(instrument)}">${keySig}${meterSig}</staffDef></staffGrp>
 </scoreDef>
 <section>
 ${pb}${mParts.join("\n")}
@@ -2202,7 +2216,61 @@ ${close}</body>
     const link = (id, attr) => { const at = `<note xml:id="${id}"`; if (meiOut.includes(at)) meiOut = meiOut.replace(at, at + attr); else warn({ line: 1, col: 1 }, `${id} in facs:/sync: is not a note of this piece`); };
     if (H.scan) for (const [id] of facsAnchors) link(id, ` facs="#z.${id}"`);
     for (const [id] of syncFirst) link(id, ` when="#w.${id}"`);
-    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H, tempos, tempo: tempos[0] || null };
+    const bars = measures.map((m) => ({ time: m.time || 0, sb: !!m.sb }));
+    return { mei: meiOut, errors, warnings, positions, school: prefSchool, header: H, tempos, tempo: tempos[0] || null, bars };
+  }
+
+  // A grand staff (piano): each system's upper staff on its line, its lower staff on the next line starting with +.
+  // Both are converted on their own (the lower with the second clef, its ids ending in b), then the lower staff of
+  // every bar goes into the same bar of the upper as <staff n="2">, with its signs; the two staves of a system must
+  // have the same bars, each lasting as long as the other's.
+  function grandStaff(text, opts) {
+    const lines = text.split(/\r?\n/);
+    const low = (l) => /^[ \t]*\+/.test(l);
+    const meta = (l) => { const t = l.replace(/%.*/, "").trim(); return !t || (/^[a-z][a-z-]*\s*:/i.test(t) && !/^[A-Ga-g][#bksn]?\d/.test(t)); };
+    const upText = lines.map((l) => (low(l) ? "" : l)).join("\n");
+    const lowText = lines.map((l) => (low(l) ? l.replace("+", " ") : meta(l) ? l : "")).join("\n");
+    const up = convert(upText, Object.assign({}, opts, { staff: 1 })), lo = convert(lowText, Object.assign({}, opts, { staff: 2 }));
+    const seen = new Set(), errors = [], warnings = [];
+    const add = (list, out) => { for (const e of list) { const k = `${e.line}:${e.col}:${e.msg}`; if (!seen.has(k)) { seen.add(k); out.push(e); } } };
+    add(up.errors, errors); add(lo.errors, errors); add(up.warnings, warnings); add(lo.warnings, warnings);
+    // the systems: each music line and the + line under it
+    const sys = [];
+    lines.forEach((l, i) => {
+      if (meta(l)) return;
+      if (low(l)) { const s = sys[sys.length - 1]; if (!s || s.low != null) errors.push({ line: i + 1, col: 1, len: 1, msg: "a + line is the lower staff of the system on the line above it: one + line under each system" }); else s.low = i; }
+      else sys.push({ up: i, low: null });
+    });
+    for (const s of sys) if (s.low == null) errors.push({ line: s.up + 1, col: 1, len: 1, msg: "a grand staff: this system has no lower staff (the next line, starting with +)" });
+    // the bars of each system, in both staves
+    const per = (bars) => { const out = [[]]; for (const b of bars) { out[out.length - 1].push(b); if (b.sb) out.push([]); } return out.filter((x) => x.length); };
+    const A = per(up.bars || []), B = per(lo.bars || []);
+    sys.forEach((s, k) => {
+      if (s.low == null || !A[k] || !B[k]) return;
+      if (A[k].length !== B[k].length) errors.push({ line: s.low + 1, col: 1, len: lines[s.low].length, msg: `the lower staff has ${B[k].length} bar${B[k].length === 1 ? "" : "s"}, the upper ${A[k].length}: a system's two staves have the same bars` });
+      else A[k].forEach((b, j) => { if (Math.abs(b.time - B[k][j].time) > 1e-6) errors.push({ line: s.low + 1, col: 1, len: lines[s.low].length, msg: `bar ${j + 1} of this system lasts ${+B[k][j].time.toFixed(3)} in the lower staff and ${+b.time.toFixed(3)} in the upper (in whole notes): the two staves of a bar last alike` }); });
+    });
+    // the lower staff's bars, into the upper's
+    const lowBars = [];
+    lo.mei.replace(/<measure [^>]*>\n([\s\S]*?)\n<\/measure>/g, (m, body) => {
+      const st = body.match(/^ {2}<staff n="1">[\s\S]*?\n {2}<\/staff>/m);
+      const ren = (x) => x.replace(/(xml:id="|#)r(\d+)/g, "$1rb$2");
+      lowBars.push({ staff: ren(st ? st[0] : "").replace('<staff n="1">', '<staff n="2">'), controls: ren(body.replace(st ? st[0] : "", "")).replace(/ staff="1"/g, ' staff="2"').replace(/^\n+|\n+$/g, "") });
+      return m;
+    });
+    let k = 0;
+    let mei = up.mei.replace(/(<measure [^>]*>\n {2}<staff n="1">[\s\S]*?\n {2}<\/staff>)/g, (m) => { const b = lowBars[k++]; return b ? `${m}\n${b.staff}${b.controls ? "\n" + b.controls : ""}` : m; });
+    // the key's accidentals stand two octaves lower on the bass staff (Bb4 on the treble's middle line, Bb2 on the bass's
+    // second): a key change between systems names each staff's own
+    const down2 = (k) => k.replace(/(<keyAccid [^>]*?oct=")(\d+)"/g, (m, a, o) => `${a}${+o - 2}"`);
+    const lowDef = down2((lo.mei.match(/<staffDef n="1"[\s\S]*?<\/staffDef>/) || [""])[0].replace('n="1"', 'n="2"').replace(/ label="[^"]*"/, ""));
+    mei = mei.replace(/<staffGrp>(<staffDef n="1"[\s\S]*?<\/staffDef>)<\/staffGrp>/, (m, d) => {
+      const label = (d.match(/ label="([^"]*)"/) || [])[1] || "";
+      return `<staffGrp symbol="brace" bar.thru="true"${label ? ` label="${label}"` : ""}>${d.replace(/ label="[^"]*"/, "")}${lowDef}</staffGrp>`;
+    });
+    mei = mei.replace(/<scoreDef>(<keySig>[\s\S]*?<\/keySig>)([\s\S]*?)<\/scoreDef>/g, (m, ks, rest) => /oct="/.test(ks)
+      ? `<scoreDef>${rest}<staffGrp><staffDef n="1">${ks}</staffDef><staffDef n="2">${down2(ks)}</staffDef></staffGrp></scoreDef>` : m);
+    return Object.assign({}, up, { mei, errors, warnings, positions: Object.assign({}, up.positions, lo.positions), bars: up.bars, staves: 2 });
   }
 
   // ------------------------------------------------------------------ display copy for Verovio
@@ -3415,6 +3483,11 @@ ${close}</body>
       ms.end = beat;
       const second = layers.find((l, i) => i > 0 && l.getAttribute("n") === "2");
       if (second) { ms.voice2 = []; out = { items: ms.voice2, voice: 2 }; beat = ms.start; walk(second, 1); beat = ms.end; }
+      // a grand staff's lower staff (staff 2, a piano's left hand): its voices sound beside the first, as a second voice does
+      for (const st of els(m, "staff").filter((s) => s.getAttribute("n") && s.getAttribute("n") !== "1"))
+        for (const l of Array.from(st.children).filter((c) => c.localName === "layer" && c.getAttribute("type") !== "radif-gesture")) {
+          ms.voice2 = ms.voice2 || []; out = { items: ms.voice2, voice: 2 }; beat = ms.start; walk(l, 1); beat = ms.end;
+        }
       for (const c of Array.from(m.children)) if (c.localName !== "staff") ms.controls.push(c);
       measures.push(ms);
     }
@@ -4390,8 +4463,484 @@ ${close}</body>
     const P = parse(mei), S = sequence(P), A = attach(P, S);
     return { seq: expandRepeats(S, A).filter((it) => it.kind === "note").map((it) => ({ src: it.src, shift: it.shift || 0, copy: !!it.copy })), key: S.key };
   }
-  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder };
+  // ------------------------------------------------------------------ MIDI file
+  // The piece as played (perform's events: ornaments and repeats written out) as a standard MIDI file. koron and sori
+  // sound as they do in the player: each note on a channel of its own bend (the usual ±2 semitones), so notes with
+  // different bends that sound together never share a channel; a slide bends to its note. One beat is one second at
+  // the tempo played (a tempo of 60), so the file keeps the player's timing exactly.
+  const GM = { piano: 0, santur: 15, tar: 104, setar: 104, violin: 40, kamancheh: 110, ney: 73, voice: 52, tombak: 116, oud: 24, barbat: 24 };
+  function toMidi(result, opts = {}) {
+    const PPQ = 960, TICKS = PPQ; // a beat is a second
+    const tick = (sec) => Math.max(0, Math.round(sec * TICKS));
+    const chans = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15].map((c) => ({ c, free: 0, bend: 8192 }));
+    const bendOf = (semis) => Math.max(0, Math.min(16383, Math.round(8192 + semis / 2 * 8192)));
+    const ev = []; // [tick, order, bytes]
+    for (const e of (result.events || []).filter((x) => x.cents != null && x.dur > 0).sort((a, b) => a.t - b.t)) {
+      const m = e.cents / 100, key = Math.max(0, Math.min(127, Math.round(m))), b = bendOf(m - key);
+      const t0 = tick(e.t), t1 = Math.max(t0 + 1, tick(e.t + e.dur));
+      // a channel free at this time, with this bend if one is
+      const free = chans.filter((c) => c.free <= t0);
+      const ch = free.find((c) => c.bend === b) || free.sort((x, y) => x.free - y.free)[0] || chans.slice().sort((x, y) => x.free - y.free)[0];
+      if (ch.bend !== b) { ev.push([t0, 1, [0xe0 | ch.c, b & 0x7f, b >> 7]]); ch.bend = b; }
+      const vel = Math.max(1, Math.min(127, Math.round((e.vel > 1.5 ? e.vel / 127 : e.vel || 0.7) * 100)));
+      ev.push([t0, 2, [0x90 | ch.c, key, vel]]);
+      if (e.slide && e.slide.to != null) { // a slide: the bend moves to the note it reaches, in steps
+        const from = Math.max(t0, tick(e.slide.from)), to = (e.slide.to / 100) - key, steps = 8;
+        for (let i = 1; i <= steps; i++) { const bb = bendOf(Math.max(-2, Math.min(2, (m - key) + ((to - (m - key)) * i) / steps))); ev.push([from + Math.round((t1 - from) * i / steps) - 1, 1, [0xe0 | ch.c, bb & 0x7f, bb >> 7]]); ch.bend = bb; }
+      }
+      ev.push([t1, 0, [0x80 | ch.c, key, 0]]);
+      ch.free = t1;
+    }
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const prog = GM[(opts.instrument || "").toLowerCase()] ?? 104;
+    const head = [[0, 0, [0xff, 0x51, 0x03, 0x0f, 0x42, 0x40]]]; // tempo 60: a beat is 1,000,000 µs
+    if (opts.title) { const t = Array.from(new TextEncoder().encode(String(opts.title).slice(0, 120))); head.push([0, 0, [0xff, 0x03, t.length, ...t]]); }
+    for (const c of chans) head.push([0, 0, [0xc0 | c.c, prog]], [0, 0, [0xe0 | c.c, 0, 64]]);
+    const all = head.concat(ev);
+    const vlq = (n) => { const out = [n & 0x7f]; while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80); return out; };
+    const track = [];
+    let last = 0;
+    for (const [t, , bytes] of all) { track.push(...vlq(Math.max(0, t - last)), ...bytes); last = Math.max(last, t); }
+    track.push(0, 0xff, 0x2f, 0x00);
+    const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+    return new Uint8Array([0x4d, 0x54, 0x68, 0x64, ...u32(6), 0, 0, 0, 1, PPQ >> 8, PPQ & 255, 0x4d, 0x54, 0x72, 0x6b, ...u32(track.length), ...track]);
+  }
+
+  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder, toMidi };
 });
+
+</script>
+<script>
+/* RadifMusicXML: a radif MEI (as radiftext.js writes it) as MusicXML 4.0, for music21, MuseScore, Finale, Sibelius,
+   Dorico and every program that reads MusicXML.
+
+   toMusicXML(mei, opts)   the MusicXML text. opts.signs: radiftext.js's SIGNS (each sign's name from its class).
+
+   koron and sori stay themselves: <alter> -0.5 / +0.5 with MusicXML's own <accidental>koron</accidental> and
+   <accidental>sori</accidental>; the key signature is written note by note (a non-traditional key), at the octaves the
+   book prints. A sign with a MusicXML equivalent becomes it (trill, mordent, fermata, staccato, accent, fingering,
+   glissando, tremolo …); every other radif sign is an <other-technical> carrying its name (music21 keeps that name
+   as the mark's displayText; it drops an <other-ornament>'s)
+   (tekiyeh, dorrab, chap, riz …), so nothing is dropped. A grand staff (clef: G F) is one part on two staves. Repeat
+   boxes are brackets with their count; free meter is <senza-misura/>; barlines and endings as printed.
+
+   Command line:  node musicxml.js piece.rt > piece.musicxml   (or a .mei)
+*/
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.RadifMusicXML = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // ------------------------------------------------------------------ a small XML reader (the MEI is ours: well formed)
+  const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  const unent = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] || m);
+  function parse(xml) {
+    const rootEl = { n: "#root", a: {}, c: [], t: "" };
+    const stack = [rootEl];
+    const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+    let m;
+    while ((m = re.exec(xml))) {
+      const top = stack[stack.length - 1];
+      if (m[1] != null) { top.c.push({ n: "#text", t: m[1] }); continue; }
+      if (m[6] != null) { if (m[6].trim() || top.c.length) top.c.push({ n: "#text", t: unent(m[6]) }); continue; }
+      if (!m[3]) continue;
+      if (m[2]) { stack.pop(); continue; }
+      const el = { n: m[3].replace(/^mei:/, ""), a: {}, c: [], p: top };
+      m[4].replace(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, (x, k, v1, v2) => { el.a[k] = unent(v1 != null ? v1 : v2); });
+      top.c.push(el);
+      if (!m[5]) stack.push(el);
+    }
+    return rootEl;
+  }
+  const kids = (el, name) => el.c.filter((c) => c.n === name);
+  const kid = (el, name) => el.c.find((c) => c.n === name);
+  const text = (el) => (el.n === "#text" ? el.t : el.c.map(text).join(""));
+  function find(el, name, out) { out = out || []; for (const c of el.c || []) { if (c.n === name) out.push(c); if (c.c) find(c, name, out); } return out; }
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const toks = (el) => (el.a.class || "").split(/\s+/).filter(Boolean).map((t) => t.replace(/^#/, ""));
+
+  // ------------------------------------------------------------------ pitch and time
+  const ALTER = { s: 1, f: -1, ss: 2, x: 2, ff: -2, n: 0, koron: -0.5, sori: 0.5, kf: -1.5, sf: -0.5 };
+  const ACCIDENTAL = { s: "sharp", f: "flat", ss: "double-sharp", x: "double-sharp", ff: "flat-flat", n: "natural", koron: "koron", sori: "sori", kf: "koron", sf: "sori" };
+  const TYPE = { long: "long", breve: "breve", 1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th", 256: "256th" };
+  const DIV = 3840; // divisions of a quarter note: every dotted value down to the 256th, triplets, quintuplets, sextuplets
+  const durOf = (d, dots, ratio) => {
+    let v = d === "long" ? 16 : d === "breve" ? 8 : 4 / (+d || 4), add = v;
+    for (let i = 0; i < (+dots || 0); i++) { add /= 2; v += add; }
+    return Math.round(v * DIV * ratio);
+  };
+
+  function toMusicXML(mei, opts) {
+    opts = opts || {};
+    const doc = parse(mei);
+    const music = find(doc, "music")[0];
+    if (!music) throw new Error("not an MEI file: no <music>");
+    // a sign's name from its class (the reverse of radiftext.js's SIGNS: aux.type1 → tekiyeh)
+    const NAME = {};
+    for (const [name, S] of Object.entries(opts.signs || {})) if (S && S.head && !NAME[S.head]) NAME[S.head] = name;
+    const signNames = (el) => toks(el).map((t) => NAME[t] || null).filter(Boolean);
+
+    const title = text(find(doc, "titleStmt")[0] ? kid(find(doc, "titleStmt")[0], "title") || { n: "#text", t: "" } : { n: "#text", t: "" }).trim();
+    const score = find(music, "score")[0];
+    const sd0 = kid(score, "scoreDef");
+    const defs = find(sd0, "staffDef");
+    const nStaves = Math.max(1, defs.length);
+    const grp = find(sd0, "staffGrp")[0] || { a: {} };
+    const instrument = (grp.a.label || (defs[0] && defs[0].a.label) || "").trim();
+
+    // every element by its id, and the control events (children of a measure that are not its staves)
+    const byId = {};
+    (function index(el) { for (const c of el.c || []) { if (c.a && c.a["xml:id"]) byId[c.a["xml:id"]] = c; if (c.c) index(c); } })(score);
+    const ref = (v) => (v || "").replace(/^#/, "");
+
+    // the measures in order, with what stands before each: a key or meter change, a system or page break, an ending
+    const measures = [];
+    let pend = { sb: false, pb: false, def: null };
+    (function walk(el, ending) {
+      for (const c of el.c) {
+        if (c.n === "measure") { measures.push({ el: c, ending, ...pend }); pend = { sb: false, pb: false, def: null }; }
+        else if (c.n === "sb") pend.sb = true;
+        else if (c.n === "pb") pend.pb = true;
+        else if (c.n === "scoreDef") pend.def = c;
+        else if (c.n === "ending") walk(c, c);
+        else if (c.n === "section") walk(c, ending);
+      }
+    })(find(score, "section")[0], null);
+
+    // every control event of the piece by the note it starts on and ends on (slurs run across barlines)
+    const startsAtAll = {}, endsAtAll = {};
+    for (const M of measures) for (const c of M.el.c) {
+      if (!c.a || c.n === "staff") continue;
+      const s = ref(c.a.startid), e = ref(c.a.endid);
+      if (s) (startsAtAll[s] = startsAtAll[s] || []).push(c);
+      if (e) (endsAtAll[e] = endsAtAll[e] || []).push(c);
+    }
+
+    // ---------------------------------------------------------------- attributes: clef, key, time
+    const clefXml = (sd, num) => {
+      if (!sd || !sd.a["clef.shape"]) return "";
+      const oc = sd.a["clef.dis"] ? `<clef-octave-change>${sd.a["clef.dis.place"] === "above" ? "" : "-"}${Math.round(+sd.a["clef.dis"] / 7)}</clef-octave-change>` : "";
+      return `<clef${num ? ` number="${num}"` : ""}><sign>${sd.a["clef.shape"]}</sign><line>${sd.a["clef.line"] || 2}</line>${oc}</clef>`;
+    };
+    const keyXml = (ks, num) => {
+      if (!ks) return "";
+      const acc = kids(ks, "keyAccid");
+      if (!acc.length) return `<key${num ? ` number="${num}"` : ""}><fifths>${+ks.a.sig || 0}</fifths></key>`;
+      const steps = acc.map((k) => `<key-step>${k.a.pname.toUpperCase()}</key-step><key-alter>${ALTER[k.a.accid] != null ? ALTER[k.a.accid] : 0}</key-alter>${/koron|sori|kf|sf/.test(k.a.accid) ? "" : `<key-accidental>${ACCIDENTAL[k.a.accid] || "natural"}</key-accidental>`}`).join("");
+      // (koron and sori in a key: the alter alone, -0.5 / +0.5; music21 refuses a <key-accidental>koron</key-accidental>)
+      const octs = acc.map((k, i) => (k.a.oct ? `<key-octave number="${i + 1}">${k.a.oct}</key-octave>` : "")).join("");
+      return `<key${num ? ` number="${num}"` : ""}>${steps}${octs}</key>`;
+    };
+    const timeXml = (ms) => {
+      if (!ms) return "";
+      if (ms.a.visible === "false" || !ms.a.count) return `<time print-object="no"><senza-misura/></time>`;
+      return `<time><beats>${ms.a.count}</beats><beat-type>${ms.a.unit}</beat-type></time>`;
+    };
+
+    // ---------------------------------------------------------------- the part
+    const parts = [];
+    let meterLen = null; // a measure's length in divisions, when there is a meter (for a measure rest or a ./.)
+    const firstMeter = find(sd0, "meterSig")[0];
+    if (firstMeter && firstMeter.a.count) meterLen = Math.round(+firstMeter.a.count * 4 / +firstMeter.a.unit * DIV);
+    const openSlurs = {}; // the slur's id → its number
+    let slurNo = 0;
+    const brackets = {}; // a repeat box's bracket number (MusicXML numbers overlapping brackets 1 to 6)
+    let bracketN = 0;
+    let prevLen = 0;
+
+    measures.forEach((M, mi) => {
+      const m = M.el, out = [];
+      // the controls of this measure, by the note they start on and the note they end on
+      const ctrl = m.c.filter((c) => c.n !== "staff" && c.n !== "#text");
+      const startsAt = {}, endsAt = {};
+      for (const c of ctrl) {
+        const s = ref(c.a.startid), e = ref(c.a.endid);
+        if (s) (startsAt[s] = startsAt[s] || []).push(c);
+        if (e) (endsAt[e] = endsAt[e] || []).push(c);
+      }
+      // controls of earlier measures that end in this one (a slur, a tie, a bracket across a barline)
+      for (const pm of measures.slice(0, mi)) for (const c of pm.el.c) {
+        const e = ref(c.a && c.a.endid);
+        if (e && findIn(m, e)) (endsAt[e] = endsAt[e] || []).push(c);
+      }
+
+      // attributes at the top of the measure
+      const attrs = [];
+      if (mi === 0) {
+        attrs.push(`<divisions>${DIV}</divisions>`);
+        if (nStaves > 1) {
+          defs.forEach((d, i) => attrs.push(keyXml(kid(d, "keySig") || find(sd0, "keySig")[0], i + 1)));
+          attrs.push(timeXml(firstMeter));
+          attrs.push(`<staves>${nStaves}</staves>`);
+          defs.forEach((d, i) => attrs.push(clefXml(d, i + 1)));
+        } else {
+          attrs.push(keyXml(kid(defs[0] || { c: [] }, "keySig") || find(sd0, "keySig")[0]));
+          attrs.push(timeXml(firstMeter));
+          attrs.push(clefXml(defs[0]));
+        }
+      } else if (M.def) {
+        const sds = find(M.def, "staffDef");
+        if (sds.length) sds.forEach((d) => { const ks = kid(d, "keySig"); if (ks) attrs.push(keyXml(ks, nStaves > 1 ? +d.a.n : 0)); });
+        else { const ks = kid(M.def, "keySig"); if (ks) attrs.push(keyXml(ks)); }
+        const ms = find(M.def, "meterSig")[0];
+        if (ms) { attrs.push(timeXml(ms)); meterLen = ms.a.count && ms.a.visible !== "false" ? Math.round(+ms.a.count * 4 / +ms.a.unit * DIV) : null; }
+      }
+      const mrpt = find(m, "mRpt").length || find(m, "mRpt2").length || find(m, "multiRpt").length;
+      if (mrpt) attrs.push(`<measure-style><measure-repeat type="start">1</measure-repeat></measure-style>`);
+      const attrXml = attrs.filter(Boolean).join("");
+
+      const print = M.pb && mi ? `<print new-page="yes"/>` : M.sb && mi ? `<print new-system="yes"/>` : "";
+      if (print) out.push(print);
+      // the left barline: a repeat's start, an ending's start
+      const left = [];
+      if (m.a.left === "rptstart") left.push(`<bar-style>heavy-light</bar-style><repeat direction="forward"/>`);
+      const endFirst = M.ending && (mi === 0 || measures[mi - 1].ending !== M.ending);
+      const endLast = M.ending && (mi === measures.length - 1 || measures[mi + 1].ending !== M.ending);
+      if (endFirst) left.push(`<ending number="${esc(M.ending.a.n || "1")}" type="start">${esc(M.ending.a.label || M.ending.a.n || "")}</ending>`);
+      if (left.length) out.push(`<barline location="left">${left.join("")}</barline>`);
+      if (attrXml) out.push(`<attributes>${attrXml}</attributes>`);
+
+      // the voices: each staff's layers, one after another (a <backup> to the measure's start between them)
+      let pos = 0, longest = 0;
+      const voices = [];
+      for (const st of kids(m, "staff")) for (const ly of kids(st, "layer")) {
+        if (ly.a.type === "radif-gesture" || ly.a.visible === "false") continue;
+        voices.push({ staff: +st.a.n || 1, layer: +ly.a.n || 1, el: ly });
+      }
+      voices.forEach((v, vi) => {
+        if (vi && pos) { out.push(`<backup><duration>${pos}</duration></backup>`); pos = 0; }
+        const voiceNo = (v.staff - 1) * 4 + v.layer;
+        const staffTag = nStaves > 1 ? `<staff>${v.staff}</staff>` : "";
+        const lead = [];
+        // the leaves of the layer, in order, with their beam and tuplet places
+        const leaves = [];
+        (function walk(el, ratio, tup) {
+          for (const c of el.c) {
+            if (c.n === "beam") {
+              const start = leaves.length;
+              walk(c, ratio, tup);
+              const inBeam = leaves.slice(start).filter((l) => !l.grace && (l.el.n === "note" || l.el.n === "chord") && +(l.el.a.dur || 4) >= 8);
+              if (inBeam.length > 1) inBeam.forEach((l, i) => { l.beam = i === 0 ? "begin" : i === inBeam.length - 1 ? "end" : "continue"; });
+            } else if (c.n === "tuplet") {
+              const start = leaves.length, num = +c.a.num || 3, base = +c.a.numbase || 2;
+              walk(c, ratio * base / num, { num, base });
+              const ts = leaves.slice(start).filter((l) => !l.grace);
+              if (ts.length) { ts[0].tupStart = true; ts[ts.length - 1].tupStop = true; }
+            } else if (c.n === "graceGrp") walk(c, ratio, tup);
+            else if (c.n === "bTrem" || c.n === "fTrem") {
+              const start = leaves.length;
+              walk(c, ratio, tup);
+              const unit = +c.a.unitdur || 32, strokes = Math.max(1, Math.round(Math.log2(unit / 4)));
+              const ns = leaves.slice(start);
+              if (c.n === "bTrem") ns.forEach((l) => { l.trem = `<tremolo type="single">${Math.min(8, strokes)}</tremolo>`; });
+              else if (ns.length === 2) { ns[0].trem = `<tremolo type="start">${Math.min(8, strokes)}</tremolo>`; ns[1].trem = `<tremolo type="stop">${Math.min(8, strokes)}</tremolo>`; }
+            } else if (["note", "rest", "chord", "space", "mRest", "mSpace", "mRpt", "mRpt2", "multiRpt"].includes(c.n)) {
+              leaves.push({ el: c, ratio, tup, grace: c.n === "note" && !!c.a.grace });
+            }
+          }
+        })(v.el, 1, null);
+
+        for (const L of leaves) {
+          const el = L.el;
+          if (el.n === "space" || el.n === "mSpace") {
+            const d = el.n === "mSpace" ? (meterLen || 0) : durOf(el.a.dur, el.a.dots, L.ratio);
+            if (el.a.type === "radif-repeat-sign") out.push(direction(`<words>${esc(el.a.label || "./.")}</words>`, "above", staffTag));
+            if (d) { out.push(`<forward><duration>${d}</duration>${nStaves > 1 ? "" : ""}<voice>${voiceNo}</voice>${staffTag}</forward>`); pos += d; }
+            continue;
+          }
+          if (el.n === "mRpt" || el.n === "mRpt2" || el.n === "multiRpt") {
+            const d = meterLen || prevLen;
+            if (d) { out.push(`<note><rest measure="yes"/><duration>${d}</duration><voice>${voiceNo}</voice>${staffTag}</note>`); pos += d; }
+            continue;
+          }
+          if (el.n === "mRest") {
+            const d = meterLen || 0;
+            out.push(`<note><rest measure="yes"/><duration>${d}</duration><voice>${voiceNo}</voice>${staffTag}</note>`); pos += d;
+            continue;
+          }
+          const id = el.a["xml:id"];
+          // directions starting on this note (words, tempo, dynamics, wedges, brackets, octave lines) go before it
+          for (const c of startsAt[id] || []) { const d = directionOf(c, staffTag); if (d) out.push(d); }
+          const notes = el.n === "chord" ? kids(el, "note") : [el];
+          const dur = L.grace ? 0 : durOf(el.a.dur, el.a.dots, L.ratio);
+          notes.forEach((n, ni) => {
+            const x = [];
+            if (L.grace) x.push(n.a.grace === "unacc" ? `<grace slash="yes"/>` : `<grace/>`);
+            if (ni) x.push("<chord/>");
+            if (el.n === "rest") x.push("<rest/>");
+            else {
+              const w = kid(n, "accid");
+              const written = (w && w.a.accid) || n.a.accid || null;
+              const a = written || (w && w.a["accid.ges"]) || n.a["accid.ges"] || null;
+              const alter = a && ALTER[a] ? `<alter>${ALTER[a]}</alter>` : "";
+              x.push(`<pitch><step>${n.a.pname.toUpperCase()}</step>${alter}<octave>${n.a["oct.ges"] || n.a.oct}</octave></pitch>`);
+            }
+            if (!L.grace) x.push(`<duration>${dur}</duration>`);
+            // ties: a <tie> control from this note, and to it
+            const tieStart = (startsAt[n.a["xml:id"] || id] || []).some((c) => c.n === "tie") || /^[im]$/.test(n.a.tie || "");
+            const tieStop = (endsAt[n.a["xml:id"] || id] || []).some((c) => c.n === "tie") || /^[mt]$/.test(n.a.tie || "");
+            if (tieStop) x.push(`<tie type="stop"/>`);
+            if (tieStart) x.push(`<tie type="start"/>`);
+            x.push(`<voice>${voiceNo}</voice>`);
+            if (TYPE[el.a.dur || "4"]) x.push(`<type>${TYPE[el.a.dur || "4"]}</type>`);
+            for (let i = 0; i < (+el.a.dots || 0); i++) x.push("<dot/>");
+            if (el.n !== "rest") {
+              const w = kid(n, "accid");
+              const written = (w && w.a.accid) || n.a.accid || null;
+              if (written && ACCIDENTAL[written]) x.push(`<accidental>${ACCIDENTAL[written]}</accidental>`);
+            }
+            if (L.tup) x.push(`<time-modification><actual-notes>${L.tup.num}</actual-notes><normal-notes>${L.tup.base}</normal-notes></time-modification>`);
+            if (el.a["stem.dir"] && !ni) x.push(`<stem>${el.a["stem.dir"]}</stem>`);
+            if (n.a["head.shape"] === "x") x.push(`<notehead>x</notehead>`);
+            x.push(staffTag);
+            if (L.beam && !ni) x.push(`<beam number="1">${L.beam}</beam>`);
+            // notations: only on the chord's first note
+            if (!ni) {
+              const nt = notations(el, L, id, tieStart, tieStop);
+              if (nt) x.push(nt);
+              for (const vs of kids(el, "verse").concat(el.n === "chord" ? [] : [])) {
+                const syl = kid(vs, "syl");
+                if (!syl) continue;
+                const wp = { i: "begin", m: "middle", t: "end", s: "single" }[syl.a.wordpos] || "single";
+                const t = text(syl).replace(/⁠/g, "");
+                x.push(`<lyric number="${vs.a.n || 1}"><syllabic>${wp}</syllabic><text>${esc(t)}</text>${syl.a.con === "u" ? "<extend/>" : ""}</lyric>`);
+              }
+            } else if (tieStart || tieStop) x.push(`<notations>${tieStop ? `<tied type="stop"/>` : ""}${tieStart ? `<tied type="start"/>` : ""}</notations>`);
+            out.push(`<note>${x.join("")}</note>`);
+          });
+          pos += dur;
+          // brackets, wedges and octave lines that end on this note stop after it
+          for (const c of endsAt[id] || []) { const d = stopOf(c, staffTag); if (d) out.push(d); }
+        }
+        longest = Math.max(longest, pos);
+      });
+      // wedges that run to the end of the measure (tstamp2)
+      for (const c of ctrl) if (c.n === "hairpin" && c.a.tstamp2 && !c.a.endid) out.push(direction(`<wedge type="stop"/>`, c.a.place || "below", ""));
+      if (pos < longest) { out.push(`<forward><duration>${longest - pos}</duration></forward>`); pos = longest; }
+      prevLen = longest || prevLen;
+
+      // the right barline
+      const right = [];
+      const style = { dbl: "light-light", end: "light-heavy", rptend: "light-heavy", rptboth: "heavy-heavy", invis: "none", dashed: "dashed", dotted: "dotted", heavy: "heavy" }[m.a.right];
+      if (style) right.push(`<bar-style>${style}</bar-style>`);
+      if (endLast) right.push(`<ending number="${esc(M.ending.a.n || "1")}" type="${m.a.right === "rptend" ? "stop" : "discontinue"}"/>`);
+      if (m.a.right === "rptend" || m.a.right === "rptboth") right.push(`<repeat direction="backward"/>`);
+      if (right.length) out.push(`<barline location="right">${right.join("")}</barline>`);
+      if (mrpt) out.push(`<attributes><measure-style><measure-repeat type="stop"/></measure-style></attributes>`);
+      parts.push(`<measure number="${mi + 1}"${m.a.metcon === "false" ? ' implicit="no"' : ""}>${out.join("")}</measure>`);
+    });
+
+    function findIn(el, id) { return find(el, "note").some((n) => n.a["xml:id"] === id) || find(el, "chord").some((n) => n.a["xml:id"] === id) || find(el, "rest").some((n) => n.a["xml:id"] === id); }
+    function direction(type, place, staffTag, sound) {
+      return `<direction${place ? ` placement="${place === "below" ? "below" : "above"}"` : ""}><direction-type>${type}</direction-type>${staffTag || ""}${sound || ""}</direction>`;
+    }
+    // a control event that is a direction (before its note)
+    function directionOf(c, staffTag) {
+      const n = c.n, place = c.a.place, T = toks(c);
+      if (n === "dir") {
+        const words = text(c).trim();
+        if (T.includes("rep.repeat")) {
+          const label = /^\d+$/.test(words) ? `×${words}` : words || "repeat";
+          if (ref(c.a.endid) && ref(c.a.endid) !== ref(c.a.startid)) return direction(`<bracket type="start" number="${bracketNo(c)}" line-end="down" line-type="solid"/>`, "below", staffTag) + direction(`<words>${esc(label)}</words>`, "below", staffTag);
+          return direction(`<words>${esc(label)}</words>`, "below", staffTag);
+        }
+        return words ? direction(`<words>${esc(words)}</words>`, place || "above", staffTag) : "";
+      }
+      if (n === "tempo") {
+        const words = text(c).trim(), bpm = c.a["midi.bpm"];
+        return direction(`<words>${esc(words || "")}</words>`, place || "above", staffTag, bpm ? `<sound tempo="${+bpm}"/>` : "");
+      }
+      if (n === "dynam") {
+        const t = text(c).trim();
+        const std = ["p", "pp", "ppp", "f", "ff", "fff", "mp", "mf", "sf", "sfz", "fp", "fz", "rf", "sfp"];
+        return direction(std.includes(t) ? `<dynamics><${t}/></dynamics>` : `<words>${esc(t)}</words>`, place || "below", staffTag);
+      }
+      if (n === "hairpin") return direction(`<wedge type="${c.a.form === "dim" || c.a.form === "decres" ? "diminuendo" : "crescendo"}"/>`, place || "below", staffTag);
+      if (n === "octave") {
+        const up = c.a["dis.place"] === "above";
+        return direction(`<octave-shift type="${up ? "down" : "up"}" size="8"/>`, up ? "above" : "below", staffTag);
+      }
+      return "";
+    }
+    function bracketNo(c) { const id = c.a["xml:id"] || JSON.stringify(c.a); if (!brackets[id]) brackets[id] = (bracketN++ % 6) + 1; return brackets[id]; }
+    function stopOf(c, staffTag) {
+      if (c.n === "dir" && toks(c).includes("rep.repeat") && ref(c.a.endid) !== ref(c.a.startid)) return direction(`<bracket type="stop" number="${bracketNo(c)}" line-end="down"/>`, "below", staffTag);
+      if (c.n === "hairpin" && ref(c.a.endid) !== ref(c.a.startid)) return direction(`<wedge type="stop"/>`, c.a.place || "below", staffTag);
+      if (c.n === "octave") return direction(`<octave-shift type="stop" size="8"/>`, "", staffTag);
+      return "";
+    }
+    // the notations of a note: slurs, ties, glissandi, ornaments, technical marks, articulations, fermata, arpeggio
+    function notations(el, L, id, tieStart, tieStop) {
+      const N = [], orn = [], tech = [], art = [];
+      if (tieStop) N.push(`<tied type="stop"/>`);
+      if (tieStart) N.push(`<tied type="start"/>`);
+      if (L.tupStart) N.push(`<tuplet type="start" bracket="yes"/>`);
+      if (L.tupStop) N.push(`<tuplet type="stop"/>`);
+      if (L.trem) orn.push(L.trem);
+      const ownSigns = [];
+      // signs written on the note itself (<artic>)
+      for (const a of kids(el, "artic").concat(el.n === "chord" ? [] : [])) {
+        for (const v of (a.a.artic || "").split(/\s+/).filter(Boolean)) {
+          const map = { stacc: "<staccato/>", acc: "<accent/>", ten: "<tenuto/>", marc: "<strong-accent/>", stacciss: "<staccatissimo/>", spicc: "<spiccato/>" };
+          if (map[v]) art.push(map[v]);
+          else if (v === "dnbow") tech.push("<down-bow/>"); else if (v === "upbow") tech.push("<up-bow/>");
+          else if (v === "snap") tech.push("<snap-pizzicato/>"); else if (v === "harm") tech.push("<harmonic/>");
+        }
+        ownSigns.push(...signNames(a));
+      }
+      for (const nm of ownSigns) tech.push(`<other-technical>${esc(nm)}</other-technical>`);
+      // control events on the note
+      for (const c of (id && startsAtAll[id]) || []) {
+        const T = toks(c), names = signNames(c);
+        switch (c.n) {
+          case "slur": { const k = (openSlurs[c.a["xml:id"] || id + "s"] = (slurNo++ % 6) + 1); N.push(`<slur type="start" number="${k}"${c.a.curvedir ? ` placement="${c.a.curvedir === "above" ? "above" : "below"}"` : ""}/>`); break; }
+          case "trill": orn.push(`<trill-mark/>`); if (ref(c.a.endid) && ref(c.a.endid) !== id) orn.push(`<wavy-line type="start"/>`); names.filter((x) => x !== "trill").forEach((x) => tech.push(`<other-technical>${esc(x)}</other-technical>`)); break;
+          case "mordent": orn.push(c.a.form === "upper" ? `<inverted-mordent/>` : `<mordent/>`); names.filter((x) => !/mordent/.test(x)).forEach((x) => tech.push(`<other-technical>${esc(x)}</other-technical>`)); break;
+          case "turn": orn.push(c.a.form === "lower" ? `<inverted-turn/>` : `<turn/>`); break;
+          case "ornam": (names.length ? names : [c.a.altsym ? "unresolved " + c.a.altsym.split(".").pop() : "ornament"]).forEach((x) => tech.push(`<other-technical>${esc(x + (c.a.accidupper ? ` (${c.a.accidupper})` : c.a.accidlower ? ` (${c.a.accidlower})` : ""))}</other-technical>`)); break;
+          case "fermata": N.push(`<fermata${c.a.form === "inv" || c.a.place === "below" ? ' type="inverted"' : ""}/>`); break;
+          case "breath": art.push(`<breath-mark/>`); break;
+          case "caesura": art.push(`<caesura/>`); break;
+          case "arpeg": N.push(`<arpeggiate/>`); break;
+          case "gliss": N.push(`<glissando type="start" line-type="${/wavy/.test(c.a.lform || "") ? "wavy" : "solid"}"/>`); break;
+          case "fing": {
+            const t = text(c).trim();
+            if (/^s?[1-6]$/.test(t) && /^s/.test(t)) tech.push(`<string>${t.slice(1)}</string>`);
+            else if (t) tech.push(`<fingering${c.a.place ? ` placement="${c.a.place}"` : ""}>${esc(t)}</fingering>`);
+            names.forEach((x) => tech.push(`<other-technical>${esc(x)}</other-technical>`));
+            break;
+          }
+          case "dir": case "tempo": case "dynam": case "hairpin": case "octave": case "tie": break;
+          default: names.forEach((x) => tech.push(`<other-technical>${esc(x)}</other-technical>`));
+        }
+      }
+      for (const c of (id && endsAtAll[id]) || []) {
+        if (c.n === "slur") { const k = openSlurs[c.a["xml:id"] || ref(c.a.startid) + "s"] || 1; N.push(`<slur type="stop" number="${k}"/>`); }
+        if (c.n === "gliss") N.push(`<glissando type="stop"/>`);
+        if (c.n === "trill" && ref(c.a.startid) !== id) orn.push(`<wavy-line type="stop"/>`);
+      }
+      if (orn.length) N.push(`<ornaments>${orn.join("")}</ornaments>`);
+      if (tech.length) N.push(`<technical>${tech.join("")}</technical>`);
+      if (art.length) N.push(`<articulations>${art.join("")}</articulations>`);
+      return N.length ? `<notations>${N.join("")}</notations>` : "";
+    }
+    const partName = instrument || "Radif";
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+${title ? `<work><work-title>${esc(title)}</work-title></work>\n` : ""}<identification><encoding><software>radiftext.js (RadifText → MEI → MusicXML)</software></encoding></identification>
+<part-list><score-part id="P1"><part-name>${esc(partName)}</part-name></score-part></part-list>
+<part id="P1">
+${parts.join("\n")}
+</part>
+</score-partwise>
+`;
+  }
+
+  return { toMusicXML, parse };
+});
+
 
 </script>
 <script>
@@ -5170,6 +5719,20 @@ async function saveEverything() {
   document.addEventListener("click", (e) => { if (!$("filelist").hidden && !e.target.closest("#filemenu")) close(); });
   $("filelist").addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
   $("fileaudio").addEventListener("click", () => $("audiobtn").click());
+  $("savexml").addEventListener("click", () => {
+    close();
+    if (!last || !last.mei || (last.errors || []).length) { setStatus("MusicXML: fix the errors first", "bad"); return; }
+    try { save(RadifMusicXML.toMusicXML(last.mei, { signs: SIGNS }), base() + ".musicxml", "application/vnd.recordare.musicxml+xml"); }
+    catch (e) { setStatus("MusicXML: " + e.message, "bad"); }
+  });
+  $("savemidi").addEventListener("click", () => {
+    close();
+    if (!last || !last.mei || (last.errors || []).length) { setStatus("MIDI: fix the errors first", "bad"); return; }
+    try {
+      const r = RadifPerform.perform(last.mei, GESTURES, playOpts());
+      save(RadifPerform.toMidi(r, { instrument: ((last.mei.match(/<staffGrp[^>]*\slabel="([^"]*)"/) || last.mei.match(/<staffDef[^>]*\slabel="([^"]*)"/) || [])[1] || ""), title: base() }), base() + ".mid", "audio/midi");
+    } catch (e) { setStatus("MIDI: " + e.message, "bad"); }
+  });
   $("savert").addEventListener("click", () => { close(); save(src.value.endsWith("\n") ? src.value : src.value + "\n", base() + ".rt", "text/plain"); });
   $("saveal").addEventListener("click", () => { close(); save(alignText(), base() + ".align.json", "application/json"); });
   $("savezip").addEventListener("click", () => { close(); saveEverything(); });

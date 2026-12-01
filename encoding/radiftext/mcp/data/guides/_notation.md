@@ -61,6 +61,9 @@ Only the RadifText, nothing before or after it, no code fences:
   its stems up, the other down, as an open string held under the tune): the upper voice, then `&` and the lower one,
   each filling the bar: `| (~~F4/8 {(G4/8. A4/16)}) {(G4/16 F4/16) (F4/16 E4/16)} & E3/2 |`. A second voice that begins
   inside its bar starts with `x`, time that passes with nothing printed: `& x/4 E3/2`.
+- A grand staff (piano: two staves joined by a brace): `clef: G F` among the headers; each system's upper staff on its
+  line, its lower staff on the next line starting with `+`, with the same barlines: `| G4/4 A4 B4/2 |` then
+  `+ | G3/2 D3 |`. Each staff's own signs on its own line.
 - `|` `||` barlines as printed (free-meter radif usually has none inside a system).
 - A tempo printed over the music goes on the note under it, as printed, with no spaces in the metronome mark:
   `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`. Words with a dashed line after them over a passage (rit.- - -,

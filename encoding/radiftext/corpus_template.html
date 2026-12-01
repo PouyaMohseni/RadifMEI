@@ -705,6 +705,8 @@ function notesOf(it) {
   for (const [id, pos] of Object.entries(r.positions)) {
     const el = byId.get(id);
     if (!el || el.localName !== "note") continue;
+    const stf = el.closest ? el.closest("staff") : null;
+    if (stf && stf.getAttribute("n") && stf.getAttribute("n") !== "1") continue; // a grand staff's lower staff (+): the melody is the upper
     const tok = (lines[pos.line - 1] || "").substr(pos.col - 1, pos.len);
     const m = tok.match(/^(\^)?(~~?)?([A-Ga-g])([#bksn])?(\d)(?:\/(\d+))?(\.*)/) || [];
     const words = new Set();
