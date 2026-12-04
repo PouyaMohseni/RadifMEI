@@ -311,12 +311,12 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; }
   #exmenu { grid-column: 1 / 3; min-width: 0; }
   #exbtn { width: 100%; max-width: none; min-width: 0; }
-  #view { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; }
+  #view { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; } #played { grid-column: 1 / -1; }
   .acctwrap { grid-column: 4; justify-self: end; margin: 0; padding: 0; border: 0; }
   header.bar .row:first-child { grid-auto-flow: row dense; }
   #example { grid-column: 1 / 3; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
   #school { grid-column: 3 / 5; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
-  #view, #filebtn, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
+  #view, #played, #filebtn, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
   #filemenu { display: block; min-width: 0; }
   #filebtn { width: 100%; }
   #livesave { grid-column: 1 / -1; justify-content: center; }
@@ -739,10 +739,12 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     <select id="school" aria-label="Font"></select>
     <span class="grp">
       <button id="view" aria-pressed="false">MEI</button>
+      <button id="played" aria-pressed="false" title="A staff under the score with what is played: the ornaments written out">As played</button>
       <span class="more" id="filemenu"><button id="filebtn" class="filebtn" aria-haspopup="menu" aria-expanded="false" title="Download, save, open"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8M4.8 6.4 8 9.6l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11v3h11v-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>File</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
         <span class="morelist filelist" id="filelist" hidden>
           <span class="mh">Download</span>
           <button type="button" id="download" title="The music with its alignment (Ctrl/⌘ S)">MEI <small>.mei</small></button>
+          <button type="button" id="savemeiplayed" title="The score with a second staff of what is played (the ornaments written out)">MEI as played <small>.mei</small></button>
           <button type="button" id="savexml" title="music21, MuseScore, Finale, Sibelius, Dorico">MusicXML <small>.musicxml</small></button>
           <button type="button" id="savemidi" title="As played: ornaments and repeats written out, koron and sori bent">MIDI <small>.mid</small></button>
           <button type="button" id="pdf" title="Ctrl/⌘ P">Score <small>PDF</small></button>
@@ -1002,6 +1004,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>time:</dt><dd><code>3/4</code>, or <code>free</code> (or <code>none</code>) for free meter.</dd>
           <dt>clef:</dt><dd><code>G8</code> for the treble clef with an 8 below (it sounds an octave lower), as many tar books print it; <code>F</code> the bass clef; <code>G</code> is the default.</dd>
           <dt>clef: G F  ·  + | …</dt><dd>a grand staff (piano): each system's lower staff on the next line, starting with <code>+</code>; the two staves have the same bars, each as long as the other's.</dd>
+          <dt>[clef: G]  [clef: F]</dt><dd>a clef printed inside the music, before the note it stands by (on a + line: the lower staff's).</dd>
           <dt>time:</dt><dd>The time signature, <code>time: 4/4</code> (free or none for free meter). A change printed in the music: the meter right after its barline, <code>| 6/4 C5/4 …</code>, or <code>| free …</code> (or <code>| none …</code>) for free meter from there. Your <code>|</code> barlines are kept; a measure that does not fill its meter is only a warning.</dd>
           <dt>[8 below]</dt><dd>An 8 under one note: written as printed, sounds an octave lower (<code>[8 above]</code>: higher). Over a passage with a dotted line: <code>&lt;&lt; … &gt;&gt;[8 below]</code>, one on each printed line it runs over. I8 or II8 (the octave the first time only, or on the repeat only): <code>&lt;&lt; … &gt;&gt;[8 below II]</code>, <code>[8 above I]</code>, around the whole phrase it is printed under or over.</dd>
           <dt>poem: poet: form:</dt><dd>the poem sung, its poet and form. <code>couplet: half-line / half-line</code> for a poem printed apart.</dd>
@@ -1019,6 +1022,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>~G4/8  ~~G4/8  ^A4/32</dt><dd><code>~</code> grace note, <code>~~</code> grace note with a slash (acciaccatura), <code>^</code> small (cue) note.</dd>
           <dt>~{A4/16 G4}  ~~{A4/16 G4}</dt><dd>A group of grace notes, beamed; <code>~~{</code> with a slash.</dd>
           <dt>{ … }  3{ … }  6:4{ … }</dt><dd>a beam; a tuplet (3 in the time of 2, 6 in the time of 4).</dd>
+          <dt>riz{ D5/2 D6/2 }</dt><dd>a riz between two notes (their stems joined by tremolo beams): the two alternate for the length of one.</dd>
           <dt>( … )  )(  B4-</dt><dd>a slur; <code>)(</code> ends one slur and starts the next on the same note; <code>-</code> after a note ties it to the next.</dd>
           <dt>|  ||  |:  :|  |.  -|</dt><dd>barlines (<code>-|</code> a dotted or dashed one). In free meter a line is one unmeasured block.</dd>
           <dt>[1  [2  ]</dt><dd>first and second endings, right after a barline: <code>|: … | [1 g4 a4 :| [2 b4 c5 ] | …</code>. The first runs to its <code>:|</code>; the second to a <code>]</code> on its own, or to the next <code>||</code>, <code>|.</code> or <code>|:</code>. Played as printed: the repeat with the first ending, then the second.</dd>
@@ -1436,6 +1440,12 @@ $("school").addEventListener("change", () => { schoolPinned = $("school").value 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { close(); btn.focus(); } });
 }
 
+// As played: a staff under the score with what the player plays (RadifPerform.playedMei); the MEI itself is unchanged
+let showPlayed = false;
+const playedOf = (mei) => { try { return RadifPerform.playedMei(mei, GESTURES, playOpts()); } catch (e) { console.warn(e); return mei; } };
+$("played").addEventListener("click", () => {
+  showPlayed = !showPlayed; $("played").setAttribute("aria-pressed", String(showPlayed)); render();
+});
 $("view").addEventListener("click", () => {
   const on = $("mei").hidden;
   $("mei").hidden = !on; $("score").hidden = on;
@@ -1527,7 +1537,8 @@ function render() {
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 20, pageMarginBottom: 20, lyricSize: 3.2 };
   if (natural) opts.noJustification = true;
   let mei;
-  try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
+  const shown = showPlayed && !(last.errors || []).length ? playedOf(last.mei) : last.mei;
+  try { mei = RadifText.display(shown, school); } catch (e) { mei = shown; }
   const ctx = { last, mei, natural };
   const w = verovioWorker();
   if (w) { VW.ctx = ctx; w.postMessage({ id: ++VW.seq, opts, mei: RadifText.forVerovio(mei) }); return; }
@@ -1694,7 +1705,8 @@ function renderPrint() {
   const scale = 75, printable = 1860; // A4 less the margins, in tenths of a millimetre
   tk.setOptions({ font: font.font, scale, pageWidth: Math.round(printable * 100 / scale), adjustPageHeight: true, breaks: "encoded", minLastJustification: 0,
     header: "encoded", footer: "none", svgViewBox: true, pageMarginLeft: 0, pageMarginRight: 0, pageMarginTop: 0, pageMarginBottom: 40, lyricSize: 3.2 });
-  let mei; try { mei = RadifText.display(last.mei, school); } catch (e) { mei = last.mei; }
+  const shown = showPlayed && !(last.errors || []).length ? playedOf(last.mei) : last.mei;
+  let mei; try { mei = RadifText.display(shown, school); } catch (e) { mei = shown; }
   const box = $("printbox");
   if (!tk.loadData(RadifText.forVerovio(mei))) { box.innerHTML = ""; return; }
   let svg = "";
@@ -1867,6 +1879,11 @@ async function saveEverything() {
     if (!last || !last.mei || (last.errors || []).length) { setStatus("MusicXML: fix the errors first", "bad"); return; }
     try { save(RadifMusicXML.toMusicXML(last.mei, { signs: SIGNS }), base() + ".musicxml", "application/vnd.recordare.musicxml+xml"); }
     catch (e) { setStatus("MusicXML: " + e.message, "bad"); }
+  });
+  $("savemeiplayed").addEventListener("click", () => {
+    close();
+    if (!last || !last.mei || (last.errors || []).length) { setStatus("MEI as played: fix the errors first", "bad"); return; }
+    save(playedOf(last.mei), base() + "-as-played.mei", "application/mei+xml");
   });
   $("savemidi").addEventListener("click", () => {
     close();

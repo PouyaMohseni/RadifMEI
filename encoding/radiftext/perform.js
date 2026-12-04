@@ -64,7 +64,12 @@
           const n = c.localName;
           if (n === "beam" || n === "graceGrp") walk(c, ratio);
           else if (n === "tuplet") walk(c, ratio * (+c.getAttribute("numbase") || 2) / (+c.getAttribute("num") || 3));
-          else if (n === "note" || n === "rest" || n === "space" || n === "mRest" || n === "chord") {
+          else if (n === "fTrem") { // a riz between two notes: the first sounds for both, alternating with the second
+            const at = out.items.length;
+            walk(c, ratio / 2);
+            const [a, b] = out.items.slice(at);
+            if (a && b && a.pname && b.pname) { a.ftremWith = { pname: b.pname, oct: b.oct, accid: b.accid }; a.beats += b.beats; b.beat = a.beat; b.beats = 0; b.ftremSkip = true; }
+          } else if (n === "note" || n === "rest" || n === "space" || n === "mRest" || n === "chord") {
             const d = +c.getAttribute("dur") || 4;
             let v = 4 / d, add = v;
             for (let i = 0; i < (+c.getAttribute("dots") || 0); i++) { add /= 2; v += add; }
@@ -337,6 +342,11 @@
     let seg = { t: it.t, dur: it.dur, ownDur: it.ownDur, pname: it.pname, oct: it.oct, accid: it.accid, vel: it.vel, stroke: it.stroke, pluck: it.stroke !== "none", src: it.src, copy: !!it.copy, main: true };
     let segs = [seg];
     const labels = [];
+    if (it.ftremWith) { // riz{A B}: the two notes alternate at the riz's speed, every one struck
+      const o = option(G, "cs.riz", choices); labels.push("riz:" + o.name);
+      const tr = o.spec.tremolo;
+      segs = applyAlternate(seg, { step: tr.step, unit: tr.unit, pluck: "all" }, { ...ctx, pitchOf: () => it.ftremWith });
+    }
     const onMain = (fn) => {
       // apply to the longest main segment
       let bi = -1;
@@ -551,6 +561,7 @@
         lastPlay = { m: it.measure, beat: it.beat, t: t - held * beatSec, beatSec, shift: it.shift || 0 }; plays.push(lastPlay);
       } else if (lastPlay && it.measure === lastPlay.m) lastPlay.beat = it.beat;
       if (it.kind === "note" && tiedTo.has(it.src)) continue;
+      if (it.ftremSkip) continue; // the second note of a riz{A B}: played in the first's alternation
       if (it.kind !== "note") {
         alt = "rast";
         if (it.beats > 0) { events.push({ t, dur: it.beats * beatSec, damp: true, src: it.src }); t += it.beats * beatSec; }
@@ -681,7 +692,7 @@
       segs.sort((a, b) => a.t - b.t);
       const first = segs[0];
       const plain = segs.length === 1 && Math.abs(toBeat(first.t) - it.beat) < 0.02 && first.pname === it.pname && String(first.oct) === String(it.oct);
-      if (plain || it.grace) { it.el.setAttribute("vel", String(midiVel(first.vel))); continue; }
+      if ((plain || it.grace) && !opts.all) { it.el.setAttribute("vel", String(midiVel(first.vel))); continue; }
       it.el.setAttribute("vel", "1");
       // group the segments into runs of one kind
       const groups = [];
@@ -697,7 +708,7 @@
         const meta = { src, label: last.label || "", vel: midiVel(g.segs[0].vel) };
         const ms = measureAt(b0);
         if (g.kind === "riz") add(ms, { layer: 2, beat: b0, beats: span, el: (b) => trem(g.segs[0], b, meta) });
-        else if (g.kind === "trill") {
+        else if (g.kind === "trill" && !opts.all) {
           const sixty4 = 0.0625;
           add(ms, { layer: 2, beat: b0, beats: span, el: (b) => trem(g.segs[0], b, meta) });
           if (span > sixty4 * 2) add(ms, { layer: 3, beat: b0 + sixty4, beats: span - sixty4, el: (b) => trem({ ...g.segs[0], ...g.segs[0].other }, b, meta) });
@@ -707,6 +718,7 @@
         }
       }
     }
+    for (const it of Object.values(S.byId)) if (it.ftremSkip) it.el.setAttribute("vel", "1"); // sounds in the first note's riz
     const key = S.key;
     function noteEl(p, durStr, dots, meta) {
       const n = doc.createElementNS(NS, "note");
@@ -724,7 +736,11 @@
       const d = dotted(b);
       return Math.abs(d.v - b) < 1e-6 ? [d] : pieces(b).map((p) => ({ v: p, dur: DUR_OF[p], dots: 0 }));
     }
-    function note(p, b, meta) { return values(b).map((d) => noteEl(p, d.dur, d.dots, meta)); }
+    // a stroke that no single value fits is written as several notes tied together, so it sounds once
+    function note(p, b, meta) {
+      const v = values(b);
+      return v.map((d, i) => { const n = noteEl(p, d.dur, d.dots, meta); if (v.length > 1) n.setAttribute("tie", i === 0 ? "i" : i === v.length - 1 ? "t" : "m"); return n; });
+    }
     function trem(p, b, meta) {
       return values(b).map((d) => {
         const t = doc.createElementNS(NS, "bTrem");
@@ -1129,5 +1145,39 @@
     return new Uint8Array([0x4d, 0x54, 0x68, 0x64, ...u32(6), 0, 0, 0, 1, PPQ >> 8, PPQ & 255, 0x4d, 0x54, 0x72, 0x6b, ...u32(track.length), ...track]);
   }
 
-  return { perform, gestureMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder, toMidi };
+  // playedMei(mei, G, opts): the score with a staff under it that prints what is played (every note, the signs written
+  // out: a riz as a tremolo, a trill or dorrab as its notes), so the written and the played can be read side by side.
+  // The played staff is the last; it copies the first staff's clef and key, and is labelled "as played".
+  function playedMei(mei, G, opts = {}) {
+    const P = parse(gestureMei(mei, G, { ...opts, all: true })), { doc, NS, els } = P;
+    const defs = els(doc, "staffDef");
+    if (!defs.length) return mei;
+    const n = String(Math.max(...defs.map((d) => +d.getAttribute("n") || 1)) + 1);
+    const first = defs.find((d) => (d.getAttribute("n") || "1") === "1") || defs[0];
+    const def = first.cloneNode(true);
+    def.setAttribute("n", n); def.setAttribute("label", "as played");
+    for (const k of Array.from(def.getElementsByTagNameNS(NS, "label"))) k.parentNode.removeChild(k);
+    const grp = first.parentNode;
+    if (grp.parentNode && grp.parentNode.localName === "staffGrp") grp.parentNode.appendChild(def);
+    else if (grp.getAttribute("symbol")) { // a braced grand staff: the played staff goes after the brace
+      const outer = doc.createElementNS(NS, "staffGrp");
+      grp.parentNode.insertBefore(outer, grp); outer.appendChild(grp); outer.appendChild(def);
+    } else grp.appendChild(def);
+    for (const m of els(doc, "measure")) {
+      const staves = Array.from(m.children).filter((c) => c.localName === "staff");
+      const st = doc.createElementNS(NS, "staff"); st.setAttribute("n", n);
+      let k = 0;
+      for (const s of staves) for (const l of Array.from(s.children).filter((c) => c.localName === "layer" && c.getAttribute("type") === "radif-gesture")) {
+        s.removeChild(l);
+        if ((s.getAttribute("n") || "1") !== "1") continue;
+        l.removeAttribute("visible"); l.setAttribute("n", String(++k)); st.appendChild(l);
+      }
+      if (!k) { const l = doc.createElementNS(NS, "layer"); l.setAttribute("n", "1"); l.appendChild(doc.createElementNS(NS, "mSpace")); st.appendChild(l); }
+      const last = staves[staves.length - 1];
+      if (last && last.nextSibling) m.insertBefore(st, last.nextSibling); else m.appendChild(st);
+    }
+    return new XMLSerializer().serializeToString(doc);
+  }
+
+  return { perform, gestureMei, playedMei, Tar, player, absCents, loadSamples, useSamples, samplesReady, playedOrder, toMidi };
 });

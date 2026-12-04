@@ -217,12 +217,15 @@
             } else if (c.n === "graceGrp") walk(c, ratio, tup);
             else if (c.n === "bTrem" || c.n === "fTrem") {
               const start = leaves.length;
-              walk(c, ratio, tup);
+              // a two-note tremolo: each note written at the whole length, sounding half of it (MusicXML's 2:1)
+              if (c.n === "fTrem") walk(c, ratio / 2, { num: 2 * (tup ? tup.num : 1), base: tup ? tup.base : 1 });
+              else walk(c, ratio, tup);
               const unit = +c.a.unitdur || 32, strokes = Math.max(1, Math.round(Math.log2(unit / 4)));
               const ns = leaves.slice(start);
               if (c.n === "bTrem") ns.forEach((l) => { l.trem = `<tremolo type="single">${Math.min(8, strokes)}</tremolo>`; });
               else if (ns.length === 2) { ns[0].trem = `<tremolo type="start">${Math.min(8, strokes)}</tremolo>`; ns[1].trem = `<tremolo type="stop">${Math.min(8, strokes)}</tremolo>`; }
-            } else if (["note", "rest", "chord", "space", "mRest", "mSpace", "mRpt", "mRpt2", "multiRpt"].includes(c.n)) {
+            } else if (c.n === "clef") leaves.push({ el: c, clef: true });
+            else if (["note", "rest", "chord", "space", "mRest", "mSpace", "mRpt", "mRpt2", "multiRpt"].includes(c.n)) {
               leaves.push({ el: c, ratio, tup, grace: c.n === "note" && !!c.a.grace });
             }
           }
@@ -230,6 +233,10 @@
 
         for (const L of leaves) {
           const el = L.el;
+          if (L.clef) { // a clef inside the music
+            out.push(`<attributes><clef${nStaves > 1 ? ` number="${v.staff}"` : ""}><sign>${el.a.shape}</sign><line>${el.a.line || 2}</line></clef></attributes>`);
+            continue;
+          }
           if (el.n === "space" || el.n === "mSpace") {
             const d = el.n === "mSpace" ? (meterLen || 0) : durOf(el.a.dur, el.a.dots, L.ratio);
             if (el.a.type === "radif-repeat-sign") out.push(direction(`<words>${esc(el.a.label || "./.")}</words>`, "above", staffTag));

@@ -3,8 +3,8 @@
   "fontVersion": 0.2,
   "engravingDefaults": {},
   "glyphAdvanceWidths": {
-    "accidentalKoron": 1.004,
-    "accidentalSori": 1.94,
+    "accidentalKoron": 1.176,
+    "accidentalSori": 1.536,
     "radifMezrabRast": 0.988,
     "radifMezrabChap": 0.976,
     "radifRiz": 1.604,
@@ -60,22 +60,22 @@
   "glyphBBoxes": {
     "accidentalKoron": {
       "bBoxNE": [
-        1.005,
-        1.861
+        1.176,
+        0.552
       ],
       "bBoxSW": [
-        -0.001,
-        -0.704
+        0.0,
+        -1.576
       ]
     },
     "accidentalSori": {
       "bBoxNE": [
-        1.94,
-        1.723
+        1.536,
+        0.968
       ],
       "bBoxSW": [
-        -0.001,
-        -1.788
+        0.0,
+        -0.972
       ]
     },
     "radifMezrabRast": {
@@ -896,12 +896,12 @@
     "school": "Hedayat",
     "glyphs": {
       "accidentalKoron": {
-        "status": "drawn",
-        "source": "Hedayat 1920, hedayat-1920_ds_kr.jpg, school convention"
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "accidentalSori": {
-        "status": "drawn",
-        "source": "Hedayat 1920, hedayat-1920_ds_sr.jpg, school convention"
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "radifMezrabRast": {
         "status": "ghost",

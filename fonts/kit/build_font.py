@@ -53,6 +53,9 @@ SP = SPEC["staffSpace"]
 UPM = SPEC["unitsPerEm"]
 SVGNS = "{http://www.w3.org/2000/svg}"
 METRONOME = ["E1D2", "E1D3", "E1D5", "E1D7", "E1D9", "E1E7"]  # whole, half, quarter, 8th, 16th (stems up), dot
+# signs SMuFL already has and Verovio's own fonts draw (koron, sori): each style uses Leipzig's glyph, not a drawing of
+# its own, so a score looks the same in any SMuFL font; the styles draw only what SMuFL lacks
+SMUFL_SAME = ["E460", "E461"]
 SLIDES = {"E5D0": ("brassScoop", (0, 0), (330, 290)), "E5DA": ("brassFallSmoothShort", (0, 290), (330, 0)), "E5D4": ("brassDoitShort", (0, 0), (330, 290))}  # font units, y up
 
 # --------------------------------------------------------------------------- SVG -> outline
@@ -407,15 +410,15 @@ def build(style_dir):
     text_glyphs = {}
     vrv = Path(__import__("verovio").__file__).parent / "data"
     boxes = {g.get("c"): g for g in ET.parse(vrv / "Leipzig.xml").getroot()}
-    for code in METRONOME:
+    for code in METRONOME + SMUFL_SAME:
         b = boxes[code]
         p = pathops.Path()
         parse_path(ET.parse(vrv / "Leipzig" / f"{code}.xml").getroot()[0].get("d"), p.getPen())  # font units, y up
         xmin, ymin, xmax, ymax = p.bounds
         text_glyphs[b.get("n")] = dict(spec={"name": b.get("n"), "codepoint": f"U+{code}", "existing_smufl": True,
-                                             "gloss": "metronome mark", "semantic_id": ""},
+                                             "gloss": "metronome mark" if code in METRONOME else b.get("n"), "semantic_id": ""},
                                        outline=p, bounds=(xmin, ymin, xmax, ymax), adv=int(b.get("h-a-x")),
-                                       status="leipzig", provenance="Leipzig (metronome mark)")
+                                       status="leipzig", provenance="Leipzig (metronome mark)" if code in METRONOME else "Leipzig (SMuFL's own glyph)")
     # a slide up into a note (SMuFL brassScoop), a fall off it (brassFallSmoothShort) and a rise off it (brassDoitShort),
     # drawn beside the head: the straight strokes Massoudieh 1985 prints (Verovio's own fonts have none of them)
     for code, (name, (x0, y0), (x1, y1)) in SLIDES.items():

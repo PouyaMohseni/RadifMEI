@@ -3,8 +3,8 @@
   "fontVersion": 0.1,
   "engravingDefaults": {},
   "glyphAdvanceWidths": {
-    "accidentalKoron": 1.144,
-    "accidentalSori": 1.472,
+    "accidentalKoron": 1.176,
+    "accidentalSori": 1.536,
     "radifMezrabRast": 0.988,
     "radifMezrabChap": 0.988,
     "radifRiz": 0.944,
@@ -40,22 +40,22 @@
   "glyphBBoxes": {
     "accidentalKoron": {
       "bBoxNE": [
-        1.144,
-        0.632
+        1.176,
+        0.552
       ],
       "bBoxSW": [
         0.0,
-        -1.608
+        -1.576
       ]
     },
     "accidentalSori": {
       "bBoxNE": [
-        1.472,
-        1.008
+        1.536,
+        0.968
       ],
       "bBoxSW": [
         0.0,
-        -1.008
+        -0.972
       ]
     },
     "radifMezrabRast": {
@@ -536,12 +536,12 @@
     "school": "Western",
     "glyphs": {
       "accidentalKoron": {
-        "status": "ghost",
-        "source": "ghost: not attested in this school"
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "accidentalSori": {
-        "status": "ghost",
-        "source": "ghost: not attested in this school"
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "radifMezrabRast": {
         "status": "ghost",

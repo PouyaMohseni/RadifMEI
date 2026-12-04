@@ -44,7 +44,7 @@ SCHOOLS = [("consensus", "RadifEngraved", "styles"), ("vaziri", "RadifVaziri", "
 
 # books that print an accidental once and let it hold for that note to the end of the system (as Western print does
 # to the barline): the notes after it sound it; every other book prints the accidental on each note that has it
-ACCID_HOLDS = {"Talai 1995"}
+ACCID_HOLDS = {"Talai 1995", "Barkhordar 2018", "Azadehfar 2024"}  # the piano books: engraved by notation software, the Western rule
 # books that print the finger numbers over the notes (every other book: under the staff), and those that print them in Persian digits
 FINGERS_ABOVE = {"Lashgari 2003"}
 PERSIAN_DIGITS = {"Vohdani 1997"}

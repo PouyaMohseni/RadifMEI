@@ -3,8 +3,8 @@
   "fontVersion": 0.2,
   "engravingDefaults": {},
   "glyphAdvanceWidths": {
-    "accidentalKoron": 1.144,
-    "accidentalSori": 1.472,
+    "accidentalKoron": 1.176,
+    "accidentalSori": 1.536,
     "radifMezrabRast": 0.988,
     "radifMezrabChap": 0.988,
     "radifRiz": 0.944,
@@ -55,7 +55,7 @@
     "radifDorrabNoqteh": 0.552,
     "radifRizKutahPeykan": 0.424,
     "radifBedunMezrabQolab": 0.348,
-    "radifPortamentoTajvidi": 0.576,
+    "radifPortamentoTajvidi": 0.624,
     "radifPortamentoDuring1995": 1.4,
     "radifPortamentoDuring2006": 1.024,
     "accidentalKoronMassoudieh": 1.192,
@@ -101,22 +101,22 @@
   "glyphBBoxes": {
     "accidentalKoron": {
       "bBoxNE": [
-        1.144,
-        0.632
+        1.176,
+        0.552
       ],
       "bBoxSW": [
         0.0,
-        -1.608
+        -1.576
       ]
     },
     "accidentalSori": {
       "bBoxNE": [
-        1.472,
-        1.008
+        1.536,
+        0.968
       ],
       "bBoxSW": [
         0.0,
-        -1.008
+        -0.972
       ]
     },
     "radifMezrabRast": {
@@ -621,8 +621,8 @@
     },
     "radifPortamentoTajvidi": {
       "bBoxNE": [
-        0.576,
-        0.9
+        0.624,
+        0.984
       ],
       "bBoxSW": [
         0.0,
@@ -1260,7 +1260,7 @@
     },
     "radifTekiyehDayereh": {
       "codepoint": "U+F5CD",
-      "description": "aux.type1: the form of saba-1951, lotfi-1976, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001, ebrahimi-and-samadpour-1998, maroufi-1963",
+      "description": "aux.type1: the form of saba-1951, lotfi-1976, payvar-1996, payvar-2007, nariman-2008, ghafouri-2004, salehi-2011, mehrani-2001, pirniakan-2001, pirniakan-2011, ebrahimi-and-samadpour-1998, maroufi-1963",
       "classes": [
         "radif"
       ]
@@ -1477,7 +1477,7 @@
     },
     "radifKandan": {
       "codepoint": "U+F5EB",
-      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998",
+      "description": "x.kandan: the form of ghafouri-2004, mehrani-2001, ebrahimi-and-samadpour-1998, salehi-2011, pirniakan-2011",
       "classes": [
         "radif"
       ]
@@ -1634,12 +1634,12 @@
     "school": null,
     "glyphs": {
       "accidentalKoron": {
-        "status": "drawn",
-        "source": ""
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "accidentalSori": {
-        "status": "drawn",
-        "source": ""
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "radifMezrabRast": {
         "status": "drawn",
@@ -1843,7 +1843,7 @@
       },
       "radifPortamentoTajvidi": {
         "status": "drawn",
-        "source": "traced from tajvidi-1991_ds_po.jpg"
+        "source": "Tajvidi 1991, tajvidi-1991_po_panj.png (the printed ۵)"
       },
       "radifPortamentoDuring1995": {
         "status": "drawn",
