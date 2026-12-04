@@ -4143,7 +4143,11 @@ ${close}</body>
       const d = dotted(b);
       return Math.abs(d.v - b) < 1e-6 ? [d] : pieces(b).map((p) => ({ v: p, dur: DUR_OF[p], dots: 0 }));
     }
-    function note(p, b, meta) { return values(b).map((d) => noteEl(p, d.dur, d.dots, meta)); }
+    // a stroke that no single value fits is written as several notes tied together, so it sounds once
+    function note(p, b, meta) {
+      const v = values(b);
+      return v.map((d, i) => { const n = noteEl(p, d.dur, d.dots, meta); if (v.length > 1) n.setAttribute("tie", i === 0 ? "i" : i === v.length - 1 ? "t" : "m"); return n; });
+    }
     function trem(p, b, meta) {
       return values(b).map((d) => {
         const t = doc.createElementNS(NS, "bTrem");
