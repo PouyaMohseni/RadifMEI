@@ -63,7 +63,11 @@ Only the RadifText, nothing before or after it, no code fences:
   inside its bar starts with `x`, time that passes with nothing printed: `& x/4 E3/2`.
 - A grand staff (piano: two staves joined by a brace): `clef: G F` among the headers; each system's upper staff on its
   line, its lower staff on the next line starting with `+`, with the same barlines: `| G4/4 A4 B4/2 |` then
-  `+ | G3/2 D3 |`. Each staff's own signs on its own line.
+  `+ | G3/2 D3 |`. Each staff's own signs on its own line. A clef printed inside the music (a staff changing to the treble
+  or bass clef): `[clef: G]` or `[clef: F]` before the note it stands by, on that staff's line; when the book prints it at
+  the end of a system, at the start of the next system's line. The notes are always written by their own pitch.
+- Two notes whose stems are joined by tremolo beams (a two-note tremolo, the notes alternating): `riz{D5/2 D6/2}`, both
+  notes with the length printed on them.
 - `|` `||` barlines as printed (free-meter radif usually has none inside a system).
 - A tempo printed over the music goes on the note under it, as printed, with no spaces in the metronome mark:
   `[tempo 4.=56]`, `[tempo "Lento"]`, `[tempo "Lento" 4.=56]`. Words with a dashed line after them over a passage (rit.- - -,

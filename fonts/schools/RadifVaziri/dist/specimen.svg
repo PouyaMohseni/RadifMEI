@@ -174,7 +174,7 @@
 <rect x="972" y="1408" width="80.0" height="3" fill="#c33"/>
 <path transform="translate(1054.9,1334.0) scale(0.32,-0.32)" d="M74 0 98 3 124 13 149 40 157 63 155 98 150 108 127 137 116 144 93 150H62L38 141L10 116L0 85V64L8 42L19 27L37 11L59 2ZM78 20 67 21 52 27 39 35 31 43 25 51 21 67V87L25 98L42 118L60 126L86 131L109 122L130 105L135 91L137 67L135 57L129 48L110 29L93 22Z"/>
 <text x="970" y="1442" font-family="Helvetica" font-size="12">radifTekiyehDayereh</text>
-<text x="970" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">saba-1951, lotfi-1976, payvar-2007, na</text>
+<text x="970" y="1212" font-family="Helvetica" font-size="11" fill="#0a6a3a">saba-1951, lotfi-1976, payvar-1996, pa</text>
 <text x="970" y="1457" font-family="Helvetica" font-size="11" fill="#777">U+F5CD  aux.type1  0.63×0.60 sp</text>
 <rect x="1206" y="1196" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="1212" y="1408" width="80.0" height="3" fill="#c33"/>
@@ -286,10 +286,10 @@
 <text x="970" y="2297" font-family="Helvetica" font-size="11" fill="#777">U+F5DC  st.nostroke  0.35×1.00 sp</text>
 <rect x="1206" y="2036" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="1212" y="2248" width="80.0" height="3" fill="#c33"/>
-<path transform="translate(1297.0,2186.0) scale(0.32,-0.32)" d="M107 0 116 3 121 8 124 39 139 44 144 54V88L141 97L134 102L110 103L102 115L104 156L119 168L128 181L139 187L143 194L142 217L136 223L128 225H114L106 221L102 214L101 192L86 179L75 165L11 163L3 159L0 149L2 129L17 119L21 113L20 54L24 46L40 33L43 6L54 1ZM94 23 86 25 77 37 45 66 43 73 46 80 56 83 93 82 106 66 118 58 121 43 108 38Z"/>
+<path transform="translate(1295.0,2189.4) scale(0.32,-0.32)" d="M67 239Q61 225 45 194Q23 154 15 133Q0 97 0 70Q0 35 23 17Q44 0 78 0Q112 0 133 17Q156 35 156 70Q156 97 141 133Q133 154 111 194Q95 225 89 239Q87 243 82.5 245Q78 247 73 245Q69 243 67 239ZM78 206Q83 196 90 183Q111 143 119 124Q132 92 132 70Q132 51 122 39Q116 36 106 34Q93 30 78 30Q63 30 50 34Q40 36 34 39Q24 51 24 70Q24 92 37 124Q45 143 66 183Q73 196 78 206Z"/>
 <text x="1210" y="2282" font-family="Helvetica" font-size="12">radifPortamentoTajvidi</text>
-<text x="1210" y="2052" font-family="Helvetica" font-size="11" fill="#0a6a3a">tajvidi-1991: traced from tajvidi-1991</text>
-<text x="1210" y="2297" font-family="Helvetica" font-size="11" fill="#777">U+F5F1  x.portamento  0.58×0.90 sp</text>
+<text x="1210" y="2052" font-family="Helvetica" font-size="11" fill="#0a6a3a">tajvidi-1991: Tajvidi 1991, tajvidi-19</text>
+<text x="1210" y="2297" font-family="Helvetica" font-size="11" fill="#777">U+F5F1  x.portamento  0.62×0.98 sp</text>
 <rect x="6" y="2316" width="228" height="228" fill="none" stroke="#ddd"/>
 <rect x="12" y="2528" width="80.0" height="3" fill="#c33"/>
 <path transform="translate(88.3,2462.0) scale(0.32,-0.32)" d="M182 0 193 13 198 53 187 107 194 171 187 191 166 198 150 190 122 90 97 51 87 59 64 114 42 196 33 200 18 193 0 166V117L7 92L0 67L4 8L18 5L30 16L28 84L36 96L50 93L81 11L98 4L109 8L124 27L143 87L157 98L166 89L167 14Z"/>
@@ -505,7 +505,7 @@
 <path transform="translate(1128.5,2979.0) scale(0.14,-0.14)" d="M9 0 77 26 85 35 87 226 86 245 82 250 75 247 73 235V55L64 46L5 19L0 5L3 0Z"/>
 <ellipse cx="1157.9" cy="3070.0" rx="20.7" ry="14.7" transform="rotate(-20 1157.9 3070.0)"/>
 <line x1="1138.0" x2="1138.0" y1="3072.0" y2="3192.5" stroke="black" stroke-width="1.6"/>
-<path transform="translate(1147.8,2979.0) scale(0.14,-0.14)" d="M107 0 116 3 121 8 124 39 139 44 144 54V88L141 97L134 102L110 103L102 115L104 156L119 168L128 181L139 187L143 194L142 217L136 223L128 225H114L106 221L102 214L101 192L86 179L75 165L11 163L3 159L0 149L2 129L17 119L21 113L20 54L24 46L40 33L43 6L54 1ZM94 23 86 25 77 37 45 66 43 73 46 80 56 83 93 82 106 66 118 58 121 43 108 38Z"/>
+<path transform="translate(1147.0,2979.0) scale(0.14,-0.14)" d="M67 239Q61 225 45 194Q23 154 15 133Q0 97 0 70Q0 35 23 17Q44 0 78 0Q112 0 133 17Q156 35 156 70Q156 97 141 133Q133 154 111 194Q95 225 89 239Q87 243 82.5 245Q78 247 73 245Q69 243 67 239ZM78 206Q83 196 90 183Q111 143 119 124Q132 92 132 70Q132 51 122 39Q116 36 106 34Q93 30 78 30Q63 30 50 34Q40 36 34 39Q24 51 24 70Q24 92 37 124Q45 143 66 183Q73 196 78 206Z"/>
 <ellipse cx="1181.2" cy="3070.0" rx="20.7" ry="14.7" transform="rotate(-20 1181.2 3070.0)"/>
 <line x1="1161.3" x2="1161.3" y1="3072.0" y2="3192.5" stroke="black" stroke-width="1.6"/>
 <path transform="translate(1167.4,2979.0) scale(0.14,-0.14)" d="M182 0 193 13 198 53 187 107 194 171 187 191 166 198 150 190 122 90 97 51 87 59 64 114 42 196 33 200 18 193 0 166V117L7 92L0 67L4 8L18 5L30 16L28 84L36 96L50 93L81 11L98 4L109 8L124 27L143 87L157 98L166 89L167 14Z"/>

@@ -158,6 +158,9 @@
       if (j === i) { push("error", `"${c}" does not belong here${c === "]" ? " (a sign is written once in brackets: [riz+rast])" : ""}`, i); i++; continue; }
       const word = line.slice(i, j);
       if (line[j] === "{" && /^\d+(:\d+)?$/.test(word)) { push("tuplet", word, i); i = j + 1; continue; }
+      // riz{ D5/2 D6/2 }: a riz between two notes (a two-note tremolo, the stems joined by tremolo beams): the two
+      // alternate for the length of one of them
+      if (line[j] === "{" && word === "riz") { push("ftrem", word, i); i = j + 1; continue; }
       // ~{ … } and ~~{ … }: every note of the group is a grace note (~~ slashed)
       if (line[j] === "{" && /^~~?$/.test(word)) { push("{", word + "{", i); i = j + 1; continue; }
       if (/^(\d+\/\d+|free|none)$/i.test(word)) { push("meter", word, i); i = j; continue; } // 6/4 (or free / none: free meter) after a barline: the meter from this measure on
@@ -798,14 +801,20 @@
             else pendingSlur++;
             break;
           case ")": closeSlur(tok); break;
-          case "{": case "tuplet": {
-            const c = { kind: tok.kind === "{" ? "beam" : "tuplet", items: [], tok, grace: tok.kind === "{" && tok.text !== "{" ? tok.text.slice(0, -1) : "" };
+          case "{": case "tuplet": case "ftrem": {
+            const c = { kind: tok.kind === "{" ? "beam" : tok.kind === "ftrem" ? "ftrem" : "tuplet", items: [], tok, grace: tok.kind === "{" && tok.text !== "{" ? tok.text.slice(0, -1) : "" };
             if (tok.kind === "tuplet") { const [a, b] = tok.text.split(":"); c.num = +a; c.numbase = b ? +b : (+a === 3 ? 2 : +a === 6 ? 4 : +a === 5 ? 4 : 2); }
             container().push(c); stack.push(c); break;
           }
           case "}": {
             if (!stack.length) { err(tok, "} closes nothing"); break; }
             const c = stack.pop(), ids = [];
+            if (c.kind === "ftrem") { // two notes (or chords) of one written length, nothing else
+              const ns = c.items.filter((it) => typeof it !== "string");
+              const len = (n) => (n.attrs.match(/ dur="(\d+)"/) || [])[1] + "." + ((n.attrs.match(/ dots="(\d)"/) || [])[1] || 0);
+              if (ns.length !== 2 || ns.some((n) => n.kind || n.rest || !n.attrs || / grace=/.test(n.attrs)) || len(ns[0]) !== len(ns[1]))
+                err(c.tok, "riz{ … } holds two notes of one length, the two the riz goes between: riz{D5/2 D6/2}");
+            }
             const walk = (items) => items.forEach((it) => (it.items ? walk(it.items) : it.id && ids.push(it.id)));
             walk(c.items);
             if (ids.length) lastGroup = { start: ids[0], end: ids[ids.length - 1] };
@@ -829,6 +838,20 @@
           case "signs": {
             // a key change printed inside a system, right after a barline: | [key: Bb4 Ek5] … (the key from this bar on;
             // [key:] alone: no key). Between systems it is a key: line of its own
+            // a clef printed inside the music, before the note it stands by: | [clef: G] … (G, or F the bass clef). It is
+            // only drawn: the notes are written by their own pitch whatever the clef. One at the start of a system is
+            // drawn where the books print it, at the end of the system before (Verovio then begins this one with it)
+            if (/^\s*clef\s*:/i.test(tok.text)) {
+              const v = tok.text.replace(/^\s*clef\s*:/i, "").trim();
+              const cl = /^G$/i.test(v) ? ["G", "2"] : /^F$/i.test(v) ? ["F", "4"] : null;
+              if (!cl) { err(tok, `clef "${v}": inside the music, [clef: G] (treble) or [clef: F] (bass)`); continue; }
+              const el = `<clef shape="${cl[0]}" line="${cl[1]}"/>`;
+              const prev = measures[measures.length - (cur && !cur.events.length ? 2 : 1)];
+              if (cur && cur.events.length) container().push(el);
+              else if (prev) prev.events.push(el);
+              else err(tok, "the clef the music begins with is a header: clef: G (or clef: G F for a piano)");
+              continue;
+            }
             if (/^\s*key\s*:/i.test(tok.text)) {
               if (cur.events.length) { err(tok, "a key change goes right after a barline: | [key: Bb4 Ek5] …"); continue; }
               const list = readKey(tok.text.replace(/^\s*key\s*:/i, ""), () => tok);
@@ -935,7 +958,7 @@
     function addTime(d, dots, isNote) {
       let v = 1 / d, add = v;
       for (let i = 0; i < dots; i++) { add /= 2; v += add; }
-      for (const c of stack) if (c.kind === "tuplet") v *= c.numbase / c.num;
+      for (const c of stack) if (c.kind === "tuplet") v *= c.numbase / c.num; else if (c.kind === "ftrem") v /= 2; // riz{A/2 B/2}: a half in all
       cur.time = (cur.time || 0) + v;
       return v;
     }
@@ -956,6 +979,7 @@
     function writeItems(items, ind, inBeam = false) {
       return items.map((it) => {
         if (typeof it === "string") return ind + it;
+        if (it.kind === "ftrem") return `${ind}<fTrem unitdur="32">\n${writeItems(it.items, ind + "  ", true)}\n${ind}</fTrem>`;
         if (it.kind === "beam" || it.kind === "tuplet") {
           if (it.kind === "beam") return `${ind}<beam>\n${writeItems(it.items, ind + "  ", true)}\n${ind}</beam>`;
           if (inBeam) return `${ind}<tuplet num="${it.num}" numbase="${it.numbase}">\n${writeItems(it.items, ind + "  ", true)}\n${ind}</tuplet>`;
@@ -983,7 +1007,7 @@
       const flat = (items, out) => {
         for (const it of items) {
           if (typeof it === "string") { const m = it.match(/^<\w+ xml:id="([^"]+)"/); if (m) out.push(m[1]); }
-          else if (it.kind === "beam" || it.kind === "tuplet") flat(it.items, out);
+          else if (it.kind === "beam" || it.kind === "tuplet" || it.kind === "ftrem") flat(it.items, out);
           else out.push(it.id);
         }
         return out;
@@ -1171,7 +1195,9 @@ ${close}</body>
     let mei = up.mei.replace(/(<measure [^>]*>\n {2}<staff n="1">[\s\S]*?\n {2}<\/staff>)/g, (m) => { const b = lowBars[k++]; return b ? `${m}\n${b.staff}${b.controls ? "\n" + b.controls : ""}` : m; });
     // the key's accidentals stand two octaves lower on the bass staff (Bb4 on the treble's middle line, Bb2 on the bass's
     // second): a key change between systems names each staff's own
-    const down2 = (k) => k.replace(/(<keyAccid [^>]*?oct=")(\d+)"/g, (m, a, o) => `${a}${+o - 2}"`);
+    // the key's accidentals on the lower staff: at the places the clef in force gives them (Verovio's own, for each
+    // clef), so they stay right when the lower staff changes clef ([clef: G]); the upper staff keeps the printed octaves
+    const down2 = (k) => k.replace(/(<keyAccid [^>]*?) oct="\d+"/g, "$1");
     const lowDef = down2((lo.mei.match(/<staffDef n="1"[\s\S]*?<\/staffDef>/) || [""])[0].replace('n="1"', 'n="2"').replace(/ label="[^"]*"/, ""));
     mei = mei.replace(/<staffGrp>(<staffDef n="1"[\s\S]*?<\/staffDef>)<\/staffGrp>/, (m, d) => {
       const label = (d.match(/ label="([^"]*)"/) || [])[1] || "";
@@ -1641,7 +1667,7 @@ ${close}</body>
       // the room goes before the group the second note begins (in it, the beam would reach back over the room)
       const firstIn = (g) => { for (const x of Array.from(g.getElementsByTagNameNS(NS, "*"))) if (["note", "chord", "rest"].includes(x.localName)) return x; return null; };
       let at = b.parentNode.localName === "chord" ? b.parentNode : b;
-      while (at.parentNode && ["beam", "tuplet"].includes(at.parentNode.localName) && firstIn(at.parentNode) === (at.localName === "note" || at.localName === "chord" ? at : firstIn(at))) at = at.parentNode;
+      while (at.parentNode && ["beam", "tuplet", "fTrem"].includes(at.parentNode.localName) && firstIn(at.parentNode) === (at.localName === "note" || at.localName === "chord" ? at : firstIn(at))) at = at.parentNode;
       for (let r = 0; r < room; r++) {
         const sp = doc.createElementNS(NS, "note");
         for (const at of ["pname", "oct"]) if (b.getAttribute(at)) sp.setAttribute(at, b.getAttribute(at));
@@ -1707,7 +1733,7 @@ ${close}</body>
         const end = byId((d.getAttribute("endid") || "").slice(1));
         if (end) {
           let at = end;
-          while (at.parentNode && ["beam", "tuplet"].includes(at.parentNode.localName)) at = at.parentNode;
+          while (at.parentNode && ["beam", "tuplet", "fTrem"].includes(at.parentNode.localName)) at = at.parentNode;
           const sp = doc.createElementNS(NS, "space");
           sp.setAttribute("dur", "4");
           at.parentNode.insertBefore(sp, at.nextSibling);

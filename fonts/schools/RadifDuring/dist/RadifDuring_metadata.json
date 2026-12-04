@@ -3,8 +3,8 @@
   "fontVersion": 0.2,
   "engravingDefaults": {},
   "glyphAdvanceWidths": {
-    "accidentalKoron": 1.144,
-    "accidentalSori": 1.472,
+    "accidentalKoron": 1.176,
+    "accidentalSori": 1.536,
     "radifMezrabRast": 1.332,
     "radifMezrabChap": 1.408,
     "radifRiz": 1.528,
@@ -44,22 +44,22 @@
   "glyphBBoxes": {
     "accidentalKoron": {
       "bBoxNE": [
-        1.144,
-        0.632
+        1.176,
+        0.552
       ],
       "bBoxSW": [
         0.0,
-        -1.608
+        -1.576
       ]
     },
     "accidentalSori": {
       "bBoxNE": [
-        1.472,
-        1.008
+        1.536,
+        0.968
       ],
       "bBoxSW": [
         0.0,
-        -1.008
+        -0.972
       ]
     },
     "radifMezrabRast": {
@@ -608,12 +608,12 @@
     "school": "During",
     "glyphs": {
       "accidentalKoron": {
-        "status": "drawn",
-        "source": "RadifEngraved form (During 1995 prints the ordinary koron, during-1995_ds_kr.jpg)"
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "accidentalSori": {
-        "status": "drawn",
-        "source": "RadifEngraved form (During 1995 prints the ordinary sori, during-1995_ds_sr.jpg)"
+        "status": "leipzig",
+        "source": "Leipzig (SMuFL's own glyph)"
       },
       "radifMezrabRast": {
         "status": "drawn",
