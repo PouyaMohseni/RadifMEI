@@ -9,6 +9,7 @@ urlpatterns = [
     path("auth/logout", views.auth_logout),
     path("auth/config", views.auth_config),
     path("auth/google", views.auth_google),
+    path("auth/google/link", views.auth_google_link),
     path("me", views.me),
     path("pieces", views.pieces),
     path("pieces/<str:pid>", views.piece),

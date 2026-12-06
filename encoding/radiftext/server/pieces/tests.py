@@ -773,3 +773,21 @@ class GoogleSignIn(TestCase):
                 google_identity("t")
         st, out = self.call("post", "auth/google", {"credential": ""})
         self.assertEqual(st, 401)
+
+    def test_a_signed_in_person_connects_google(self):
+        u = User.objects.create_user("me@test.org", "me@test.org", "tar-and-setar-1922")
+        st, out = self.call("post", "auth/login", {"email": "me@test.org", "password": "tar-and-setar-1922"})
+        tok = out["token"]
+        with self.google(sub="g-7", email="me.other@gmail.com"):
+            st, out = self.call("post", "auth/google/link", {"credential": "jwt"}, tok)
+        self.assertEqual((st, out["user"]["google"], out["user"]["email"]), (200, True, "me@test.org"))
+        with self.google(sub="g-7", email="me.other@gmail.com"):  # signing in with that Google account: the same person
+            st, out = self.call("post", "auth/google", {"credential": "jwt"})
+        self.assertEqual(out["user"]["email"], "me@test.org")
+        User.objects.create_user("b@test.org", "b@test.org", "tar-and-setar-1922")
+        st, out = self.call("post", "auth/login", {"email": "b@test.org", "password": "tar-and-setar-1922"})
+        with self.google(sub="g-7"):
+            st, _ = self.call("post", "auth/google/link", {"credential": "jwt"}, out["token"])
+        self.assertEqual(st, 409)
+        self.assertEqual(self.call("post", "auth/google/link", {"credential": "jwt"})[0], 401)
+
