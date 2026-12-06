@@ -94,6 +94,22 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .exm-item .tag.model { border-style: dashed; text-transform: none; }
 .exm-item .tag + .tag { margin-left: 4px; }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
+.signdlg .gwrap { display: grid; gap: 10px; }
+.signdlg .gsignin { display: flex; justify-content: center; min-height: 44px; }
+.signdlg .gor { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; color: var(--muted); }
+.signdlg .gor::before, .signdlg .gor::after { content: ""; flex: 1; border-top: 1px solid var(--pane-line); }
+dialog.researchdlg { width: min(620px, calc(100vw - 32px)); }
+.researchdlg .rsec { display: grid; gap: 8px; }
+.researchdlg .rsec + .rsec { border-top: 1px solid var(--pane-line); padding-top: 10px; }
+.researchdlg h3 { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 0; }
+.researchdlg .rlim { margin-left: auto; font-size: 12px; }
+.researchdlg .rnew { display: flex; gap: 8px; }
+.researchdlg .rnew input { flex: 1; min-width: 0; font: 13px var(--f-body); color: var(--ink); background: var(--code-bg); border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 8px; }
+.researchdlg .rcode { display: flex; gap: 8px; align-items: flex-start; background: var(--code-bg); border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 6px 6px 9px; }
+.researchdlg .rcode code, .researchdlg .rcode pre { flex: 1; min-width: 0; margin: 0; font: 12px/1.45 var(--f-mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.researchdlg .rcode button { flex: none; padding: 3px 9px; font-size: 12px; }
+.researchdlg .rnote { margin: 0; font-size: 12px; }
+.researchdlg .plist .st { min-width: 92px; text-align: right; }
 .signdlg .acctform input { padding: 8px 9px; }
 .signdlg #signsend { padding: 7px 16px; }
 header.bar .row > .brand { margin-right: 6px; }
@@ -788,9 +804,10 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions…</button>
         <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted…</button>
         <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
-        <button type="button" role="menuitem" data-go="research">Research tokens…</button>
         <hr>
-        <button type="button" role="menuitem" data-go="pw">Change password…</button>
+        <button type="button" role="menuitem" data-go="research">Research access…</button>
+        <hr>
+        <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password…</button>
         <button type="button" role="menuitem" data-go="out">Sign out</button>
       </span>
     </span>
@@ -902,14 +919,43 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 <dialog id="signdlg" class="signdlg" aria-labelledby="signh">
   <div class="dlg-h"><span id="signh">Sign in</span><button id="signclose" aria-label="Close">×</button></div>
   <div class="dlg-b acct">
+    <div id="gwrap" class="gwrap" hidden>
+      <div id="gsignin" class="gsignin"></div>
+      <p class="gor"><span id="gorlabel">or with a password</span></p>
+    </div>
     <form id="signform" class="acctform">
-      <span class="seg" role="tablist"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
+      <span class="seg" id="signseg" role="tablist"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
       <label id="signnamerow" hidden>Name<input id="signname" autocomplete="name" maxlength="80"></label>
       <label>E-mail<input id="signemail" type="email" autocomplete="username" required></label>
       <label>Password<input id="signpw" type="password" autocomplete="current-password" required></label>
       <span class="row"><button type="submit" class="primary" id="signsend">Sign in</button></span>
       <p id="signmsg" class="muted" role="status"></p>
     </form>
+  </div>
+</dialog>
+<dialog id="researchdlg" class="researchdlg" aria-labelledby="researchh">
+  <div class="dlg-h"><span id="researchh">Research access</span><button id="researchclose" aria-label="Close">×</button></div>
+  <div class="dlg-b acct">
+    <section class="rsec">
+      <h3>Tokens <span id="rtcount" class="muted"></span><span id="rtlimits" class="muted rlim"></span></h3>
+      <ul class="plist" id="rtlist"></ul>
+      <form id="rtform" class="rnew">
+        <input id="rtname" maxlength="80" placeholder="Name, e.g. Claude Desktop" aria-label="Token name">
+        <button type="submit" class="primary" id="rtmake">New token</button>
+      </form>
+    </section>
+    <section class="rsec" id="rtnewsec" hidden>
+      <h3>New token <small class="muted">shown once</small></h3>
+      <div class="rcode"><code id="rtnew"></code><button type="button" data-copy="rtnew">Copy</button></div>
+      <h3>Prompt for any agent</h3>
+      <div class="rcode"><pre id="rtprompt"></pre><button type="button" data-copy="rtprompt">Copy</button></div>
+      <h3>Claude Code</h3>
+      <div class="rcode"><code id="rtcmd"></code><button type="button" data-copy="rtcmd">Copy</button></div>
+      <h3>Claude Desktop, Gemini CLI and other MCP clients</h3>
+      <div class="rcode"><pre id="rtjson"></pre><button type="button" data-copy="rtjson">Copy</button></div>
+      <p class="muted rnote">MCP server: <code>encoding/radiftext/research-mcp</code> in the RadifMEI repository</p>
+    </section>
+    <p id="rtmsg" class="muted" role="status"></p>
   </div>
 </dialog>
 <dialog id="acctdlg" aria-labelledby="accth">
@@ -951,15 +997,6 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <section id="reviewsec" hidden>
         <h3>Submitted</h3>
         <ul class="plist" id="reviewlist"></ul>
-      </section>
-      <section id="researchsec" hidden>
-        <h3>Research tokens <span id="rtcount" class="muted"></span></h3>
-        <form id="rtform" class="acctform two">
-          <label>Name<input id="rtname" maxlength="80" placeholder="Claude Desktop"></label>
-          <span class="row" style="align-self:end"><button type="submit" class="primary" id="rtmake">New token</button></span>
-          <label class="wide" id="rtnewrow" hidden>Token (shown once)<span class="row"><input id="rtnew" readonly style="flex:1;font:12px var(--f-mono)"><button type="button" id="rtcopy">Copy</button></span></label>
-        </form>
-        <ul class="plist" id="rtlist"></ul>
       </section>
     </div>
     <p id="acctmsg" class="muted" role="status"></p>
@@ -6604,9 +6641,10 @@ function acctUi() {
   $("acctbtn").title = u ? "Account" : "Sign in";
   $("prlink").hidden = !(u && (u.editor || u.superuser)); // proofreading is the editors' work, not shown to visitors
   $("acctin").hidden = !u;
-  if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); $("livesave").hidden = true; return; }
+  if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); if ($("researchdlg").open) $("researchdlg").close(); $("livesave").hidden = true; return; }
   $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : u.editor ? " · editor" : ""}`;
   $("acctreview").hidden = !u.editor; $("acctupdate").hidden = !u.superuser; $("aslink").hidden = !u.superuser;
+  $("acctpw").hidden = u.has_password === false; // signs in with Google only: no password to change
   liveUi(); verbarUi();
   $("acctname").textContent = u.name || u.email; $("acctmail").textContent = u.name ? u.email : "";
   $("mycount").textContent = u.max_pieces ? `(${ACCT.mine.length} of ${u.max_pieces})` : `(${ACCT.mine.length})`;
@@ -6971,56 +7009,75 @@ function newPiece() {
   if (cm) cm.focus();
 }
 // the account, at the right end of the top bar: Sign in, or a menu under your name
-// research tokens: for an agent asking the corpus questions (the research API only, calls limited a minute and a day)
+// research access: tokens for an agent asking the corpus questions (the research API only, calls limited a minute and a day)
+function rtMsg(t, bad) { $("rtmsg").textContent = t || ""; $("rtmsg").style.color = bad ? "var(--bad)" : ""; }
+function openResearch() {
+  rtMsg(""); $("rtnewsec").hidden = true;
+  if (!$("researchdlg").open) $("researchdlg").showModal();
+  loadResearch(); $("rtname").focus();
+}
 async function loadResearch() {
   try {
     const out = await call("GET", "research/tokens");
     $("rtcount").textContent = `${out.tokens.length} of ${out.max_tokens}`;
+    $("rtlimits").textContent = `${out.defaults.per_minute} calls a minute · ${out.defaults.per_day} a day`;
+    $("rtmake").disabled = out.tokens.length >= out.max_tokens && !(ACCT.user && ACCT.user.superuser);
     $("rtlist").innerHTML = out.tokens.length ? "" : '<li class="muted">None</li>';
     for (const t of out.tokens) {
       const li = document.createElement("li");
-      li.innerHTML = `<span class="t"><b></b><small></small></span><button type="button" data-del>Revoke</button>`;
+      li.innerHTML = `<span class="t"><b></b><small></small></span><span class="st"></span><button type="button" data-del>Revoke</button>`;
       li.querySelector("b").textContent = t.name;
-      li.querySelector("small").textContent = `${t.per_minute} a minute · ${t.per_day} a day · ${t.used_today} today` +
-        (t.last_used ? ` · last used ${t.last_used.slice(0, 10)}` : "");
+      li.querySelector("small").textContent = `made ${t.created_at.slice(0, 10)}` + (t.last_used ? ` · last used ${t.last_used.slice(0, 10)}` : " · not used yet");
+      li.querySelector(".st").textContent = `${t.used_today} of ${t.per_day} today`;
       li.querySelector("[data-del]").onclick = async (e) => {
         if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "Revoke it?"; e.target.classList.add("danger"); return; }
-        try { await call("DELETE", "research/tokens/" + t.id); acctMsg("Revoked"); loadResearch(); } catch (err) { acctMsg(err.message, true); }
+        try { await call("DELETE", "research/tokens/" + t.id); rtMsg("Revoked"); loadResearch(); } catch (err) { rtMsg(err.message, true); }
       };
       $("rtlist").appendChild(li);
     }
-  } catch (err) { acctMsg(err.message, true); }
+  } catch (err) { rtMsg(err.message, true); }
 }
 $("rtform").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("rtmake").disabled = true;
   try {
     const out = await call("POST", "research/tokens", { name: $("rtname").value.trim() });
-    $("rtnew").value = out.token; $("rtnewrow").hidden = false; $("rtname").value = ""; $("rtnew").select();
-    loadResearch();
-  } catch (err) { acctMsg(err.message, true); }
-  finally { $("rtmake").disabled = false; }
+    const api = API + "/api";
+    $("rtnew").textContent = out.token;
+    const guide = (WEB ? location.origin : "https://radif-editor.surge.sh") + "/RESEARCH.md";
+    $("rtprompt").textContent = `Answer my questions about the Iranian radif from the radif research API.\n` +
+      `Server: ${api}/research\nSend every request with the header: Authorization: Bearer ${out.token}\n` +
+      `First read ${guide}, then GET ${api}/research. Answer only from what the API returns, and say which books and how many proofread pieces each answer rests on.`;
+    $("rtcmd").textContent = `claude mcp add radif-research --env RADIF_RESEARCH_TOKEN=${out.token} --env RADIF_API=${api} -- python -m radif_research_mcp`;
+    $("rtjson").textContent = `{"mcpServers": {"radif-research": {\n  "command": "python", "args": ["-m", "radif_research_mcp"],\n` +
+      `  "env": {"RADIF_RESEARCH_TOKEN": "${out.token}",\n          "RADIF_API": "${api}"}}}}`;
+    $("rtnewsec").hidden = false; $("rtname").value = ""; rtMsg("");
+    await loadResearch();
+    $("rtnewsec").scrollIntoView({ block: "nearest" });
+  } catch (err) { rtMsg(err.message, true); $("rtmake").disabled = false; }
 });
-$("rtcopy").addEventListener("click", (e) => {
-  const v = $("rtnew").value, btn = e.target;
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1500); });
-  else { $("rtnew").select(); document.execCommand("copy"); }
+$("researchdlg").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const v = $(b.dataset.copy).textContent;
+  const done = () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, () => rtMsg("Select and copy it", true));
+  else rtMsg("Select and copy it", true);
 });
+$("researchclose").addEventListener("click", () => { $("researchdlg").close(); $("rtnewsec").hidden = true; $("rtnew").textContent = ""; });
 function closeAcctMenu() { $("acctmenu").hidden = true; $("acctbtn").setAttribute("aria-expanded", "false"); }
 function openAcct(section) {
   closeAcctMenu(); acctMsg(""); acctUi(); $("pwform").hidden = section !== "pw";
   if (!$("acctdlg").open) $("acctdlg").showModal();
-  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec", research: "researchsec" }[section];
+  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec" }[section];
   if (section === "versions") loadVersions();
-  $("researchsec").hidden = section !== "research"; $("rtnewrow").hidden = true;
-  if (section === "research") loadResearch();
   if (el) $(el).scrollIntoView({ block: "start" });
   if (section === "save") $("savetitle").focus(); else if (section === "pw") $("pwold").focus();
   loadMe();
 }
 $("acctbtn").addEventListener("click", (e) => {
   e.stopPropagation();
-  if (!ACCT.user) { $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); $("signemail").focus(); return; }
+  if (!ACCT.user) { $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); setupGoogle(); return; }
   const open = $("acctmenu").hidden; $("acctmenu").hidden = !open; $("acctbtn").setAttribute("aria-expanded", String(open));
   $("acctver").hidden = !curPieceId();
 });
@@ -7029,6 +7086,7 @@ $("acctmenu").addEventListener("click", async (e) => {
   if (!go) return;
   if (go === "new") { closeAcctMenu(); newPiece(); return; }
   if (go === "update") { closeAcctMenu(); updateSite(); return; }
+  if (go === "research") { closeAcctMenu(); openResearch(); return; }
   if (go === "out") { closeAcctMenu(); try { await call("POST", "auth/logout"); } catch (err) {} setToken(""); return; }
   openAcct(go);
 });
@@ -7047,18 +7105,57 @@ function signMode(n) {
 }
 $("modein").addEventListener("click", () => signMode(false));
 $("modenew").addEventListener("click", () => signMode(true));
+async function signedIn(out) {
+  $("signpw").value = ""; setToken(out.token); ACCT.user = out.user; acctUi(); $("signdlg").close();
+  setStatus("");
+  newPiece();
+  await loadMe(); loadShared();
+}
+function signErr(err) { $("signmsg").textContent = err.message || String(err); $("signmsg").style.color = "var(--bad)"; }
+// Sign in with Google (Google Identity Services): the server checks the ID token and signs the person in, making the
+// account the first time; with Google set up, new accounts are made only this way (no "New account" tab)
+let AUTHCFG = null, GSI = null, GSI_READY = false;
+async function authConfig() {
+  if (!AUTHCFG) { try { AUTHCFG = await call("GET", "auth/config"); } catch (err) { AUTHCFG = { google_client_id: "", password_signup: true }; } }
+  return AUTHCFG;
+}
+function loadGsi() {
+  if (!GSI) GSI = new Promise((ok, bad) => {
+    const sc = document.createElement("script");
+    sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+    sc.onload = () => ok(); sc.onerror = () => { GSI = null; bad(new Error("Google sign-in could not load")); };
+    document.head.appendChild(sc);
+  });
+  return GSI;
+}
+const darkUi = () => document.documentElement.dataset.theme === "dark" ||
+  (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+async function setupGoogle() {
+  const cfg = await authConfig();
+  $("signseg").hidden = !cfg.password_signup; // one way in: no tabs
+  $("gwrap").hidden = !cfg.google_client_id;
+  $("gorlabel").textContent = cfg.password_signup ? "or with e-mail" : "or with a password";
+  if (!cfg.google_client_id) { $("signemail").focus(); return; }
+  try {
+    await loadGsi();
+    if (!GSI_READY) {
+      google.accounts.id.initialize({ client_id: cfg.google_client_id, ux_mode: "popup", cancel_on_tap_outside: true,
+        callback: async (resp) => { try { await signedIn(await call("POST", "auth/google", { credential: resp.credential })); } catch (err) { signErr(err); } } });
+      GSI_READY = true;
+    }
+    $("gsignin").innerHTML = "";
+    google.accounts.id.renderButton($("gsignin"), { type: "standard", theme: darkUi() ? "filled_black" : "outline", size: "large",
+      text: "continue_with", shape: "rectangular", logo_alignment: "left", width: Math.min(320, $("gsignin").clientWidth || 320) });
+  } catch (err) { signErr(err); }
+}
 $("signform").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { email: $("signemail").value.trim(), password: $("signpw").value };
   if (signNew) body.name = $("signname").value.trim();
   $("signsend").disabled = true;
   try {
-    const out = await call("POST", signNew ? "auth/register" : "auth/login", body);
-    $("signpw").value = ""; setToken(out.token); ACCT.user = out.user; acctUi(); $("signdlg").close();
-    setStatus("");
-    newPiece();
-    await loadMe(); loadShared();
-  } catch (err) { $("signmsg").textContent = err.message; $("signmsg").style.color = "var(--bad)"; }
+    await signedIn(await call("POST", signNew ? "auth/register" : "auth/login", body));
+  } catch (err) { signErr(err); }
   finally { $("signsend").disabled = false; }
 });
 $("pwcancel").addEventListener("click", () => { $("pwform").hidden = true; });
@@ -8285,7 +8382,7 @@ function scoreNotesForAlign() {
 // the same from an audio file of the recording, on the server: a whole recording in a few seconds. The file's times
 // are the recording's times (the same release, from its start); only the range is read when one is set
 $("onsetfile").addEventListener("click", () => {
-  if (!ACCT.token) { hint("Sign in first."); $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); return; }
+  if (!ACCT.token) { hint("Sign in first."); $("signmsg").textContent = ""; signMode(false); $("signdlg").showModal(); setupGoogle(); return; }
   if (!canRun()) { hint("No access to server runs."); return; }
   $("onsetfilein").click();
 });

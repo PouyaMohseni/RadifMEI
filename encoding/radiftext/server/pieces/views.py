@@ -122,6 +122,7 @@ def need_runner(request):
 def user_json(u):
     prof, _ = Profile.objects.get_or_create(user=u)
     return {"email": u.email, "name": prof.name, "superuser": u.is_superuser, "role": prof.role if prof else "", "agent": is_agent(u),
+            "google": bool(prof.google_sub), "has_password": u.has_usable_password(),
             "editor": is_editor(u), "can_run": can_run(u),
             "pieces": u.pieces.count(), "max_pieces": None if u.is_superuser else MAX_PIECES}
 
@@ -264,6 +265,8 @@ def check_password(password, user=None):
 
 @api("POST")
 def auth_register(request):
+    if not settings.PASSWORD_SIGNUP:
+        raise Problem("New accounts are made with Google: use Continue with Google.", 403)
     email = (request.data.get("email") or "").strip().lower()
     name = (request.data.get("name") or "").strip()[:80]
     password = request.data.get("password") or ""
@@ -286,6 +289,46 @@ def auth_login(request):
     user = User.objects.filter(email__iexact=email).first()
     if not user or not user.has_usable_password() or not user.check_password(password) or not user.is_active:
         raise Problem("Wrong e-mail or password.", 401)
+    user.last_login = timezone.now()
+    user.save(update_fields=["last_login"])
+    return {"token": ApiToken.issue(user), "user": user_json(user)}
+
+
+@api("GET")
+def auth_config(request):
+    """What the sign-in dialog offers: Google (its client id) and whether new accounts may use a password."""
+    return {"google_client_id": settings.GOOGLE_CLIENT_ID, "password_signup": settings.PASSWORD_SIGNUP}
+
+
+@api("POST")
+def auth_google(request):
+    """Sign in with Google (an ID token from Google Identity Services): the account with this Google id, else the
+    one with this verified address (now linked to Google), else a new one."""
+    from .google_auth import GoogleError, google_identity
+    ip = request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR", "")
+    slow_down(request, "google:" + ip)
+    try:
+        g = google_identity(request.data.get("credential") or "")
+    except GoogleError as e:
+        raise Problem(str(e), 401)
+    prof = Profile.objects.select_related("user").filter(google_sub=g["sub"]).first()
+    user = prof.user if prof else User.objects.filter(email__iexact=g["email"]).first()
+    if user and not user.is_active:
+        raise Problem("This account is closed.", 403)
+    if not user:
+        user = User.objects.create_user(username=g["email"][:150], email=g["email"])
+        user.set_unusable_password()
+        user.save()
+    prof, _ = Profile.objects.get_or_create(user=user)
+    changed = []
+    if prof.google_sub != g["sub"]:
+        prof.google_sub = g["sub"]
+        changed.append("google_sub")
+    if not prof.name and g["name"]:
+        prof.name = g["name"]
+        changed.append("name")
+    if changed:
+        prof.save(update_fields=changed)
     user.last_login = timezone.now()
     user.save(update_fields=["last_login"])
     return {"token": ApiToken.issue(user), "user": user_json(user)}

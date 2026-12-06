@@ -141,3 +141,9 @@ RESEARCH_PER_DAY = int(env("RESEARCH_PER_DAY", "500"))
 RESEARCH_TOKENS_PER_USER = int(env("RESEARCH_TOKENS_PER_USER", "5"))
 LOGGING["loggers"] = {"research": {"handlers": ["console"], "level": "INFO", "propagate": False}}
 
+# Sign in with Google: the OAuth client id (Google Cloud Console, a "Web application" client whose authorized JavaScript
+# origins are the editor's). With it set, new accounts are made only through Google (verified addresses), unless
+# PASSWORD_SIGNUP=1; accounts that have a password keep signing in with it.
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")
+PASSWORD_SIGNUP = env("PASSWORD_SIGNUP", "0" if GOOGLE_CLIENT_ID else "1") == "1"
+
