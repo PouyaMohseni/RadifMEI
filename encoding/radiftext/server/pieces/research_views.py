@@ -1,0 +1,156 @@
+"""The research API's views: /api/research (what the corpus is), /api/research/<tool> (a question, JSON in, JSON
+out), and /api/research/tokens (a signed-in person's research tokens: make, list, revoke).
+
+Every call needs a token, a research token or the editor's own, and is counted against that token's limits a minute
+and a day (a superuser's own editor token is not limited). Each call is logged: who, which tool, with what.
+"""
+import logging
+
+from django.conf import settings
+from django.core.cache import cache
+from django.utils import timezone
+
+from . import research as R
+from .models import ApiToken
+from .views import Problem, api, need_user
+
+log = logging.getLogger("research")
+
+# tool -> (function, the arguments it takes)
+TOOLS = {
+    "values": (R.values, ("field", "filters", "limit")),
+    "query": (R.query, ("filters", "group_by", "metrics", "sort", "limit")),
+    "pitch_profile": (R.pitch_profile, ("filters", "group_by", "weight", "pitch", "top")),
+    "interval_profile": (R.interval_profile, ("filters", "group_by", "ignore_grace")),
+    "sign_profile": (R.sign_profile, ("filters", "group_by", "family", "sign", "by_pitch", "pitch", "top")),
+    "pitch_signs": (R.pitch_signs, ("filters", "group_by", "pitch", "family", "top")),
+    "seyir": (R.seyir, ("filters", "group_by", "parts", "pitch")),
+    "motifs": (R.motifs, ("filters", "length", "unit", "top", "min_pieces", "ignore_grace", "merge_repeats")),
+    "find_melody": (R.find_melody, ("query", "filters", "match", "ignore_grace", "merge_repeats", "limit")),
+    "compare": (R.compare, ("gusheh", "mode", "books", "pitch")),
+    "endings": (R.endings, ("filters", "group_by", "length", "pitch", "top")),
+    "pitch_set": (R.pitch_set, ("filters", "group_by", "min_share")),
+    "contrast": (R.contrast, ("a", "b", "what", "length", "pitch", "top")),
+    "similarity": (R.similarity, ("filters", "group_by", "feature", "length", "pitch")),
+    "rhythm_profile": (R.rhythm_profile, ("filters", "group_by")),
+    "sign_context": (R.sign_context, ("sign", "filters", "group_by", "pitch")),
+    "sign_pairs": (R.sign_pairs, ("filters", "group_by", "family", "top")),
+    "dastgah_path": (R.dastgah_path, ("mode", "books")),
+    "gusheh_order": (R.gusheh_order, ("mode", "books")),
+}
+
+
+def limits(user, tok):
+    if tok and tok.scope == ApiToken.RESEARCH:
+        return tok.per_minute or settings.RESEARCH_PER_MINUTE, tok.per_day or settings.RESEARCH_PER_DAY
+    return settings.RESEARCH_PER_MINUTE, settings.RESEARCH_PER_DAY
+
+
+def count_call(request):
+    """Counts the call against the token's limits; 429 past either."""
+    user, tok = need_user(request), request.api_token
+    if user.is_superuser and not (tok and tok.scope == ApiToken.RESEARCH):
+        return None
+    per_minute, per_day = limits(user, tok)
+    key = f"research:{tok.pk if tok else 'u' + str(user.pk)}"
+    now = timezone.now()
+    km, kd = f"{key}:m:{now:%Y%m%d%H%M}", f"{key}:d:{now:%Y%m%d}"
+    for k, lim, ttl, what in ((km, per_minute, 120, "minute"), (kd, per_day, 2 * 86400, "day")):
+        cache.add(k, 0, ttl)
+        try:
+            n = cache.incr(k)
+        except ValueError:
+            cache.set(k, 1, ttl)
+            n = 1
+        if n > lim:
+            raise Problem(f"Too many calls: this token may make {lim} research calls a {what}. "
+                          + ("Wait a minute." if what == "minute" else "Try again tomorrow (UTC)."), 429)
+    return {"per_minute": per_minute, "per_day": per_day, "used_today": cache.get(kd, 0)}
+
+
+def run(fn, args, data):
+    kw = {}
+    for a in args:
+        if a in data:
+            kw["f" if a == "filters" else "query_text" if a == "query" else a] = data[a]
+    try:
+        return fn(**kw)
+    except R.Bad as e:
+        raise Problem(str(e))
+    except (TypeError, ValueError) as e:
+        raise Problem(f"Bad arguments: {e}")
+
+
+@api("GET", research=True)
+def research_about(request):
+    usage = count_call(request)
+    out = R.about()
+    out["tools"] = {name: list(args) for name, (_, args) in TOOLS.items()}
+    out["limits"] = usage
+    return out
+
+
+@api("POST", research=True)
+def research_call(request, tool):
+    if tool not in TOOLS:
+        raise Problem(f"No tool {tool!r}; tools: {sorted(TOOLS)}.", 404)
+    usage = count_call(request)
+    fn, args = TOOLS[tool]
+    unknown = set(request.data) - set(args)
+    if unknown:
+        raise Problem(f"{tool} takes {list(args)}; not {sorted(unknown)}.")
+    log.info("research user=%s token=%s tool=%s args=%s", request.api_user.pk,
+             request.api_token.pk if request.api_token else "-", tool, {k: request.data[k] for k in sorted(request.data)})
+    out = run(fn, args, request.data)
+    if usage:
+        out["limits"] = usage
+    return out
+
+
+def token_json(t):
+    today = cache.get(f"research:{t.pk}:d:{timezone.now():%Y%m%d}", 0)
+    return {"id": t.pk, "name": t.name, "created_at": t.created_at.isoformat(),
+            "last_used": t.last_used.isoformat() if t.last_used else None,
+            "per_minute": t.per_minute or settings.RESEARCH_PER_MINUTE, "per_day": t.per_day or settings.RESEARCH_PER_DAY,
+            "used_today": today}
+
+
+@api("GET", "POST")
+def research_tokens(request):
+    """A signed-in person's research tokens. POST {name, per_minute, per_day}: a new one (the key is shown once);
+    the limits can be set lower than the server's, not higher (a superuser may set any)."""
+    user = need_user(request)
+    mine = ApiToken.objects.filter(user=user, scope=ApiToken.RESEARCH).order_by("-created_at")
+    if request.method == "GET":
+        return {"tokens": [token_json(t) for t in mine],
+                "defaults": {"per_minute": settings.RESEARCH_PER_MINUTE, "per_day": settings.RESEARCH_PER_DAY},
+                "max_tokens": settings.RESEARCH_TOKENS_PER_USER}
+    if mine.count() >= settings.RESEARCH_TOKENS_PER_USER and not user.is_superuser:
+        raise Problem(f"You have {settings.RESEARCH_TOKENS_PER_USER} research tokens already: revoke one first.")
+    name = str(request.data.get("name") or "").strip()[:80] or "research token"
+
+    def lim(k, default):
+        v = request.data.get(k)
+        if v in (None, ""):
+            return None
+        try:
+            v = int(v)
+        except (TypeError, ValueError):
+            raise Problem(f"{k}: a whole number.")
+        if v < 1:
+            raise Problem(f"{k}: at least 1.")
+        return v if user.is_superuser else min(v, default)
+
+    key, tok = ApiToken.issue(user, scope=ApiToken.RESEARCH, name=name,
+                              per_minute=lim("per_minute", settings.RESEARCH_PER_MINUTE),
+                              per_day=lim("per_day", settings.RESEARCH_PER_DAY))
+    return {"token": key, **token_json(tok)}
+
+
+@api("DELETE")
+def research_token(request, tid):
+    user = need_user(request)
+    n, _ = ApiToken.objects.filter(user=user, scope=ApiToken.RESEARCH, pk=tid).delete()
+    if not n:
+        raise Problem("No such research token.", 404)
+    return {"ok": True}

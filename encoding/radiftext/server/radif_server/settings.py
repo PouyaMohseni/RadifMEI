@@ -133,3 +133,11 @@ if not DEBUG:
 LOGGING = {"version": 1, "disable_existing_loggers": False,
            "handlers": {"console": {"class": "logging.StreamHandler"}},
            "root": {"handlers": ["console"], "level": "WARNING"}}
+
+# the research API: calls a token may make (a research token can be given lower limits of its own), and how many
+# research tokens a person may hold
+RESEARCH_PER_MINUTE = int(env("RESEARCH_PER_MINUTE", "20"))
+RESEARCH_PER_DAY = int(env("RESEARCH_PER_DAY", "500"))
+RESEARCH_TOKENS_PER_USER = int(env("RESEARCH_TOKENS_PER_USER", "5"))
+LOGGING["loggers"] = {"research": {"handlers": ["console"], "level": "INFO", "propagate": False}}
+

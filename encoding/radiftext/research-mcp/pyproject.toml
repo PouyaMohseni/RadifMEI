@@ -1,0 +1,16 @@
+[project]
+name = "radif-research-mcp"
+version = "0.1.0"
+description = "MCP server for musicologists: questions about the radif corpus answered on the radif server (counts, shares and places; never the transcriptions themselves)"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3,<3", "httpx"]
+
+[project.scripts]
+radif-research-mcp = "radif_research_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["radif_research_mcp"]

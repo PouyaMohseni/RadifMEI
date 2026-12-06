@@ -67,19 +67,24 @@ class Problem(Exception):
         self.status = status
 
 
-def api(*methods):
-    """JSON in and out, the signed-in user from the token, errors as {"error": …}. No cookies: no CSRF."""
+def api(*methods, research=False):
+    """JSON in and out, the signed-in user from the token, errors as {"error": …}. No cookies: no CSRF. A research
+    token opens only the views made with research=True (the research API)."""
     def deco(fn):
         @csrf_exempt
         @require_http_methods(list(methods))
         @wraps(fn)
         def view(request, *a, **kw):
             request.api_user = None
+            request.api_token = None
             auth = request.headers.get("Authorization", "")
             if auth.startswith("Bearer "):
                 tok = ApiToken.objects.select_related("user").filter(key_hash=sha(auth[7:].strip())).first()
+                if tok and tok.scope == ApiToken.RESEARCH and not research:
+                    return JsonResponse({"error": "This token is for the research API only."}, status=403)
                 if tok and tok.user.is_active:
                     request.api_user = tok.user
+                    request.api_token = tok
                     if not tok.last_used or (timezone.now() - tok.last_used).total_seconds() > 3600:
                         ApiToken.objects.filter(pk=tok.pk).update(last_used=timezone.now())
             try:
