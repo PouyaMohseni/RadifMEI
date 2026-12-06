@@ -17,3 +17,8 @@ data:
   JOB_SERVER_URL: "http://radif-server"
   JOB_GPU_KINDS: "page"
   JOB_GPU_WAIT: "120"
+  # Sign in with Google (project radif-editor in Google Cloud): the OAuth web client's id, not a secret. New accounts
+  # stay possible with a password (PASSWORD_SIGNUP "1") until the consent screen is published; then set it to "0" so
+  # every new account is made through Google.
+  GOOGLE_CLIENT_ID: "1000329454595-v7j6g17fadk25ark4pl52iuucgev6r48.apps.googleusercontent.com"
+  PASSWORD_SIGNUP: "1"

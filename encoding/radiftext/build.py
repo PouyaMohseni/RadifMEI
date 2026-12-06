@@ -339,6 +339,9 @@ def editor(js_data):
     # the guide for agents, served at /AGENTS.md so an agent reads the current one every time
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.md")
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.txt")  # the same as plain text: browsers show it (a .md is downloaded)
+    # the guide for agents asking the corpus questions (the research API), likewise
+    shutil.copy(HERE / "server" / "RESEARCH.md", site / "RESEARCH.md")
+    shutil.copy(HERE / "server" / "RESEARCH.md", site / "RESEARCH.txt")
     # each book's own signs and keys (the readers' guides, kept in radif-omr/tools/llm/books), at /guides/<book>.txt
     (site / "guides").mkdir(exist_ok=True)
     for g in sorted((HERE / "server" / "guides").glob("*.md")):

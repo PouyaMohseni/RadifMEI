@@ -85,6 +85,8 @@ class Profile(models.Model):
     role = models.CharField(max_length=12, choices=ROLES, blank=True, default="")
     can_run = models.BooleanField(default=False, verbose_name="may run on the server",
                                   help_text="GPU jobs on the cluster (page detection, onsets, alignment) and onset detection.")
+    google_sub = models.CharField(max_length=64, blank=True, db_index=True, editable=False,
+                                  help_text="The Google account this person signs in with (its id), once they have.")
 
     def __str__(self):
         return self.name or self.user.email

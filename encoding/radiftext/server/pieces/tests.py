@@ -710,3 +710,66 @@ class Research(TestCase):
         self.assertEqual(lst["tokens"][0]["used_today"], 2)
         self.assertEqual(self.call("delete", f"research/tokens/{t['id']}", token=out["token"])[0], 200)
         self.assertEqual(self.call("get", "research", token=t["token"])[0], 401)
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+                   GOOGLE_CLIENT_ID="client-123.apps.googleusercontent.com", PASSWORD_SIGNUP=False)
+class GoogleSignIn(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def call(self, method, url, data=None, token=None):
+        kw = {"content_type": "application/json"}
+        if token:
+            kw["HTTP_AUTHORIZATION"] = "Bearer " + token
+        r = getattr(self.client, method)("/api/" + url, json.dumps(data) if data is not None else None, **kw)
+        return r.status_code, r.json()
+
+    def google(self, sub="g-1", email="Ana@Gmail.com", name="Ana"):
+        from unittest import mock
+        return mock.patch("pieces.google_auth.google_identity", return_value={"sub": sub, "email": email.lower(), "name": name})
+
+    def test_config_and_no_password_signup(self):
+        st, cfg = self.call("get", "auth/config")
+        self.assertEqual(cfg, {"google_client_id": "client-123.apps.googleusercontent.com", "password_signup": False})
+        st, out = self.call("post", "auth/register", {"email": "x@y.org", "password": "tar-and-setar-1922"})
+        self.assertEqual(st, 403)
+
+    def test_a_new_account_through_google(self):
+        with self.google():
+            st, out = self.call("post", "auth/google", {"credential": "jwt"})
+        self.assertEqual(st, 200, out)
+        self.assertEqual((out["user"]["email"], out["user"]["name"], out["user"]["google"], out["user"]["has_password"]),
+                         ("ana@gmail.com", "Ana", True, False))
+        st, me = self.call("get", "me", token=out["token"])
+        self.assertEqual(st, 200)
+        with self.google(email="changed@gmail.com"):  # the same Google account later: the same person
+            st, again = self.call("post", "auth/google", {"credential": "jwt"})
+        self.assertEqual(again["user"]["email"], "ana@gmail.com")
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_an_account_with_a_password_is_linked(self):
+        u = User.objects.create_user("old@test.org", "old@test.org", "tar-and-setar-1922")
+        with self.google(sub="g-9", email="old@test.org", name="Old"):
+            st, out = self.call("post", "auth/google", {"credential": "jwt"})
+        self.assertEqual((st, out["user"]["google"], out["user"]["has_password"]), (200, True, True))
+        self.assertEqual(Profile.objects.get(user=u).google_sub, "g-9")
+        st, out = self.call("post", "auth/login", {"email": "old@test.org", "password": "tar-and-setar-1922"})
+        self.assertEqual(st, 200)
+
+    def test_tokens_google_does_not_vouch_for(self):
+        import io
+        from unittest import mock
+        from .google_auth import GoogleError, google_identity
+
+        def reply(info):
+            return mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(info).encode()))
+        good = {"aud": "client-123.apps.googleusercontent.com", "iss": "https://accounts.google.com", "sub": "1",
+                "email": "a@b.org", "email_verified": "true", "exp": "9999999999", "name": "A"}
+        with reply(good):
+            self.assertEqual(google_identity("t")["email"], "a@b.org")
+        for bad in ({"aud": "someone-else"}, {"iss": "evil.example"}, {"email_verified": "false"}, {"exp": "1"}):
+            with reply(dict(good, **bad)), self.assertRaises(GoogleError):
+                google_identity("t")
+        st, out = self.call("post", "auth/google", {"credential": ""})
+        self.assertEqual(st, 401)
