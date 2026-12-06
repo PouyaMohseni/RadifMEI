@@ -782,6 +782,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions…</button>
         <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted…</button>
         <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
+        <button type="button" role="menuitem" data-go="research">Research tokens…</button>
         <hr>
         <button type="button" role="menuitem" data-go="pw">Change password…</button>
         <button type="button" role="menuitem" data-go="out">Sign out</button>
@@ -944,6 +945,15 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <section id="reviewsec" hidden>
         <h3>Submitted</h3>
         <ul class="plist" id="reviewlist"></ul>
+      </section>
+      <section id="researchsec" hidden>
+        <h3>Research tokens <span id="rtcount" class="muted"></span></h3>
+        <form id="rtform" class="acctform two">
+          <label>Name<input id="rtname" maxlength="80" placeholder="Claude Desktop"></label>
+          <span class="row" style="align-self:end"><button type="submit" class="primary" id="rtmake">New token</button></span>
+          <label class="wide" id="rtnewrow" hidden>Token (shown once)<span class="row"><input id="rtnew" readonly style="flex:1;font:12px var(--f-mono)"><button type="button" id="rtcopy">Copy</button></span></label>
+        </form>
+        <ul class="plist" id="rtlist"></ul>
       </section>
     </div>
     <p id="acctmsg" class="muted" role="status"></p>
@@ -3021,12 +3031,49 @@ function newPiece() {
   if (cm) cm.focus();
 }
 // the account, at the right end of the top bar: Sign in, or a menu under your name
+// research tokens: for an agent asking the corpus questions (the research API only, calls limited a minute and a day)
+async function loadResearch() {
+  try {
+    const out = await call("GET", "research/tokens");
+    $("rtcount").textContent = `${out.tokens.length} of ${out.max_tokens}`;
+    $("rtlist").innerHTML = out.tokens.length ? "" : '<li class="muted">None</li>';
+    for (const t of out.tokens) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="t"><b></b><small></small></span><button type="button" data-del>Revoke</button>`;
+      li.querySelector("b").textContent = t.name;
+      li.querySelector("small").textContent = `${t.per_minute} a minute · ${t.per_day} a day · ${t.used_today} today` +
+        (t.last_used ? ` · last used ${t.last_used.slice(0, 10)}` : "");
+      li.querySelector("[data-del]").onclick = async (e) => {
+        if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "Revoke it?"; e.target.classList.add("danger"); return; }
+        try { await call("DELETE", "research/tokens/" + t.id); acctMsg("Revoked"); loadResearch(); } catch (err) { acctMsg(err.message, true); }
+      };
+      $("rtlist").appendChild(li);
+    }
+  } catch (err) { acctMsg(err.message, true); }
+}
+$("rtform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("rtmake").disabled = true;
+  try {
+    const out = await call("POST", "research/tokens", { name: $("rtname").value.trim() });
+    $("rtnew").value = out.token; $("rtnewrow").hidden = false; $("rtname").value = ""; $("rtnew").select();
+    loadResearch();
+  } catch (err) { acctMsg(err.message, true); }
+  finally { $("rtmake").disabled = false; }
+});
+$("rtcopy").addEventListener("click", (e) => {
+  const v = $("rtnew").value, btn = e.target;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1500); });
+  else { $("rtnew").select(); document.execCommand("copy"); }
+});
 function closeAcctMenu() { $("acctmenu").hidden = true; $("acctbtn").setAttribute("aria-expanded", "false"); }
 function openAcct(section) {
   closeAcctMenu(); acctMsg(""); acctUi(); $("pwform").hidden = section !== "pw";
   if (!$("acctdlg").open) $("acctdlg").showModal();
-  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec" }[section];
+  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec", research: "researchsec" }[section];
   if (section === "versions") loadVersions();
+  $("researchsec").hidden = section !== "research"; $("rtnewrow").hidden = true;
+  if (section === "research") loadResearch();
   if (el) $(el).scrollIntoView({ block: "start" });
   if (section === "save") $("savetitle").focus(); else if (section === "pw") $("pwold").focus();
   loadMe();

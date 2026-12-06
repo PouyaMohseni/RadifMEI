@@ -576,3 +576,137 @@ class NamesFromHeaders(TestCase):
         own = Piece(owner=u, title="my sketch", folder="Drafts", rt="clef: G\n\nC5/4 ||\n")
         own.save(by=u)
         self.assertEqual((own.title, own.folder), ("my sketch", "Drafts"))
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+                   RESEARCH_PER_MINUTE=50, RESEARCH_PER_DAY=500)
+class Research(TestCase):
+    """The research API: counts and places only, research tokens and their limits."""
+    HEAD = "book: {book}\ndastgah: Shur\ngusheh: {g}\npage: {page}\nclef: G\nkey: Bb4\n\n"
+    TALAI = "{D5/8 [riz] C5/8} Bk4/4 [tekiyeh] A4/4 G4/2 [staccato] ||\n"
+    DURING = "D5/4 C5/4 Bk4/4 [rast] A4/4 G4/2 [rast] ||\n"
+
+    def setUp(self):
+        from . import research
+        cache.clear()
+        research.reset()
+        self.boss = User.objects.create_user("boss@r.org", "boss@r.org", "pw-boss-123456", is_superuser=True)
+        for book, g, page, music in (("Talai 1995", "Daramad", "10", self.TALAI), ("During 1995", "Daramad", "20", self.DURING),
+                                     ("Talai 1995", "Kereshmeh", "12", self.DURING)):
+            Piece(owner=self.boss, rt=self.HEAD.format(book=book, g=g, page=page) + music).save(by=self.boss)
+
+    def call(self, method, url, data=None, token=None):
+        kw = {"content_type": "application/json"}
+        if token:
+            kw["HTTP_AUTHORIZATION"] = "Bearer " + token
+        r = getattr(self.client, method)("/api/" + url, json.dumps(data) if data is not None else None, **kw)
+        return r.status_code, r.json()
+
+    def user_token(self):
+        st, out = self.call("post", "auth/register", {"email": "m@r.org", "password": "tar-and-setar-1922", "name": "M"})
+        self.assertEqual(st, 200, out)
+        return out["token"]
+
+    def research_token(self, **kw):
+        st, out = self.call("post", "research/tokens", dict({"name": "my agent"}, **kw), self.user_token())
+        self.assertEqual(st, 200, out)
+        return out
+
+    def test_needs_a_token(self):
+        self.assertEqual(self.call("get", "research")[0], 401)
+
+    def test_answers_give_no_text_or_notes(self):
+        tok = self.research_token()["token"]
+        st, a = self.call("get", "research", token=tok)
+        self.assertEqual((st, a["scope"]["pieces"], a["gushehs"], a["scope"]["books"]), (200, 3, 2, 2))
+        for tool, args in (("query", {"group_by": ["book"], "metrics": ["pieces", "gushehs", "notes", "sign:riz"]}),
+                           ("pitch_profile", {"group_by": "book"}), ("sign_profile", {"by_pitch": True}),
+                           ("seyir", {"parts": 4}), ("compare", {"gusheh": "daramad"})):
+            st, out = self.call("post", f"research/{tool}", args, tok)
+            self.assertEqual(st, 200, (tool, out))
+            text = json.dumps(out)
+            self.assertNotIn('"rt"', text)
+            self.assertNotIn("D5/8", text)
+
+    def test_metadata_counts(self):
+        tok = self.research_token()["token"]
+        st, out = self.call("post", "research/values", {"field": "gusheh", "filters": {"book": "talai"}}, tok)
+        self.assertEqual(st, 200, out)
+        self.assertEqual({v["value"] for v in out["values"]}, {"Daramad", "Kereshmeh"})
+        self.assertEqual(out["scope"]["matched"], {"book": ["Talai 1995"]})
+        st, out = self.call("post", "research/query", {"group_by": "book", "metrics": ["gushehs", "sign:riz", "western_signs"],
+                                                       "sort": "book"}, tok)
+        rows = {r["book"]: r for r in out["rows"]}
+        self.assertEqual((rows["Talai 1995"]["gushehs"], rows["Talai 1995"]["sign:riz"], rows["Talai 1995"]["western_signs"]), (2, 1, 1))
+        self.assertEqual((rows["During 1995"]["sign:riz"], rows["During 1995"]["western_signs"]), (0, 0))
+
+    def test_which_notes_carry_which_signs(self):
+        tok = self.research_token()["token"]
+        st, out = self.call("post", "research/sign_profile", {"filters": {"book": "Talai 1995", "gusheh": "Daramad"},
+                                                              "by_pitch": True}, tok)
+        signs = {s["sign"]: s for s in out["groups"][0]["signs"]}
+        self.assertEqual((signs["riz"]["family"], signs["riz"]["on_pitches"]), ("radif", {"D5": 1.0}))
+        self.assertEqual((signs["tekiyeh"]["on_pitches"], signs["staccato"]["family"]), ({"Bk4": 1.0}, "western"))
+
+    def test_melody_search_gives_places(self):
+        tok = self.research_token()["token"]
+        st, out = self.call("post", "research/find_melody", {"query": "D5 C5 Bk4"}, tok)
+        self.assertEqual((st, out["matches"]), (200, 3), out)
+        self.assertEqual(set(out["places"][0]), {"book", "mode", "gusheh", "page", "system", "proofread"})
+        st, out = self.call("post", "research/find_melody", {"query": "D5 C5"}, tok)
+        self.assertEqual(st, 400)
+
+    def test_motifs_need_two_pieces(self):
+        tok = self.research_token()["token"]
+        st, out = self.call("post", "research/motifs", {"length": 2, "min_pieces": 1}, tok)
+        self.assertEqual(out["min_pieces"], 2)
+        self.assertIn("-4 -3", {m["motif"] for m in out["motifs"]})
+        self.assertTrue(all(m["pieces"] >= 2 for m in out["motifs"]))
+
+    def test_more_primitives(self):
+        tok = self.research_token()["token"]
+        ask = lambda tool, args: self.call("post", f"research/{tool}", args, tok)
+        st, out = ask("endings", {"group_by": "book", "length": 2})
+        self.assertEqual(st, 200, out)
+        rows = {g["book"]: g for g in out["groups"]}
+        self.assertEqual(rows["Talai 1995"]["ending_notes"], {"G4": 2})
+        self.assertIn("-3 -4", [c["figure"] for c in rows["Talai 1995"]["closing_figures"]])
+        st, out = ask("pitch_set", {"filters": {"book": "During"}})
+        self.assertIn("Bk", out["groups"][0]["microtonal"])
+        st, out = ask("contrast", {"a": {"book": "Talai", "gusheh": "Daramad"}, "b": {"book": "During"}, "what": "signs"})
+        self.assertEqual(st, 200, out)
+        self.assertIn("riz", [r["item"] for r in out["more_in_a"]])
+        self.assertIn("rast", [r["item"] for r in out["more_in_b"]])
+        st, out = ask("contrast", {"a": {"book": "Talai 1995"}, "b": {"exclude_books": ["Talai 1995"]}, "what": "signs"})
+        self.assertEqual((out["a"]["pieces"], out["b"]["pieces"]), (2, 1))
+        st, out = ask("similarity", {"group_by": "piece", "feature": "intervals"})
+        self.assertEqual(len(out["table"]), 3)
+        self.assertEqual(out["table"][0][0], 1.0)
+        st, out = ask("rhythm_profile", {"filters": {"book": "During"}})
+        self.assertEqual(out["groups"][0]["values"], {"quarter": 0.8, "half": 0.2})
+        st, out = ask("sign_context", {"sign": "tekiyeh"})
+        g = out["groups"][0]
+        self.assertEqual((g["written"], g["approached_by"], g["on_pitch"]), (1, {"down three-quarter tone": 1.0}, {"+7": 1.0}))
+        st, out = ask("sign_pairs", {"filters": {"book": "During"}})
+        self.assertEqual(out["groups"][0]["next_note"], {})
+        st, out = ask("dastgah_path", {"mode": "shur", "books": ["Talai 1995"]})
+        self.assertEqual([g["gusheh"] for g in out["books"][0]["gushehs"]], ["Daramad", "Kereshmeh"])
+        st, out = ask("gusheh_order", {"mode": "shur"})
+        self.assertEqual(out["orders"]["Talai 1995"], ["Daramad", "Kereshmeh"])
+
+    def test_research_token_opens_research_only(self):
+        tok = self.research_token()["token"]
+        self.assertEqual(self.call("get", "pieces", token=tok)[0], 403)
+        self.assertEqual(self.call("get", "corpus", token=tok)[0], 403)
+        self.assertEqual(self.call("post", "research/tokens", {"name": "more"}, tok)[0], 403)
+
+    def test_limits_a_minute_and_revoking(self):
+        t = self.research_token(per_minute=2, per_day=100000)
+        self.assertEqual((t["per_minute"], t["per_day"]), (2, 500))  # not above the server's
+        codes = [self.call("post", "research/values", {"field": "book"}, t["token"])[0] for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+        st, out = self.call("post", "auth/login", {"email": "m@r.org", "password": "tar-and-setar-1922"})
+        st, lst = self.call("get", "research/tokens", token=out["token"])
+        self.assertEqual(lst["tokens"][0]["used_today"], 2)
+        self.assertEqual(self.call("delete", f"research/tokens/{t['id']}", token=out["token"])[0], 200)
+        self.assertEqual(self.call("get", "research", token=t["token"])[0], 401)

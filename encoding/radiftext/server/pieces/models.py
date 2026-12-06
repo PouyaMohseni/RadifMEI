@@ -388,17 +388,24 @@ class OnsetRun(models.Model):
 
 
 class ApiToken(models.Model):
-    """What the editor sends (Authorization: Bearer …) once signed in. Only its hash is kept."""
+    """What the editor sends (Authorization: Bearer …) once signed in. Only its hash is kept. A research token (scope
+    "research") opens the research API alone (counts and shares, never a piece's text), with calls limited per minute
+    and per day: the one a person gives an agent."""
+    FULL, RESEARCH = "", "research"
     key_hash = models.CharField(max_length=64, unique=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="api_tokens")
     created_at = models.DateTimeField(auto_now_add=True)
     last_used = models.DateTimeField(null=True, blank=True)
+    scope = models.CharField(max_length=10, blank=True, default=FULL, choices=[(FULL, "editor (everything)"), (RESEARCH, "research API only")])
+    name = models.CharField(max_length=80, blank=True, help_text="What the person called it (a research token).")
+    per_minute = models.PositiveIntegerField(null=True, blank=True, help_text="Research calls a minute (empty: the server's default).")
+    per_day = models.PositiveIntegerField(null=True, blank=True, help_text="Research calls a day (empty: the server's default).")
 
     @classmethod
-    def issue(cls, user):
+    def issue(cls, user, **kw):
         key = secrets.token_urlsafe(32)
-        cls.objects.create(key_hash=sha(key), user=user)
-        return key
+        tok = cls.objects.create(key_hash=sha(key), user=user, **kw)
+        return (key, tok) if kw else key
 
 
 def new_job_id():
