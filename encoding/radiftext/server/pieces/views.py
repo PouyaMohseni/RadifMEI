@@ -335,6 +335,25 @@ def auth_google(request):
 
 
 @api("POST")
+def auth_google_link(request):
+    """Connects a Google account to the account signed in now (its address may differ): from then on the person can
+    sign in with Google too."""
+    from .google_auth import GoogleError, google_identity
+    user = need_user(request)
+    try:
+        g = google_identity(request.data.get("credential") or "")
+    except GoogleError as e:
+        raise Problem(str(e), 401)
+    other = Profile.objects.filter(google_sub=g["sub"]).exclude(user=user).first()
+    if other:
+        raise Problem("This Google account is connected to another account already.", 409)
+    prof, _ = Profile.objects.get_or_create(user=user)
+    prof.google_sub = g["sub"]
+    prof.save(update_fields=["google_sub"])
+    return {"user": user_json(user), "google_email": g["email"]}
+
+
+@api("POST")
 def auth_logout(request):
     auth = request.headers.get("Authorization", "")
     if auth.startswith("Bearer "):

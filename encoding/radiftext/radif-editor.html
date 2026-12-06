@@ -96,8 +96,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
 .signdlg .gwrap { display: grid; gap: 10px; }
 .signdlg .gsignin { display: flex; justify-content: center; min-height: 44px; }
-.signdlg .gor { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; color: var(--muted); }
-.signdlg .gor::before, .signdlg .gor::after { content: ""; flex: 1; border-top: 1px solid var(--pane-line); }
+.signdlg .glinkbtn { justify-self: center; border: 0; background: none; padding: 2px 4px; font-size: 12.5px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.signdlg .glinkbtn:hover { color: var(--ink); }
 dialog.researchdlg { width: min(620px, calc(100vw - 32px)); }
 .researchdlg .rsec { display: grid; gap: 8px; }
 .researchdlg .rsec + .rsec { border-top: 1px solid var(--pane-line); padding-top: 10px; }
@@ -807,6 +807,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <hr>
         <button type="button" role="menuitem" data-go="research">Research access…</button>
         <hr>
+        <button type="button" role="menuitem" data-go="google" id="acctgoogle" hidden>Connect Google…</button>
         <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password…</button>
         <button type="button" role="menuitem" data-go="out">Sign out</button>
       </span>
@@ -921,7 +922,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   <div class="dlg-b acct">
     <div id="gwrap" class="gwrap" hidden>
       <div id="gsignin" class="gsignin"></div>
-      <p class="gor"><span id="gorlabel">or with a password</span></p>
+      <button type="button" class="glinkbtn" id="pwshow">Sign in with a password</button>
     </div>
     <form id="signform" class="acctform">
       <span class="seg" id="signseg" role="tablist"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
@@ -931,6 +932,13 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <span class="row"><button type="submit" class="primary" id="signsend">Sign in</button></span>
       <p id="signmsg" class="muted" role="status"></p>
     </form>
+  </div>
+</dialog>
+<dialog id="googledlg" class="signdlg" aria-labelledby="googleh">
+  <div class="dlg-h"><span id="googleh">Connect Google</span><button id="googleclose" aria-label="Close">×</button></div>
+  <div class="dlg-b acct">
+    <div id="glink" class="gsignin"></div>
+    <p id="glinkmsg" class="muted" role="status"></p>
   </div>
 </dialog>
 <dialog id="researchdlg" class="researchdlg" aria-labelledby="researchh">
@@ -6645,6 +6653,8 @@ function acctUi() {
   $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : u.editor ? " · editor" : ""}`;
   $("acctreview").hidden = !u.editor; $("acctupdate").hidden = !u.superuser; $("aslink").hidden = !u.superuser;
   $("acctpw").hidden = u.has_password === false; // signs in with Google only: no password to change
+  $("acctgoogle").hidden = true;
+  authConfig().then((c) => { if (ACCT.user) $("acctgoogle").hidden = !c.google_client_id || !!ACCT.user.google; });
   liveUi(); verbarUi();
   $("acctname").textContent = u.name || u.email; $("acctmail").textContent = u.name ? u.email : "";
   $("mycount").textContent = u.max_pieces ? `(${ACCT.mine.length} of ${u.max_pieces})` : `(${ACCT.mine.length})`;
@@ -7087,6 +7097,7 @@ $("acctmenu").addEventListener("click", async (e) => {
   if (go === "new") { closeAcctMenu(); newPiece(); return; }
   if (go === "update") { closeAcctMenu(); updateSite(); return; }
   if (go === "research") { closeAcctMenu(); openResearch(); return; }
+  if (go === "google") { closeAcctMenu(); openGoogleLink(); return; }
   if (go === "out") { closeAcctMenu(); try { await call("POST", "auth/logout"); } catch (err) {} setToken(""); return; }
   openAcct(go);
 });
@@ -7134,20 +7145,48 @@ async function setupGoogle() {
   const cfg = await authConfig();
   $("signseg").hidden = !cfg.password_signup; // one way in: no tabs
   $("gwrap").hidden = !cfg.google_client_id;
-  $("gorlabel").textContent = cfg.password_signup ? "or with e-mail" : "or with a password";
+  // with Google, the password form only on asking (accounts that have a password)
+  $("signform").hidden = !!cfg.google_client_id; $("pwshow").hidden = !cfg.google_client_id;
   if (!cfg.google_client_id) { $("signemail").focus(); return; }
   try {
     await loadGsi();
-    if (!GSI_READY) {
-      google.accounts.id.initialize({ client_id: cfg.google_client_id, ux_mode: "popup", cancel_on_tap_outside: true,
-        callback: async (resp) => { try { await signedIn(await call("POST", "auth/google", { credential: resp.credential })); } catch (err) { signErr(err); } } });
-      GSI_READY = true;
-    }
-    $("gsignin").innerHTML = "";
-    google.accounts.id.renderButton($("gsignin"), { type: "standard", theme: darkUi() ? "filled_black" : "outline", size: "large",
-      text: "continue_with", shape: "rectangular", logo_alignment: "left", width: Math.min(320, $("gsignin").clientWidth || 320) });
+    gsiInit(cfg);
+    GSI_MODE = "signin";
+    gsiButton($("gsignin"), "continue_with");
   } catch (err) { signErr(err); }
 }
+let GSI_MODE = "signin";
+function gsiInit(cfg) {
+  if (GSI_READY) return;
+  google.accounts.id.initialize({ client_id: cfg.google_client_id, ux_mode: "popup", cancel_on_tap_outside: true, callback: async (resp) => {
+    if (GSI_MODE === "link") {
+      try {
+        const out = await call("POST", "auth/google/link", { credential: resp.credential });
+        ACCT.user = out.user; acctUi();
+        $("glinkmsg").style.color = ""; $("glinkmsg").textContent = `Connected: you can sign in with Google (${out.google_email}).`;
+        $("glink").innerHTML = "";
+      } catch (err) { $("glinkmsg").style.color = "var(--bad)"; $("glinkmsg").textContent = err.message; }
+      return;
+    }
+    try { await signedIn(await call("POST", "auth/google", { credential: resp.credential })); } catch (err) { signErr(err); }
+  } });
+  GSI_READY = true;
+}
+function gsiButton(el, text) {
+  el.innerHTML = "";
+  google.accounts.id.renderButton(el, { type: "standard", theme: darkUi() ? "filled_black" : "outline", size: "large",
+    text, shape: "rectangular", logo_alignment: "left", width: Math.min(320, el.clientWidth || 320) });
+}
+async function openGoogleLink() {
+  $("glinkmsg").textContent = ""; $("glinkmsg").style.color = "";
+  $("googledlg").showModal();
+  const cfg = await authConfig();
+  if (!cfg.google_client_id) { $("glinkmsg").textContent = "Google sign-in is not set up on this server."; return; }
+  try { await loadGsi(); gsiInit(cfg); GSI_MODE = "link"; gsiButton($("glink"), "continue_with"); }
+  catch (err) { $("glinkmsg").style.color = "var(--bad)"; $("glinkmsg").textContent = err.message; }
+}
+$("googleclose").addEventListener("click", () => { $("googledlg").close(); GSI_MODE = "signin"; });
+$("pwshow").addEventListener("click", () => { $("signform").hidden = false; $("pwshow").hidden = true; $("signemail").focus(); });
 $("signform").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { email: $("signemail").value.trim(), password: $("signpw").value };
