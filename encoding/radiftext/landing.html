@@ -79,7 +79,11 @@
   footer a { color: var(--muted); }
   dialog { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); padding: 18px; width: min(340px, calc(100vw - 32px)); }
   dialog::backdrop { background: rgb(0 0 0 / .3); }
-  dialog form { display: grid; gap: 10px; }
+  dialog form, dialog .box, dialog .gwrap { display: grid; gap: 10px; }
+  dialog .gbtn { display: flex; justify-content: center; min-height: 44px; }
+  dialog .pwlink { justify-self: center; border: 0; background: none; padding: 2px 4px; font: 13px system-ui, sans-serif; color: var(--muted); text-decoration: underline; cursor: pointer; }
+  dialog .pwlink:hover { color: var(--ink); }
+  dialog .gwrap .msg:empty { display: none; }
   dialog h2 { margin: 0; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
   dialog h2 button { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
   dialog label { display: grid; gap: 3px; font-size: 13px; }
@@ -119,15 +123,22 @@
   </span>
 </header>
 <dialog id="dlg" aria-labelledby="dlgh">
+  <div class="box">
+  <h2><span id="dlgh">Log in</span><button type="button" id="close" aria-label="Close">×</button></h2>
+  <div id="gwrap" class="gwrap" hidden>
+    <div id="gbtn" class="gbtn"></div>
+    <button type="button" class="pwlink" id="pwshow">Log in with a password</button>
+    <p class="msg" id="gmsg" role="status"></p>
+  </div>
   <form id="form">
-    <h2><span id="dlgh">Log in</span><button type="button" id="close" aria-label="Close">×</button></h2>
-    <span class="seg"><button type="button" id="modein" aria-pressed="true">Log in</button><button type="button" id="modenew" aria-pressed="false">Sign up</button></span>
+    <span class="seg" id="seg"><button type="button" id="modein" aria-pressed="true">Log in</button><button type="button" id="modenew" aria-pressed="false">Sign up</button></span>
     <label id="namerow" hidden>Name<input id="name" autocomplete="name" maxlength="80"></label>
     <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <button type="submit" class="send" id="send">Log in</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
+  </div>
 </dialog>
 <main>
   <div class="hero">
@@ -258,8 +269,38 @@
     $("send").textContent = n ? "Sign up" : "Log in"; $("dlgh").textContent = n ? "Sign up" : "Log in"; $("msg").textContent = "";
   };
   $("modein").onclick = () => mode(false); $("modenew").onclick = () => mode(true);
-  $("signbtn").onclick = () => { mode(false); $("dlg").showModal(); };
-  $("joinbtn").onclick = () => { mode(true); $("dlg").showModal(); };
+  // Sign in with Google (the server checks the ID token): the way in, and with it the only way to make an account;
+  // the password form only on asking, for accounts that have a password
+  let cfgP = null, gsiP = null, gsiReady = false;
+  const cfg = () => cfgP || (cfgP = call("GET", "auth/config").catch(() => ({ google_client_id: "", password_signup: true })));
+  const gsi = () => gsiP || (gsiP = new Promise((ok, bad) => {
+    const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+    sc.onload = ok; sc.onerror = () => { gsiP = null; bad(new Error("Google sign-in could not load.")); }; document.head.appendChild(sc);
+  }));
+  const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+  const open = async (n) => {
+    mode(n); $("gmsg").textContent = ""; $("dlg").showModal();
+    const c = await cfg(), g = !!c.google_client_id;
+    $("seg").hidden = !c.password_signup; if (!c.password_signup && n) { mode(false); $("dlgh").textContent = "Sign up"; }
+    $("gwrap").hidden = !g; $("form").hidden = g; $("pwshow").hidden = !g;
+    if (!g) return;
+    try {
+      await gsi();
+      if (!gsiReady) {
+        google.accounts.id.initialize({ client_id: c.google_client_id, ux_mode: "popup", cancel_on_tap_outside: true, callback: async (r) => {
+          try { const o = await call("POST", "auth/google", { credential: r.credential }); set(o.token); show(o.user); $("dlg").close(); }
+          catch (err) { $("gmsg").textContent = err.message; }
+        } });
+        gsiReady = true;
+      }
+      $("gbtn").innerHTML = "";
+      google.accounts.id.renderButton($("gbtn"), { type: "standard", theme: dark() ? "filled_black" : "outline", size: "large",
+        text: n ? "signup_with" : "continue_with", shape: "rectangular", logo_alignment: "left", width: Math.min(300, $("gbtn").clientWidth || 300) });
+    } catch (err) { $("gmsg").textContent = err.message; }
+  };
+  $("pwshow").onclick = () => { $("form").hidden = false; $("pwshow").hidden = true; $("email").focus(); };
+  $("signbtn").onclick = () => open(false);
+  $("joinbtn").onclick = () => open(true);
   $("close").onclick = () => $("dlg").close();
   $("form").onsubmit = async (e) => {
     e.preventDefault();
