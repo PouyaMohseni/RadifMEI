@@ -50,7 +50,8 @@ from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import HttpResponse, HttpResponseNotModified, JsonResponse
+from django.utils.cache import patch_vary_headers
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -100,7 +101,7 @@ def api(*methods, research=False):
                 out = fn(request, *a, **kw)
             except Problem as p:
                 return JsonResponse({"error": str(p)}, status=p.status)
-            return out if isinstance(out, JsonResponse) else JsonResponse(out, safe=False)
+            return out if isinstance(out, HttpResponse) else JsonResponse(out, safe=False)
         return view
     return deco
 
@@ -665,6 +666,15 @@ def tags_of(p):
     return [t for t, on in (("public", p.status == Piece.PUBLIC), ("proofread", p.proofread)) if on]
 
 
+FA_HEADING = re.compile(r"^heading:\s*(.*[\u0600-\u06ff].*)$", re.M)
+
+
+def heading_fa(rt):
+    """The piece's heading in Persian script, as the book prints it (its number in front left out)."""
+    m = FA_HEADING.search(rt or "")
+    return re.sub(r"^[\s\d\u06f0-\u06f9\u0660-\u0669.\-\u2013\u2014)]+", "", m.group(1)).strip() if m else ""
+
+
 def closed_json(p):
     """A piece this person may not open: its name, place in the book, tags, and its notes without the text (no
     RadifText, alignment, page images or recordings): enough for search to say where a melody is, and for compare."""
@@ -679,17 +689,59 @@ def closed_json(p):
 def corpus(request):
     """Every piece of the books: the ones this person may open in full (public, their own, assigned to them, ...),
     the others closed (closed_json). Only pieces from a book (book and gusheh in the header) of a superuser's: the
-    corpus, not people's own drafts."""
+    corpus, not people's own drafts. ?light=1: the list alone (names, places, tags and each piece's Persian heading,
+    no text, alignment or notes), for the pages that only list the pieces (Books): a few kilobytes, not megabytes."""
+    light = request.GET.get("light") == "1"
+    ids = {x for x in (request.GET.get("ids") or "").split(",") if x} or None
+    # the same answer as last time (nothing saved since, for this person): "not modified", a few bytes
+    tag = corpus_version(request.api_user, light, ids)
+    if request.headers.get("If-None-Match", "").replace("W/", "") == tag:
+        r = HttpResponseNotModified(); r["ETag"] = tag; r["Cache-Control"] = "private, no-cache"
+        patch_vary_headers(r, ("Authorization",))
+        return r
     out, seen = [], set()
     for p, access in visible_pieces(request.api_user):
-        d = corpus_json(p, user=request.api_user)
+        if ids is not None and p.id not in ids:
+            continue
+        d = corpus_json(p, with_text=not light, user=request.api_user)
         d.update(status=p.status, access=access, tags=tags_of(p))
+        if light:
+            d["heading_fa"] = heading_fa(p.rt)
+            d.pop("recordings", None)
         out.append(d)
         seen.add(p.id)
     rest = (Piece.objects.filter(owner__is_superuser=True, book__isnull=False, gusheh__isnull=False).exclude(id__in=seen)
-            .select_related("book", "gusheh__mode").defer("rt", "align", "transcription"))
-    out += [closed_json(p) for p in rest]
-    return {"pieces": out}
+            .select_related("book", "gusheh__mode").defer("rt", "align", "transcription", *(("notes",) if light else ())))
+    if ids is not None:
+        rest = rest.filter(id__in=ids)
+    for p in rest:
+        out.append(closed_json_light(p) if light else closed_json(p))
+    r = JsonResponse({"pieces": out})
+    r["ETag"] = tag; r["Cache-Control"] = "private, no-cache"  # the browser keeps it and asks again with If-None-Match
+    patch_vary_headers(r, ("Authorization",))
+    return r
+
+
+def corpus_version(user, light, ids):
+    """A tag for what /api/corpus would answer this person: it changes when any piece is saved or added, or the
+    person's rights or assignments change."""
+    import hashlib
+    from django.db.models import Count, Max
+    agg = Piece.objects.aggregate(n=Count("id"), t=Max("updated_at"))
+    who = "anyone"
+    if user and user.is_authenticated:
+        ed = ",".join(sorted(user.editing.values_list("id", flat=True))) if is_editor(user) else ""
+        who = f"{user.pk}:{int(user.is_superuser)}:{int(is_editor(user))}:{ed}"
+    raw = f"corpus-v2|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}"
+    return '"' + hashlib.sha1(raw.encode()).hexdigest()[:24] + '"'
+
+
+def closed_json_light(p):
+    return {"id": p.id, "access": "closed", "tags": tags_of(p), "book": p.book.name if p.book else "",
+            "book_key": p.book.key if p.book else "", "year": p.book.year if p.book else None,
+            "school": p.book.school if p.book else "", "instrument": p.book.instrument if p.book else "",
+            "mode": p.gusheh.mode.name if p.gusheh else "", "kind": p.gusheh.mode.kind if p.gusheh else "",
+            "gusheh": p.gusheh.name if p.gusheh else "", "number": p.number, "page": p.page}
 
 
 def gusheh_order(pieces):

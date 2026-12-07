@@ -736,6 +736,24 @@ class Research(TestCase):
         self.assertEqual(ask("note_table", {"by": "colour"})[0], 400)
         self.assertEqual(ask("note_table", {"by": "pitch", "notes": {"colour": "red"}})[0], 400)
 
+    def test_corpus_light_list(self):
+        Piece(owner=self.boss, rt=self.HEAD.format(book="Talai 1995", g="Naghmeh", page="14") + "heading: ۳. نغمه\n" + self.DURING).save(by=self.boss)
+        st, full = self.call("get", "corpus")
+        st, light = self.call("get", "corpus?light=1")
+        self.assertEqual(st, 200)
+        self.assertEqual(len(full["pieces"]), len(light["pieces"]))
+        self.assertTrue(all("notes" not in p and "rt" not in p for p in light["pieces"]))
+        self.assertTrue(any("notes" in p for p in full["pieces"]))
+        r = self.client.get("/api/corpus", HTTP_ACCEPT_ENCODING="gzip")
+        self.assertEqual(r.get("Content-Encoding"), "gzip")
+        tag = self.client.get("/api/corpus?light=1")["ETag"]
+        self.assertEqual(self.client.get("/api/corpus?light=1", HTTP_IF_NONE_MATCH=tag).status_code, 304)
+        Piece(owner=self.boss, rt=self.HEAD.format(book="Talai 1995", g="Zabol", page="15") + self.DURING).save(by=self.boss)
+        self.assertEqual(self.client.get("/api/corpus?light=1", HTTP_IF_NONE_MATCH=tag).status_code, 200)  # saved since
+        one = full["pieces"][0]["id"]
+        st, sub = self.call("get", f"corpus?ids={one}")
+        self.assertEqual([p["id"] for p in sub["pieces"]], [one])
+
     def test_research_token_opens_research_only(self):
         tok = self.research_token()["token"]
         self.assertEqual(self.call("get", "pieces", token=tok)[0], 403)
