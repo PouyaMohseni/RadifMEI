@@ -193,7 +193,7 @@ def piece_pages(site, examples):
         text = examples[name]
         book, dg, gu = hdr(text, "book"), hdr(text, "dastgah"), hdr(text, "gusheh")
         page = hdr(text, "page")
-        title = " · ".join(x for x in [dg, gu, book] if x) or name
+        title = " · ".join(x for x in [dg, gu, book] if x) or hdr(text, "title") or name
         titles[name] = title
         desc = f"{title}{', p. ' + page if page else ''}: the transcription in RadifText and MEI, with the book's page, recordings and playback. Permanent link: {SITE_URL}/p/{pid}"
         al = aligns.get(name) or {}
