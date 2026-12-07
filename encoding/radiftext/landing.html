@@ -101,7 +101,9 @@
   .newsbox { margin-top: 28px; }
   @media (max-width: 820px) { .cols { grid-template-columns: 1fr 1fr; } .cols section:first-child { grid-column: 1 / -1; } }
   @media (max-width: 640px) {
-    .tabs { display: none; }
+    .top { flex-wrap: wrap; row-gap: 4px; }
+    .tabs { order: 3; width: 100%; justify-content: space-between; }  /* the pages on a row of their own, not hidden */
+    .tabs a { padding: 6px 8px; font-size: 13px; }
     .acct { border-left: 0; padding-left: 0; }
     main { padding-top: 24px; gap: 28px; }
     .cols { grid-template-columns: 1fr; gap: 24px; }
@@ -112,6 +114,7 @@
   .prog { height: 2px; background: var(--rule); overflow: hidden; }
   .prog i { display: block; height: 100%; width: 0; background: var(--teal); }
   .prog i.run { width: 100%; transition: width linear var(--dur, 4s); }
+  main > * { min-width: 0; }  /* a wide child (the example strip on a phone) scrolls inside its frame, not the page */
 </style>
 </head>
 <body>
@@ -186,7 +189,7 @@
       <tr><td><a href="/primer/">RadifText</a>, a plain-text encoding for the Iranian radif with one line per printed system, was introduced: the Radif Editor draws and plays it as you type, and exports it to <a href="/about/">MEI</a> with its ornaments, strokes and koron and sori accidentals.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
     </table>
   </section>
-  <footer><span>Radif Editor</span><a href="/news/">News</a><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
+  <footer><span>Radif Editor</span><a href="/news/">News</a><a href="/about/">About</a><a href="/AGENTS.md">For agents</a><a href="/RESEARCH.md">Research API</a><a href="/privacy/">Privacy</a></footer>
 </main>
 <script>
 // the pieces at the top, one after another (each in its own book's signs): a new one every 2.5 seconds, from a random
@@ -246,7 +249,8 @@
   fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => {
     clearTimeout(fallback);
     if (!c || !c.books || !c.books.length) { if (!kept) draw(EDITIONS); return; }
-    const books = c.books.map((x) => ({ name: x.name, instrument: x.instrument, year: x.year }));
+    // only books with pieces on the site: a book without any would open an empty page
+    const books = c.books.filter((x) => (x.in_corpus ?? x.pieces) > 0).map((x) => ({ name: x.name, instrument: x.instrument, year: x.year }));
     try { localStorage.setItem("radif-catalog", JSON.stringify(books)); } catch (e) {}
     if (JSON.stringify(books) !== JSON.stringify(kept)) draw(books);
   }).catch(() => { clearTimeout(fallback); if (!kept) draw(EDITIONS); });
