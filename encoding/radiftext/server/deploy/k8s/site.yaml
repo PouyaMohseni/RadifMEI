@@ -1,0 +1,65 @@
+# The site at radif.simssa.ca: the static pages (nginx, image built by .github/workflows/radif-site-image.yml) and, at
+# the same address, the server's /api/ and /admin/. The lab's front proxy (*.simssa.ca) holds the certificate and
+# passes the requests on to the cluster, so this Ingress has no TLS of its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radif-site
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: radif-site}
+  template:
+    metadata:
+      labels: {app: radif-site}
+    spec:
+      imagePullSecrets:
+        - name: ghcr
+      containers:
+        - name: site
+          image: ghcr.io/pouyamohseni/radif-site:latest
+          imagePullPolicy: Always
+          ports:
+            - {name: http, containerPort: 80}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: radif-site
+spec:
+  selector: {app: radif-site}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: radif-simssa
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: radif.simssa.ca
+      http:
+        paths:
+          - path: /api/
+            pathType: Prefix
+            backend:
+              service: {name: radif-server, port: {name: http}}
+          - path: /admin/
+            pathType: Prefix
+            backend:
+              service: {name: radif-server, port: {name: http}}
+          - path: /static/
+            pathType: Prefix
+            backend:
+              service: {name: radif-server, port: {name: http}}
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: radif-site, port: {name: http}}

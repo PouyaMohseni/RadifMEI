@@ -45,9 +45,6 @@
   .stage { display: block; position: relative; width: 100%; aspect-ratio: 1248 / 120; }
   .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left top; opacity: 0; transition: opacity .35s ease; }
   .stage img.on { opacity: 1; }
-  .prog { height: 2px; background: var(--rule); overflow: hidden; }
-  .prog i { display: block; height: 100%; width: 0; background: var(--teal); }
-  .prog i.run { width: 100%; transition: width linear var(--dur, 4s); }
   .pager { display: inline-flex; align-items: center; gap: 6px; }
   .pager button { font: 15px/1 system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; width: 26px; height: 24px; cursor: pointer; padding: 0; }
   .pager button:hover { border-color: var(--teal); color: var(--teal-dk); }
@@ -111,12 +108,13 @@
     .score { padding: 10px 10px 4px; }
     .stage { width: 760px; }
   }
+  #books { min-height: 9.5rem; }  /* room for the list before it arrives, so nothing below it moves */
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/" title="Radif Editor"><svg viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
-  <nav class="tabs" aria-label="Pages"><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/books/">Books</a><a href="/editor/">Editor</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="/books/">Books</a><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/editor/">Editor</a></nav>
   <span class="acct" id="acct">
     <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
     <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>
@@ -148,7 +146,6 @@
   </div>
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
     <a class="score" id="slink" href="/"><span class="stage"><img id="sa" alt="" decoding="async"><img id="sb" alt="" decoding="async"></span></a>
-    <div class="prog" aria-hidden="true"><i id="sbar"></i></div>
     <div class="dots" id="sdots" role="tablist" aria-label="Pieces"></div>
     <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
   </figure>
@@ -200,7 +197,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cap = (x) => [x.book, x.dastgah, x.gusheh, x.instrument, x.notation].filter(Boolean).join(" · ");
   $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
-  const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
+  const bar = () => {};  // the example changes only when asked (arrows, dots): nothing moves on its own
   const show = (k) => {
     i = (k + S.length) % S.length; const x = S[i];
     // the next picture loads behind the one shown, then takes its place; only the last asked for (quick clicks)
@@ -214,7 +211,7 @@
     new Image().src = "/scores/" + S[(i + 1) % S.length].file; // the next one, ready
     bar();
   };
-  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1), DUR); bar(); };
+  const run = () => {};
   $("sprev").onclick = () => { show(i - 1); run(); };
   $("snext").onclick = () => { show(i + 1); run(); };
   $("sdots").onclick = (e) => { const d = e.target.closest("button[data-k]"); if (d) { show(+d.dataset.k); run(); } };
@@ -236,9 +233,20 @@
     document.getElementById("books").innerHTML = keys.map((k) => `<dt>${esc(k)}</dt><dd>${by[k].sort((a, b) => (a.year || 0) - (b.year || 0))
       .map((b) => `<a href="/books/#${slug(b.name)}">${esc(b.name)}</a>`).join(", ")}</dd>`).join("");
   };
-  draw(EDITIONS);
+  // the server's books, drawn once: this browser's last copy at once, else the server's answer; the site's own list
+  // only when there is no server or it does not answer (so the list does not change a moment after the page opens)
   const API = "{{API_URL}}".replace(/\/$/, "");
-  if (API) fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c && c.books && c.books.length) draw(c.books); }).catch(() => {});
+  if (!API) { draw(EDITIONS); return; }
+  let kept = null; try { kept = JSON.parse(localStorage.getItem("radif-catalog") || "null"); } catch (e) {}
+  if (kept && kept.length) draw(kept);
+  const fallback = setTimeout(() => { if (!kept) draw(EDITIONS); }, 4000);
+  fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => {
+    clearTimeout(fallback);
+    if (!c || !c.books || !c.books.length) { if (!kept) draw(EDITIONS); return; }
+    const books = c.books.map((x) => ({ name: x.name, instrument: x.instrument, year: x.year }));
+    try { localStorage.setItem("radif-catalog", JSON.stringify(books)); } catch (e) {}
+    if (JSON.stringify(books) !== JSON.stringify(kept)) draw(books);
+  }).catch(() => { clearTimeout(fallback); if (!kept) draw(EDITIONS); });
 })();
 </script>
 <script>
@@ -257,6 +265,7 @@
     return out;
   };
   const show = (u) => {
+    try { localStorage.setItem("radif-editor-me", JSON.stringify(u ? { name: u.name, email: u.email } : null)); } catch (e) {}  // for the site's other pages
     $("anon").hidden = !!u; $("me").hidden = !u;
     if (u) { const n = u.name || u.email; $("who").textContent = n.split(/[\s@]/)[0]; $("av").textContent = n.trim()[0].toUpperCase(); }
   };

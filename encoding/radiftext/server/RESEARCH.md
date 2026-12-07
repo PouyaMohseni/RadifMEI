@@ -1,6 +1,6 @@
 # Asking the radif corpus questions, as an agent
 
-The current version of this guide is always at https://radif-editor.surge.sh/RESEARCH.md.
+The current version of this guide is always at https://radif.simssa.ca/RESEARCH.md.
 
 The radif corpus holds printed radifs of Iranian classical music: about 2,500 gushehs from 17 editions for tar,
 setar, santur, violin, voice and piano. Each one is transcribed and encoded by meaning, so every ornament sign is
@@ -10,7 +10,7 @@ system).
 
 ## Access
 
-    API     https://radif.134-87-8-55.sslip.io/api/research
+    API     https://radif.simssa.ca/api/research
     Header  Authorization: Bearer <the research token you were given>
 
 A research token opens these questions only. Calls are limited per minute and per day; every answer's `limits`
@@ -44,14 +44,40 @@ says how many you have used today. An MCP server with the same tools is in the R
 | `compare` | gusheh, mode, books, pitch | one gusheh across the books |
 | `dastgah_path` | mode, books | a dastgah's gushehs in book order: register, length, changing notes |
 | `gusheh_order` | mode, books | each book's gusheh order and how far the books agree |
+| `note_table` | by, filters, notes, group_by, top | notes counted over one or two note features; a cross-table with lift |
+| `pivot` | rows, cols, metric, filters, notes | any metric as a table: gushehs by books, books by dastgahs |
+| `correlate` | x, y, filters, by, notes | whether two measures go together (r, rho, p), over pieces or groups |
+| `difference` | a, b, metric, notes | whether a measure differs between two selections (p, 95% interval, effect size) |
+| `transitions` | filters, group_by, pitch, top | which note follows which; the notes most arrived at |
+| `name_variants` | field, name, filters, min_score | one name under other spellings and in Persian script |
+| `batch` | calls | up to ten calls in one request, each counted |
 
-`filters` is a JSON object with any of: `book`/`books`, `mode`/`modes`, `gusheh`/`gushehs`, `instrument`, `school`,
-`kind`, `year_min`, `year_max`, `proofread_only`, `exclude_books`, `exclude_gushehs`. Names match without accents or
-case. `group_by` is a list of up to three of `book`, `year`, `instrument`, `school`, `mode`, `kind`, `gusheh`,
-`proofread`, `piece`. `query` metrics: `pieces`, `gushehs`, `modes`, `books`, `notes`, `grace_notes`, `length_beats`,
-`systems`, `timed_pieces`, `signs`, `radif_signs`, `western_signs`, `unexplained_signs`, `signs_per_100_notes`,
+The last group is built to be combined. A **note filter**, `notes`, picks notes by their features and works in
+`note_table`, `query`, `correlate` and `difference`:
+
+    pitch, pitch_class, degree (quarter tones from the ending note: +0, +7, -4), value, length_rel (shorter, same,
+    longer than the piece's median note), interval_in, interval_out, step_in, step_out, contour_in, contour_out
+    (up, down, same), sign, sign_family, signed (yes, no), prev_sign, next_sign, position (1/5 to 5/5),
+    line_place (first, middle, last, only), register (low, middle, high); and min_beats, max_beats
+
+    POST /api/research/note_table
+    {"by": ["contour_in"], "notes": {"sign": "tekiyeh"}, "group_by": ["instrument"]}
+
+Books spell gushehs differently, some in Persian script. Group by `gusheh_merged` (one row per gusheh, its spellings
+merged by their consonants: Mokhalef, Moxālef, مخالف) or filter with `gusheh_like` to count a gusheh across books;
+`values("gusheh_merged")` lists the spellings merged. The merge is a lead to check: Hazin and Hozzan share their
+consonants.
+
+`filters` is a JSON object with any of: `book`/`books`, `mode`/`modes`, `gusheh`/`gushehs`, `gusheh_like`,
+`instrument`, `school`, `kind`, `year_min`, `year_max`, `proofread_only`, `measured` (measured or free),
+`exclude_books`, `exclude_gushehs`. Names match without accents or case. `group_by` is a list of up to three of
+`book`, `year`, `instrument`, `school`, `mode`, `kind`, `gusheh`, `gusheh_merged`, `proofread`, `measured`, `piece`.
+`query` metrics: `pieces`, `gushehs`, `modes`, `books`, `notes`, `grace_notes`, `length_beats`, `systems`,
+`timed_pieces`, `signs`, `radif_signs`, `western_signs`, `unexplained_signs`, `signs_per_100_notes`,
 `signed_notes_share`, `range_quarter_tones`, `lowest`, `highest`, `final_notes`, `proofread_pieces`, `sign:<name>`,
-`sign_rate:<name>`.
+`sign_rate:<name>`; per-piece measures (a group's mean): `year`, `peak_position`, `first_degree`, `mean_degree`,
+`pitch_classes`, `koron_share`, `sori_share`, `step_share`, `leap_share`, `repeat_share`, `notes_per_beat`,
+`grace_share`, `distinct_signs`; with a note filter, `matching_notes` and `matching_share`.
 
 Example:
 
@@ -70,4 +96,6 @@ keys, so to compare them use `"pitch": "relative_final"`, which counts quarter t
 - How often a sign appears says how its transcriber notated, not only what the master played. Compare books by
   rates (per 100 notes), not by raw counts.
 - Give places (book, gusheh, page) for anything a reader may want to check in the book.
-- Prefer one grouped call to many single ones.
+- Prefer one grouped call to many single ones, or `batch`.
+- Report a `difference` or `correlate` with its p, its effect size and its number of pieces and books: many pieces
+  from one book are not independent witnesses.

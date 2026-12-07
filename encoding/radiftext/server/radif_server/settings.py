@@ -1,4 +1,4 @@
-"""Radif Editor's server: accounts and saved pieces, for the editor at radif-editor.surge.sh.
+"""Radif Editor's server: accounts and saved pieces, for the editor at radif.simssa.ca.
 
 Everything that differs between a computer and a server comes from the environment (or a .env file beside
 manage.py): see .env.example.
@@ -103,12 +103,12 @@ STATIC_ROOT = BASE_DIR / "static"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16_000_000  # a save may carry page images (taken out into files)
 
 # the editor (another site) calls the API with a token in a header: no cookies cross sites
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "https://radif-editor.surge.sh,http://127.0.0.1:8765,http://localhost:8765")
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "https://radif.simssa.ca,https://radif.simssa.ca,http://127.0.0.1:8765,http://localhost:8765")
 CORS_ALLOW_HEADERS = ["authorization", "content-type"]
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 
 # the editor's address (in the e-mails to superusers, when e-mail is set up)
-EDITOR_URL = env("EDITOR_URL", "https://radif-editor.surge.sh/")
+EDITOR_URL = env("EDITOR_URL", "https://radif.simssa.ca/")
 API_URL = env("API_URL", "").rstrip("/")  # the server's public address (page image files); else taken from the request
 
 # e-mail: printed in the terminal on a computer; a real server sets EMAIL_HOST (Gmail, SES …)

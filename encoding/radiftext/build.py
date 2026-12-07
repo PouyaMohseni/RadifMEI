@@ -141,9 +141,9 @@ def font_faces():
     return "\n".join(out)
 
 
-SITE_URL = "https://radif-editor.surge.sh"
+SITE_URL = "https://radif.simssa.ca"
 # the server for accounts and saved pieces (server/, Django); RADIF_API_URL= (empty) builds the editor without it
-API_URL = os.environ.get("RADIF_API_URL", "https://radif.134-87-8-55.sslip.io")
+API_URL = os.environ.get("RADIF_API_URL", "https://radif.simssa.ca")
 
 
 def piece_ids():
@@ -362,7 +362,11 @@ def editor(js_data):
         (site / "primer").mkdir(exist_ok=True)
         (site / "primer" / "index.html").write_text(primer.read_text())
     # small pages beside the editor (pages/<name>/index.html → /<name>/), each with its own copy of the player
+    # (listen/ and riz/ are listening tests for choosing sounds by ear: kept in the repo, not published)
     for pg in sorted((HERE / "pages").glob("*/index.html")) if (HERE / "pages").exists() else []:
+        if pg.parent.name in ("listen", "riz"):
+            shutil.rmtree(site / pg.parent.name, ignore_errors=True)
+            continue
         dst = site / pg.parent.name
         shutil.copytree(pg.parent, dst, dirs_exist_ok=True)  # the page and its own files (audio/ …)
         shutil.copy(HERE / "perform.js", dst / "perform.js")
