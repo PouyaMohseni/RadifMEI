@@ -890,7 +890,9 @@ function comparePage() {
     const [want, want2] = decodeURIComponent(location.hash.slice(1)).split("~");
     if (groups.has(want)) sel.value = want;
     else if (groups.has(keep)) sel.value = keep;
-    else sel.value = [...groups].filter(([k]) => k.includes(" / ")).sort((a, b) => b[1].length - a[1].length)[0][0];
+    else { // the gusheh in the most books (then the most pieces): the comparison worth opening on
+      const nb = (v) => new Set(v.map((it) => it.book)).size;
+      sel.value = [...groups].filter(([k]) => k.includes(" / ")).sort((a, b) => nb(b[1]) - nb(a[1]) || b[1].length - a[1].length)[0][0]; }
     sel2.value = groups.has(want2) ? want2 : want ? "" : groups.has(keep2) ? keep2 : "";
   };
   // the columns: one per book, or, with a second dastgah or gusheh chosen, one per choice (its books together)
@@ -1557,7 +1559,7 @@ function booksPage() {
   seg();
   const num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
   // the book's own heading of a piece (the Persian one), without its number ("۱۰ – مثنوی مخالف" is "مثنوی مخالف")
-  const faOf = (it) => (it.light ? it.fa : (it.rt.match(/^heading:\s*(.*[؀-ۿ].*)$/m) || [])[1] || "").replace(/^[\s\d۰-۹٠-٩.\-–—)]+/, "").trim();
+  const faOf = (it) => (it.light ? it.fa || "" : (it.rt.match(/^heading:\s*(.*[؀-ۿ].*)$/m) || [])[1] || "").replace(/^[\s\d۰-۹٠-٩.\-–—)]+/, "").trim();
   const byYear = (a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b);
   const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
     return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
