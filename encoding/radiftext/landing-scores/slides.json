@@ -4,9 +4,9 @@
   "book": "Hedayat 2013",
   "instrument": "setar",
   "dastgah": "Shur",
-  "gusheh": "Darāmad-e dovvom (Rahāvi)",
+  "gusheh": "Darāmad-e avval",
   "notation": "Hedayat notation",
-  "href": "/books/#hedayat-2013",
+  "href": "/p/ud01dfa3/",
   "w": 1248.0,
   "h": 106.0
  },
@@ -17,52 +17,52 @@
   "dastgah": "Shur",
   "gusheh": "Qarache",
   "notation": "During notation",
-  "href": "/books/#during-2006",
+  "href": "/p/u9dd1e19/",
   "w": 1248.0,
   "h": 106.0
  },
  {
-  "file": "massoudieh-1985-chupani.svg",
+  "file": "massoudieh-1985-dashti.svg",
   "book": "Massoudieh 1985",
   "instrument": "voice",
-  "dastgah": "",
-  "gusheh": "Chupāni",
+  "dastgah": "Dashti",
+  "gusheh": "Ghamangiz",
   "notation": "Massoudieh notation",
-  "href": "/books/#massoudieh-1985",
+  "href": "/p/ua09bf8b/",
   "w": 1248.0,
-  "h": 113.0
+  "h": 127.0
  },
  {
-  "file": "talai-1995-segah.svg",
+  "file": "talai-1995-shur.svg",
   "book": "Talai 1995",
   "instrument": "setar",
-  "dastgah": "Segāh",
-  "gusheh": "Reng-e Delgoshā",
+  "dastgah": "Shur",
+  "gusheh": "Qarache",
   "notation": "Talai notation",
-  "href": "/books/#talai-1995",
+  "href": "/p/uf2bb1d1/",
   "w": 1248.0,
-  "h": 110.0
+  "h": 106.0
+ },
+ {
+  "file": "pirniakan-2001-shur.svg",
+  "book": "Pirniakan 2001",
+  "instrument": "tar",
+  "dastgah": "Shur",
+  "gusheh": "Darāmad-e avval",
+  "notation": "Vaziri notation",
+  "href": "/p/u6a62217/",
+  "w": 1248.0,
+  "h": 109.0
  },
  {
   "file": "lashgari-2003-shur.svg",
   "book": "Lashgari 2003",
   "instrument": "violin",
   "dastgah": "Shur",
-  "gusheh": "Chahār-mezrāb-e avval",
+  "gusheh": "Darāmad-e avval",
   "notation": "Vaziri notation",
-  "href": "/books/#lashgari-2003",
+  "href": "/p/u7304583/",
   "w": 1248.0,
-  "h": 116.0
- },
- {
-  "file": "pirniakan-2001-mahur.svg",
-  "book": "Pirniakan 2001",
-  "instrument": "tar",
-  "dastgah": "Māhur",
-  "gusheh": "Feyli",
-  "notation": "Vaziri notation",
-  "href": "/books/#pirniakan-2001",
-  "w": 1248.0,
-  "h": 107.0
+  "h": 142.0
  }
 ]

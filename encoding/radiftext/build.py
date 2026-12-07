@@ -164,7 +164,7 @@ def piece_ids():
             k += 1
             ids[f"r{k}"] = n
         (HERE / "examples" / "ids.json").write_text(json.dumps(reg, indent=1) + "\n")
-    return {"ids": ids, "renamed": reg.get("renamed", {})}
+    return {"ids": ids, "renamed": reg.get("renamed", {}), "retired": reg.get("retired", {})}
 
 
 def piece_pages(site, examples):
@@ -210,6 +210,17 @@ def piece_pages(site, examples):
         (site / name / ".piece").write_text(pid)
         (site / "p" / pid).mkdir(parents=True, exist_ok=True)
         (site / "p" / pid / "index.html").write_text(redirect(name, title))
+    # pieces taken off the site (examples/archive/): their links lead to their book on the Books page
+    for pid, name in reg.get("retired", {}).items():
+        m = re.match(r"^([a-z]+(?:-[a-z]+)*-\d{4})", name)
+        to = f"books/#{m.group(1)}" if m else "books"
+        page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Radif Editor</title>'
+                f'<meta http-equiv="refresh" content="0; url=/{to}"><script>location.replace("/{to}")</script></head>'
+                f'<body><a href="/{to}">Books</a></body></html>\n')
+        for d in (site / "p" / pid, site / name):
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(page)
+        (site / name / ".piece").write_text(pid)
     # /admin/ lives on the server: the editor's own address forwards there
     (site / "admin").mkdir(exist_ok=True)
     (site / "admin" / "index.html").write_text(
