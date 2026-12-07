@@ -319,6 +319,7 @@ table.ladder td.none { color: var(--muted); }
 .acct .who:hover { background: var(--hover); }
 .acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
 .pageload { margin: 48px auto; text-align: center; color: var(--muted); }
+#pieces.loading { opacity: .5; transition: opacity .2s; }
 </style>
 <style>
 {{FONT_FACES}}
@@ -501,23 +502,30 @@ function item(key, rt, align, href, owner) {
 let CORPUS = Object.keys(EXAMPLES).map((k) => Object.assign(item(k, EXAMPLES[k], EXAMPLE_ALIGN[k] || null, "/" + k + "/"), { tags: ["public"] })).filter((x) => x.book && x.mode);
 // a piece's tags as chips: public, proofread, assigned (to you)
 const tagChips = (it) => (it.tags || []).map((t) => `<span class="tag t-${esc(t)}">${esc(t)}</span>`).join("");
-const numOf = (it) => (it.closed ? it.number : hdrOf(it.rt, "number"));
+const numOf = (it) => (it.closed || it.light ? it.number : hdrOf(it.rt, "number"));
 // the server's pieces: those of the last visit at once (kept in this browser, for this account), then the server's own;
 // when they differ, the page is drawn again (again(true))
 // one request for the whole page, however many parts ask: each part's `again` is told when the server's copy differs
 // from the one kept in this browser
+// loadList: the light list (names, places, tags: no text or notes), for the pages that only list the pieces
 let SERVER_P = null; const AGAIN = [];
 function loadServer(again) {
   if (again) AGAIN.push(again);
-  if (!SERVER_P) SERVER_P = loadServer0();
+  if (!SERVER_P) SERVER_P = loadServer0(false);
   return SERVER_P;
 }
-async function loadServer0() {
+function loadList(again) {
+  if (again) AGAIN.push(again);
+  if (!SERVER_P) SERVER_P = loadServer0(true);
+  return SERVER_P;
+}
+async function loadServer0(light) {
   if (!API) return false;
   // signed in (in the editor, same site): the pieces this person may see come too, their own, and for an editor the submitted ones and those assigned to them
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
-  const key = API + "/api/corpus?for=" + (tok ? tok.slice(-10) : "anyone"), box = typeof caches !== "undefined" ? await caches.open("radif-corpus-v1").catch(() => null) : null;
-  const fresh = fetch(API + "/api/corpus", tok ? { headers: { Authorization: "Bearer " + tok } } : {}).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+  const q = light ? "?light=1" : "";
+  const key = API + "/api/corpus" + (q ? q + "&" : "?") + "for=" + (tok ? tok.slice(-10) : "anyone"), box = typeof caches !== "undefined" ? await caches.open("radif-corpus-v1").catch(() => null) : null;
+  const fresh = fetch(API + "/api/corpus" + q, tok ? { headers: { Authorization: "Bearer " + tok } } : {}).then((r) => (r.ok ? r.text() : null)).catch(() => null);
   let kept = null; try { const r = box && await box.match(key); kept = r ? await r.text() : null; } catch (e) {}
   if (kept) {
     takeServer(JSON.parse(kept), tok);
@@ -529,29 +537,57 @@ async function loadServer0() {
   takeServer(JSON.parse(t), tok);
   return true;
 }
+// a piece from the light list has no text: its book, place and Persian heading come with it
+function lightFill(it, p) {
+  if (typeof p.rt === "string") return it;
+  return Object.assign(it, { rt: "", light: true, book: p.book || "", mode: p.mode || "", gusheh: p.gusheh || "(whole)", page: p.page || "",
+    number: p.number || "", fa: p.heading_fa || "" });
+}
+// one piece of the server's answer as an item of CORPUS (closed: its notes only; open: its text; from the light
+// list: neither, until ensureFull asks for it)
+function pieceItem(p) {
+  if (p.access === "closed") {  // not open to this person: its name, place and notes only (no text, no images)
+    return { key: "@" + p.id, rt: "", align: null, href: "", owner: "", book: p.book, mode: p.mode, gusheh: p.gusheh || "(whole)",
+      page: p.page || "", number: p.number || "", conv: null, notes: null, closed: true, index: p.notes || [], tags: p.tags || [], meta: p,
+      light: !Array.isArray(p.notes) };
+  }
+  if (p.example) {
+    const i = CORPUS.findIndex((x) => x.key === p.example);
+    const it = lightFill(item(p.example, p.rt, p.align || (i >= 0 ? CORPUS[i].align : null), "/" + p.example + "/"), p);
+    it.meta = p; it.tags = p.tags || ["public"];
+    return it;
+  }
+  const tag = { mine: p.status === "link" ? "link" : p.status === "pending" ? "submitted" : p.status === "public" ? "" : "private", editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status === "public" ? "" : p.status }[p.access] || "";
+  const it = lightFill(item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", [p.owner_name, tag].filter(Boolean).join(" · ")), p);
+  it.meta = p; it.tag = tag; it.tags = (p.tags || []).concat(p.access === "editing" ? ["assigned"] : []);
+  return it;
+}
 function takeServer(out, tok) {
   for (let i = CORPUS.length - 1; i >= 0; i--) if (String(CORPUS[i].key || "").startsWith("@")) CORPUS.splice(i, 1); // the last answer's, out
   for (const p of out.pieces || []) {
-    if (p.access === "closed") {  // not open to this person: its name, place and notes only (no text, no images)
-      const it = { key: "@" + p.id, rt: "", align: null, href: "", owner: "", book: p.book, mode: p.mode, gusheh: p.gusheh || "(whole)",
-        page: p.page || "", number: p.number || "", conv: null, notes: null, closed: true, index: p.notes || [], tags: p.tags || [], meta: p };
-      if (it.book && it.mode) CORPUS.push(it);
-      continue;
-    }
-    if (p.example) {
-      const i = CORPUS.findIndex((x) => x.key === p.example);
-      const it = item(p.example, p.rt, p.align || (i >= 0 ? CORPUS[i].align : null), "/" + p.example + "/");
-      if (!it.book || !it.mode) continue;
-      it.meta = p; it.tags = p.tags || ["public"];
-      if (i >= 0) CORPUS[i] = it; else CORPUS.push(it);
-    } else {
-      const tag = { mine: p.status === "link" ? "link" : p.status === "pending" ? "submitted" : p.status === "public" ? "" : "private", editing: "editing", submitted: "submitted", admin: p.status === "pending" ? "submitted" : p.status === "public" ? "" : p.status }[p.access] || "";
-      const it = item("@" + p.id, p.rt, p.align, "/p/" + p.id + "/", [p.owner_name, tag].filter(Boolean).join(" · "));
-      it.meta = p; it.tag = tag; it.tags = (p.tags || []).concat(p.access === "editing" ? ["assigned"] : []);
-      if (it.book && it.mode) CORPUS.push(it);
-    }
+    const it = pieceItem(p);
+    if (!it.book || !it.mode) continue;
+    if (p.example) { const i = CORPUS.findIndex((x) => x.key === p.example); if (i >= 0) CORPUS[i] = it; else CORPUS.push(it); }
+    else CORPUS.push(it);
   }
   SIGNED_IN = !!tok;
+}
+// the notes or text of pieces known only from the light list, fetched for these pieces alone (the browser keeps each
+// answer and asks again only with If-None-Match); the items are filled in place, so every list holding them sees it
+async function ensureFull(items) {
+  const need = items.filter((it) => it.light && it.meta && it.meta.id);
+  if (!need.length || !API) return;
+  let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+  const byId = new Map(need.map((it) => [it.meta.id, it]));
+  const ids = [...byId.keys()], parts = [];
+  for (let i = 0; i < ids.length; i += 120) parts.push(ids.slice(i, i + 120));
+  await Promise.all(parts.map(async (part) => {
+    try {
+      const r = await fetch(API + "/api/corpus?ids=" + part.join(","), tok ? { headers: { Authorization: "Bearer " + tok } } : {});
+      if (!r.ok) return;
+      for (const p of (await r.json()).pieces || []) { const it = byId.get(p.id); if (it) Object.assign(it, pieceItem(p), { light: false }); }
+    } catch (e) {}
+  }));
 }
 // the Proofread tab: for editors only (signed in, in the editor, on this site)
 (() => { let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
@@ -871,6 +907,9 @@ function comparePage() {
   let gen = 0;
   const show = async () => {
     const k = $("gsel").value, k2 = other(), school = $("nsel").value, my = ++gen;
+    // the notes of the dastgahs shown (Same key sets each book's key from its whole dastgah), fetched now if not yet here
+    const need = [...new Set([k, k2].filter(Boolean).map((x) => x.split(" / ")[0]))].flatMap((m) => groups.get(m) || []);
+    if (need.some((it) => it.light)) { $("pieces").classList.add("loading"); await ensureFull(need); $("pieces").classList.remove("loading"); if (my !== gen) return; }
     const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []);
     const hk = (x) => encodeURIComponent(x).replace(/%20/g, " ").replace(/%2F/g, "/");
     history.replaceState(null, "", "#" + hk(k) + (k2 ? "~" + hk(k2) : ""));
@@ -1234,7 +1273,7 @@ function comparePage() {
   // the server's copies: drawn again only when they differ from the site's own
   let before = sig();
   const took = (ok) => { if (ok && sig() !== before) { before = sig(); fill(); fillKeyBooks(); syncPickers(); show(); } };
-  loadServer(took).then(took);
+  loadList(took).then(took);
 }
 
 // ================================================================ Search: a melody (notes, intervals or contour) in every piece
@@ -1424,7 +1463,7 @@ function dastgahPage() {
     + `<li>Bayat-e Tork's ending: on the shahed (the 3rd) in most radifs, on the 2nd or the base in others (Farhat pp. 43–44; Fakhreddini p. 227).</li>`;
   $("dgcards").innerHTML = cards.join("");
   if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
-  loadServer().then(() => { /* the Compare links need the server's pieces */ for (const d of THEORY.dastgahs) { const sec = document.getElementById(gnorm(d.name)); if (sec && !sec.querySelector(".links") && CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name))) sec.querySelector("header").insertAdjacentHTML("beforeend", `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>`); } });
+  loadList().then(() => { /* the Compare links need the server's pieces */ for (const d of THEORY.dastgahs) { const sec = document.getElementById(gnorm(d.name)); if (sec && !sec.querySelector(".links") && CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name))) sec.querySelector("header").insertAdjacentHTML("beforeend", `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>`); } });
 }
 // ================================================================ Books: each book's pieces, as far as this person may see them
 // The list comes from the server's corpus, which holds only the pieces this person may see: a book whose pieces are
@@ -1518,7 +1557,7 @@ function booksPage() {
   seg();
   const num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : 1e9; };
   // the book's own heading of a piece (the Persian one), without its number ("۱۰ – مثنوی مخالف" is "مثنوی مخالف")
-  const faOf = (it) => ((it.rt.match(/^heading:\s*(.*[؀-ۿ].*)$/m) || [])[1] || "").replace(/^[\s\d۰-۹٠-٩.\-–—)]+/, "").trim();
+  const faOf = (it) => (it.light ? it.fa : (it.rt.match(/^heading:\s*(.*[؀-ۿ].*)$/m) || [])[1] || "").replace(/^[\s\d۰-۹٠-٩.\-–—)]+/, "").trim();
   const byYear = (a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b);
   const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
     return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
@@ -1607,7 +1646,7 @@ function booksPage() {
     const it = CORPUS.find((x) => (x.key || x.href) === b.dataset.credits); if (it) showCredits(it); });
   // authors from the catalog (public books only), then the pieces this person may see
   if (API) fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c) { for (const x of c.books || []) info[x.name] = x; draw(); } }).catch(() => {});
-  loadServer((ok) => { if (ok) draw(); }).then((ok) => { if (ok) draw(); });
+  loadList((ok) => { if (ok) draw(); }).then((ok) => { if (ok) draw(); });
 }
 // ================================================================ Proofread: model readings of book pages, batch by batch, for
 // one person to check and approve in the editor (align.proof on each piece: book, batch, order, reader, status, stats)
@@ -1695,7 +1734,7 @@ function proofreadPage() {
     if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage(); };
   if (API && ["compare", "books", "search"].includes(MODE)) {
     const t = setTimeout(() => { $("pageload").hidden = false; }, 300);
-    await Promise.race([loadServer(), new Promise((r) => setTimeout(r, 10000))]);
+    await Promise.race([MODE === "search" ? loadServer() : loadList(), new Promise((r) => setTimeout(r, 10000))]);
     clearTimeout(t);
   }
   start();
