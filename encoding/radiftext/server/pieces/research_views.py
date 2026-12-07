@@ -19,14 +19,14 @@ log = logging.getLogger("research")
 # tool -> (function, the arguments it takes)
 TOOLS = {
     "values": (R.values, ("field", "filters", "limit")),
-    "query": (R.query, ("filters", "group_by", "metrics", "sort", "limit")),
+    "query": (R.query, ("filters", "group_by", "metrics", "sort", "limit", "notes")),
     "pitch_profile": (R.pitch_profile, ("filters", "group_by", "weight", "pitch", "top")),
     "interval_profile": (R.interval_profile, ("filters", "group_by", "ignore_grace")),
     "sign_profile": (R.sign_profile, ("filters", "group_by", "family", "sign", "by_pitch", "pitch", "top")),
     "pitch_signs": (R.pitch_signs, ("filters", "group_by", "pitch", "family", "top")),
     "seyir": (R.seyir, ("filters", "group_by", "parts", "pitch")),
     "motifs": (R.motifs, ("filters", "length", "unit", "top", "min_pieces", "ignore_grace", "merge_repeats")),
-    "find_melody": (R.find_melody, ("query", "filters", "match", "ignore_grace", "merge_repeats", "limit")),
+    "find_melody": (R.find_melody, ("query", "filters", "match", "ignore_grace", "merge_repeats", "limit", "group_by")),
     "compare": (R.compare, ("gusheh", "mode", "books", "pitch")),
     "endings": (R.endings, ("filters", "group_by", "length", "pitch", "top")),
     "pitch_set": (R.pitch_set, ("filters", "group_by", "min_share")),
@@ -37,7 +37,14 @@ TOOLS = {
     "sign_pairs": (R.sign_pairs, ("filters", "group_by", "family", "top")),
     "dastgah_path": (R.dastgah_path, ("mode", "books")),
     "gusheh_order": (R.gusheh_order, ("mode", "books")),
+    "note_table": (R.note_table, ("filters", "by", "notes", "group_by", "top")),
+    "pivot": (R.pivot, ("filters", "rows", "cols", "metric", "notes", "limit")),
+    "correlate": (R.correlate, ("filters", "x", "y", "by", "notes")),
+    "difference": (R.difference, ("a", "b", "metric", "notes")),
+    "transitions": (R.transitions, ("filters", "group_by", "pitch", "top")),
+    "name_variants": (R.name_variants, ("field", "name", "filters", "min_score", "limit")),
 }
+BATCH_MAX = 10
 
 
 def limits(user, tok):
@@ -86,14 +93,53 @@ def research_about(request):
     usage = count_call(request)
     out = R.about()
     out["tools"] = {name: list(args) for name, (_, args) in TOOLS.items()}
+    out["tools"]["batch"] = ["calls"]
     out["limits"] = usage
+    return out
+
+
+def batch(request):
+    """Several questions in one request: {"calls": [{"tool": ..., "args": {...}}, ...]} (ten at most), each counted
+    against the limits as a call of its own; each answer, or its error, in order."""
+    calls = request.data.get("calls")
+    if set(request.data) - {"calls"} or not isinstance(calls, list) or not calls:
+        raise Problem('batch takes {"calls": [{"tool": "query", "args": {...}}, ...]}.')
+    if len(calls) > BATCH_MAX:
+        raise Problem(f"A batch holds {BATCH_MAX} calls at most.")
+    results, usage = [], None
+    for c in calls:
+        tool = (c or {}).get("tool") if isinstance(c, dict) else None
+        args = (c or {}).get("args") or {} if isinstance(c, dict) else {}
+        if tool not in TOOLS or not isinstance(args, dict):
+            results.append({"tool": tool, "error": f"No tool {tool!r}; tools: {sorted(TOOLS)}."})
+            continue
+        unknown = set(args) - set(TOOLS[tool][1])
+        if unknown:
+            results.append({"tool": tool, "error": f"{tool} takes {list(TOOLS[tool][1])}; not {sorted(unknown)}."})
+            continue
+        try:
+            usage = count_call(request)
+        except Problem as e:  # past the limits: the answers so far, and why the rest were not asked
+            results.append({"tool": tool, "error": str(e), "status": e.status})
+            break
+        log.info("research user=%s token=%s tool=%s (batch) args=%s", request.api_user.pk,
+                 request.api_token.pk if request.api_token else "-", tool, {k: args[k] for k in sorted(args)})
+        try:
+            results.append({"tool": tool, "answer": run(TOOLS[tool][0], TOOLS[tool][1], args)})
+        except Problem as e:
+            results.append({"tool": tool, "error": str(e)})
+    out = {"results": results}
+    if usage:
+        out["limits"] = usage
     return out
 
 
 @api("POST", research=True)
 def research_call(request, tool):
+    if tool == "batch":
+        return batch(request)
     if tool not in TOOLS:
-        raise Problem(f"No tool {tool!r}; tools: {sorted(TOOLS)}.", 404)
+        raise Problem(f"No tool {tool!r}; tools: {sorted(TOOLS) + ['batch']}.", 404)
     usage = count_call(request)
     fn, args = TOOLS[tool]
     unknown = set(request.data) - set(args)

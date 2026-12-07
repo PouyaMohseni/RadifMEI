@@ -16,7 +16,7 @@ import httpx
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-API = os.environ.get("RADIF_API", "https://radif.134-87-8-55.sslip.io/api").rstrip("/")
+API = os.environ.get("RADIF_API", "https://radif.simssa.ca/api").rstrip("/")
 
 INSTRUCTIONS = """The radif corpus: printed radifs of Iranian classical music (dozens of editions for tar, setar,
 santur, violin, voice, piano ...), each gusheh of each book transcribed and encoded by meaning: every ornament sign is
@@ -33,8 +33,22 @@ unexplained; by_pitch=true says which notes carry each sign), pitch_signs (for e
 seyir (the path through the mode, part by part), motifs (the commonest interval or contour figures), find_melody
 (where a melody occurs: places only), compare (one gusheh across books).
 
+The lego tools combine with everything else. A note filter, notes={feature: value(s)}, picks notes by what they are
+(pitch, degree from the ending note, note value, length against the piece's median), how they move (interval_in,
+interval_out, contour_in, contour_out), what they carry (sign, sign_family, signed, prev_sign, next_sign) and where
+they are (position in the piece, line_place in the printed line, register). note_table counts notes over one or two
+of those features (a cross-table with lift: is the tekiyeh written on notes approached from above more than chance?);
+query, correlate and difference take the same note filter. pivot lays any metric out as a table (gushehs by books);
+correlate tests whether two measures go together (year and ornament rate, by book); difference tests whether a
+measure differs between two selections, each piece counted once (p, 95% interval, effect size); transitions says
+which note follows which; name_variants finds one gusheh under different spellings and scripts (Mokhalef, مخالف),
+whose names can then go together in a gushehs filter. Books spell gushehs differently (and some in Persian script),
+so to count a gusheh across books group by gusheh_merged (one row per gusheh, its spellings merged by their
+consonants) or filter with gusheh_like. batch asks up to ten questions in one request.
+
 Filters (any tool): book/books, mode/modes (dastgah or avaz), gusheh/gushehs, instrument, school, kind (dastgah or
-avaz), year_min, year_max, proofread_only, exclude_books, exclude_gushehs (exact names). Names are matched without accents or case (daramad finds Darāmad); every
+avaz), gusheh_like (a gusheh under all its spellings and scripts: "Mokhalef" also finds مخالف and Moxālef),
+year_min, year_max, proofread_only, measured (measured or free), exclude_books, exclude_gushehs (exact names). Names are matched without accents or case (daramad finds Darāmad); every
 answer's scope says how many pieces and books it was made from, how many are proofread, and which names matched:
 check that the match is what you meant.
 
@@ -48,9 +62,11 @@ When you answer:
 - A sign's count says how a transcriber notated, not only what the master played: books differ in how many
   ornaments they write. Prefer rates (per 100 notes) to raw counts when comparing books of different sizes.
 - Give places (book, gusheh, page) for claims a reader may want to check in the book.
-- Prefer one grouped call to many single ones: calls are limited per minute and per day."""
+- Prefer one grouped call to many single ones: calls are limited per minute and per day.
+- A difference or a correlation is evidence, not proof: report its p and effect size, and the number of pieces and
+  books; many pieces from one book are not independent witnesses."""
 
-mcp = MCPServer("radif-research", instructions=INSTRUCTIONS, version="0.1")
+mcp = MCPServer("radif-research", instructions=INSTRUCTIONS, version="0.2")
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 _http = httpx.Client(timeout=120, follow_redirects=True)
@@ -95,7 +111,8 @@ def about() -> dict:
 def values(field: str, filters: dict | None = None, limit: int = 100) -> dict:
     """The values a field takes, with how many pieces (and proofread pieces) each has.
 
-    field: book, year, instrument, school, mode (dastgah or avaz), kind, gusheh (with the modes it is in), proofread,
+    field: book, year, instrument, school, mode (dastgah or avaz), kind, gusheh (with the modes it is in),
+    gusheh_merged (gushehs with their spellings across books and scripts merged, with the spellings), proofread, measured,
     sign (every sign written: its family radif / western / unexplained, its type, how often, in how many pieces), or
     pitch (every spelled pitch, with its number of notes).
     filters: e.g. {"book": "Talai 1995"} or {"mode": "Shur"}: how many gushehs Shur has in Talai's book is
@@ -105,18 +122,22 @@ def values(field: str, filters: dict | None = None, limit: int = 100) -> dict:
 
 @mcp.tool(annotations=READ)
 def query(filters: dict | None = None, group_by: list[str] | None = None, metrics: list[str] | None = None,
-          sort: str | None = None, limit: int = 50) -> dict:
+          sort: str | None = None, limit: int = 50, notes: dict | None = None) -> dict:
     """Count and compare anything per piece, grouped as you like: the general question tool.
 
-    group_by: up to three of book, year, instrument, school, mode, kind, gusheh, proofread, piece.
+    group_by: up to three of book, year, instrument, school, mode, kind, gusheh, gusheh_merged (one row per gusheh
+    across its spellings and scripts), proofread, measured, piece.
     metrics: pieces, gushehs, modes, books, notes, grace_notes, length_beats, systems, timed_pieces, signs,
     radif_signs, western_signs, unexplained_signs, signs_per_100_notes, signed_notes_share, range_quarter_tones,
     lowest, highest, final_notes (the commonest ending notes), proofread_pieces; and sign:<name> (times written) or
-    sign_rate:<name> (per 100 notes), e.g. sign:riz, sign_rate:tekiyeh, sign:staccato.
+    sign_rate:<name> (per 100 notes), e.g. sign:riz, sign_rate:tekiyeh, sign:staccato. Per-piece measures (the
+    group's mean): year, peak_position, first_degree, mean_degree, pitch_classes, koron_share, sori_share, step_share,
+    leap_share, repeat_share, notes_per_beat, grace_share, distinct_signs. With a note filter (notes, as in
+    note_table): matching_notes and matching_share.
     sort: a metric or field, "-" first for largest first (e.g. "-signs_per_100_notes").
     Examples: gushehs per dastgah in each book: group_by=["book", "mode"], metrics=["gushehs"]; which instrument's
     books write the most riz: group_by=["instrument"], metrics=["sign_rate:riz"], sort="-sign_rate:riz"."""
-    return _ask("query", filters=filters, group_by=group_by, metrics=metrics, sort=sort, limit=limit)
+    return _ask("query", filters=filters, group_by=group_by, metrics=metrics, sort=sort, limit=limit, notes=notes)
 
 
 @mcp.tool(annotations=READ)
@@ -177,13 +198,14 @@ def motifs(filters: dict | None = None, length: int = 3, unit: str = "interval",
 
 @mcp.tool(annotations=READ)
 def find_melody(query: str, filters: dict | None = None, match: str = "exact", ignore_grace: bool = True,
-                merge_repeats: bool = False, limit: int = 30) -> dict:
+                merge_repeats: bool = False, limit: int = 30, group_by: list[str] | None = None) -> dict:
     """Where a melody occurs (3 to 16 notes): as notes ("D5 C5 Bk4 A4"), intervals in quarter tones ("-4 -3 -4") or a
     contour ("d d d u"). match: exact, close (within a quarter tone), or transposed (the notes' intervals at any
     pitch). Gives the number of matches, the gushehs they are in, and their places (book, gusheh, page, system); never
-    the surrounding notes."""
+    the surrounding notes. group_by (e.g. ["mode"]): how often it occurs in each group, per 1,000 notes, and in how
+    many pieces: is the figure a dastgah's own or shared?"""
     return _ask("find_melody", query=query, filters=filters, match=match, ignore_grace=ignore_grace,
-                merge_repeats=merge_repeats, limit=limit)
+                merge_repeats=merge_repeats, limit=limit, group_by=group_by)
 
 
 @mcp.tool(annotations=READ)
@@ -271,15 +293,95 @@ def gusheh_order(mode: str, books: list[str] | None = None) -> dict:
     return _ask("gusheh_order", mode=mode, books=books)
 
 
+@mcp.tool(annotations=READ)
+def note_table(by: list[str], filters: dict | None = None, notes: dict | None = None, group_by: list[str] | None = None,
+               top: int = 20) -> dict:
+    """The general question about notes. Counts the notes that pass `notes` over one note feature (each value's notes
+    and share) or two (a cross-table: counts, row shares, and lift, how many times more often the pair occurs than
+    if the features were unrelated, above 1 = drawn together; Cramér's V for the link's strength).
+
+    Note features: pitch (Bk4), pitch_class (Bk), degree (quarter tones from the piece's ending note: +0, +7, -4),
+    value (quarter, dotted eighth ...), length_rel (shorter, same, longer than the piece's median note), interval_in /
+    interval_out (quarter tones, start / end), step_in / step_out (named: down whole tone), contour_in / contour_out
+    (up, down, same), sign (riz, tekiyeh, rast ...; none), sign_family (radif, western, unexplained; none), signed
+    (yes, no), prev_sign / next_sign (the signs on the note before / after), position (1/5 to 5/5 of the piece),
+    line_place (first, middle, last, only in the printed line), register (low, middle, high third of the piece's range).
+    notes: the same features as a filter, {"sign": "tekiyeh"} or {"degree": ["+0", "+7"], "contour_in": "down"}, and
+    min_beats / max_beats. A note with two signs counts under each; in a cross-table a cell found in one piece only goes
+    into "other". Grace notes are left out.
+    Examples: is the tekiyeh written on notes approached from above? by=["contour_in"], notes={"sign": "tekiyeh"}
+    (against by=["contour_in"] with no filter); which degrees attract ornaments in Segah? by=["degree", "signed"],
+    filters={"mode": "Segah"}; stroke patterns: by=["sign", "next_sign"], notes={"sign": ["rast", "chap"]}."""
+    return _ask("note_table", by=by, filters=filters, notes=notes, group_by=group_by, top=top)
+
+
+@mcp.tool(annotations=READ)
+def pivot(rows: str = "gusheh", cols: str = "book", metric: str = "pieces", filters: dict | None = None,
+          notes: dict | None = None, limit: int = 60) -> dict:
+    """Any query metric as a table, one field down (rows) and one across (cols), blank where a pair has no pieces.
+    Fields: book, year, instrument, school, mode, kind, gusheh, proofread, measured. Examples: which gushehs each book
+    has (filters={"mode": "Shur"}); whether a book's ornament rate holds across dastgahs (rows="book", cols="mode",
+    metric="signs_per_100_notes"); how microtonal each dastgah is in each book (rows="mode", metric="koron_share")."""
+    return _ask("pivot", rows=rows, cols=cols, metric=metric, filters=filters, notes=notes, limit=limit)
+
+
+@mcp.tool(annotations=READ)
+def correlate(x: str, y: str, filters: dict | None = None, by: list[str] | None = None, notes: dict | None = None) -> dict:
+    """Whether two measures go together: Pearson's r, Spearman's rho with a permutation p, and the slope; over pieces
+    (by omitted) or over groups (by=["book"], each group's value as query gives it), with the points (groups) or the
+    pieces at either end. Measures: any query metric that is a number (notes, length_beats, signs_per_100_notes,
+    sign_rate:riz, year, peak_position, pitch_classes, leap_share, koron_share ...). Examples: did ornament notation
+    grow over the century? x="year", y="signs_per_100_notes", by=["book"]; do longer gushehs use more pitch classes?
+    x="length_beats", y="pitch_classes"."""
+    return _ask("correlate", x=x, y=y, filters=filters, by=by, notes=notes)
+
+
+@mcp.tool(annotations=READ)
+def difference(a: dict, b: dict, metric: str, notes: dict | None = None) -> dict:
+    """Whether a measure differs between two selections (two filters), each piece counted once: each side's mean,
+    median and spread, the difference with a 95% bootstrap interval, a permutation p, Cliff's delta (-1 to 1), and
+    the pooled value of each side. Examples: do setar books write more riz than tar books? a={"instrument": "setar"},
+    b={"instrument": "tar"}, metric="sign_rate:riz"; are measured pieces denser? a={"measured": "measured"},
+    b={"measured": "free"}, metric="notes_per_beat"."""
+    return _ask("difference", a=a, b=b, metric=metric, notes=notes)
+
+
+@mcp.tool(annotations=READ)
+def transitions(filters: dict | None = None, group_by: list[str] | None = None, pitch: str = "degree", top: int = 12) -> dict:
+    """Which note follows which: for each common note, the notes the melody moves to next (shares) and how often it
+    stays, and the notes most arrived at (the mode's points of rest). pitch: degree (quarter tones from each piece's
+    ending note, to put books in different keys together), pitch_class or pitch. Only moves found in two or more
+    pieces are counted."""
+    return _ask("transitions", filters=filters, group_by=group_by, pitch=pitch, top=top)
+
+
+@mcp.tool(annotations=READ)
+def name_variants(field: str = "gusheh", name: str | None = None, filters: dict | None = None, min_score: float = 0.75,
+                  limit: int = 40) -> dict:
+    """One name under different spellings: in Latin letters (Zabol, Zâbol, Zābol) or across Persian and Latin script,
+    by consonants (Mokhalef, Moxālef, مخالف). With name: the closest values of the field (gusheh, mode, book,
+    instrument, school). Without: pairs of similar values (gushehs within one dastgah), those never in the same book
+    first. Put the spellings of one gusheh together in a filter, {"gushehs": [...]}, to count it across books. A match
+    by consonants is a lead to check (Hazin and Hozzan share theirs)."""
+    return _ask("name_variants", field=field, name=name, filters=filters, min_score=min_score, limit=limit)
+
+
+@mcp.tool(annotations=READ)
+def batch(calls: list[dict]) -> dict:
+    """Up to ten questions in one request: calls=[{"tool": "query", "args": {...}}, {"tool": "note_table", "args":
+    {...}}]; each counts against the limits as one call. Each answer (or its error) comes back in order."""
+    return _call("POST", "research/batch", {"calls": calls})
+
+
 QUESTIONS = [
     ("Canon and structure", [
         ("Which gushehs of a dastgah are in every book (the core) and which in one or two only?",
-         'query(filters={"mode": M}, group_by=["gusheh"], metrics=["books", "pieces"], sort="-books")'),
+         'query(filters={"mode": M}, group_by=["gusheh_merged"], metrics=["books", "pieces"], sort="-books")'),
         ("How many gushehs does each dastgah have in each book?",
          'query(group_by=["book", "mode"], metrics=["gushehs"])'),
         ("Do the books put a dastgah's gushehs in the same order?", "gusheh_order(M)"),
         ("Which gushehs are long or short, and does a gusheh's length vary much between editions?",
-         'query(filters={"gusheh": G}, group_by=["book"], metrics=["notes", "length_beats", "systems"])'),
+         'query(filters={"gusheh_like": G}, group_by=["book"], metrics=["notes", "length_beats", "systems"])'),
     ]),
     ("Mode, pitch and register", [
         ("What is a gusheh's tonal centre: which note does it dwell on, which does it end on?",
@@ -298,7 +400,7 @@ QUESTIONS = [
         ("What are a gusheh's characteristic figures?",
          'contrast(a={"mode": M, "gusheh": G}, b={"mode": M, "exclude_gushehs": [G]}, what="motifs"); motifs(filters={"gusheh": G})'),
         ("Which gushehs of a dastgah are melodically alike?",
-         'similarity(filters={"mode": M}, group_by=["gusheh"], feature="motifs")'),
+         'similarity(filters={"mode": M, "book": B}, group_by=["gusheh"], feature="motifs")'),
         ("Where does a melody occur, in which gushehs and books?", 'find_melody("D5 C5 Bk4 A4", match="transposed")'),
         ("How does a gusheh move: by step or leap, up or down, with which intervals?",
          'interval_profile(filters={"gusheh": G}, group_by=["book"])'),
@@ -319,6 +421,56 @@ QUESTIONS = [
         ("Which signs go together, and what are the plectrum (rast/chap) patterns?", 'sign_pairs(group_by=["instrument"])'),
         ("What sets one transcriber's notation apart?", 'contrast(a={"book": B}, b={"exclude_books": [B]}, what="signs")'),
         ("Which books use signs no preface explains?", 'values("sign", filters=...) (family "unexplained")'),
+    ]),
+    ("Names and canon (lego)", [
+        ("Which gushehs are one gusheh under different spellings or scripts across the books?",
+         'values("gusheh_merged", filters={"mode": M}); name_variants("gusheh", filters={"mode": M}) for near misses'),
+        ("Which gushehs does each book have, side by side?", 'pivot(rows="gusheh_merged", cols="book", filters={"mode": M})'),
+        ("How many gushehs does each book give each dastgah, and which books leave a dastgah out?",
+         'pivot(rows="mode", cols="book", metric="gushehs")'),
+    ]),
+    ("Where ornaments go (lego)", [
+        ("Are ornaments written on the ending note and the shahed more than chance?",
+         'note_table(by=["degree", "signed"], filters={"mode": M}) (lift above 1 on signed=yes)'),
+        ("Is the tekiyeh written on notes approached from above, and does it differ by instrument?",
+         'note_table(by=["contour_in"], notes={"sign": "tekiyeh"}, group_by=["instrument"]) against '
+         'note_table(by=["contour_in"], group_by=["instrument"])'),
+        ("Do long notes attract ornaments?", 'note_table(by=["length_rel", "sign"])'),
+        ("Are ornaments written at the start or the end of printed lines (phrases)?", 'note_table(by=["line_place", "sign"])'),
+        ("Do ornaments gather in the high register, towards the owj?", 'note_table(by=["register", "signed"], group_by=["mode"])'),
+        ("Does ornament density rise or fall through a gusheh?", 'note_table(by=["position", "signed"], group_by=["book"])'),
+        ("Which signs follow which (stroke patterns, riz then tekiyeh)?",
+         'note_table(by=["sign", "next_sign"], filters={"instrument": "tar"})'),
+        ("On which note values is the riz written, on each instrument?",
+         'note_table(by=["value"], notes={"sign": "riz"}, group_by=["instrument"])'),
+    ]),
+    ("Transcriber or repertoire (lego)", [
+        ("Is a book's ornament rate its transcriber's habit (the same in every dastgah) or the repertoire's (it changes "
+         "with the dastgah)?", 'pivot(rows="book", cols="mode", metric="signs_per_100_notes")'),
+        ("Do two books really differ on a sign, given how much pieces vary?",
+         'difference(a={"book": A}, b={"book": B}, metric="sign_rate:tekiyeh")'),
+        ("Do setar books write more riz than tar books?",
+         'difference(a={"instrument": "setar"}, b={"instrument": "tar"}, metric="sign_rate:riz")'),
+        ("Did ornament notation grow over the twentieth century?",
+         'correlate(x="year", y="signs_per_100_notes", by=["book"])'),
+        ("Are measured pieces (reng, chaharmezrab) ornamented differently from free ones?",
+         'difference(a={"measured": "measured"}, b={"measured": "free"}, metric="signs_per_100_notes"); '
+         'note_table(by=["sign"], group_by=["measured"])'),
+    ]),
+    ("Mode and melody (lego)", [
+        ("Which notes does the melody gravitate to in a dastgah, and from where?", 'transitions(filters={"mode": M})'),
+        ("Do the books agree on how a dastgah moves between its notes?", 'transitions(filters={"mode": M}, group_by=["book"])'),
+        ("Is a gusheh's shahed approached from above or below?",
+         'note_table(by=["contour_in"], notes={"degree": D}, filters={"mode": M, "gusheh": G})'),
+        ("Where does a gusheh reach its highest note: early or late?",
+         'query(filters={"mode": M}, group_by=["gusheh"], metrics=["peak_position", "pieces"])'),
+        ("Does a gusheh start on its ending note, above or below it?",
+         'query(group_by=["mode"], metrics=["first_degree", "mean_degree"])'),
+        ("Do longer gushehs use more pitch classes (do they modulate)?", 'correlate(x="length_beats", y="pitch_classes")'),
+        ("How microtonal is each dastgah, and do the books agree?", 'pivot(rows="mode", cols="book", metric="koron_share")'),
+        ("Is a melodic figure one dastgah's own or shared?", 'find_melody(Q, match="transposed", group_by=["mode"])'),
+        ("Which gushehs move by leap rather than step?",
+         'query(filters={"mode": M}, group_by=["gusheh"], metrics=["leap_share"], sort="-leap_share")'),
     ]),
 ]
 

@@ -65,7 +65,8 @@ def _load_sign_types():
 
 class Entry:
     """One indexed piece: its metadata and its notes as arrays."""
-    __slots__ = ("id", "updated", "meta", "q", "beats", "grace", "spell", "page", "system", "signs", "systems", "timed")
+    __slots__ = ("id", "updated", "meta", "q", "beats", "grace", "spell", "page", "system", "signs", "systems", "timed",
+                 "feat")
 
 
 _index = {}
@@ -107,6 +108,9 @@ def _entry(p, ix):
     e.system = np.array([n[7] or 0 for n in notes], dtype=np.int16)
     e.signs = {i: tuple(n[9]) for i, n in enumerate(notes) if n[9]}
     e.systems, e.timed = (ix or {}).get("systems", 0), bool((ix or {}).get("timed"))
+    e.meta["measured"] = "measured" if e.timed else "free"
+    e.meta["gusheh_merged"] = gusheh_key(e.meta["gusheh"])
+    e.feat = {}
     return e
 
 
@@ -137,12 +141,12 @@ def reset():
 
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s or ""))
-    return re.sub(r"[^a-z0-9]+", "", "".join(c for c in s if not unicodedata.combining(c)).lower())
+    return re.sub(r"[\W_]+", "", "".join(c for c in s if not unicodedata.combining(c)).lower())  # any script's letters
 
 
-FIELDS = ("book", "year", "instrument", "school", "mode", "kind", "gusheh", "proofread")
-FILTER_KEYS = {"book", "books", "mode", "modes", "gusheh", "gushehs", "instrument", "school", "kind", "year_min", "year_max",
-               "proofread_only", "exclude_books", "exclude_gushehs"}
+FIELDS = ("book", "year", "instrument", "school", "mode", "kind", "gusheh", "gusheh_merged", "proofread", "measured")
+FILTER_KEYS = {"book", "books", "mode", "modes", "gusheh", "gushehs", "gusheh_like", "instrument", "school", "kind",
+               "year_min", "year_max", "proofread_only", "exclude_books", "exclude_gushehs", "measured"}
 
 
 class Bad(ValueError):
@@ -175,6 +179,11 @@ def select(es, f):
             keep |= exact or {v for v in values if n and n in norm(v)}
         matched[field] = sorted(keep)
         es = [e for e in es if e.meta[field] in keep]
+    like = _as_list(f.get("gusheh_like"))
+    if like:
+        keys = {gusheh_key(w) for w in like}
+        matched["gusheh_like"] = sorted({e.meta["gusheh"] for e in es if e.meta["gusheh_merged"] in keys})
+        es = [e for e in es if e.meta["gusheh_merged"] in keys]
     for field, k in (("book", "exclude_books"), ("gusheh", "exclude_gushehs")):
         drop = {norm(w) for w in _as_list(f.get(k))}
         if drop:
@@ -187,6 +196,12 @@ def select(es, f):
         es = [e for e in es if (e.meta["year"] or 9999) <= int(f["year_max"])]
     if f.get("proofread_only"):
         es = [e for e in es if e.meta["proofread"]]
+    if f.get("measured") not in (None, ""):
+        m = str(f["measured"]).lower()
+        if m not in ("measured", "free", "true", "false"):
+            raise Bad("measured: measured (a time signature is printed) or free.")
+        want = "measured" if m in ("measured", "true") else "free"
+        es = [e for e in es if e.meta["measured"] == want]
     return es, matched
 
 
@@ -205,10 +220,25 @@ def check_group(by):
     return by
 
 
+def merged_name(grp):
+    """How a merged gusheh is shown: its commonest Latin spelling (else its commonest), and how many spellings."""
+    c = Counter(e.meta["gusheh"] for e in grp)
+    latin = [n for n, _ in c.most_common() if not any("\u0600" <= ch <= "\u06ff" for ch in n)]
+    name = (latin or [c.most_common(1)[0][0]])[0]
+    return name + (f" (+{len(c) - 1} spellings)" if len(c) > 1 else "")
+
+
 def grouped(es, by):
     g = defaultdict(list)
     for e in es:
         g[group_key(e, by)].append(e)
+    if "gusheh_merged" in by:
+        k = by.index("gusheh_merged")
+        names = {}
+        for key, grp in g.items():
+            names.setdefault(key[k], []).extend(grp)
+        names = {sk: merged_name(grp) for sk, grp in names.items()}
+        g = {key[:k] + (names[key[k]],) + key[k + 1:]: grp for key, grp in g.items()}
     return sorted(g.items(), key=lambda kv: [str(x) for x in kv[0]])
 
 
@@ -297,15 +327,17 @@ METRICS = ("pieces", "gushehs", "modes", "books", "notes", "grace_notes", "lengt
            "range_quarter_tones", "lowest", "highest", "final_notes", "proofread_pieces")
 
 
-def query(f=None, group_by=None, metrics=None, sort=None, limit=50):
-    """Count, sum and compare anything per piece, grouped as asked. Metrics are the names in METRICS, and
-    'sign:<name>' (how many times the sign is written) or 'sign_rate:<name>' (per 100 notes)."""
+def query(f=None, group_by=None, metrics=None, sort=None, limit=50, notes=None, _all=False):
+    """Count, sum and compare anything per piece, grouped as asked. Metrics are the names in METRICS, the per-piece
+    measures in PIECE_METRICS (the group's mean over its pieces), 'sign:<name>' (how many times the sign is written)
+    or 'sign_rate:<name>' (per 100 notes), and with a note filter (`notes`) matching_notes and matching_share (the
+    notes that pass it, and their share of the notes)."""
     es, matched = select(entries(), f)
     by = check_group(group_by)
     metrics = _as_list(metrics) or ["pieces", "gushehs", "notes"]
     for m in metrics:
-        if m not in METRICS and not re.match(r"^sign(_rate)?:[a-z0-9.\-]+$", m):
-            raise Bad(f"Unknown metric {m!r}; metrics: {list(METRICS)} and sign:<name>, sign_rate:<name>.")
+        check_metric(m)
+    nf = check_notes(notes)
     rows = []
     for key, grp in grouped(es, by):
         fs = [features(e) for e in grp]
@@ -340,6 +372,12 @@ def query(f=None, group_by=None, metrics=None, sort=None, limit=50):
                 row[m] = qname(min(v) if m == "lowest" else max(v)) if v else None
             elif m == "final_notes":
                 row[m] = dict(Counter(qname(x["final"]) for x in fs if x["final"] is not None).most_common(5))
+            elif m in ("matching_notes", "matching_share"):
+                k = sum(len(note_rows(e, nf)) for e in grp)
+                row[m] = k if m == "matching_notes" else (round(k / notes, 4) if notes else 0)
+            elif m in PIECE_METRICS:
+                v = [x for x in (PIECE_METRICS[m][0](e) for e in grp) if x is not None]
+                row[m] = round(float(np.mean(v)), 3) if v else None
             else:
                 kind, _, name = m.partition(":")
                 c = sum(x["sign_counts"].get(s, 0) for x in fs for s in (f"radif:{name}", f"western:{name}"))
@@ -350,7 +388,8 @@ def query(f=None, group_by=None, metrics=None, sort=None, limit=50):
         k = sort.lstrip("-")
         rows.sort(key=lambda r: (r.get(k) is None, r.get(k) if not isinstance(r.get(k), dict) else 0), reverse=desc)
     total = len(rows)
-    return {"scope": scope(es, matched), "group_by": by, "groups": total, "rows": rows[:max(1, min(int(limit or 50), MAX_GROUPS))]}
+    return {"scope": scope(es, matched), "group_by": by, "groups": total,
+            "rows": rows if _all else rows[:max(1, min(int(limit or 50), MAX_GROUPS))]}
 
 
 def values(field, f=None, limit=100):
@@ -361,6 +400,14 @@ def values(field, f=None, limit=100):
         c = Counter(e.meta[field] for e in es)
         pr = Counter(e.meta[field] for e in es if e.meta["proofread"])
         rows = [{"value": v, "pieces": n, "proofread_pieces": pr[v]} for v, n in c.most_common()]
+        if field == "gusheh_merged":
+            grp = defaultdict(list)
+            for e in es:
+                grp[e.meta["gusheh_merged"]].append(e)
+            rows = [{"value": merged_name(g), "pieces": len(g), "proofread_pieces": sum(e.meta["proofread"] for e in g),
+                     "books": len({e.meta["book"] for e in g}), "in": sorted({e.meta["mode"] for e in g}),
+                     "spellings": sorted({e.meta["gusheh"] for e in g})[:12]}
+                    for g in sorted(grp.values(), key=len, reverse=True)]
         if field == "gusheh":
             modes = defaultdict(set)
             for e in es:
@@ -604,11 +651,12 @@ def _parse_query(text):
     return "notes", qs
 
 
-def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repeats=False, limit=30):
+def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repeats=False, limit=30, group_by=None):
     """Where a melody occurs: notes at their pitch (or, with match="transposed", at any pitch), intervals, or a contour,
     optionally within a quarter tone (match="close"). Only places are returned (book, gusheh, page, system), never the
-    notes around them."""
+    notes around them. With group_by, how often it occurs in each group (per 1,000 notes)."""
     es, matched = select(entries(), f)
+    gb = check_group(group_by)
     kind, steps = _parse_query(query_text)
     n_notes = len(steps) if kind == "notes" else len(steps) + 1
     if not SEARCH_LEN[0] <= n_notes <= SEARCH_LEN[1]:
@@ -616,7 +664,7 @@ def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repe
     if match not in ("exact", "close", "transposed"):
         raise Bad("match: exact, close (within a quarter tone) or transposed (notes at any pitch).")
     tol = 1 if match == "close" else 0
-    hits, per = [], Counter()
+    hits, per, per_e = [], Counter(), Counter()
     for e in es:
         idx = _melody(e, ignore_grace)
         q = e.q[idx].astype(int)
@@ -641,9 +689,19 @@ def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repe
                              "page": pages[pix[first]] if len(pix) else e.meta["page"], "system": int(e.system[first]),
                              "proofread": e.meta["proofread"]})
                 per[(e.meta["book"], e.meta["mode"], e.meta["gusheh"])] += 1
+                per_e[e.id] += 1
     by_place = [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(50)]
-    return {"scope": scope(es, matched), "query": {"kind": kind, "notes": n_notes, "match": match}, "matches": len(hits),
-            "by_gusheh": by_place, "places": hits[:max(1, min(int(limit or 30), 100))]}
+    out = {"scope": scope(es, matched), "query": {"kind": kind, "notes": n_notes, "match": match}, "matches": len(hits),
+           "by_gusheh": by_place, "places": hits[:max(1, min(int(limit or 30), 100))]}
+    if gb:
+        rows = []
+        for key, grp in grouped(es, gb)[:MAX_GROUPS]:
+            n = sum(int((~e.grace).sum()) for e in grp)
+            k = sum(per_e[e.id] for e in grp)
+            rows.append(dict(label(key, gb), pieces=len(grp), pieces_with=sum(per_e[e.id] > 0 for e in grp), matches=k,
+                             per_1000_notes=round(1000 * k / n, 2) if n else 0))
+        out["by_group"] = rows
+    return out
 
 
 def compare(gusheh, mode=None, books=None, pitch="relative_final"):
@@ -678,7 +736,12 @@ def about():
                     "book is a piece. Answers are counts, shares and places; no piece's text or notes in order are given.",
             "scope": scope(es), "gushehs": len({(e.meta["mode"], e.meta["gusheh"]) for e in es}),
             "modes": len({e.meta["mode"] for e in es}), "notes": int(sum(int((~e.grace).sum()) for e in es)),
-            "fields": list(FIELDS), "filters": sorted(FILTER_KEYS), "metrics": list(METRICS) + ["sign:<name>", "sign_rate:<name>"],
+            "fields": list(FIELDS), "filters": sorted(FILTER_KEYS),
+            "metrics": list(METRICS) + ["sign:<name>", "sign_rate:<name>", "matching_notes", "matching_share"],
+            "piece_metrics": {k: v[1] for k, v in PIECE_METRICS.items()},
+            "note_features": NOTE_FEATURES,
+            "note_filter": "notes={feature: value or [values], min_beats, max_beats}: note_table, query, correlate and "
+                           "difference count only the notes that pass it",
             "pitch": "quarter tones, 24 to the octave; spelled as written: k koron, s sori, b flat, # sharp (Bk4, Fs4, Eb5)",
             "sign_families": {"radif": sorted(set(FAMILIES.values())), "western": "common notation marks (staccato, accent, "
                               "tenuto, fermata, dynamics ...)", "unexplained": "a book's own signs no source explains"},
@@ -1032,3 +1095,565 @@ def gusheh_order(mode, books=None):
                           "tau": round((conc - disc) / max(1, conc + disc), 3)})
     return {"scope": scope(es, matched), "orders": orders, "agreement": sorted(agree, key=lambda r: -r["tau"]),
             "consensus": consensus}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# lego: every note's features, a note filter, per-piece measures, and generic tools that combine them (a table of
+# note features, a pivot, a correlation, a difference with its significance, transitions, name variants)
+
+NOTE_FEATURES = {
+    "pitch": "spelled as written (Bk4)",
+    "pitch_class": "spelled, without the octave (Bk)",
+    "degree": "quarter tones from the piece's ending note (+8 a major third above it)",
+    "value": "the written note value (quarter, dotted eighth, 16th ...)",
+    "length_rel": "shorter, same or longer than the piece's median note",
+    "interval_in": "the interval from the note before, quarter tones (+4, -3; start for the first note)",
+    "interval_out": "the interval to the next note (end for the last note)",
+    "step_in": "the interval from the note before, named with its direction (down three-quarter tone)",
+    "step_out": "the interval to the next note, named",
+    "contour_in": "up, down or same from the note before",
+    "contour_out": "up, down or same to the next note",
+    "sign": "each sign the note carries (several per note; none)",
+    "sign_family": "radif, western or unexplained (none)",
+    "signed": "yes or no",
+    "prev_sign": "the signs on the note before (none)",
+    "next_sign": "the signs on the note after (none)",
+    "position": "where in the piece, by written length: 1/5 (first fifth) to 5/5",
+    "line_place": "the note's place in its printed line: first, middle, last (only for a one-note line)",
+    "register": "low, middle or high third of the piece's range",
+}
+MULTI = {"sign", "sign_family", "prev_sign", "next_sign"}
+_SHARED = {}
+SEQUENTIAL = {"interval_in", "interval_out", "step_in", "step_out", "contour_in", "contour_out", "prev_sign", "next_sign"}
+
+
+def _dir_name(d):
+    return ("up " if d > 0 else "down " if d < 0 else "") + interval_name(d)
+
+
+def _signs_at(e, i):
+    return tuple(sorted({s.partition(":")[2] for s in e.signs.get(int(i), ())})) or ("none",)
+
+
+def note_feature(e, name):
+    """One feature for each melody note (grace notes apart) of a piece, kept with the piece."""
+    if name in e.feat:
+        return e.feat[name]
+    idx = _melody(e)
+    n = len(idx)
+    q = e.q[idx].astype(int)
+    b = e.beats[idx].astype(float)
+    d = np.diff(q)
+    if name == "pitch":
+        v = [e.spell[i] for i in idx]
+    elif name == "pitch_class":
+        v = [re.sub(r"-?\d+$", "", e.spell[i]) for i in idx]
+    elif name == "degree":
+        f = final_q(e)
+        v = [f"{int(x) - f:+d}" for x in q] if f is not None else ["?"] * n
+    elif name == "value":
+        v = [_value_name(float(x), False) for x in b]
+    elif name == "length_rel":
+        med = float(np.median(b)) if n else 0
+        v = ["shorter" if x < med - 1e-6 else "longer" if x > med + 1e-6 else "same" for x in b]
+    elif name in ("interval_in", "step_in", "contour_in"):
+        fn = {"interval_in": lambda x: f"{int(x):+d}", "step_in": _dir_name,
+              "contour_in": lambda x: "up" if x > 0 else "down" if x < 0 else "same"}[name]
+        v = (["start"] + [fn(x) for x in d]) if n else []
+    elif name in ("interval_out", "step_out", "contour_out"):
+        fn = {"interval_out": lambda x: f"{int(x):+d}", "step_out": _dir_name,
+              "contour_out": lambda x: "up" if x > 0 else "down" if x < 0 else "same"}[name]
+        v = ([fn(x) for x in d] + ["end"]) if n else []
+    elif name == "sign":
+        v = [_signs_at(e, i) for i in idx]
+    elif name == "sign_family":
+        v = [tuple(sorted({sign_family(s)[0] for s in e.signs.get(int(i), ())})) or ("none",) for i in idx]
+    elif name == "signed":
+        v = ["yes" if e.signs.get(int(i)) else "no" for i in idx]
+    elif name == "prev_sign":
+        s = note_feature(e, "sign")
+        v = [("none",)] + s[:-1] if n else []
+    elif name == "next_sign":
+        s = note_feature(e, "sign")
+        v = s[1:] + [("none",)] if n else []
+    elif name == "position":
+        tot = b.sum()
+        start = (np.concatenate([[0], np.cumsum(b)[:-1]]) / tot) if tot > 0 else (np.arange(n) / max(1, n))
+        v = [f"{min(4, int(x * 5)) + 1}/5" for x in start]
+    elif name == "line_place":
+        sysn, pg = e.system[idx], e.page[1][idx] if len(e.page[1]) else np.zeros(n, dtype=np.int16)
+        v = []
+        for k in range(n):
+            first = k == 0 or sysn[k - 1] != sysn[k] or pg[k - 1] != pg[k]
+            last = k == n - 1 or sysn[k + 1] != sysn[k] or pg[k + 1] != pg[k]
+            v.append("only" if first and last else "first" if first else "last" if last else "middle")
+    elif name == "register":
+        lo, hi = (int(q.min()), int(q.max())) if n else (0, 0)
+        span = hi - lo
+        v = ["middle" if span == 0 else "low" if x < lo + span / 3 else "high" if x > hi - span / 3 else "middle" for x in q]
+    else:
+        raise Bad(f"Unknown note feature {name!r}; features: {sorted(NOTE_FEATURES)}.")
+    v = [_SHARED.setdefault(x, x) for x in v]  # one object per distinct value: the cache stays small
+    e.feat[name] = v
+    return v
+
+
+def _feat_key(name, v):
+    v = str(v).strip()
+    if name in ("degree", "interval_in", "interval_out") and re.fullmatch(r"\d+", v):
+        return "+" + v
+    if name in ("sign", "prev_sign", "next_sign"):
+        return norm(v)
+    return v.lower()
+
+
+def check_notes(notes):
+    """A note filter: {feature: value or [values], ..., "min_beats": x, "max_beats": y}; a note passes when each
+    feature has one of the values (for a sign feature: carries one of them)."""
+    if not notes:
+        return None
+    if not isinstance(notes, dict):
+        raise Bad("notes: an object such as {\"sign\": \"tekiyeh\", \"contour_in\": \"down\"}.")
+    out = {}
+    for k, v in notes.items():
+        if k in ("min_beats", "max_beats"):
+            try:
+                out[k] = float(v)
+            except (TypeError, ValueError):
+                raise Bad(f"{k}: a number of quarter notes.")
+        elif k in NOTE_FEATURES:
+            out[k] = {_feat_key(k, x) for x in _as_list(v)}
+        else:
+            raise Bad(f"Unknown note feature {k!r}; features: {sorted(NOTE_FEATURES)} and min_beats, max_beats.")
+    return out
+
+
+def note_rows(e, nf):
+    """The melody positions (0 .. notes-1) of a piece's notes that pass a checked note filter."""
+    n = len(_melody(e))
+    keep = np.ones(n, dtype=bool)
+    if not nf:
+        return np.flatnonzero(keep)
+    b = e.beats[_melody(e)]
+    if "min_beats" in nf:
+        keep &= b >= nf["min_beats"] - 1e-6
+    if "max_beats" in nf:
+        keep &= b <= nf["max_beats"] + 1e-6
+    for k, want in nf.items():
+        if k in ("min_beats", "max_beats"):
+            continue
+        vals = note_feature(e, k)
+        if k in MULTI:
+            keep &= np.array([any(_feat_key(k, x) in want for x in vs) for vs in vals], dtype=bool) if n else keep
+        else:
+            keep &= np.array([_feat_key(k, x) in want for x in vals], dtype=bool) if n else keep
+    return np.flatnonzero(keep)
+
+
+def _cells(e, name, rows):
+    vals = note_feature(e, name)
+    return [(vals[k] if name in MULTI else (vals[k],)) for k in rows]
+
+
+def note_table(f=None, by=None, notes=None, group_by=None, top=20):
+    """The general question about notes: how the notes that pass `notes` are spread over one note feature (each
+    value's notes and share), or two (a cross-table: counts, each row's shares, and lift, how much more often the
+    pair occurs than if the two were unrelated; Cramér's V for the strength of the link). A note with several signs
+    counts once under each. In a cross-table of two features, a cell found in one piece only is folded into
+    "other"."""
+    es, matched = select(entries(), f)
+    gb = check_group(group_by)
+    feats = _as_list(by)
+    if not 1 <= len(feats) <= 2 or any(x not in NOTE_FEATURES for x in feats):
+        raise Bad(f"by: one or two note features of {sorted(NOTE_FEATURES)}.")
+    nf = check_notes(notes)
+    top = max(1, min(int(top or 20), 40))
+    out = []
+    for key, grp in grouped(es, gb)[:MAX_GROUPS]:
+        c, pieces, matched_notes = Counter(), defaultdict(set), 0
+        for e in grp:
+            rows = note_rows(e, nf)
+            matched_notes += len(rows)
+            if len(feats) == 1:
+                for vs in _cells(e, feats[0], rows):
+                    for v in vs:
+                        c[v] += 1
+            else:
+                for a, bb in zip(_cells(e, feats[0], rows), _cells(e, feats[1], rows)):
+                    for x in a:
+                        for y in bb:
+                            c[(x, y)] += 1
+                            pieces[(x, y)].add(e.id)
+        g = dict(label(key, gb), pieces=len(grp), notes=matched_notes)
+        if len(feats) == 1:
+            tot = sum(c.values()) or 1
+            g["values"] = [{"value": v, "notes": n, "share": round(n / tot, 4)} for v, n in c.most_common(top)]
+            g["other_values"] = max(0, len(c) - top)
+        else:
+            folded = Counter()
+            for (x, y), n in c.items():
+                if len(pieces[(x, y)]) < MOTIF_MIN_PIECES:
+                    folded[("other", y)] += n
+                else:
+                    folded[(x, y)] += n
+            rt, ct = Counter(), Counter()
+            for (x, y), n in folded.items():
+                rt[x] += n
+                ct[y] += n
+            R = [x for x, _ in rt.most_common(top) if x != "other"] + (["other"] if rt.get("other") else [])
+            C = [y for y, _ in ct.most_common(12)]
+            tot = sum(folded.values()) or 1
+            M = [[folded.get((x, y), 0) for y in C] for x in R]
+            g.update(rows=R, cols=C, counts=M,
+                     row_share=[[round(v / (rt[x] or 1), 3) for v in row] for x, row in zip(R, M)],
+                     lift=[[round(v * tot / ((rt[x] or 1) * (ct[y] or 1)), 2) if v else 0 for y, v in zip(C, row)]
+                           for x, row in zip(R, M)],
+                     row_totals=[rt[x] for x in R], col_totals=[ct[y] for y in C], cramers_v=_cramers_v(folded))
+        out.append(g)
+    return {"scope": scope(es, matched), "by": feats, "notes": notes or {}, "groups": out}
+
+
+def _cramers_v(cells):
+    rs, cs = sorted({x for x, _ in cells}), sorted({y for _, y in cells})
+    if len(rs) < 2 or len(cs) < 2:
+        return None
+    M = np.array([[cells.get((x, y), 0) for y in cs] for x in rs], dtype=float)
+    n = M.sum()
+    if not n:
+        return None
+    E = M.sum(1, keepdims=True) @ M.sum(0, keepdims=True) / n
+    chi2 = float(((M - E) ** 2 / np.where(E > 0, E, 1)).sum())
+    return round(float((chi2 / (n * (min(M.shape) - 1))) ** 0.5), 3)
+
+
+# per-piece measures (each piece one number), for query (a group's mean), correlate and difference
+
+def _mel(e):
+    idx = _melody(e)
+    return idx, e.q[idx].astype(int), e.beats[idx].astype(float)
+
+
+def _peak_position(e):
+    idx, q, b = _mel(e)
+    if not len(q) or b.sum() <= 0:
+        return None
+    k = int(np.argmax(q))
+    return round(float(b[:k].sum() / b.sum()), 3)
+
+
+def _shares(e, test):
+    idx, q, b = _mel(e)
+    d = np.diff(q)
+    return round(float(np.mean(test(np.abs(d)))), 4) if len(d) else None
+
+
+def _on(e, suffix):
+    idx, q, b = _mel(e)
+    if b.sum() <= 0:
+        return None
+    w = sum(float(b[k]) for k, i in enumerate(idx) if re.sub(r"-?\d+$", "", e.spell[i]).endswith(suffix))
+    return round(w / float(b.sum()), 4)
+
+
+PIECE_METRICS = {
+    "year": (lambda e: e.meta["year"], "the book's year"),
+    "peak_position": (_peak_position, "where the highest note first comes, by written length (0 start, 1 end)"),
+    "first_degree": (lambda e: (int(_mel(e)[1][0]) - final_q(e)) if len(_mel(e)[1]) else None,
+                     "the first note, in quarter tones from the ending note"),
+    "mean_degree": (lambda e: (round(float((_mel(e)[1] * _mel(e)[2]).sum() / _mel(e)[2].sum()) - final_q(e), 2)
+                               if _mel(e)[2].sum() > 0 else None), "the mean pitch by length, from the ending note"),
+    "pitch_classes": (lambda e: len({re.sub(r"-?\d+$", "", e.spell[i]) for i in _melody(e)}) or None,
+                      "how many pitch classes"),
+    "koron_share": (lambda e: _on(e, "k"), "share of the length on koron notes"),
+    "sori_share": (lambda e: _on(e, "s"), "share of the length on sori notes"),
+    "step_share": (lambda e: _shares(e, lambda a: (a > 0) & (a <= 4)), "share of moves by a whole tone or less"),
+    "leap_share": (lambda e: _shares(e, lambda a: a > 4), "share of moves wider than a whole tone"),
+    "repeat_share": (lambda e: _shares(e, lambda a: a == 0), "share of moves that repeat the note"),
+    "notes_per_beat": (lambda e: (round(int((~e.grace).sum()) / float(e.beats.sum()), 3) if e.beats.sum() > 0 else None),
+                       "notes per quarter-note beat"),
+    "grace_share": (lambda e: (round(int(e.grace.sum()) / len(e.q), 4) if len(e.q) else None), "share of grace notes"),
+    "distinct_signs": (lambda e: len({s for ss in e.signs.values() for s in ss}), "how many different signs"),
+}
+NOT_NUMERIC = {"lowest", "highest", "final_notes", "pieces", "gushehs", "modes", "books", "proofread_pieces"}
+
+
+def check_metric(m):
+    if m in METRICS or m in PIECE_METRICS or m in ("matching_notes", "matching_share") \
+            or re.match(r"^sign(_rate)?:[a-z0-9.\-]+$", m):
+        return m
+    raise Bad(f"Unknown metric {m!r}; metrics: {list(METRICS) + list(PIECE_METRICS)}, sign:<name>, sign_rate:<name>, "
+              "and with a note filter matching_notes, matching_share.")
+
+
+def piece_value(e, m, nf=None):
+    """One piece's number for a metric."""
+    check_metric(m)
+    if m in NOT_NUMERIC:
+        raise Bad(f"{m} is not a number per piece: use a measure such as notes, signs_per_100_notes, sign_rate:riz, "
+                  f"{', '.join(list(PIECE_METRICS)[:4])} ...")
+    if m in PIECE_METRICS:
+        return PIECE_METRICS[m][0](e)
+    if m in ("matching_notes", "matching_share"):
+        k, n = len(note_rows(e, nf)), int((~e.grace).sum())
+        return k if m == "matching_notes" else (k / n if n else None)
+    x = features(e)
+    n = x["notes"]
+    if m == "timed_pieces":
+        return x["timed"]
+    if m in x and not isinstance(x[m], Counter):
+        return x[m]
+    if m == "signs_per_100_notes":
+        return 100 * x["signs"] / n if n else None
+    if m == "signed_notes_share":
+        return x["signed_notes"] / n if n else None
+    kind, _, name = m.partition(":")
+    c = sum(x["sign_counts"].get(s, 0) for s in (f"radif:{name}", f"western:{name}"))
+    return c if kind == "sign" else (100 * c / n if n else None)
+
+
+def _piece_label(e):
+    return f'{e.meta["book"]} / {e.meta["mode"]} / {e.meta["gusheh"]} (p. {e.meta["page"]})'
+
+
+def _rank(x):
+    o = np.argsort(x, kind="mergesort")
+    r = np.empty(len(x))
+    r[o] = np.arange(len(x))
+    xs = np.asarray(x)[o]
+    i = 0
+    while i < len(xs):  # ties share their mean rank
+        j = i
+        while j + 1 < len(xs) and xs[j + 1] == xs[i]:
+            j += 1
+        r[o[i:j + 1]] = (i + j) / 2
+        i = j + 1
+    return r
+
+
+def _pearson(x, y):
+    if len(x) < 3 or np.std(x) == 0 or np.std(y) == 0:
+        return None
+    return float(np.corrcoef(x, y)[0, 1])
+
+
+def correlate(f=None, x=None, y=None, by=None, notes=None):
+    """Whether two measures go together: over pieces (by none), or over groups (by book, gusheh, year ...; each
+    group's value as query gives it). Pearson's r, Spearman's rho, a permutation p for rho (how often shuffled data
+    does as well), the slope, and the points (for groups) or the pieces at either end."""
+    es, matched = select(entries(), f)
+    nf = check_notes(notes)
+    if not x or not y:
+        raise Bad("Name two measures, x and y (e.g. x=\"year\", y=\"signs_per_100_notes\").")
+    gb = check_group(by)
+    if gb == ["piece"]:
+        gb = []
+    if not gb:
+        pts = []
+        for e in es:
+            a, b = piece_value(e, x, nf), piece_value(e, y, nf)
+            if a is not None and b is not None:
+                pts.append((float(a), float(b), _piece_label(e)))
+    else:
+        for m in (x, y):
+            if m in NOT_NUMERIC and m not in ("pieces", "gushehs", "modes", "books"):
+                raise Bad(f"{m} is not a number.")
+        rows = query(f, gb, [x, y], limit=MAX_GROUPS, notes=notes)["rows"]
+        num = lambda v: v.get("mean") if isinstance(v, dict) else v
+        pts = [(float(num(r[x])), float(num(r[y])), " / ".join(str(r[g]) for g in gb)) for r in rows
+               if num(r.get(x)) is not None and num(r.get(y)) is not None]
+    if len(pts) < 3:
+        raise Bad(f"{len(pts)} points: at least three are needed.")
+    X, Y = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+    r = _pearson(X, Y)
+    rx, ry = _rank(X), _rank(Y)
+    rho = _pearson(rx, ry)
+    p = None
+    if rho is not None:
+        rng = np.random.default_rng(0)
+        hits = sum(abs(_pearson(rx, rng.permutation(ry)) or 0) >= abs(rho) - 1e-12 for _ in range(999))
+        p = round((hits + 1) / 1000, 3)
+    slope = float(np.polyfit(X, Y, 1)[0]) if np.std(X) > 0 else None
+    out = {"scope": scope(es, matched), "x": x, "y": y, "by": gb or "piece", "n": len(pts),
+           "pearson_r": round(r, 3) if r is not None else None, "spearman_rho": round(rho, 3) if rho is not None else None,
+           "p_rho": p, "slope": round(slope, 4) if slope is not None else None}
+    if gb and len(pts) <= 60:
+        out["points"] = [{"group": lab, x: round(a, 3), y: round(b, 3)} for a, b, lab in sorted(pts)]
+    else:
+        srt = sorted(pts, key=lambda t: t[1])
+        out["lowest_y"] = [{"piece": lab, x: round(a, 3), y: round(b, 3)} for a, b, lab in srt[:5]]
+        out["highest_y"] = [{"piece": lab, x: round(a, 3), y: round(b, 3)} for a, b, lab in srt[-5:][::-1]]
+    return out
+
+
+def difference(a=None, b=None, metric=None, notes=None):
+    """Whether a measure differs between two selections (two filters), each piece counting once: each side's mean,
+    median and spread, the difference of the means with a 95% bootstrap interval, a permutation p (how often
+    shuffling the pieces between the sides gives as large a difference), Cliff's delta (-1 to 1: how often a piece
+    of a is above one of b, less the other way), and the pooled value of each side as query gives it."""
+    if not metric:
+        raise Bad("Name a measure: metric (e.g. \"sign_rate:tekiyeh\", \"leap_share\", \"length_beats\").")
+    nf = check_notes(notes)
+    ea, ma = select(entries(), a)
+    eb, mb = select(entries(), b)
+    va = np.array([v for v in (piece_value(e, metric, nf) for e in ea) if v is not None], dtype=float)
+    vb = np.array([v for v in (piece_value(e, metric, nf) for e in eb) if v is not None], dtype=float)
+    if len(va) < 2 or len(vb) < 2:
+        raise Bad("Each side needs at least two pieces with a value: check the names with values().")
+    rng = np.random.default_rng(0)
+    diff = float(va.mean() - vb.mean())
+    boots = [rng.choice(va, len(va)).mean() - rng.choice(vb, len(vb)).mean() for _ in range(2000)]
+    allv = np.concatenate([va, vb])
+    hits = 0
+    for _ in range(1999):
+        p_ = rng.permutation(allv)
+        hits += abs(p_[:len(va)].mean() - p_[len(va):].mean()) >= abs(diff) - 1e-12
+    gt = (va[:, None] > vb[None, :]).sum()
+    lt = (va[:, None] < vb[None, :]).sum()
+    side = lambda v: {"pieces": len(v), "mean": round(float(v.mean()), 4), "median": round(float(np.median(v)), 4),
+                      "sd": round(float(v.std(ddof=1)), 4)}
+    pooled = {}
+    if metric not in PIECE_METRICS:
+        for k, flt in (("a", a), ("b", b)):
+            row = query(flt, [], [metric], notes=notes)["rows"][0]
+            pooled[k] = row.get(metric)
+    shared = len({e.id for e in ea} & {e.id for e in eb})
+    out = {"a": scope(ea, ma), "b": scope(eb, mb), "metric": metric, "side_a": side(va), "side_b": side(vb),
+           "difference": round(diff, 4), "ci95": [round(float(np.percentile(boots, 2.5)), 4),
+                                                  round(float(np.percentile(boots, 97.5)), 4)],
+           "p": round((hits + 1) / 2000, 4), "cliffs_delta": round(float((gt - lt) / (len(va) * len(vb))), 3)}
+    if pooled:
+        out["pooled"] = pooled
+    if shared:
+        out["shared_pieces"] = shared
+    return out
+
+
+def pivot(f=None, rows="gusheh", cols="book", metric="pieces", notes=None, limit=60):
+    """Any metric laid out as a table, one field down and one across (gushehs by books, books by dastgahs ...):
+    the cells as query gives them, blank where a pair has no pieces."""
+    if rows == cols:
+        raise Bad("rows and cols: two different fields.")
+    check_group([rows, cols])
+    res = query(f, [rows, cols], [metric], notes=notes, _all=True)
+    R, C, cell = [], [], {}
+    for r in res["rows"]:
+        if r[rows] not in R:
+            R.append(r[rows])
+        if r[cols] not in C:
+            C.append(r[cols])
+        v = r[metric]
+        cell[(r[rows], r[cols])] = v.get("mean") if isinstance(v, dict) else v
+    C = sorted(C, key=lambda x: str(x))
+    lim = max(1, min(int(limit or 60), 200))
+    return {"scope": res["scope"], "rows": rows, "cols": cols, "metric": metric, "row_values": len(R), "col_values": len(C),
+            "header": C[:40], "table": [{"row": x, "cells": [cell.get((x, y)) for y in C[:40]]} for x in R[:lim]]}
+
+
+def transitions(f=None, group_by=None, pitch="degree", top=12):
+    """Which note follows which: for each of the commonest notes, the notes the melody goes to next and how often
+    (a share of that note's moves), and how often it stays. Only moves found in two or more pieces are counted."""
+    es, matched = select(entries(), f)
+    gb = check_group(group_by)
+    if pitch not in ("degree", "pitch_class", "pitch"):
+        raise Bad("pitch: degree (from the ending note), pitch_class or pitch (spelled).")
+    top = max(1, min(int(top or 12), 30))
+    out = []
+    for key, grp in grouped(es, gb)[:MAX_GROUPS]:
+        c, pieces = Counter(), defaultdict(set)
+        for e in grp:
+            v = note_feature(e, pitch)
+            for x, y in zip(v, v[1:]):
+                c[(x, y)] += 1
+                pieces[(x, y)].add(e.id)
+        c = Counter({k: n for k, n in c.items() if len(pieces[k]) >= MOTIF_MIN_PIECES})
+        src = Counter()
+        for (x, _), n in c.items():
+            src[x] += n
+        rows = []
+        for x, n in src.most_common(top):
+            to = Counter({y: m for (xx, y), m in c.items() if xx == x})
+            rows.append({"from": x, "moves": n, "stays": round(to.pop(x, 0) / n, 3),
+                         "to": {y: round(m / n, 3) for y, m in to.most_common(6)}})
+        inc = Counter()
+        for (x, y), n in c.items():
+            if x != y:
+                inc[y] += n
+        out.append(dict(label(key, gb), pieces=len(grp), moves=sum(c.values()), notes=rows,
+                        most_arrived_at={y: n for y, n in inc.most_common(6)}))
+    return {"scope": scope(es, matched), "pitch": pitch, "groups": out}
+
+
+FA = {"ب": "b", "پ": "p", "ت": "t", "ث": "s", "ج": "j", "چ": "ch", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r",
+      "ز": "z", "ژ": "zh", "س": "s", "ش": "sh", "ص": "s", "ض": "z", "ط": "t", "ظ": "z", "غ": "gh", "ف": "f", "ق": "gh",
+      "ک": "k", "ك": "k", "گ": "g", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "h"}
+
+
+def skeleton(s):
+    """A name's consonants, the same for its Persian spelling and its transliterations (مخالف, Mokhalef, Moxālef:
+    mkhlf): Persian letters to Latin, then vowels, alef, vav, ye, ain and hamza dropped (they are written or not), and
+    a word's final he, which transliterations write or leave out (کرشمه, Kereshmeh, Kereshme: krshm; شاه, Shah: sh)."""
+    s = "".join(c for c in unicodedata.normalize("NFKD", str(s or "")) if not unicodedata.combining(c)).lower()
+    words = re.findall(r"[^\W\d_]+", s)
+    if any("\u0600" <= c <= "\u06ff" for c in s):
+        words = [w for w in words if any("\u0600" <= c <= "\u06ff" for c in w)]
+        return "".join(FA.get(c, "") for w in words for c in (w[:-1] if len(w) > 1 and w[-1] in "هة" else w))
+    out = ""
+    for w in words:
+        w = re.sub(r"(?<=[^sckgz])h$", "", w).replace("x", "kh").replace("q", "gh").replace("w", "v")
+        out += re.sub(r"[^a-z]|[aeiouvy]", "", w)
+    return out
+
+
+def gusheh_key(name):
+    """A gusheh's name merged across spellings and scripts: its consonants (Mokhalef, Moxālef, مخالف: mkhlf), or the
+    plain name when it has none (a number)."""
+    k = skeleton(name)
+    return k if k else "=" + norm(name)
+
+
+def name_variants(field="gusheh", name=None, f=None, min_score=0.75, limit=40):
+    """Names that may be one name spelled differently, in Latin letters or across Persian and Latin script (by their
+    consonants: مخالف and Mokhalef). With `name`: the closest values of the field to it. Without: pairs of similar
+    values (gushehs within one dastgah), first those never in the same book (likely one name, two spellings), with
+    the books each is in. A match by consonants is a lead to check, not a proof."""
+    from difflib import SequenceMatcher
+    if field not in ("book", "mode", "gusheh", "instrument", "school"):
+        raise Bad("field: gusheh, mode, book, instrument or school.")
+    es, matched = select(entries(), f)
+    books, modes, pieces = defaultdict(set), defaultdict(set), Counter()
+    for e in es:
+        v = e.meta[field]
+        books[v].add(e.meta["book"])
+        modes[v].add(e.meta["mode"])
+        pieces[v] += 1
+    sk = {}
+
+    def sim(u, v):
+        """(score, how): by spelling, or (across Persian and Latin script) by consonants."""
+        a = SequenceMatcher(None, norm(u), norm(v)).ratio()
+        su, sv = sk.setdefault(u, skeleton(u)), sk.setdefault(v, skeleton(v))
+        if min(len(su), len(sv)) >= 3:
+            b = SequenceMatcher(None, su, sv).ratio()
+            if b > a:
+                return b, "consonants"
+        return a, "spelling"
+    lim = max(1, min(int(limit or 40), 200))
+    if name:
+        cands = sorted(((sim(name, v), v) for v in pieces), key=lambda t: -t[0][0])[:lim]
+        return {"scope": scope(es, matched), "field": field, "name": name,
+                "closest": [{"value": v, "score": round(sc, 3), "by": how, "pieces": pieces[v], "books": len(books[v]),
+                             "in": sorted(modes[v])[:6]} for (sc, how), v in cands]}
+    vals = list(pieces)
+    pairs = []
+    for i in range(len(vals)):
+        for j in range(i + 1, len(vals)):
+            u, v = vals[i], vals[j]
+            if field == "gusheh" and not (modes[u] & modes[v]):
+                continue
+            sc, how = sim(u, v)
+            if sc >= float(min_score or 0.75):
+                pairs.append({"a": u, "b": v, "score": round(sc, 3), "by": how, "same_book": len(books[u] & books[v]),
+                              "books_a": len(books[u]), "books_b": len(books[v]),
+                              "in": sorted(modes[u] & modes[v])[:4] if field == "gusheh" else None})
+    pairs.sort(key=lambda p: (p["same_book"] > 0, -p["score"]))
+    return {"scope": scope(es, matched), "field": field, "pairs": len(pairs), "variants": pairs[:lim]}
