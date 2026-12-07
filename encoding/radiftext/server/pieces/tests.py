@@ -694,6 +694,48 @@ class Research(TestCase):
         st, out = ask("gusheh_order", {"mode": "shur"})
         self.assertEqual(out["orders"]["Talai 1995"], ["Daramad", "Kereshmeh"])
 
+    def test_lego(self):
+        tok = self.research_token()["token"]
+        ask = lambda tool, args: self.call("post", f"research/{tool}", args, tok)
+        st, out = ask("note_table", {"by": "sign", "notes": {"signed": "yes"}})
+        self.assertEqual(st, 200, out)
+        self.assertEqual({v["value"]: v["notes"] for v in out["groups"][0]["values"]},
+                         {"rast": 4, "riz": 1, "tekiyeh": 1, "staccato": 1})
+        st, out = ask("note_table", {"by": ["sign", "contour_in"], "notes": {"signed": "yes"}})
+        g = out["groups"][0]
+        self.assertEqual((g["rows"], g["counts"][g["rows"].index("rast")][g["cols"].index("down")]), (["rast", "other"], 4))
+        st, out = ask("query", {"group_by": "book", "metrics": ["matching_notes", "matching_share", "leap_share"],
+                                "notes": {"sign": "rast"}, "sort": "book"})
+        self.assertEqual(st, 200, out)
+        self.assertEqual([r["matching_notes"] for r in out["rows"]], [2, 2])
+        st, out = ask("pivot", {"rows": "gusheh", "cols": "book", "metric": "pieces"})
+        self.assertEqual((out["header"], out["table"]), (["During 1995", "Talai 1995"],
+                         [{"row": "Daramad", "cells": [1, 1]}, {"row": "Kereshmeh", "cells": [None, 1]}]))
+        st, out = ask("correlate", {"x": "notes", "y": "sign_rate:rast"})
+        self.assertEqual((st, out["n"]), (200, 3), out)
+        self.assertEqual(ask("difference", {"a": {"book": "Talai"}, "b": {"book": "During"}, "metric": "notes"})[0], 400)
+        st, out = ask("difference", {"a": {"book": "Talai"}, "b": {}, "metric": "sign_rate:rast"})
+        self.assertEqual((out["side_a"]["mean"], out["shared_pieces"]), (20.0, 2), out)
+        self.assertIn("p", out)
+        st, out = ask("transitions", {"pitch": "degree"})
+        first = {n["from"]: n for n in out["groups"][0]["notes"]}
+        self.assertEqual(first["+14"]["to"], {"+10": 1.0})
+        st, out = ask("name_variants", {"field": "gusheh", "name": "Darmad"})
+        self.assertEqual(out["closest"][0]["value"], "Daramad")
+        st, out = ask("find_melody", {"query": "D5 C5 Bk4", "group_by": ["book"]})
+        self.assertEqual({r["book"]: r["matches"] for r in out["by_group"]}, {"During 1995": 1, "Talai 1995": 2})
+        st, out = ask("batch", {"calls": [{"tool": "values", "args": {"field": "measured"}}, {"tool": "nope"}]})
+        self.assertEqual(st, 200, out)
+        self.assertEqual(out["results"][0]["answer"]["values"][0]["value"], "free")
+        self.assertIn("error", out["results"][1])
+        from .research import gusheh_key
+        self.assertEqual({gusheh_key(n) for n in ("Mokhalef", "Moxālef", "مخالف", "Mokhâlef / 9. مخالف")}, {"mkhlf"})
+        self.assertEqual({gusheh_key(n) for n in ("Kereshmeh", "Kereshme", "کرشمه")}, {"krshm"})
+        st, out = ask("query", {"group_by": ["gusheh_merged"], "metrics": ["books"], "filters": {"gusheh_like": "Darāmad"}})
+        self.assertEqual((out["rows"], out["scope"]["matched"]["gusheh_like"]), ([{"gusheh_merged": "Daramad", "books": 2}], ["Daramad"]))
+        self.assertEqual(ask("note_table", {"by": "colour"})[0], 400)
+        self.assertEqual(ask("note_table", {"by": "pitch", "notes": {"colour": "red"}})[0], 400)
+
     def test_research_token_opens_research_only(self):
         tok = self.research_token()["token"]
         self.assertEqual(self.call("get", "pieces", token=tok)[0], 403)
