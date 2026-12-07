@@ -58,7 +58,7 @@ Gemini CLI (`~/.gemini/settings.json`):
 
 Any client over HTTP: `RADIF_TOKEN=… .venv/bin/python -m radif_mcp --http` (streamable HTTP on 127.0.0.1:8765, path `/mcp`).
 
-`RADIF_API` changes the server (default `https://radif.134-87-8-55.sslip.io/api`).
+`RADIF_API` changes the server (default `https://radif.simssa.ca/api`).
 
 ## Test
 

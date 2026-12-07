@@ -31,11 +31,24 @@ two pieces.
 | `sign_pairs` | signs on the same note, and on one note then the next (the plectrum's rast/chap patterns) |
 | `dastgah_path(mode)` | a dastgah's gushehs in each book's order: register against the darāmad, length, changing notes |
 | `gusheh_order(mode)` | each book's order of a dastgah's gushehs, how far the books agree, a consensus order |
+| `note_table(by, notes)` | notes counted over one or two note features; a cross-table with lift (is the tekiyeh written after a descent more than chance?) |
+| `pivot(rows, cols, metric)` | any metric as a table: gushehs by books, books by dastgahs |
+| `correlate(x, y)` | whether two measures go together, over pieces or groups (r, rho, permutation p) |
+| `difference(a, b, metric)` | whether a measure differs between two selections, each piece once (p, 95% interval, Cliff's delta) |
+| `transitions` | which note follows which, and the notes most arrived at |
+| `name_variants` | one name under other spellings and in Persian script (Mokhalef, Moxālef, مخالف) |
+| `batch(calls)` | up to ten calls in one request |
 | `research_questions` | the questions below, each with the calls that answer it (also the resource `radif://questions`) |
 
-Every tool takes `filters`: `book`/`books`, `mode`/`modes` (dastgah or avaz), `gusheh`/`gushehs`, `instrument`,
-`school`, `kind`, `year_min`, `year_max`, `proofread_only`, `exclude_books`, `exclude_gushehs`. Names match without accents or case, and every answer's
-`scope` says which names matched, how many pieces and books it rests on, and how many of them are proofread.
+Every tool takes `filters`: `book`/`books`, `mode`/`modes` (dastgah or avaz), `gusheh`/`gushehs`, `gusheh_like` (a
+gusheh under all its spellings and scripts), `instrument`, `school`, `kind`, `year_min`, `year_max`, `proofread_only`,
+`measured`, `exclude_books`, `exclude_gushehs`. Names match without accents or case, and every answer's `scope` says
+which names matched, how many pieces and books it rests on, and how many of them are proofread.
+
+The last group of tools is made to be combined. A note filter (`notes`) picks notes by pitch, degree, note value,
+length, the interval and contour into and out of them, the signs on them and their neighbours, their place in the
+piece and in the printed line, and their register; `note_table`, `query`, `correlate` and `difference` all take it.
+`gusheh_merged` (a field to group by) puts one gusheh's spellings across books and scripts together.
 
 ## Questions it answers
 
@@ -50,12 +63,19 @@ Every tool takes `filters`: `book`/`books`, `mode`/`modes` (dastgah or avaz), `g
 - **Ornament and performance:** how many signs each book writes, radif against Western; trends over time and across
   instruments; which notes carry which signs; what kind of note gets a tekiyeh or a riz; which signs go together and
   the plectrum's patterns; what sets a transcriber's notation apart; which books use signs nobody explains.
+- **Where ornaments go:** on the ending note and the shahed more than chance; after a rise or a fall; on long notes;
+  at the start or end of printed lines; in the high register; early or late in a gusheh.
+- **Transcriber or repertoire:** whether a book's ornament rate holds across dastgahs; whether two books or two
+  instruments really differ on a sign; whether ornament notation grew over the century; measured against free pieces.
+- **Mode and melody, more:** which notes the melody gravitates to; how a shahed is approached; where a gusheh peaks;
+  whether long gushehs use more pitch classes; how microtonal each dastgah is in each book; whether a figure is one
+  dastgah's own.
 
 `research_questions` gives each of these with the calls that answer it.
 
 ## A token
 
-Sign in to the radif editor (https://radif-editor.surge.sh), open the account menu, choose **Research tokens…**, then
+Sign in to the radif editor (https://radif.simssa.ca), open the account menu, choose **Research access…**, then
 **New token**. The token works only for these questions, not for reading or editing pieces. Each token is limited
 per minute and per day (the server's defaults are 20 and 500, and a person can set lower limits). A person may hold
 five research tokens and can revoke any of them there.

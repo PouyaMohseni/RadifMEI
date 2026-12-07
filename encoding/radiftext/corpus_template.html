@@ -173,6 +173,9 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .booklist a { display: block; padding: 8px 10px; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; text-decoration: none; color: var(--ink); }
 .booklist a:hover { background: var(--hover); } .booklist a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
 .booklist a b { display: block; font-size: 14px; } .booklist a span { font-size: 12px; color: var(--muted); }
+/* narrow screens: the books in one row that scrolls sideways, so a book's contents are on the first screen */
+@media (max-width: 899px) { .booklist { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  .booklist a { flex: 0 0 auto; max-width: 14em; scroll-snap-align: start; } .booklist a span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 .toc { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 .toc > header { padding: 10px 12px; border-bottom: 1px solid var(--pane-line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .toc > header h2 { margin: 0; font-size: 17px; } .toc > header .meta { font-size: 12.5px; color: var(--muted); }
@@ -260,7 +263,7 @@ article.piece.closed .meta { color: var(--muted); }
 .pstate.approved { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .pstate.flagged { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
 /* dastgah */
-.dg-intro { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; padding: 4px 16px 12px; margin-bottom: 14px; max-width: 72em; }
+.dg-intro { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; padding: 4px 16px 12px; margin-bottom: 14px; }
 .dg-intro h2 { font-size: 17px; margin: 12px 0 6px; } .dg-intro h3 { font-size: 14px; margin: 14px 0 4px; }
 .dg-intro p, .dg-intro li { max-width: 68ch; line-height: 1.55; }
 .dg-intro dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0; max-width: 72ch; }
@@ -311,6 +314,11 @@ table.ladder td.none { color: var(--muted); }
 .empty { padding: 24px 12px; color: var(--muted); }
 .err { color: var(--bad); }
 [hidden] { display: none !important; }
+.acct { display: flex; padding-left: 10px; border-left: 1px solid var(--rule); }
+.acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; }
+.acct .who:hover { background: var(--hover); }
+.acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
+.pageload { margin: 48px auto; text-align: center; color: var(--muted); }
 </style>
 <style>
 {{FONT_FACES}}
@@ -319,15 +327,17 @@ table.ladder td.none { color: var(--muted); }
 <header class="bar">
   {{BRAND}}
   <nav class="tabs" aria-label="Pages">
+    <a href="/books/" id="tabbooks">Books</a>
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
-    <a href="/books/" id="tabbooks">Books</a>
     <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
     <a href="/editor/">Editor</a>
   </nav>
+  <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
 </header>
 
+<p id="pageload" class="pageload" hidden>Loading…</p>
 <main id="comparepage" hidden>
   <div class="controls">
     <span class="pick" data-for="gsel"><span class="pl">Dastgah / gusheh</span></span><select id="gsel" hidden></select>
@@ -494,7 +504,15 @@ const tagChips = (it) => (it.tags || []).map((t) => `<span class="tag t-${esc(t)
 const numOf = (it) => (it.closed ? it.number : hdrOf(it.rt, "number"));
 // the server's pieces: those of the last visit at once (kept in this browser, for this account), then the server's own;
 // when they differ, the page is drawn again (again(true))
-async function loadServer(again) {
+// one request for the whole page, however many parts ask: each part's `again` is told when the server's copy differs
+// from the one kept in this browser
+let SERVER_P = null; const AGAIN = [];
+function loadServer(again) {
+  if (again) AGAIN.push(again);
+  if (!SERVER_P) SERVER_P = loadServer0();
+  return SERVER_P;
+}
+async function loadServer0() {
   if (!API) return false;
   // signed in (in the editor, same site): the pieces this person may see come too, their own, and for an editor the submitted ones and those assigned to them
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
@@ -503,7 +521,7 @@ async function loadServer(again) {
   let kept = null; try { const r = box && await box.match(key); kept = r ? await r.text() : null; } catch (e) {}
   if (kept) {
     takeServer(JSON.parse(kept), tok);
-    fresh.then((t) => { if (!t || t === kept) return; try { box.put(key, new Response(t)); takeServer(JSON.parse(t), tok); if (again) again(true); } catch (e) {} });
+    fresh.then((t) => { if (!t || t === kept) return; try { box.put(key, new Response(t)); takeServer(JSON.parse(t), tok); for (const f of AGAIN) f(true); } catch (e) {} });
     return true;
   }
   const t = await fresh; if (!t) return false;
@@ -537,12 +555,19 @@ function takeServer(out, tok) {
 }
 // the Proofread tab: for editors only (signed in, in the editor, on this site)
 (() => { let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+  const acct = (u) => { $("acct").hidden = !API;
+    if (u) { const n = u.name || u.email || ""; $("who").textContent = n.split(/[\s@]/)[0]; $("av").textContent = (n.trim()[0] || "?").toUpperCase(); $("av").hidden = false; }
+    else { $("who").textContent = "Log in"; $("av").hidden = true; } };
+  // this browser's last answer at once, so the header does not change a moment later
+  let last = null; try { last = JSON.parse(localStorage.getItem("radif-editor-me") || "null"); } catch (e) {}
+  acct(tok ? last : null);
   if (!API || !tok) return;
   // shown at once when this browser knew this account as an editor last time (no tab that appears seconds later)
   let was = null; try { was = localStorage.getItem("radif-editor-role"); } catch (e) {}
   if (was === "editor") $("tabproofread").hidden = false;
   fetch(API + "/api/me", { headers: { Authorization: "Bearer " + tok } }).then((r) => (r.ok ? r.json() : null))
-    .then((u) => { if (!u) return; const ed = !!(u.editor || u.superuser); $("tabproofread").hidden = !ed && MODE !== "proofread";
+    .then((u) => { acct(u); try { localStorage.setItem("radif-editor-me", JSON.stringify(u ? { name: u.name, email: u.email } : null)); } catch (e) {}
+      if (!u) return; const ed = !!(u.editor || u.superuser); $("tabproofread").hidden = !ed && MODE !== "proofread";
       try { localStorage.setItem("radif-editor-role", ed ? "editor" : "none"); } catch (e) {} }).catch(() => {}); })();
 let SIGNED_IN = false;
 const yearOf = (it) => +((it.book.match(/(\d{4})\s*$/) || [])[1] || 9999);
@@ -1649,7 +1674,7 @@ function proofreadPage() {
     const sections = ms.map(([m, xs], qi) => { const key = b + "|" + m, d = xs.filter((x) => isDone(x.p)).length, next = xs.find((x) => !isDone(x.p));
       const open = FOLD.has(key) ? FOLD.get(key) : d < xs.length;
       return `<div class="fold"><button type="button" class="twist" data-fold="${esc(key)}" aria-expanded="${open}">${esc(m || "(no dastgah)")}</button><span class="np">${xs.length} · ${d} proofread</span>${next ? ` <a class="go" href="/p/${esc(encodeURIComponent(next.p.id))}/?proof" data-q="${qi}">${d ? "Go on" : "Start"}</a>` : ""}</div>
-      <table class="contents"${open ? "" : " hidden"}><tbody>${xs.map((x) => `<tr><td class="n">${esc(x.number)}</td><td>${esc(x.gusheh)} ${state(x)}${x.note && !isDone(x.p) ? ` <span class="muted clip1" title="${esc(x.note)}">· ${esc(x.note)}</span>` : ""}</td><td class="pg">${x.page ? "p. " + esc(x.page) : ""}</td><td class="lk"><a href="/p/${esc(encodeURIComponent(x.p.id))}/?proof" data-q="${qi}">Open</a></td></tr>`).join("")}</tbody></table>`; }).join("");
+      <table class="contents"${open ? "" : " hidden"}><tbody>${xs.map((x) => `<tr><td class="n">${esc(x.number)}</td><td>${esc(x.gusheh)} ${state(x)}${x.note && !isDone(x.p) ? ` <span class="muted" title="${esc(x.note)}">· notes</span>` : ""}</td><td class="pg">${x.page ? "p. " + esc(x.page) : ""}</td><td class="lk"><a href="/p/${esc(encodeURIComponent(x.p.id))}/?proof" data-q="${qi}">Open</a></td></tr>`).join("")}</tbody></table>`; }).join("");
     const left = v.filter((x) => !isDone(x.p)).length, firstTodo = ms.findIndex(([, xs]) => xs.some((x) => !isDone(x.p)));
     const go = firstTodo >= 0 ? ms[firstTodo][1].find((x) => !isDone(x.p)) : null;
     $("ptoc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="np">${v.length - left} of ${v.length} proofread</span>${go ? ` <a class="go" href="/p/${esc(encodeURIComponent(go.p.id))}/?proof" data-q="${firstTodo}">Go on</a>` : ""}</header>${sections}</section>`;
@@ -1662,5 +1687,17 @@ function proofreadPage() {
     });
   }
 }
-if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage();
+// the pages that list the corpus wait for the server's pieces (kept in this browser after the first visit, so usually
+// at once) and are drawn once, not first from the site's own examples and then again; the examples are kept for when
+// the server does not answer
+(async () => {
+  const start = () => { $("pageload").hidden = true;
+    if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage(); };
+  if (API && ["compare", "books", "search"].includes(MODE)) {
+    const t = setTimeout(() => { $("pageload").hidden = false; }, 300);
+    await Promise.race([loadServer(), new Promise((r) => setTimeout(r, 10000))]);
+    clearTimeout(t);
+  }
+  start();
+})();
 </script>

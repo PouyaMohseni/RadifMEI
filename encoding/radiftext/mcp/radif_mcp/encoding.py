@@ -85,7 +85,7 @@ def signs() -> list[dict]:
     return json.loads(r.stdout) if r.returncode == 0 else []
 
 
-REFERENCE = """RadifText, in short (the editor's help, https://radif-editor.surge.sh, the ? button, has the whole of it).
+REFERENCE = """RadifText, in short (the editor's help, https://radif.simssa.ca, the ? button, has the whole of it).
 
 Headers, one per line at the top: book:, dastgah: (or avaz:), gusheh:, page:, number:, heading: (as printed, its own
 script), clef: (G, G8, F), key: (every sign of the signature: key: Bb4 Eb5 Ak4; empty for none), time: 3/4 (or free).

@@ -3,7 +3,7 @@ import os
 
 import httpx
 
-API = os.environ.get("RADIF_API", "https://radif.134-87-8-55.sslip.io/api").rstrip("/")
+API = os.environ.get("RADIF_API", "https://radif.simssa.ca/api").rstrip("/")
 
 
 class ApiError(Exception):

@@ -11,7 +11,10 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+  - site.yaml
   - backup.yaml
 images:
   - name: ghcr.io/pouyamohseni/radif-server
+    newTag: latest
+  - name: ghcr.io/pouyamohseni/radif-site
     newTag: latest
