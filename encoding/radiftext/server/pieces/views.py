@@ -777,7 +777,9 @@ def catalog(request):
     out = {"books": [], "modes": []}
     for b in Book.objects.all():
         out["books"].append({"key": b.key, "name": b.name, "author": b.author, "year": b.year, "instrument": b.instrument,
-                             "school": b.school, "pieces": b.pieces.filter(status=Piece.PUBLIC).count()})
+                             "school": b.school, "pieces": b.pieces.filter(status=Piece.PUBLIC).count(),
+                             # every piece of the book on the site, open or closed (the Books page lists them)
+                             "in_corpus": b.pieces.filter(Q(status=Piece.PUBLIC) | Q(owner__is_superuser=True, gusheh__isnull=False)).count()})
     for m in Mode.objects.prefetch_related("gushehs"):
         gs = []
         for g in m.gushehs.all():
