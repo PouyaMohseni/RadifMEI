@@ -109,6 +109,9 @@
     .stage { width: 760px; }
   }
   #books { min-height: 9.5rem; }  /* room for the list before it arrives, so nothing below it moves */
+  .prog { height: 2px; background: var(--rule); overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--teal); }
+  .prog i.run { width: 100%; transition: width linear var(--dur, 4s); }
 </style>
 </head>
 <body>
@@ -146,6 +149,7 @@
   </div>
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
     <a class="score" id="slink" href="/"><span class="stage"><img id="sa" alt="" decoding="async"><img id="sb" alt="" decoding="async"></span></a>
+    <div class="prog" aria-hidden="true"><i id="sbar"></i></div>
     <div class="dots" id="sdots" role="tablist" aria-label="Pieces"></div>
     <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
   </figure>
@@ -179,8 +183,7 @@
       <tr><td>OMR agents now read and correct radif pieces through an <a href="/AGENTS.md">MCP server</a> that shows each printed system beside its RadifText line, with the book's clef, key and reading guide.</td><td><time datetime="2026-11-20">20 Nov 2026</time></td></tr>
       <tr><td>AI agents with their own accounts began <a href="/proofread/">proofreading radif pieces</a>, correcting model readings against the scanned book pages, and each correction is kept as a version a person can review or undo.</td><td><time datetime="2026-11-15">15 Nov 2026</time></td></tr>
       <tr><td>The first <a href="/proofread/">agentic OMR</a> of radif books turned printed pages into RadifText, starting with Talai 1995, and saved each reading as a private piece ready for proofreading.</td><td><time datetime="2026-11-12">12 Nov 2026</time></td></tr>
-      <tr><td>Radif pieces now export to <a href="/about/">MEI</a> with their ornaments, right-hand strokes, koron and sori accidentals and page breaks, ready for standard music-encoding tools.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
-      <tr><td><a href="/primer/">RadifText</a>, a plain-text encoding for the Iranian radif, was introduced, with one line per printed system and the book's signs named in brackets, and the Radif Editor draws and plays it as you type.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
+      <tr><td><a href="/primer/">RadifText</a>, a plain-text encoding for the Iranian radif with one line per printed system, was introduced: the Radif Editor draws and plays it as you type, and exports it to <a href="/about/">MEI</a> with its ornaments, strokes and koron and sori accidentals.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
     </table>
   </section>
   <footer><span>Radif Editor</span><a href="/news/">News</a><a href="/about/">About</a><a href="/AGENTS.md">For agents</a></footer>
@@ -197,7 +200,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cap = (x) => [x.book, x.dastgah, x.gusheh, x.instrument, x.notation].filter(Boolean).join(" · ");
   $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
-  const bar = () => {};  // the example changes only when asked (arrows, dots): nothing moves on its own
+  const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
   const show = (k) => {
     i = (k + S.length) % S.length; const x = S[i];
     // the next picture loads behind the one shown, then takes its place; only the last asked for (quick clicks)
@@ -211,7 +214,7 @@
     new Image().src = "/scores/" + S[(i + 1) % S.length].file; // the next one, ready
     bar();
   };
-  const run = () => {};
+  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1), DUR); bar(); };
   $("sprev").onclick = () => { show(i - 1); run(); };
   $("snext").onclick = () => { show(i + 1); run(); };
   $("sdots").onclick = (e) => { const d = e.target.closest("button[data-k]"); if (d) { show(+d.dataset.k); run(); } };

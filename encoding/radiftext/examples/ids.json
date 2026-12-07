@@ -1,18 +1,21 @@
 {
  "about": "Each piece's permanent ID (its link radif.simssa.ca/p/<id>). Never change or reuse an ID. A renamed file keeps its ID: change the name here, and put the old name under renamed (old name: id) so old links still open it.",
  "ids": {
+  "r6": "ornaments-as-played",
+  "r9": "signs-demo"
+ },
+ "renamed": {},
+ "retired": {
   "r1": "during-1995-segah-daramad",
   "r2": "during-1995-shur-daramad",
   "r3": "fereydouni-2004-davami-daramad",
   "r4": "fereydouni-2004-segah-daramad",
   "r5": "massoudieh-1985-p151",
-  "r6": "ornaments-as-played",
   "r7": "pirniakan-2001-segah-daramad",
   "r8": "pirniakan-2001-shur-daramad",
-  "r9": "signs-demo",
   "r10": "talai-1995-segah-daramad",
   "r11": "talai-1995-shur-daramad",
   "r12": "vaziri-1922-no259"
  },
- "renamed": {}
+ "about_retired": "Pieces no longer on the site (their files are in examples/archive/): /p/<id>/ and their old address lead to their book on the Books page. Their IDs are not reused."
 }
