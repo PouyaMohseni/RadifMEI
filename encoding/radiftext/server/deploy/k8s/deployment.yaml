@@ -37,10 +37,10 @@ spec:
             - secretRef: {name: radif-server}
           volumeMounts:
             - {name: data, mountPath: /data}
-          startupProbe:       # migrations and reindex run before the server listens
+          startupProbe:       # migrations and reindex run before the server listens: 10 minutes (a cold node took over 5)
             httpGet: {path: /api/health, port: http, httpHeaders: [{name: Host, value: localhost}]}
             periodSeconds: 5
-            failureThreshold: 60
+            failureThreshold: 120
           readinessProbe:
             httpGet: {path: /api/health, port: http, httpHeaders: [{name: Host, value: localhost}]}
             periodSeconds: 10

@@ -30,6 +30,51 @@ class Api(TestCase):
         self.assertEqual(st, 200, out)
         return out["token"], None
 
+    @override_settings(EMAIL_LINK=True, EDITOR_URL="https://radif.simssa.ca/", DEFAULT_FROM_EMAIL="Radif <radif@simssa.ca>")
+    def test_email_link(self):
+        import re
+        st, out = self.call("get", "auth/config")
+        self.assertTrue(out["email_link"])
+        self.assertEqual(self.call("post", "auth/email", {"email": "not-an-address"})[0], 400)
+        # a new address: the link makes its account, once
+        st, out = self.call("post", "auth/email", {"email": "New@Test.org", "name": "Nava"})
+        self.assertEqual((st, out), (200, {"sent": True}))
+        m = mail.outbox[-1]
+        self.assertEqual((m.to, m.from_email, m.subject), (["new@test.org"], "Radif <radif@simssa.ca>", "Sign in to Radif"))
+        token = re.search(r"https://radif\.simssa\.ca/editor/#login=(\S+)", m.body).group(1)
+        self.assertFalse(User.objects.filter(email="new@test.org").exists())  # nothing made until it is opened
+        st, out = self.call("post", "auth/email/open", {"token": token})
+        self.assertEqual(st, 200, out)
+        self.assertEqual((out["user"]["email"], out["user"]["name"], out["user"]["has_password"]), ("new@test.org", "Nava", False))
+        self.assertEqual(self.call("get", "me", token=out["token"])[0], 200)
+        st, out = self.call("post", "auth/email/open", {"token": token})
+        self.assertEqual(st, 401)
+        self.assertIn("used already", out["error"])
+        self.assertEqual(self.call("post", "auth/email/open", {"token": token[:-3] + "abc"})[0], 401)
+        # an account with a forgotten password: signed in by a link, it sets a new one without the old
+        self.sign_in("a@test.org", "Ana")
+        self.call("post", "auth/email", {"email": "a@test.org"})
+        token = re.search(r"#login=(\S+)", mail.outbox[-1].body).group(1)
+        st, out = self.call("post", "auth/email/open", {"token": token})
+        self.assertEqual((st, out["user"]["pw_reset"]), (200, True))
+        st, me = self.call("patch", "me", {"password": "kamancheh-and-ney-7"}, token=out["token"])
+        self.assertEqual(st, 200, me)
+        self.assertFalse(me["pw_reset"])
+        self.assertEqual(self.call("post", "auth/login", {"email": "a@test.org", "password": "kamancheh-and-ney-7"})[0], 200)
+        st, out = self.call("patch", "me", {"password": "another-one-here-9"}, token=me["token"])
+        self.assertEqual(st, 403)  # the old one is asked again
+        # a closed account gets no way in
+        User.objects.filter(email="a@test.org").update(is_active=False)
+        self.call("post", "auth/email", {"email": "a@test.org"})
+        token = re.search(r"#login=(\S+)", mail.outbox[-1].body).group(1)
+        self.assertEqual(self.call("post", "auth/email/open", {"token": token})[0], 403)
+
+    @override_settings(EMAIL_LINK=False)
+    def test_email_link_off(self):
+        self.assertFalse(self.call("get", "auth/config")[1]["email_link"])
+        self.assertEqual(self.call("post", "auth/email", {"email": "a@test.org"})[0], 403)
+        self.assertEqual(len(mail.outbox), 0)
+
     def test_register_and_sign_in(self):
         tok, _ = self.sign_in("a@test.org", "Ana")
         st, me = self.call("get", "me", token=tok)
@@ -791,7 +836,7 @@ class GoogleSignIn(TestCase):
 
     def test_config_and_no_password_signup(self):
         st, cfg = self.call("get", "auth/config")
-        self.assertEqual(cfg, {"google_client_id": "client-123.apps.googleusercontent.com", "password_signup": False})
+        self.assertEqual({k: cfg[k] for k in ("google_client_id", "password_signup")}, {"google_client_id": "client-123.apps.googleusercontent.com", "password_signup": False})
         st, out = self.call("post", "auth/register", {"email": "x@y.org", "password": "tar-and-setar-1922"})
         self.assertEqual(st, 403)
 

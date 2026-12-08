@@ -147,4 +147,8 @@ LOGGING["loggers"] = {"research": {"handlers": ["console"], "level": "INFO", "pr
 # PASSWORD_SIGNUP=1; accounts that have a password keep signing in with it.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")
 PASSWORD_SIGNUP = env("PASSWORD_SIGNUP", "0" if GOOGLE_CLIENT_ID else "1") == "1"
+# Sign in by an e-mailed link (once, within EMAIL_LINK_MINUTES): offered when the server sends real e-mail (or in DEBUG,
+# where the e-mail is printed); the address is checked by the link, so it may make an account, as Google does.
+EMAIL_LINK = env("EMAIL_LINK", "1" if (env("EMAIL_HOST") or DEBUG) else "0") == "1"
+EMAIL_LINK_MINUTES = int(env("EMAIL_LINK_MINUTES", "30"))
 
