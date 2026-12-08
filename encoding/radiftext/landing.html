@@ -80,7 +80,10 @@
   dialog .gbtn { display: flex; justify-content: center; min-height: 44px; }
   dialog .pwlink { justify-self: center; border: 0; background: none; padding: 2px 4px; font: 13px system-ui, sans-serif; color: var(--muted); text-decoration: underline; cursor: pointer; }
   dialog .pwlink:hover { color: var(--ink); }
-  dialog .gwrap .msg:empty, dialog #lmsg:empty { display: none; }
+  dialog .gwrap .msg:empty, dialog #msg:empty { display: none; }
+  dialog .msg.ok { color: var(--muted); }
+  dialog .or { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+  dialog .or::before, dialog .or::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
   dialog h2 { margin: 0; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
   dialog h2 button { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
   dialog label { display: grid; gap: 3px; font-size: 13px; }
@@ -129,25 +132,20 @@
 <dialog id="dlg" aria-labelledby="dlgh">
   <div class="box">
   <h2><span id="dlgh">Log in</span><button type="button" id="close" aria-label="Close">×</button></h2>
-  <div id="gwrap" class="gwrap" hidden>
-    <div id="gbtn" class="gbtn"></div>
-    <p class="msg" id="gmsg" role="status"></p>
-  </div>
-  <form id="lform" hidden>
-    <label id="lnamerow" hidden>Name<input id="lname" autocomplete="name" maxlength="80"></label>
-    <label>E-mail<input id="lemail" type="email" autocomplete="email" required></label>
-    <button type="submit" class="send" id="lsend">E-mail me a link</button>
-    <p class="msg" id="lmsg" role="status"></p>
-  </form>
-  <button type="button" class="pwlink" id="pwshow" hidden>Log in with a password</button>
   <form id="form">
     <span class="seg" id="seg"><button type="button" id="modein" aria-pressed="true">Log in</button><button type="button" id="modenew" aria-pressed="false">Sign up</button></span>
     <label id="namerow" hidden>Name<input id="name" autocomplete="name" maxlength="80"></label>
     <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
-    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <label id="pwrow">Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <button type="submit" class="send" id="send">Log in</button>
+    <button type="button" class="pwlink" id="forgot">Forgot password?</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
+  <div id="gwrap" class="gwrap" hidden>
+    <span class="or">or</span>
+    <div id="gbtn" class="gbtn"></div>
+    <p class="msg" id="gmsg" role="status"></p>
+  </div>
   </div>
 </dialog>
 <main>
@@ -283,17 +281,30 @@
     if (u) { const n = u.name || u.email; $("who").textContent = n.split(/[\s@]/)[0]; $("av").textContent = n.trim()[0].toUpperCase(); }
   };
   if (get()) call("GET", "me").then((u) => show(u)).catch(() => { set(""); show(null); });
-  let isNew = false;
-  const mode = (n) => {
-    isNew = n; $("modein").setAttribute("aria-pressed", String(!n)); $("modenew").setAttribute("aria-pressed", String(n));
-    $("namerow").hidden = !n; $("pw").autocomplete = n ? "new-password" : "current-password";
-    if (n) $("pw").minLength = 8; else $("pw").removeAttribute("minlength");
-    $("send").textContent = n ? "Sign up" : "Log in"; $("dlgh").textContent = n ? "Sign up" : "Log in"; $("msg").textContent = "";
+  // the ways in: an e-mail address and a password (a new account opens by the link e-mailed to it), or Google
+  let M = "in", C = { google_client_id: "", password_signup: true }, gsiP = null, gsiReady = false, cfgP = null;
+  const note = (m, ok) => { $("msg").textContent = m; $("msg").classList.toggle("ok", !!ok); };
+  const gbtn = () => {
+    if (!gsiReady || $("gwrap").hidden) return;
+    $("gbtn").innerHTML = "";
+    google.accounts.id.renderButton($("gbtn"), { type: "standard", theme: dark() ? "filled_black" : "outline", size: "large",
+      text: M === "new" ? "signup_with" : "continue_with", shape: "rectangular", logo_alignment: "left", width: Math.min(300, $("gbtn").clientWidth || 300) });
   };
-  $("modein").onclick = () => mode(false); $("modenew").onclick = () => mode(true);
-  // Sign in with Google (the server checks the ID token): the way in, and with it the only way to make an account;
-  // the password form only on asking, for accounts that have a password
-  let cfgP = null, gsiP = null, gsiReady = false;
+  const mode = (m) => {
+    M = m; const n = m === "new";
+    $("modein").setAttribute("aria-pressed", String(m === "in")); $("modenew").setAttribute("aria-pressed", String(n));
+    $("seg").hidden = !C.password_signup;
+    $("namerow").hidden = !n; $("pwrow").hidden = m === "forgot"; $("pw").required = m !== "forgot";
+    $("pw").autocomplete = n ? "new-password" : "current-password";
+    if (n) $("pw").minLength = 8; else $("pw").removeAttribute("minlength");
+    $("forgot").hidden = m !== "in";
+    $("send").textContent = { in: "Log in", new: "Sign up", forgot: "E-mail me a link" }[m];
+    $("dlgh").textContent = { in: "Log in", new: "Sign up", forgot: "Forgot password" }[m];
+    $("gwrap").hidden = !C.google_client_id || m === "forgot";
+    note(""); gbtn();
+  };
+  $("modein").onclick = () => mode("in"); $("modenew").onclick = () => mode("new");
+  $("forgot").onclick = () => { mode("forgot"); $("email").focus(); };
   const cfg = () => cfgP || (cfgP = call("GET", "auth/config").catch(() => ({ google_client_id: "", password_signup: true })));
   const gsi = () => gsiP || (gsiP = new Promise((ok, bad) => {
     const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
@@ -301,46 +312,33 @@
   }));
   const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
   const open = async (n) => {
-    mode(n); $("gmsg").textContent = ""; $("dlg").showModal();
-    const c = await cfg(), g = !!c.google_client_id;
-    $("seg").hidden = !c.password_signup; if (!c.password_signup && n) { mode(false); $("dlgh").textContent = "Sign up"; }
-    // Google and an e-mailed link: the ways in and the ways to sign up; the password form only on asking
-    const L = !!c.email_link;
-    $("lform").hidden = !L; $("lnamerow").hidden = !n; $("lmsg").textContent = "";
-    $("gwrap").hidden = !g; $("form").hidden = g || L; $("pwshow").hidden = !(g || L);
-    if (!g) { if (L) $("lemail").focus(); return; }
+    $("gmsg").textContent = ""; mode(n ? "new" : "in"); $("dlg").showModal(); $("email").focus();
+    C = await cfg(); mode(M);
+    if (!C.google_client_id) return;
     try {
       await gsi();
       if (!gsiReady) {
-        google.accounts.id.initialize({ client_id: c.google_client_id, ux_mode: "popup", cancel_on_tap_outside: true, callback: async (r) => {
+        google.accounts.id.initialize({ client_id: C.google_client_id, ux_mode: "popup", cancel_on_tap_outside: true, callback: async (r) => {
           try { const o = await call("POST", "auth/google", { credential: r.credential }); set(o.token); show(o.user); $("dlg").close(); }
           catch (err) { $("gmsg").textContent = err.message; }
         } });
         gsiReady = true;
       }
-      $("gbtn").innerHTML = "";
-      google.accounts.id.renderButton($("gbtn"), { type: "standard", theme: dark() ? "filled_black" : "outline", size: "large",
-        text: n ? "signup_with" : "continue_with", shape: "rectangular", logo_alignment: "left", width: Math.min(300, $("gbtn").clientWidth || 300) });
+      gbtn();
     } catch (err) { $("gmsg").textContent = err.message; }
-  };
-  $("pwshow").onclick = () => { mode(false); $("form").hidden = false; $("pwshow").hidden = true; if (!$("email").value) $("email").value = $("lemail").value.trim(); $("email").value ? $("pw").focus() : $("email").focus(); };
-  $("lform").onsubmit = async (e) => {
-    e.preventDefault();
-    const email = $("lemail").value.trim(), body = { email }; if (!$("lnamerow").hidden) body.name = $("lname").value.trim();
-    $("lsend").disabled = true; $("lmsg").style.color = ""; $("lmsg").textContent = "";
-    try { await call("POST", "auth/email", body); $("lmsg").style.color = "var(--muted)"; $("lmsg").textContent = "Link sent to " + email; }
-    catch (err) { $("lmsg").style.color = ""; $("lmsg").textContent = err.message; }
-    finally { $("lsend").disabled = false; }
   };
   $("signbtn").onclick = () => open(false);
   $("joinbtn").onclick = () => open(true);
   $("close").onclick = () => $("dlg").close();
   $("form").onsubmit = async (e) => {
     e.preventDefault();
-    const body = { email: $("email").value.trim(), password: $("pw").value }; if (isNew) body.name = $("name").value.trim();
-    $("send").disabled = true;
-    try { const o = await call("POST", isNew ? "auth/register" : "auth/login", body); set(o.token); $("pw").value = ""; show(o.user); $("dlg").close(); }
-    catch (err) { $("msg").textContent = err.message; }
+    const email = $("email").value.trim(), password = $("pw").value;
+    $("send").disabled = true; note("");
+    try {
+      if (M === "in") { const o = await call("POST", "auth/login", { email, password }); set(o.token); $("pw").value = ""; show(o.user); $("dlg").close(); }
+      else if (M === "new") { const o = await call("POST", "auth/register", { email, password, name: $("name").value.trim() }); $("pw").value = ""; note("Activation link sent to " + o.email, true); }
+      else { const o = await call("POST", "auth/forgot", { email }); note("Link sent to " + o.email, true); }
+    } catch (err) { note(err.message); }
     finally { $("send").disabled = false; }
   };
   $("out").onclick = async () => { try { await call("POST", "auth/logout"); } catch (e) {} set(""); show(null); };

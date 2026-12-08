@@ -143,12 +143,11 @@ RESEARCH_TOKENS_PER_USER = int(env("RESEARCH_TOKENS_PER_USER", "5"))
 LOGGING["loggers"] = {"research": {"handlers": ["console"], "level": "INFO", "propagate": False}}
 
 # Sign in with Google: the OAuth client id (Google Cloud Console, a "Web application" client whose authorized JavaScript
-# origins are the editor's). With it set, new accounts are made only through Google (verified addresses), unless
-# PASSWORD_SIGNUP=1; accounts that have a password keep signing in with it.
+# origins are the editor's).
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")
-PASSWORD_SIGNUP = env("PASSWORD_SIGNUP", "0" if GOOGLE_CLIENT_ID else "1") == "1"
-# Sign in by an e-mailed link (once, within EMAIL_LINK_MINUTES): offered when the server sends real e-mail (or in DEBUG,
-# where the e-mail is printed); the address is checked by the link, so it may make an account, as Google does.
-EMAIL_LINK = env("EMAIL_LINK", "1" if (env("EMAIL_HOST") or DEBUG) else "0") == "1"
-EMAIL_LINK_MINUTES = int(env("EMAIL_LINK_MINUTES", "30"))
+# New accounts: with Google (its address checked by Google), or with an e-mail address and a password (PASSWORD_SIGNUP),
+# the account opening when the link e-mailed to the address is opened. Signing in sends no e-mail. A forgotten password:
+# a link to set a new one, e-mailed on asking. The links work once, within PASSWORD_RESET_TIMEOUT.
+PASSWORD_SIGNUP = env("PASSWORD_SIGNUP", "1") == "1"
+PASSWORD_RESET_TIMEOUT = int(env("LINK_HOURS", "24")) * 3600
 
