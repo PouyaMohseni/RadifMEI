@@ -111,7 +111,8 @@ dialog.researchdlg { width: min(620px, calc(100vw - 32px)); }
 .researchdlg .rnote { margin: 0; font-size: 12px; }
 .researchdlg .plist .st { min-width: 92px; text-align: right; }
 .signdlg .acctform input { padding: 8px 9px; }
-.signdlg #signsend { padding: 7px 16px; }
+.signdlg #signsend, .signdlg #linksend { padding: 7px 16px; }
+.signdlg #linkmsg:empty { display: none; }
 header.bar .row > .brand { margin-right: 6px; }
 .proofbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px;
   padding: 7px max(12px, env(safe-area-inset-right, 0px)) calc(7px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
@@ -916,8 +917,13 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   <div class="dlg-b acct">
     <div id="gwrap" class="gwrap" hidden>
       <div id="gsignin" class="gsignin"></div>
-      <button type="button" class="glinkbtn" id="pwshow">Sign in with a password</button>
     </div>
+    <form id="linkform" class="acctform" hidden>
+      <label>E-mail<input id="linkemail" type="email" autocomplete="email" required></label>
+      <span class="row"><button type="submit" class="primary" id="linksend">E-mail me a link</button></span>
+      <p id="linkmsg" class="muted" role="status"></p>
+    </form>
+    <button type="button" class="glinkbtn" id="pwshow" hidden>Sign in with a password</button>
     <form id="signform" class="acctform">
       <span class="seg" id="signseg" role="tablist"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
       <label id="signnamerow" hidden>Name<input id="signname" autocomplete="name" maxlength="80"></label>
@@ -3139,11 +3145,13 @@ $("researchclose").addEventListener("click", () => { $("researchdlg").close(); $
 function closeAcctMenu() { $("acctmenu").hidden = true; $("acctbtn").setAttribute("aria-expanded", "false"); }
 function openAcct(section) {
   closeAcctMenu(); acctMsg(""); acctUi(); $("pwform").hidden = section !== "pw";
+  const reset = !!(ACCT.user && ACCT.user.pw_reset); // signed in by an e-mailed link: a new password without the old
+  $("pwold").closest("label").hidden = reset; $("pwold").required = !reset;
   if (!$("acctdlg").open) $("acctdlg").showModal();
   const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec" }[section];
   if (section === "versions") loadVersions();
   if (el) $(el).scrollIntoView({ block: "start" });
-  if (section === "save") $("savetitle").focus(); else if (section === "pw") $("pwold").focus();
+  if (section === "save") $("savetitle").focus(); else if (section === "pw") (reset ? $("pwnew") : $("pwold")).focus();
   loadMe();
 }
 $("acctbtn").addEventListener("click", (e) => {
@@ -3206,9 +3214,12 @@ async function setupGoogle() {
   const cfg = await authConfig();
   $("signseg").hidden = !cfg.password_signup; // one way in: no tabs
   $("gwrap").hidden = !cfg.google_client_id;
-  // with Google, the password form only on asking (accounts that have a password)
-  $("signform").hidden = !!cfg.google_client_id; $("pwshow").hidden = !cfg.google_client_id;
-  if (!cfg.google_client_id) { $("signemail").focus(); return; }
+  // Google and an e-mailed link: the ways in, and the ways to make an account; the password form only on asking
+  // (accounts that have a password)
+  const viaLink = !!cfg.email_link, other = !!cfg.google_client_id || viaLink;
+  $("linkform").hidden = !viaLink; $("linkmsg").textContent = "";
+  $("signform").hidden = other; $("pwshow").hidden = !other;
+  if (!cfg.google_client_id) { (viaLink ? $("linkemail") : $("signemail")).focus(); return; }
   try {
     await loadGsi();
     gsiInit(cfg);
@@ -3247,7 +3258,19 @@ async function openGoogleLink() {
   catch (err) { $("glinkmsg").style.color = "var(--bad)"; $("glinkmsg").textContent = err.message; }
 }
 $("googleclose").addEventListener("click", () => { $("googledlg").close(); GSI_MODE = "signin"; });
-$("pwshow").addEventListener("click", () => { $("signform").hidden = false; $("pwshow").hidden = true; $("signemail").focus(); });
+$("pwshow").addEventListener("click", () => {
+  $("signform").hidden = false; $("pwshow").hidden = true;
+  if (!$("signemail").value) $("signemail").value = $("linkemail").value.trim();
+  $("signemail").value ? $("signpw").focus() : $("signemail").focus();
+});
+$("linkform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("linkemail").value.trim();
+  $("linksend").disabled = true; $("linkmsg").style.color = ""; $("linkmsg").textContent = "";
+  try { await call("POST", "auth/email", { email }); $("linkmsg").textContent = "Link sent to " + email; }
+  catch (err) { $("linkmsg").style.color = "var(--bad)"; $("linkmsg").textContent = err.message; }
+  finally { $("linksend").disabled = false; }
+});
 $("signform").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { email: $("signemail").value.trim(), password: $("signpw").value };
@@ -3289,8 +3312,18 @@ async function savePiece(asNew) {
 }
 $("saveform").addEventListener("submit", (e) => { e.preventDefault(); savePiece(false); });
 $("saveasbtn").addEventListener("click", () => savePiece(true));
+// opened from a sign-in link (#login=…, e-mailed by the server): signs in, and the link leaves the address bar
+const LOGIN_LINK = (location.hash.match(/^#login=([^&]+)/) || [])[1] || "";
+if (LOGIN_LINK) history.replaceState(null, "", location.pathname + location.search);
 if (API) {
   (async () => {
+    if (LOGIN_LINK) {
+      try {
+        const out = await call("POST", "auth/email/open", { token: decodeURIComponent(LOGIN_LINK) });
+        setToken(out.token); ACCT.user = out.user; acctUi();
+        if (out.user.pw_reset) openAcct("pw"); // a password forgotten: set a new one now (or Cancel)
+      } catch (err) { setStatus(err.message, "bad"); }
+    }
     await loadMe(); loadShared(); loadExamples();
   })();
 }

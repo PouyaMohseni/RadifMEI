@@ -21,3 +21,8 @@ data:
   # Every new account is made through Google (PASSWORD_SIGNUP "0"); accounts with a password keep signing in with it.
   GOOGLE_CLIENT_ID: "1000329454595-v7j6g17fadk25ark4pl52iuucgev6r48.apps.googleusercontent.com"
   PASSWORD_SIGNUP: "0"
+  # e-mail (sign-in links, notices to superusers): the lab's Amazon SES, which sends for simssa.ca; its user and
+  # password are in the secret (EMAIL_HOST_USER, EMAIL_HOST_PASSWORD)
+  EMAIL_HOST: "email-smtp.us-west-2.amazonaws.com"
+  EMAIL_PORT: "587"
+  DEFAULT_FROM_EMAIL: "Radif <radif@simssa.ca>"
