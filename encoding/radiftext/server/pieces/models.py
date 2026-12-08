@@ -87,6 +87,8 @@ class Profile(models.Model):
                                   help_text="GPU jobs on the cluster (page detection, onsets, alignment) and onset detection.")
     google_sub = models.CharField(max_length=64, blank=True, db_index=True, editable=False,
                                   help_text="The Google account this person signs in with (its id), once they have.")
+    pending = models.BooleanField(default=False, verbose_name="not activated yet",
+                                  help_text="Signed up with a password; the account opens when the link e-mailed to its address is opened.")
 
     def __str__(self):
         return self.name or self.user.email

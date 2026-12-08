@@ -10,6 +10,21 @@ from .models import Profile, MAX_PIECES, Book, Gusheh, Piece, PieceVersion, Reco
 User = get_user_model()
 
 
+def mailed_link(kind):
+    """The link in the last e-mail sent (#activate=… or #reset=…)."""
+    import re
+    return re.search(r"/editor/#" + kind + r"=(\S+)", mail.outbox[-1].body).group(1)
+
+
+def make_account(client, email, password, name=""):
+    """Signs up and opens the link e-mailed to the address: the account's token."""
+    r = client.post("/api/auth/register", json.dumps({"email": email, "password": password, "name": name}), content_type="application/json")
+    assert r.status_code == 200, r.json()
+    r = client.post("/api/auth/activate", json.dumps({"link": mailed_link("activate")}), content_type="application/json")
+    assert r.status_code == 200, r.json()
+    return r.json()["token"]
+
+
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
                    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class Api(TestCase):
@@ -26,60 +41,58 @@ class Api(TestCase):
     PW = "tar-and-setar-1922"
 
     def sign_in(self, email, name=""):
-        st, out = self.call("post", "auth/register", {"email": email, "password": self.PW, "name": name})
-        self.assertEqual(st, 200, out)
-        return out["token"], None
+        return make_account(self.client, email, self.PW, name), None
 
-    @override_settings(EMAIL_LINK=True, EDITOR_URL="https://radif.simssa.ca/", DEFAULT_FROM_EMAIL="Radif <radif@simssa.ca>")
-    def test_email_link(self):
-        import re
-        st, out = self.call("get", "auth/config")
-        self.assertTrue(out["email_link"])
-        self.assertEqual(self.call("post", "auth/email", {"email": "not-an-address"})[0], 400)
-        # a new address: the link makes its account, once
-        st, out = self.call("post", "auth/email", {"email": "New@Test.org", "name": "Nava"})
-        self.assertEqual((st, out), (200, {"sent": True}))
+    @override_settings(EDITOR_URL="https://radif.simssa.ca/", DEFAULT_FROM_EMAIL="Radif <radif@simssa.ca>")
+    def test_sign_up_activates_by_email(self):
+        st, out = self.call("post", "auth/register", {"email": "New@Test.org", "password": self.PW, "name": "Nava"})
+        self.assertEqual((st, out), (200, {"sent": True, "email": "new@test.org"}))
         m = mail.outbox[-1]
-        self.assertEqual((m.to, m.from_email, m.subject), (["new@test.org"], "Radif <radif@simssa.ca>", "Sign in to Radif"))
-        token = re.search(r"https://radif\.simssa\.ca/editor/#login=(\S+)", m.body).group(1)
-        self.assertFalse(User.objects.filter(email="new@test.org").exists())  # nothing made until it is opened
-        st, out = self.call("post", "auth/email/open", {"token": token})
+        self.assertEqual((m.to, m.from_email, m.subject), (["new@test.org"], "Radif <radif@simssa.ca>", "Activate your Radif account"))
+        self.assertIn("https://radif.simssa.ca/editor/#activate=", m.body)
+        link = mailed_link("activate")
+        # not open yet: the right password says so, a wrong one says nothing more
+        st, out = self.call("post", "auth/login", {"email": "new@test.org", "password": self.PW})
+        self.assertEqual(st, 403)
+        self.assertIn("Activate", out["error"])
+        self.assertEqual(self.call("post", "auth/login", {"email": "new@test.org", "password": "wrong-one-here"})[0], 401)
+        # signing up again sends the link again, the password unchanged
+        st, out = self.call("post", "auth/register", {"email": "new@test.org", "password": "another-one-here-9"})
+        self.assertEqual((st, len(mail.outbox)), (200, 2))
+        self.assertEqual(self.call("post", "auth/activate", {"link": link[:-2] + "zz"})[0], 401)
+        st, out = self.call("post", "auth/activate", {"link": link})
         self.assertEqual(st, 200, out)
-        self.assertEqual((out["user"]["email"], out["user"]["name"], out["user"]["has_password"]), ("new@test.org", "Nava", False))
-        self.assertEqual(self.call("get", "me", token=out["token"])[0], 200)
-        st, out = self.call("post", "auth/email/open", {"token": token})
-        self.assertEqual(st, 401)
-        self.assertIn("used already", out["error"])
-        self.assertEqual(self.call("post", "auth/email/open", {"token": token[:-3] + "abc"})[0], 401)
-        # an account with a forgotten password: signed in by a link, it sets a new one without the old
-        self.sign_in("a@test.org", "Ana")
-        self.call("post", "auth/email", {"email": "a@test.org"})
-        token = re.search(r"#login=(\S+)", mail.outbox[-1].body).group(1)
-        st, out = self.call("post", "auth/email/open", {"token": token})
-        self.assertEqual((st, out["user"]["pw_reset"]), (200, True))
-        st, me = self.call("patch", "me", {"password": "kamancheh-and-ney-7"}, token=out["token"])
-        self.assertEqual(st, 200, me)
-        self.assertFalse(me["pw_reset"])
-        self.assertEqual(self.call("post", "auth/login", {"email": "a@test.org", "password": "kamancheh-and-ney-7"})[0], 200)
-        st, out = self.call("patch", "me", {"password": "another-one-here-9"}, token=me["token"])
-        self.assertEqual(st, 403)  # the old one is asked again
-        # a closed account gets no way in
-        User.objects.filter(email="a@test.org").update(is_active=False)
-        self.call("post", "auth/email", {"email": "a@test.org"})
-        token = re.search(r"#login=(\S+)", mail.outbox[-1].body).group(1)
-        self.assertEqual(self.call("post", "auth/email/open", {"token": token})[0], 403)
+        self.assertEqual((out["user"]["email"], out["user"]["name"], out["user"]["has_password"]), ("new@test.org", "Nava", True))
+        self.assertEqual(self.call("post", "auth/activate", {"link": link})[0], 401)  # once
+        self.assertEqual(self.call("post", "auth/activate", {"link": mailed_link("activate")})[0], 401)  # the second one too
+        n = len(mail.outbox)
+        st, out = self.call("post", "auth/login", {"email": "new@test.org", "password": self.PW})
+        self.assertEqual((st, len(mail.outbox)), (200, n))  # signing in sends no e-mail
+        self.assertEqual(self.call("post", "auth/register", {"email": "new@test.org", "password": self.PW})[0], 409)
 
-    @override_settings(EMAIL_LINK=False)
-    def test_email_link_off(self):
-        self.assertFalse(self.call("get", "auth/config")[1]["email_link"])
-        self.assertEqual(self.call("post", "auth/email", {"email": "a@test.org"})[0], 403)
-        self.assertEqual(len(mail.outbox), 0)
+    def test_forgotten_password(self):
+        self.sign_in("a@test.org", "Ana")
+        n = len(mail.outbox)
+        st, out = self.call("post", "auth/forgot", {"email": "nobody@test.org"})
+        self.assertEqual((st, out["sent"], len(mail.outbox)), (200, True, n))  # the same answer, no e-mail
+        st, out = self.call("post", "auth/forgot", {"email": "A@test.org"})
+        self.assertEqual((st, len(mail.outbox), mail.outbox[-1].subject), (200, n + 1, "A new password for Radif"))
+        link = mailed_link("reset")
+        self.assertEqual(self.call("post", "auth/reset", {"link": link, "password": "short"})[0], 400)
+        st, out = self.call("post", "auth/reset", {"link": link, "password": "kamancheh-and-ney-7"})
+        self.assertEqual(st, 200, out)
+        self.assertEqual(self.call("post", "auth/reset", {"link": link, "password": "kamancheh-and-ney-8"})[0], 401)  # once
+        self.assertEqual(self.call("post", "auth/login", {"email": "a@test.org", "password": self.PW})[0], 401)
+        self.assertEqual(self.call("post", "auth/login", {"email": "a@test.org", "password": "kamancheh-and-ney-7"})[0], 200)
+        # a closed account gets no link that works
+        User.objects.filter(email="a@test.org").update(is_active=False)
+        self.call("post", "auth/forgot", {"email": "a@test.org"})
+        self.assertEqual(len(mail.outbox), n + 1)
 
     def test_register_and_sign_in(self):
         tok, _ = self.sign_in("a@test.org", "Ana")
         st, me = self.call("get", "me", token=tok)
         self.assertEqual((st, me["name"], me["superuser"]), (200, "Ana", False))
-        self.assertEqual(len(mail.outbox), 0)  # no e-mail is sent
         st, out = self.call("post", "auth/register", {"email": "A@test.org", "password": self.PW})
         self.assertEqual(st, 409)
         st, out = self.call("post", "auth/login", {"email": "a@test.org", "password": "wrong-one-here"})
@@ -520,8 +533,7 @@ class Jobs(TestCase):
         for p in self.patches:
             p.start()
         self.launched = []
-        r = self.client.post("/api/auth/register", json.dumps({"email": "j@test.org", "password": self.PW}), content_type="application/json")
-        self.tok = r.json()["token"]
+        self.tok = make_account(self.client, "j@test.org", self.PW)
         Profile.objects.filter(user__email="j@test.org").update(can_run=True)  # given access by the admin
 
     def tearDown(self):
@@ -555,15 +567,13 @@ class Jobs(TestCase):
         st, j2 = self.submit()
         self.assertEqual((j2["id"], j2["status"], len(self.launched)), (jid, "done", 1))
         # someone else cannot read it by its id
-        r = self.client.post("/api/auth/register", json.dumps({"email": "k@test.org", "password": self.PW}), content_type="application/json")
-        k = r.json()["token"]
+        k = make_account(self.client, "k@test.org", self.PW)
         self.assertEqual(self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + k).status_code, 403)  # no access
         Profile.objects.filter(user__email="k@test.org").update(can_run=True)
         self.assertEqual(self.client.get(f"/api/jobs/{jid}", HTTP_AUTHORIZATION="Bearer " + k).status_code, 404)
 
     def test_runs_need_access(self):
-        r = self.client.post("/api/auth/register", json.dumps({"email": "plain@test.org", "password": self.PW}), content_type="application/json")
-        plain = r.json()["token"]
+        plain = make_account(self.client, "plain@test.org", self.PW)
         self.assertFalse(self.client.get("/api/me", HTTP_AUTHORIZATION="Bearer " + plain).json()["can_run"])
         for kind in ("page", "onsets", "align"):
             self.assertEqual(self.submit(kind, token=plain)[0], 403)
@@ -648,9 +658,7 @@ class Research(TestCase):
         return r.status_code, r.json()
 
     def user_token(self):
-        st, out = self.call("post", "auth/register", {"email": "m@r.org", "password": "tar-and-setar-1922", "name": "M"})
-        self.assertEqual(st, 200, out)
-        return out["token"]
+        return make_account(self.client, "m@r.org", "tar-and-setar-1922", "M")
 
     def research_token(self, **kw):
         st, out = self.call("post", "research/tokens", dict({"name": "my agent"}, **kw), self.user_token())
@@ -836,9 +844,18 @@ class GoogleSignIn(TestCase):
 
     def test_config_and_no_password_signup(self):
         st, cfg = self.call("get", "auth/config")
-        self.assertEqual({k: cfg[k] for k in ("google_client_id", "password_signup")}, {"google_client_id": "client-123.apps.googleusercontent.com", "password_signup": False})
+        self.assertEqual(cfg, {"google_client_id": "client-123.apps.googleusercontent.com", "password_signup": False})
         st, out = self.call("post", "auth/register", {"email": "x@y.org", "password": "tar-and-setar-1922"})
         self.assertEqual(st, 403)
+
+    @override_settings(PASSWORD_SIGNUP=True)
+    def test_google_opens_an_account_not_activated(self):
+        st, out = self.call("post", "auth/register", {"email": "ana@gmail.com", "password": "tar-and-setar-1922", "name": "Ana"})
+        self.assertEqual(st, 200, out)
+        with self.google():
+            st, out = self.call("post", "auth/google", {"credential": "jwt"})
+        self.assertEqual((st, out["user"]["has_password"]), (200, True))
+        self.assertEqual(self.call("post", "auth/login", {"email": "ana@gmail.com", "password": "tar-and-setar-1922"})[0], 200)
 
     def test_a_new_account_through_google(self):
         with self.google():

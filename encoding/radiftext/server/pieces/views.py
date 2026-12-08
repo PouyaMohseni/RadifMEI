@@ -46,7 +46,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core import signing
+from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
@@ -54,6 +54,8 @@ from django.db.models import Q
 from django.http import HttpResponse, HttpResponseNotModified, JsonResponse
 from django.utils.cache import patch_vary_headers
 from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
@@ -125,7 +127,6 @@ def user_json(u):
     prof, _ = Profile.objects.get_or_create(user=u)
     return {"email": u.email, "name": prof.name, "superuser": u.is_superuser, "role": prof.role if prof else "", "agent": is_agent(u),
             "google": bool(prof.google_sub), "has_password": u.has_usable_password(),
-            "pw_reset": bool(u.has_usable_password() and cache.get(pw_reset_key(u))),
             "editor": is_editor(u), "can_run": can_run(u),
             "pieces": u.pieces.count(), "max_pieces": None if u.is_superuser else MAX_PIECES}
 
@@ -247,8 +248,9 @@ def superuser_emails():
     return list(User.objects.filter(is_superuser=True, is_active=True).exclude(email="").values_list("email", flat=True))
 
 
-# ---------------------------------------------------------------- signing in: Google, e-mail and password, or a link
-# sent by e-mail (a forgotten password: sign in by a link, then set a new one)
+# ---------------------------------------------------------------- signing in: e-mail and password, or Google. E-mail is
+# sent twice at most: the link that opens a new account (its address checked), and a link to set a new password, on
+# asking. Signing in sends none.
 def slow_down(request, email):
     """Ten tries an hour for an address, thirty from one place: guessing passwords takes forever."""
     ip = request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR", "")
@@ -276,12 +278,93 @@ def auth_register(request):
     if not EMAIL_RE.match(email) or len(email) > 254:
         raise Problem("That is not an e-mail address.")
     slow_down(request, email)
-    if User.objects.filter(email__iexact=email).exists():
-        raise Problem("There is an account with this e-mail already: sign in instead.", 409)
+    old = User.objects.filter(email__iexact=email).first()
+    if old and is_pending(old):  # signed up before, not activated: the link again
+        send_link(old, "activate", "Activate your Radif account", "activate your Radif account", "If you did not sign up, you can ignore this e-mail.")
+        return {"sent": True, "email": email}
+    if old:
+        raise Problem("There is an account with this e-mail already: log in instead.", 409)
     check_password(password, User(username=email[:150], email=email))
-    user = User.objects.create_user(username=email[:150], email=email, password=password)
-    Profile.objects.update_or_create(user=user, defaults={"name": name})
+    with transaction.atomic():
+        user = User.objects.create_user(username=email[:150], email=email, password=password, is_active=False)
+        Profile.objects.update_or_create(user=user, defaults={"name": name, "pending": True})
+        send_link(user, "activate", "Activate your Radif account", "activate your Radif account", "If you did not sign up, you can ignore this e-mail.")
+    return {"sent": True, "email": email}
+
+
+def is_pending(user):
+    prof = getattr(user, "profile", None)
+    return bool(prof and prof.pending and not user.is_active)
+
+
+def send_link(user, kind, subject, what, ignore):
+    """E-mails a link that works once (the token changes when the account is activated or its password set)."""
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    link = settings.EDITOR_URL.rstrip("/") + f"/editor/#{kind}={uid}.{default_token_generator.make_token(user)}"
+    hours = settings.PASSWORD_RESET_TIMEOUT // 3600
+    body = f"Open this link to {what}:\n\n{link}\n\nIt works once, within {hours} hours. {ignore}\n"
+    try:
+        send_mail(subject, body, None, [user.email], fail_silently=False)
+    except Exception:
+        raise Problem("The e-mail could not be sent: try again in a few minutes.", 503)
+
+
+def link_user(request):
+    """The account an e-mailed link is for, if the link is still good."""
+    uid, _, token = str(request.data.get("link") or "").partition(".")
+    try:
+        user = User.objects.select_related("profile").get(pk=int(force_str(urlsafe_base64_decode(uid))))
+    except (ValueError, TypeError, OverflowError, User.DoesNotExist, Profile.DoesNotExist):
+        user = None
+    if not user or not default_token_generator.check_token(user, token):
+        raise Problem("This link has expired or was used already.", 401)
+    return user
+
+
+def open_account(user):
+    """Signs the person in, opening an account not activated yet (its address is checked now)."""
+    if is_pending(user):
+        user.is_active = True
+        user.profile.pending = False
+        user.profile.save(update_fields=["pending"])
+    elif not user.is_active:
+        raise Problem("This account is closed.", 403)
+    user.last_login = timezone.now()
+    user.save(update_fields=["last_login", "is_active"])
     return {"token": ApiToken.issue(user), "user": user_json(user)}
+
+
+@api("POST")
+def auth_activate(request):
+    return open_account(link_user(request))
+
+
+@api("POST")
+def auth_forgot(request):
+    """A link to set a new password, e-mailed to the address. The answer is the same whether or not the address has
+    an account, so it tells no one who is here."""
+    email = (request.data.get("email") or "").strip().lower()
+    if not EMAIL_RE.match(email) or len(email) > 254:
+        raise Problem("That is not an e-mail address.")
+    slow_down(request, email)
+    user = User.objects.select_related("profile").filter(email__iexact=email).first()
+    if user and (user.is_active or is_pending(user)):
+        send_link(user, "reset", "A new password for Radif", "set a new password for your Radif account",
+                  "If you did not ask for it, you can ignore this e-mail: your password stays as it is.")
+    return {"sent": True, "email": email}
+
+
+@api("POST")
+def auth_reset(request):
+    user = link_user(request)
+    password = request.data.get("password") or ""
+    check_password(password, user)
+    if not user.is_active and not is_pending(user):
+        raise Problem("This account is closed.", 403)
+    user.set_password(password)
+    user.save()
+    ApiToken.objects.filter(user=user).delete()  # signed out everywhere else
+    return open_account(user)
 
 
 @api("POST")
@@ -290,7 +373,11 @@ def auth_login(request):
     password = request.data.get("password") or ""
     slow_down(request, email)
     user = User.objects.filter(email__iexact=email).first()
-    if not user or not user.has_usable_password() or not user.check_password(password) or not user.is_active:
+    if not user or not user.has_usable_password() or not user.check_password(password):
+        raise Problem("Wrong e-mail or password.", 401)
+    if is_pending(user):
+        raise Problem("Activate your account first: open the link e-mailed to you (Sign up again sends it again).", 403)
+    if not user.is_active:
         raise Problem("Wrong e-mail or password.", 401)
     user.last_login = timezone.now()
     user.save(update_fields=["last_login"])
@@ -299,71 +386,8 @@ def auth_login(request):
 
 @api("GET")
 def auth_config(request):
-    """What the sign-in dialog offers: Google (its client id), whether new accounts may use a password, and sign-in
-    by an e-mailed link."""
-    return {"google_client_id": settings.GOOGLE_CLIENT_ID, "password_signup": settings.PASSWORD_SIGNUP,
-            "email_link": settings.EMAIL_LINK}
-
-
-EMAIL_LINK_SALT = "radif-email-link"
-
-
-@api("POST")
-def auth_email_link(request):
-    """Sends a sign-in link to an address. The answer is the same whether or not the address has an account (the
-    link makes one when it is opened), so it tells no one who is here."""
-    import secrets
-    if not settings.EMAIL_LINK:
-        raise Problem("Sign-in by e-mail is not set up on this server.", 403)
-    email = (request.data.get("email") or "").strip().lower()
-    name = (request.data.get("name") or "").strip()[:80]
-    if not EMAIL_RE.match(email) or len(email) > 254:
-        raise Problem("That is not an e-mail address.")
-    slow_down(request, email)
-    token = signing.dumps({"e": email, "m": name, "n": secrets.token_urlsafe(12)}, salt=EMAIL_LINK_SALT, compress=True)
-    link = settings.EDITOR_URL.rstrip("/") + "/editor/#login=" + token
-    body = (f"Open this link to sign in to Radif:\n\n{link}\n\n"
-            f"It works once, within {settings.EMAIL_LINK_MINUTES} minutes. "
-            "If you did not ask to sign in, you can ignore this e-mail.\n")
-    try:
-        send_mail("Sign in to Radif", body, None, [email], fail_silently=False)
-    except Exception:
-        raise Problem("The e-mail could not be sent: try again in a few minutes.", 503)
-    return {"sent": True}
-
-
-@api("POST")
-def auth_email_link_open(request):
-    """Opens a sign-in link: the account with its address, else a new one (the address is checked by the link)."""
-    try:
-        d = signing.loads(request.data.get("token") or "", salt=EMAIL_LINK_SALT, max_age=settings.EMAIL_LINK_MINUTES * 60)
-    except signing.SignatureExpired:
-        raise Problem("This link has expired: ask for a new one.", 401)
-    except signing.BadSignature:
-        raise Problem("This link is not valid: ask for a new one.", 401)
-    if not cache.add("email-link:" + d["n"], 1, settings.EMAIL_LINK_MINUTES * 60 + 60):
-        raise Problem("This link was used already: ask for a new one.", 401)
-    email = d["e"]
-    user = User.objects.filter(email__iexact=email).first()
-    if user and not user.is_active:
-        raise Problem("This account is closed.", 403)
-    if not user:
-        user = User.objects.create_user(username=email[:150], email=email)
-        user.set_unusable_password()
-        user.save()
-    prof, _ = Profile.objects.get_or_create(user=user)
-    if not prof.name and d.get("m"):
-        prof.name = d["m"]
-        prof.save(update_fields=["name"])
-    user.last_login = timezone.now()
-    user.save(update_fields=["last_login"])
-    if user.has_usable_password():  # a forgotten password: for a while, a new one without the old
-        cache.set(pw_reset_key(user), 1, settings.EMAIL_LINK_MINUTES * 60)
-    return {"token": ApiToken.issue(user), "user": user_json(user)}
-
-
-def pw_reset_key(u):
-    return f"pw-reset:{u.pk}"
+    """What the sign-in dialog offers: Google (its client id) and whether new accounts may use a password."""
+    return {"google_client_id": settings.GOOGLE_CLIENT_ID, "password_signup": settings.PASSWORD_SIGNUP}
 
 
 @api("POST")
@@ -379,6 +403,10 @@ def auth_google(request):
         raise Problem(str(e), 401)
     prof = Profile.objects.select_related("user").filter(google_sub=g["sub"]).first()
     user = prof.user if prof else User.objects.filter(email__iexact=g["email"]).first()
+    if user and is_pending(user):  # signed up with a password, not activated: Google has checked the address
+        user.is_active = True
+        user.save(update_fields=["is_active"])
+        Profile.objects.filter(user=user).update(pending=False)
     if user and not user.is_active:
         raise Problem("This account is closed.", 403)
     if not user:
@@ -435,13 +463,12 @@ def me(request):
         prof.name = str(request.data["name"]).strip()[:80]
         prof.save()
     if request.method == "PATCH" and "password" in request.data:
-        if not cache.get(pw_reset_key(u)) and not u.check_password(request.data.get("old_password") or ""):
+        if not u.check_password(request.data.get("old_password") or ""):
             raise Problem("Your current password is not right.", 403)
         check_password(request.data["password"], u)
         u.set_password(request.data["password"])
         u.save()
         ApiToken.objects.filter(user=u).delete()  # signed out everywhere else
-        cache.delete(pw_reset_key(u))
         return dict(user_json(u), token=ApiToken.issue(u))
     return user_json(u)
 
