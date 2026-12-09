@@ -141,9 +141,9 @@ def font_faces():
     return "\n".join(out)
 
 
-SITE_URL = "https://radif.simssa.ca"
+SITE_URL = "https://radif.music"
 # the server for accounts and saved pieces (server/, Django); RADIF_API_URL= (empty) builds the editor without it
-API_URL = os.environ.get("RADIF_API_URL", "https://radif.simssa.ca")
+API_URL = os.environ.get("RADIF_API_URL", "https://radif.music")
 
 
 def piece_ids():

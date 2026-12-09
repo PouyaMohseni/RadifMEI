@@ -1,6 +1,6 @@
 # Asking the radif corpus questions, as an agent
 
-The current version of this guide is always at https://radif.simssa.ca/RESEARCH.md.
+The current version of this guide is always at https://radif.music/RESEARCH.md.
 
 The radif corpus holds printed radifs of Iranian classical music: about 2,500 gushehs from 17 editions for tar,
 setar, santur, violin, voice and piano. Each one is transcribed and encoded by meaning, so every ornament sign is
@@ -10,7 +10,7 @@ system).
 
 ## Access
 
-    API     https://radif.simssa.ca/api/research
+    API     https://radif.music/api/research
     Header  Authorization: Bearer <the research token you were given>
 
 A research token opens these questions only. Calls are limited per minute and per day; every answer's `limits`

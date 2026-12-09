@@ -16,7 +16,7 @@ import httpx
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-API = os.environ.get("RADIF_API", "https://radif.simssa.ca/api").rstrip("/")
+API = os.environ.get("RADIF_API", "https://radif.music/api").rstrip("/")
 
 INSTRUCTIONS = """The radif corpus: printed radifs of Iranian classical music (dozens of editions for tar, setar,
 santur, violin, voice, piano ...), each gusheh of each book transcribed and encoded by meaning: every ornament sign is

@@ -5270,7 +5270,7 @@ $("example").addEventListener("change", () => {
   loadAlign(v);
   store.set("radif-editor-example-v3", v); store.set("radif-editor-src-v3", src.value); store.set("radif-editor-base-v3", src.value); update();
 });
-// each piece has its own address: radif.simssa.ca/during-1995-segah-daramad/ (a page the site builds for it, with
+// each piece has its own address: radif.music/during-1995-segah-daramad/ (a page the site builds for it, with
 // its own title and link preview); the editor's own file (opened from the computer) uses #during-1995-segah-daramad
 const WEB = /^https?:$/.test(location.protocol);
 // the address changes to the piece's own (/<piece>/) as pieces are chosen: the site's files (scans/, samples/) are
@@ -5795,7 +5795,7 @@ function viewerPage(b, svgPath) {
 h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 6px}.rec,.box{background:#fff;border:1px solid #d3dadb;border-radius:3px;padding:12px;margin:0 0 12px}
 iframe.yt{width:100%;max-width:560px;aspect-ratio:16/9;border:0}iframe.sc{width:100%;height:120px;border:0}.link{font-size:12px;word-break:break-all}
 img,svg{max-width:100%;height:auto}ol{columns:2;font-size:13px}small{color:#5a6670}@media (prefers-color-scheme:dark){body{background:#0f1416;color:#e4ebec}.rec,.box{background:#161d20;border-color:#2a3438}.box.score{background:#fff}}</style></head>
-<body><main><h1>${e(title)}</h1><p><small>${e(b)}.rt (the music) · ${e(b)}.align.json (the alignment) · ${e(b)}.mei (MEI 5.1) — made with the Radif Editor, https://radif.simssa.ca</small></p>
+<body><main><h1>${e(title)}</h1><p><small>${e(b)}.rt (the music) · ${e(b)}.align.json (the alignment) · ${e(b)}.mei (MEI 5.1) — made with the Radif Editor, https://radif.music</small></p>
 ${recs || "<p>No recording.</p>"}${svgPath ? `<div class="box score"><img src="${svgPath}" alt="The score"></div>` : ""}${ALIGN.scan ? `<div class="box"><img src="${e(/^https?:/i.test(ALIGN.scan) ? "scans/" + ALIGN.scan.split("/").pop().split("?")[0] : ALIGN.scan)}" alt="The page of the book"></div>` : ""}
 </main><script src="https://w.soundcloud.com/player/api.js"><\/script><script>
 document.addEventListener("click",function(ev){var a=ev.target.closest("a[data-t]");if(!a)return;ev.preventDefault();var f=document.getElementById("p"+a.dataset.p),t=+a.dataset.t;
@@ -5845,7 +5845,7 @@ async function openEverything(f) {
 }
 async function saveEverything() {
   const b = fileBase(), recs = (ALIGN.recs || []).map((r, i) => `  ${i + 1}. ${[r.performer || r.label, r.instrument, r.date, r.source].filter(Boolean).join(", ") || "(no details)"}\n     ${r.url}\n     ${(r.sync || "").split(/\s+/).filter(Boolean).length} sync marks`).join("\n");
-  const readme = `${b}\n\nindex.html   open this: the recordings (played from their links, online), the score and the page\nscore.svg    the score as drawn\n${ALIGN.scan ? `${ALIGN.scan.split("/").pop()}  the page of the book (in scans/)\n` : ""}${b}.rt          the music, in RadifText (the editor: https://radif.simssa.ca)\n${b}.align.json  the alignment: the page image, its staves and each note's place on it, and the recordings with\n                each one's sync marks (note id = time in seconds)\n${b}.mei         MEI 5.1: the music with the alignment (<facsimile> zones, <performance> recordings)\n\nRecordings:\n${recs || "  none"}\n${ALIGN.scan ? `\nPage image: ${ALIGN.scan}\n` : ""}`;
+  const readme = `${b}\n\nindex.html   open this: the recordings (played from their links, online), the score and the page\nscore.svg    the score as drawn\n${ALIGN.scan ? `${ALIGN.scan.split("/").pop()}  the page of the book (in scans/)\n` : ""}${b}.rt          the music, in RadifText (the editor: https://radif.music)\n${b}.align.json  the alignment: the page image, its staves and each note's place on it, and the recordings with\n                each one's sync marks (note id = time in seconds)\n${b}.mei         MEI 5.1: the music with the alignment (<facsimile> zones, <performance> recordings)\n\nRecordings:\n${recs || "  none"}\n${ALIGN.scan ? `\nPage image: ${ALIGN.scan}\n` : ""}`;
   const files = [[b + ".rt", musicText()], [b + ".align.json", alignText()], [b + ".mei", outMei()], ["README.txt", readme]];
   // the score as drawn, and a page that plays the recordings (from their links) beside the score and the page
   const svgs = Array.from($("score").querySelectorAll(":scope > svg")).map((x) => x.outerHTML);
@@ -6423,7 +6423,7 @@ $("shareclose").addEventListener("click", () => $("sharedlg").close());
 // ---------------------------------------------------------------- accounts and saved pieces (the server is server/, Django)
 // Signing in: an e-mail and a password give a token, kept in this browser and sent as Authorization: Bearer.
 // A saved piece is "@<id>" in the piece menu and lives at /p/<id>/. Public pieces join the menu under "Shared".
-const API = (store.get("radif-editor-api") || "https://radif.simssa.ca").replace(/\/$/, "");
+const API = (store.get("radif-editor-api") || "https://radif.music").replace(/\/$/, "");
 const ACCT = { token: store.get("radif-editor-token") || "", user: null, mine: [], examples: {} };
 // signed in last time in this browser: shown so from the first drawing (the server confirms it a moment later)
 if (ACCT.token) try { ACCT.user = JSON.parse(localStorage.getItem("radif-editor-user") || "null"); } catch (e) {}
@@ -6696,7 +6696,7 @@ function acctUi() {
   $("reviewsec").hidden = !u.editor;
   if (u.editor) loadReview();
 }
-const pieceUrl = (id) => (WEB ? location.origin : "https://radif.simssa.ca") + "/p/" + id;
+const pieceUrl = (id) => (WEB ? location.origin : "https://radif.music") + "/p/" + id;
 function statusLine(p) {
   const link = `<a href="${pieceUrl(p.id)}" target="_blank" rel="noopener">${pieceUrl(p.id).replace(/^https?:\/\//, "")}</a>`;
   return { private: "Saved", link: "Saved · " + link, pending: "Saved · waiting for approval · " + link, public: "Saved · " + link }[p.status] || "";
@@ -7058,7 +7058,7 @@ $("rtform").addEventListener("submit", async (e) => {
     const out = await call("POST", "research/tokens", { name: $("rtname").value.trim() });
     const api = API + "/api";
     $("rtnew").textContent = out.token;
-    const guide = (WEB ? location.origin : "https://radif.simssa.ca") + "/RESEARCH.md";
+    const guide = (WEB ? location.origin : "https://radif.music") + "/RESEARCH.md";
     $("rtprompt").textContent = `Answer my questions about the Iranian radif from the radif research API.\n` +
       `Server: ${api}/research\nSend every request with the header: Authorization: Bearer ${out.token}\n` +
       `First read ${guide}, then GET ${api}/research. Answer only from what the API returns, and say which books and how many proofread pieces each answer rests on.`;
