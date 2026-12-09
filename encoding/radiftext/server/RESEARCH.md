@@ -2,7 +2,7 @@
 
 The current version of this guide is always at https://radif.music/RESEARCH.md.
 
-The radif corpus holds printed radifs of Iranian classical music: about 2,500 gushehs from 17 editions for tar,
+The radif corpus holds printed radifs of Iranian music: about 2,500 gushehs from 17 editions for tar,
 setar, santur, violin, voice and piano. Each one is transcribed and encoded by meaning, so every ornament sign is
 recorded as what it means (riz, dorrab, tekiyeh, the rast and chap strokes, naleh …). You cannot read the
 transcriptions. You ask questions and the server answers them with counts, shares and places (book, gusheh, page,

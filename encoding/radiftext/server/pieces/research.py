@@ -732,7 +732,7 @@ def compare(gusheh, mode=None, books=None, pitch="relative_final"):
 
 def about():
     es = entries()
-    return {"what": "Printed radifs (Iranian classical music), transcribed as RadifText and encoded in MEI: each gusheh of each "
+    return {"what": "Printed radifs (Iranian music), transcribed as RadifText and encoded in MEI: each gusheh of each "
                     "book is a piece. Answers are counts, shares and places; no piece's text or notes in order are given.",
             "scope": scope(es), "gushehs": len({(e.meta["mode"], e.meta["gusheh"]) for e in es}),
             "modes": len({e.meta["mode"] for e in es}), "notes": int(sum(int((~e.grace).sum()) for e in es)),

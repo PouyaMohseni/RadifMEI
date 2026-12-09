@@ -116,7 +116,7 @@ async function audio() {
   }
   if (ctx.state !== "running") await ctx.resume();
   if (!list) {
-    $("status").textContent = "loading samples…";
+    $("status").textContent = "Loading samples";
     list = await P.loadSamples("../samples/tar/", ctx);
     $("status").textContent = list.length + " recordings loaded";
   }

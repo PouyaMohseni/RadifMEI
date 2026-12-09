@@ -774,9 +774,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <button type="button" id="saveal">Alignment <small>.align.json</small></button>
           <button type="button" id="savezip">Package <small>.zip</small></button>
           <span class="mh">Open</span>
-          <button type="button" id="openrt">Music <small>.rt</small>…</button>
-          <button type="button" id="openal">Alignment <small>.align.json</small>…</button>
-          <button type="button" id="openzip">Package <small>.zip</small>…</button>
+          <button type="button" id="openrt">Music <small>.rt</small></button>
+          <button type="button" id="openal">Alignment <small>.align.json</small></button>
+          <button type="button" id="openzip">Package <small>.zip</small></button>
         </span></span>
       <input type="file" id="fileinput" hidden>
       <button id="share" title="Copy a link to this piece">Share</button>
@@ -796,16 +796,16 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <span class="morelist acctmenu" id="acctmenu" role="menu" hidden>
         <span class="who" id="acctwho"></span>
         <button type="button" role="menuitem" data-go="new">New piece</button>
-        <button type="button" role="menuitem" data-go="save">Save this piece…</button>
-        <button type="button" role="menuitem" data-go="mine">My pieces…</button>
-        <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions…</button>
-        <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted…</button>
+        <button type="button" role="menuitem" data-go="save">Save this piece</button>
+        <button type="button" role="menuitem" data-go="mine">My pieces</button>
+        <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions</button>
+        <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted</button>
         <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
         <hr>
-        <button type="button" role="menuitem" data-go="research">Research access…</button>
+        <button type="button" role="menuitem" data-go="research">Research access</button>
         <hr>
-        <button type="button" role="menuitem" data-go="google" id="acctgoogle" hidden>Connect Google…</button>
-        <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password…</button>
+        <button type="button" role="menuitem" data-go="google" id="acctgoogle" hidden>Connect Google</button>
+        <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password</button>
         <button type="button" role="menuitem" data-go="out">Sign out</button>
       </span>
     </span>
@@ -852,8 +852,8 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <button type="button" data-x="mei">MEI with the alignment (.mei)</button>
           <button type="button" data-x="rt">Music (.rt)</button>
           <button type="button" data-x="zip">Package (.zip)</button>
-          <button type="button" data-x="openal">Open an alignment…</button>
-          <button type="button" data-x="openzip">Open package (.zip)…</button>
+          <button type="button" data-x="openal">Open an alignment</button>
+          <button type="button" data-x="openzip">Open package (.zip)</button>
         </span></span>
       <button type="button" id="redoskip" hidden>Skip</button><button type="button" id="redocancel" hidden>Cancel</button>
       <button type="button" id="alclose" class="primary">Done</button>
@@ -877,7 +877,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <button type="button" id="adjustbtn">Adjust the staves</button>
         <button type="button" id="addstaff">Add a staff (drag over it)</button>
         <button type="button" id="redetect">Find the staves again</button>
-      </span></span><div class="mscan-in" id="mscanin"><img id="scanimg" alt="The page of the book"><div class="scanband" id="scanband" hidden></div><div class="scanmark" id="scanmark" hidden></div></div><p class="mempty addpage" id="scanempty" hidden><span>No page image.</span><button type="button" id="emptyfile">From your computer…</button><button type="button" id="emptyurl">By link…</button></p></div><span class="pzoom" id="pzoom"><button type="button" id="pzout" title="Smaller" aria-label="Smaller">−</button><button type="button" id="pzin" title="Larger" aria-label="Larger">+</button></span>
+      </span></span><div class="mscan-in" id="mscanin"><img id="scanimg" alt="The page of the book"><div class="scanband" id="scanband" hidden></div><div class="scanmark" id="scanmark" hidden></div></div><p class="mempty addpage" id="scanempty" hidden><span>No page image.</span><button type="button" id="emptyfile">From your computer</button><button type="button" id="emptyurl">By link</button></p></div><span class="pzoom" id="pzoom"><button type="button" id="pzout" title="Smaller" aria-label="Smaller">−</button><button type="button" id="pzin" title="Larger" aria-label="Larger">+</button></span>
   </div>
   <div class="aline" id="aline" hidden>
     <button type="button" id="aplay" title="Play or pause the recording. While it plays, click a notehead in the score to mark it here."><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13.5 8z"/></svg></button>
@@ -889,7 +889,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <button type="button" id="rclear" title="The whole recording (up to 10 minutes)">Whole</button>
       <button type="button" id="onsetbtn" class="primary" title="Play the range once and find where sounds begin">Find onsets</button>
       <button type="button" id="alignrec" title="Play the range once and line the score up with it: the notes' places in the recording">Align with the score</button>
-      <button type="button" id="onsetfile" title="Find the onsets in an audio file of this recording (on the server)">From a file…</button>
+      <button type="button" id="onsetfile" title="Find the onsets in an audio file of this recording (on the server)">From a file</button>
       <input type="file" id="onsetfilein" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.webm" hidden>
       <button type="button" id="onsetclear" title="Remove the onsets found">Clear onsets</button>
       <span class="onsetjob" id="onsetjob" hidden><span class="spin"></span><span class="ok">✓</span><span id="onsetjobt"></span></span>
@@ -898,7 +898,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   </div>
     </div>
     <div class="hsplit" id="hsplit" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the page and recording against the score" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
-    <div class="score" id="score"><div class="placeholder">Loading Verovio…</div></div>
+    <div class="score" id="score"><div class="placeholder">Loading Verovio</div></div>
     <pre class="mei" id="mei" hidden></pre>
   </section>
 </div>
@@ -1523,12 +1523,12 @@ if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { $
 }
 
 // ---------------------------------------------------------------- convert + render
-function setStatus(msg, cls) {
+function setStatus(msg, cls, stay) {
   clearTimeout(setStatus.t);
   if (msg) statusEl.textContent = msg;
   statusEl.classList.toggle("bad", cls === "bad"); statusEl.classList.toggle("show", !!msg);
-  // a step under way (…) stays until the next message; the rest fade
-  if (msg && !/…$/.test(msg)) setStatus.t = setTimeout(() => statusEl.classList.remove("show"), cls === "bad" ? 5000 : 2600);
+  // a step under way (stay) stays until the next message; the rest fade
+  if (msg && !stay) setStatus.t = setTimeout(() => statusEl.classList.remove("show"), cls === "bad" ? 5000 : 2600);
 }
 function update() {
   stopPlay();
@@ -2286,7 +2286,7 @@ function startPlay() {
   if (actx.state !== "running") { actx.resume().then(() => { if (!playing) startPlay(); }, () => setStatus("the browser blocked the sound", "bad")); return; }
   // the recorded tar is fetched on the first play (2 MB); without it (offline, or a failure) the synthesized one plays
   if (recordedTar() && !RadifPerform.samplesReady(tarBase()) && !samplesFailed) {
-    setStatus("loading the tar…");
+    setStatus("Loading the tar", "", true);
     RadifPerform.loadSamples(tarBase(), actx).then(() => { setStatus(""); if (!playing) startPlay(); },
       () => { samplesFailed = true; setStatus(""); if (!playing) startPlay(); });
     return;
@@ -2391,7 +2391,7 @@ async function exportAudio() {
   const list = ev.filter((e) => e.t >= from - 1e-6 && e.t < to - 1e-6).map((e) => ({ ...e, t: e.t - from, slide: e.slide && { ...e.slide, from: e.slide.from - from }, stop: e.stop && e.stop - from }));
   const end = Math.min(isFinite(to) ? to - from : Infinity, list.reduce((m, e) => Math.max(m, e.t + e.dur), 0)) + 2.5; // and the ring at the end
   const sr = 44100, btn = $("audiobtn"), label = btn.querySelector("span");
-  btn.disabled = true; label.textContent = "Rendering…";
+  btn.disabled = true; label.textContent = "Rendering";
   try {
     const ctx = new OAC(1, Math.ceil(sr * (end + 0.2)), sr);
     if (recordedTar() && !RadifPerform.samplesReady(tarBase()) && !samplesFailed) { try { await RadifPerform.loadSamples(tarBase(), ctx); } catch (e) { samplesFailed = true; } }
@@ -2582,7 +2582,7 @@ async function proofSet(status) {
   const pr = Object.assign({}, ALIGN.proof, { status, note: $("proofnote").value.trim(), by: (ACCT.user && (ACCT.user.name || ACCT.user.email)) || "", at: new Date().toISOString() });
   if (pr.reading) pr.stats = proofStats(pr.reading, src.value);
   ALIGN.proof = pr; saveAlign();
-  setStatus("Saving…");
+  setStatus("Saving", "", true);
   try {
     const body = { rt: src.value, align: RadifText.fromAlign(ALIGN), note: keep ? "saved in proofreading" : status === "approved" ? "approved in proofreading" : "flagged in proofreading" };
     if (ACCT.user && ACCT.user.superuser) body.proof = keep ? { note: pr.note, changes: pr.stats || null } : { proofread: status === "approved", note: pr.note, changes: pr.stats || null };
@@ -3004,7 +3004,7 @@ async function liveSave() {
   flushMarks();
   const body = { rt: src.value, align: RadifText.fromAlign(ALIGN) };
   if (lp.kind !== "example" && CLOUD && CLOUD.version) body.base = CLOUD.version;  // refused if someone saved since
-  $("livesave").disabled = true; setStatus("Saving…");
+  $("livesave").disabled = true; setStatus("Saving", "", true);
   try {
     let p;
     if (lp.kind === "example") {
@@ -3049,7 +3049,7 @@ async function updateSite() {
   }
   const cur = CLOUD && v === "@" + CLOUD.id && CLOUD.editable ? CLOUD : null;
   if (!jobs.length && !cur) { setStatus("Nothing to update"); return; }
-  setStatus("Updating…");
+  setStatus("Updating", "", true);
   const done = [], failed = [];
   for (const j of jobs) {
     const old = ACCT.examples[j.name], text = j.rt != null ? j.rt : (old ? old.rt : EXAMPLES[j.name]);
@@ -4525,7 +4525,7 @@ $("onsetfilein").addEventListener("change", async () => {
   const fd = new FormData(), rg = r.range && r.range.length === 2 ? r.range : null;
   fd.append("audio", f); fd.append("url", r.url || "");
   if (rg) { fd.append("start", rg[0]); fd.append("end", rg[1]); }
-  M.finding = true; rangeUi(); hint("Sending…");
+  M.finding = true; rangeUi(); hint("Sending");
   const t0 = performance.now();
   try {
     onsetPill("Finding onsets");
@@ -4557,7 +4557,7 @@ async function findOnsets(mode = "onsets") {
   catch (e) { hint("Sharing was cancelled: no onsets found."); return; }
   stream.getVideoTracks().forEach((t) => t.stop());
   if (!stream.getAudioTracks().length) { hint("No sound was shared: share again with <b>Also share tab audio</b> ticked."); return; }
-  M.finding = true; rangeUi(); hint("Listening…");
+  M.finding = true; rangeUi(); hint("Listening");
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), srcN = ctx.createMediaStreamSource(stream);
   const an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0;
   const proc = ctx.createScriptProcessor(512, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
@@ -4583,7 +4583,7 @@ async function findOnsets(mode = "onsets") {
   await new Promise((res) => {
     const tick = () => {
       const now = ytNow();
-      hint(`Listening… ${fmtT(Math.max(0, now - a))} / ${fmtT(b - a)}`);
+      hint(`Listening ${fmtT(Math.max(0, now - a))} / ${fmtT(b - a)}`);
       if (now >= b || !stream.getAudioTracks()[0] || stream.getAudioTracks()[0].readyState === "ended" || performance.now() - t0 > (b - a + 30) * 1000) return res();
       setTimeout(tick, 100);
     };
@@ -4757,7 +4757,7 @@ function drawPages() {
     box.append(row);
   });
   const sep = document.createElement("div"); sep.className = "pgsep"; box.append(sep);
-  box.append(btn("", "Add from your computer…", "", () => { box.hidden = true; pageFromComputer(); }), btn("", "Add by link…", "", () => { box.hidden = true; pageByLink(); }));
+  box.append(btn("", "Add from your computer", "", () => { box.hidden = true; pageFromComputer(); }), btn("", "Add by link", "", () => { box.hidden = true; pageByLink(); }));
 }
 function goPage(k) {
   const box = $("mscan"), img = $("scanimg");

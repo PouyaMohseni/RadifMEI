@@ -340,7 +340,7 @@ table.ladder td.none { color: var(--muted); }
   <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
 </header>
 
-<p id="pageload" class="pageload" hidden>Loading…</p>
+<p id="pageload" class="pageload" hidden>Loading</p>
 <main id="comparepage" hidden>
   <div class="controls">
     <span class="pick" data-for="gsel"><span class="pl">Dastgah / gusheh</span></span><select id="gsel" hidden></select>
@@ -384,7 +384,7 @@ table.ladder td.none { color: var(--muted); }
 <main id="dastgahpage" hidden>
   <article class="dg-intro">
     <h2>The dastgah</h2>
-    <p>A dastgah is a modal system of Iranian classical music: a scale with its own hierarchy of notes and a body of melodies (gushehs) that unfold it in a customary order, from the Daramad in the low register up to the owj and back down to the base with a forud. The gushehs of all the dastgahs, as one master taught them, make a radif; the radifs of Mirza Abdollah and of Agha Hoseyn-Qoli are the best known. A gusheh can stay in its dastgah's scale with another note at its centre, or move to another scale for a while and come back.</p>
+    <p>A dastgah is a modal system of Iranian music: a scale with its own hierarchy of notes and a body of melodies (gushehs) that unfold it in a customary order, from the Daramad in the low register up to the owj and back down to the base with a forud. The gushehs of all the dastgahs, as one master taught them, make a radif; the radifs of Mirza Abdollah and of Agha Hoseyn-Qoli are the best known. A gusheh can stay in its dastgah's scale with another note at its centre, or move to another scale for a while and come back.</p>
     <p>Most writers count seven dastgahs (Shur, Segah, Chahargah, Homayun, Nava, Mahur, Rast-Panjgah) and five avazes that hang on two of them: Abu Ata, Bayat-e Tork, Afshari and Dashti on Shur, Bayat-e Esfahan on Homayun. Farhat counts twelve modal systems, treating the avazes as dastgahs in their own right, and places Bayat-e Esfahan apart from Homayun.</p>
     <h3>The parts of the notes</h3>
     <dl>
@@ -843,7 +843,7 @@ const HELP = {
   theory: ["Each note's part in the dastgah or gusheh (shahed, ist, aghaz, forud, owj, moteghayyer) as the literature gives it, by source, with the consensus first."],
   notes: ["How long each book stays on each note, as a share of the whole (written lengths).", "With Same key on, every book is moved to the key of the chosen book first (the shift is next to its name)."],
   intervals: ["How the melody moves from note to note: each interval's share of all steps, up and down together, then how many go up, how many move by step (a tone or less), and the widest range."],
-  signs: ["How many notes in each book carry each sign (riz, tekiyeh, dorrab…) in these pieces, as written, with the number of notes and grace notes first. Hover a number for its share of the notes."],
+  signs: ["How many notes in each book carry each sign (riz, tekiyeh, dorrab and the others) in these pieces, as written, with the number of notes and grace notes first. Hover a number for its share of the notes."],
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".qh"), open = document.querySelector(".qpop");
@@ -935,7 +935,7 @@ function comparePage() {
       const a = document.createElement("article"); a.className = "piece";
       a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", movedNote(it), it.owner].filter(Boolean).join(" · "))}</span>
         <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
-        <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing…</div></div></div>`;
+        <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing</div></div></div>`;
       for (const src of ims) a.querySelector(".page").appendChild(pageImg(src, `${it.book}, page ${it.page}`));
       box.appendChild(a); boxes.push([a.querySelector(".score"), it]);
     });
@@ -1410,7 +1410,7 @@ function searchPage() {
     $("preview").hidden = false; $("res").classList.add("open");
     $("pvtitle").textContent = res.it.book; $("pvmeta").textContent = `${res.it.mode} / ${res.it.gusheh}`;
     $("pvopen").href = res.it.href + "?note=" + encodeURIComponent(curIds[0]);
-    if (CUR !== res.it) { CUR = res.it; $("pvscore").innerHTML = '<div class="wait">Drawing…</div>'; await draw($("pvscore"), res.it, "", ids, null); }
+    if (CUR !== res.it) { CUR = res.it; $("pvscore").innerHTML = '<div class="wait">Drawing</div>'; await draw($("pvscore"), res.it, "", ids, null); }
     for (const g of $("pvscore").querySelectorAll("g.cur")) g.classList.remove("cur");
     let first = null;
     for (const id of curIds) { const e = $("pvscore").querySelector(`g[id="${id}"]`); if (e) { e.classList.add("cur"); first = first || e; } }
@@ -1526,14 +1526,14 @@ function assignPage() {
   };
   const load = async () => { try { DATA = await req("GET", "assignments"); draw(); } catch (e) { $("astatus").textContent = e.message; } };
   const change = async (ids, email, assign) => {
-    $("astatus").textContent = "Saving…";
+    $("astatus").textContent = "Saving";
     try { await req("POST", "assignments", { pieces: ids.split(","), email, assign });
       for (const p of DATA.pieces) if (ids.split(",").includes(p.id)) p.editors = assign ? [...new Set([...p.editors, email])] : p.editors.filter((e) => e !== email);
       $("astatus").textContent = ""; draw(); } catch (e) { $("astatus").textContent = e.message; }
   };
   $("atoc").addEventListener("change", (e) => { const s = e.target.closest("select[data-ids]"); if (s && s.value) change(s.dataset.ids, s.value, true); });
   const publish = async (ids, status) => {
-    $("astatus").textContent = "Saving…";
+    $("astatus").textContent = "Saving";
     try { await req("POST", "assignments", { pieces: ids, status }); for (const p of DATA.pieces) if (ids.includes(p.id)) p.status = status; $("astatus").textContent = ""; draw(); }
     catch (e) { $("astatus").textContent = e.message; }
   };
@@ -1544,7 +1544,7 @@ function assignPage() {
   });
   $("atoc").addEventListener("change", (e) => { const v = e.target.closest("select[data-vis]"); if (v) publish([v.dataset.vis], v.value); });
   window.addEventListener("hashchange", () => DATA && draw());
-  $("astatus").textContent = "Loading…"; load();
+  $("astatus").textContent = "Loading"; load();
 }
 // the dastgahs as the radif gives them, with their Persian names
 const DASTGAHS = [["Shur", "شور"], ["Abu Ata", "ابوعطا"], ["Bayat-e Tork", "بیات ترک"], ["Afshari", "افشاری"], ["Dashti", "دشتی"], ["Bayat-e Kord", "بیات کرد"],
@@ -1566,7 +1566,7 @@ function booksPage() {
   const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
     return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
   const cmp = (mode, g) => `/compare/#${esc(encodeURIComponent(g ? mode + " / " + g : mode))}`;
-  const credits = (it) => (hasCredits(it) ? `<button type="button" class="morebtn" data-credits="${esc(it.key || it.href)}" aria-label="Transcription and proofreading">…</button>` : "");
+  const credits = (it) => (hasCredits(it) ? `<button type="button" class="morebtn" data-credits="${esc(it.key || it.href)}" aria-label="Transcription and proofreading">credits</button>` : "");
   // every dastgah's gushehs in the books' order: each book's place for a gusheh (its rank by page in that dastgah, 0 to 1), averaged
   const gushehOrder = () => {
     const acc = new Map();
@@ -1678,7 +1678,7 @@ function proofreadPage() {
   async function loadOnce(first) {
     const box = typeof caches !== "undefined" ? await caches.open("radif-corpus-v1").catch(() => null) : null;
     let kept = null; try { const r = box && await box.match(KEY); kept = r ? await r.json() : null; } catch (e) {}
-    if (first) { if (kept && kept.length) draw(kept); else $("pstatus").textContent = "Loading…"; }
+    if (first) { if (kept && kept.length) draw(kept); else $("pstatus").textContent = "Loading"; }
     let list;
     try { const out = await get("pieces?mine=1&proof=1"); list = [...out.pieces, ...(out.editing || [])]; } catch (e) { if (!kept && first) $("pstatus").textContent = e.message; return; }
     const seen = new Set(), cand = list.filter((p) => !seen.has(p.id) && seen.add(p.id) && ((p.align && p.align.proof) || /\(batch \d+/i.test(p.title || "")));  // a model's reading: by its align.proof, whatever the piece is named

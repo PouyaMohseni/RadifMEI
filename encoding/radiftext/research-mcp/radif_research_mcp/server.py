@@ -18,7 +18,7 @@ from mcp.types import ToolAnnotations
 
 API = os.environ.get("RADIF_API", "https://radif.music/api").rstrip("/")
 
-INSTRUCTIONS = """The radif corpus: printed radifs of Iranian classical music (dozens of editions for tar, setar,
+INSTRUCTIONS = """The radif corpus: printed radifs of Iranian music (dozens of editions for tar, setar,
 santur, violin, voice, piano ...), each gusheh of each book transcribed and encoded by meaning: every ornament sign is
 recorded as what it means (riz, dorrab, tekiyeh, rast and chap strokes, naleh ...), so books that draw a sign
 differently can be compared. You cannot read the transcriptions; you ask questions and get counts, shares and places.
