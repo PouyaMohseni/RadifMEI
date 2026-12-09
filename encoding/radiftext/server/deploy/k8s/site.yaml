@@ -43,6 +43,9 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: radif-simssa
+  annotations:
+    # the lab's proxy sends plain http://radif.simssa.ca to Cantus: after one visit over HTTPS, browsers go there directly
+    traefik.ingress.kubernetes.io/router.middlewares: radif-hsts@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
@@ -65,3 +68,12 @@ spec:
             pathType: Prefix
             backend:
               service: {name: radif-site, port: {name: http}}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: hsts
+spec:
+  headers:
+    stsSeconds: 31536000
+    forceSTSHeader: true   # the proxy talks plain HTTP to Traefik; the visitor is on HTTPS
