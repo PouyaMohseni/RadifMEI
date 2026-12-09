@@ -43,6 +43,12 @@ class Api(TestCase):
     def sign_in(self, email, name=""):
         return make_account(self.client, email, self.PW, name), None
 
+    @override_settings(ALLOWED_HOSTS=["radif.simssa.ca", "testserver"], EDITOR_URL="https://radif.music/")
+    def test_mailed_link_opens_where_signed_up(self):
+        self.client.post("/api/auth/register", {"email": "old@test.org", "password": self.PW}, content_type="application/json",
+                         HTTP_HOST="radif.simssa.ca")
+        self.assertIn("https://radif.simssa.ca/editor/#activate=", mail.outbox[-1].body)
+
     @override_settings(EDITOR_URL="https://radif.music/", DEFAULT_FROM_EMAIL="Radif <radif@simssa.ca>")
     def test_sign_up_activates_by_email(self):
         st, out = self.call("post", "auth/register", {"email": "New@Test.org", "password": self.PW, "name": "Nava"})

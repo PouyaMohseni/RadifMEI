@@ -2483,7 +2483,7 @@ $("shareclose").addEventListener("click", () => $("sharedlg").close());
 // ---------------------------------------------------------------- accounts and saved pieces (the server is server/, Django)
 // Signing in: an e-mail and a password give a token, kept in this browser and sent as Authorization: Bearer.
 // A saved piece is "@<id>" in the piece menu and lives at /p/<id>/. Public pieces join the menu under "Shared".
-const API = (store.get("radif-editor-api") || "{{API_URL}}").replace(/\/$/, "");
+const API = (store.get("radif-editor-api") || (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}")).replace(/\/$/, "");
 const ACCT = { token: store.get("radif-editor-token") || "", user: null, mine: [], examples: {} };
 // signed in last time in this browser: shown so from the first drawing (the server confirms it a moment later)
 if (ACCT.token) try { ACCT.user = JSON.parse(localStorage.getItem("radif-editor-user") || "null"); } catch (e) {}
