@@ -450,7 +450,7 @@ const FONTS = {{FONTS_JSON}};
 <script>
 const EXAMPLES = {{EXAMPLES_JSON}};
 const EXAMPLE_ALIGN = {{EXAMPLES_ALIGN_JSON}};
-const API = "{{API_URL}}";
+const API = (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}");
 const MODE = "{{MODE}}";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");

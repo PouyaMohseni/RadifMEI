@@ -245,7 +245,7 @@
   };
   // the server's books, drawn once: this browser's last copy at once, else the server's answer; the site's own list
   // only when there is no server or it does not answer (so the list does not change a moment after the page opens)
-  const API = "{{API_URL}}".replace(/\/$/, "");
+  const API = (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}").replace(/\/$/, "");
   if (!API) { draw(EDITIONS); return; }
   let kept = null; try { kept = JSON.parse(localStorage.getItem("radif-catalog") || "null"); } catch (e) {}
   if (kept && kept.length) draw(kept);
@@ -263,7 +263,7 @@
 <script>
 // the same account as the editor: its token is kept in this browser under radif-editor-token
 (() => {
-  const API = "{{API_URL}}".replace(/\/$/, ""), $ = (id) => document.getElementById(id);
+  const API = (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}").replace(/\/$/, ""), $ = (id) => document.getElementById(id);
   if (!API) { $("acct").hidden = true; return; }
   const get = () => { try { return localStorage.getItem("radif-editor-token") || ""; } catch (e) { return ""; } };
   const set = (t) => { try { t ? localStorage.setItem("radif-editor-token", t) : localStorage.removeItem("radif-editor-token"); } catch (e) {} };

@@ -280,7 +280,7 @@ def auth_register(request):
     slow_down(request, email)
     old = User.objects.filter(email__iexact=email).first()
     if old and is_pending(old):  # signed up before, not activated: the link again
-        send_link(old, "activate", "Activate your Radif account", "activate your Radif account", "If you did not sign up, you can ignore this e-mail.")
+        send_link(request, old, "activate", "Activate your Radif account", "activate your Radif account", "If you did not sign up, you can ignore this e-mail.")
         return {"sent": True, "email": email}
     if old:
         raise Problem("There is an account with this e-mail already: log in instead.", 409)
@@ -288,7 +288,7 @@ def auth_register(request):
     with transaction.atomic():
         user = User.objects.create_user(username=email[:150], email=email, password=password, is_active=False)
         Profile.objects.update_or_create(user=user, defaults={"name": name, "pending": True})
-        send_link(user, "activate", "Activate your Radif account", "activate your Radif account", "If you did not sign up, you can ignore this e-mail.")
+        send_link(request, user, "activate", "Activate your Radif account", "activate your Radif account", "If you did not sign up, you can ignore this e-mail.")
     return {"sent": True, "email": email}
 
 
@@ -297,10 +297,17 @@ def is_pending(user):
     return bool(prof and prof.pending and not user.is_active)
 
 
-def send_link(user, kind, subject, what, ignore):
+def site_url(request):
+    """The site's address the request came to (radif.music or radif.simssa.ca), so that an e-mailed link opens where the
+    person signed up; else EDITOR_URL."""
+    host = request.get_host().split(":")[0]
+    return f"https://{host}/" if host in settings.SITE_HOSTS else settings.EDITOR_URL
+
+
+def send_link(request, user, kind, subject, what, ignore):
     """E-mails a link that works once (the token changes when the account is activated or its password set)."""
     uid = urlsafe_base64_encode(force_bytes(user.pk))
-    link = settings.EDITOR_URL.rstrip("/") + f"/editor/#{kind}={uid}.{default_token_generator.make_token(user)}"
+    link = site_url(request).rstrip("/") + f"/editor/#{kind}={uid}.{default_token_generator.make_token(user)}"
     hours = settings.PASSWORD_RESET_TIMEOUT // 3600
     body = f"Open this link to {what}:\n\n{link}\n\nIt works once, within {hours} hours. {ignore}\n"
     try:
@@ -349,7 +356,7 @@ def auth_forgot(request):
     slow_down(request, email)
     user = User.objects.select_related("profile").filter(email__iexact=email).first()
     if user and (user.is_active or is_pending(user)):
-        send_link(user, "reset", "A new password for Radif", "set a new password for your Radif account",
+        send_link(request, user, "reset", "A new password for Radif", "set a new password for your Radif account",
                   "If you did not ask for it, you can ignore this e-mail: your password stays as it is.")
     return {"sent": True, "email": email}
 

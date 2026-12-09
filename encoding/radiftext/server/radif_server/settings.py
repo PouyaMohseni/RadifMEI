@@ -110,6 +110,8 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 
 # the editor's address (in the e-mails to superusers, when e-mail is set up)
 EDITOR_URL = env("EDITOR_URL", "https://radif.music/")
+# the site's own addresses: an e-mailed link opens at the one the request came to
+SITE_HOSTS = env_list("SITE_HOSTS", "radif.music,radif.simssa.ca")
 API_URL = env("API_URL", "").rstrip("/")  # the server's public address (page image files); else taken from the request
 
 # e-mail: printed in the terminal on a computer; a real server sets EMAIL_HOST (Gmail, SES …)
