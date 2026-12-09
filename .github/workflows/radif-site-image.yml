@@ -1,4 +1,4 @@
-# Builds the site (build.py: the editor, Books, Compare, Search, the front page) for radif.simssa.ca, where the API is
+# Builds the site (build.py: the editor, Books, Compare, Search, the front page) for radif.music, where the API is
 # at the same address, and pushes it as an nginx image:
 #   ghcr.io/<owner>/radif-site:latest and :sha-<commit>   (main)
 # The cluster serves it in the radif namespace (server/deploy/k8s/site.yaml); a release restarts deployment/radif-site.
@@ -38,7 +38,7 @@ jobs:
       - name: Build the site
         working-directory: encoding/radiftext
         env:
-          RADIF_API_URL: https://radif.simssa.ca
+          RADIF_API_URL: https://radif.music
         run: python build.py
       - name: The image's context
         run: |

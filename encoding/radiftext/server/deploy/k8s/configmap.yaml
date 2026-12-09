@@ -5,10 +5,10 @@ metadata:
   name: radif-server
 data:
   DEBUG: "0"
-  ALLOWED_HOSTS: "radif.simssa.ca,radif.134-87-8-55.sslip.io,localhost,radif-server"   # localhost: the health probes; radif-server: the workers
-  CSRF_TRUSTED_ORIGINS: "https://radif.simssa.ca,https://radif.134-87-8-55.sslip.io"
-  CORS_ALLOWED_ORIGINS: "https://radif.simssa.ca,https://radif-editor.surge.sh"
-  EDITOR_URL: "https://radif.simssa.ca/"
+  ALLOWED_HOSTS: "radif.music,www.radif.music,radif.simssa.ca,radif.134-87-8-55.sslip.io,localhost,radif-server"   # localhost: the health probes; radif-server: the workers
+  CSRF_TRUSTED_ORIGINS: "https://radif.music,https://radif.simssa.ca,https://radif.134-87-8-55.sslip.io"
+  CORS_ALLOWED_ORIGINS: "https://radif.music,https://radif.simssa.ca,https://radif-editor.surge.sh"
+  EDITOR_URL: "https://radif.music/"
   # detection workers (pieces/jobs.py): page jobs on a GPU node, onset jobs on a CPU node
   WORKER_IMAGE_PAGE: "ghcr.io/pouyamohseni/radif-worker-page:latest"
   WORKER_IMAGE_ONSETS: "ghcr.io/pouyamohseni/radif-worker-onsets:latest"

@@ -1,5 +1,5 @@
 {
- "about": "Each piece's permanent ID (its link radif.simssa.ca/p/<id>). Never change or reuse an ID. A renamed file keeps its ID: change the name here, and put the old name under renamed (old name: id) so old links still open it.",
+ "about": "Each piece's permanent ID (its link radif.music/p/<id>). Never change or reuse an ID. A renamed file keeps its ID: change the name here, and put the old name under renamed (old name: id) so old links still open it.",
  "ids": {
   "r6": "ornaments-as-played",
   "r9": "signs-demo"

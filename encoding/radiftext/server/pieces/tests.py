@@ -43,13 +43,13 @@ class Api(TestCase):
     def sign_in(self, email, name=""):
         return make_account(self.client, email, self.PW, name), None
 
-    @override_settings(EDITOR_URL="https://radif.simssa.ca/", DEFAULT_FROM_EMAIL="Radif <radif@simssa.ca>")
+    @override_settings(EDITOR_URL="https://radif.music/", DEFAULT_FROM_EMAIL="Radif <radif@simssa.ca>")
     def test_sign_up_activates_by_email(self):
         st, out = self.call("post", "auth/register", {"email": "New@Test.org", "password": self.PW, "name": "Nava"})
         self.assertEqual((st, out), (200, {"sent": True, "email": "new@test.org"}))
         m = mail.outbox[-1]
         self.assertEqual((m.to, m.from_email, m.subject), (["new@test.org"], "Radif <radif@simssa.ca>", "Activate your Radif account"))
-        self.assertIn("https://radif.simssa.ca/editor/#activate=", m.body)
+        self.assertIn("https://radif.music/editor/#activate=", m.body)
         link = mailed_link("activate")
         # not open yet: the right password says so, a wrong one says nothing more
         st, out = self.call("post", "auth/login", {"email": "new@test.org", "password": self.PW})

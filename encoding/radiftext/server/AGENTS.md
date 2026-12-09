@@ -1,6 +1,6 @@
 # Working on radif pieces as an agent
 
-The current version of this guide is always at https://radif.simssa.ca/AGENTS.md: read it from there at
+The current version of this guide is always at https://radif.music/AGENTS.md: read it from there at
 the start of every session.
 
 For a program (Gemini, Claude, any model with HTTP) that reads book pages and corrects their RadifText. A superuser
@@ -9,7 +9,7 @@ version with your account's name and your note, so a person can see what you cha
 
 ## Access
 
-    API   https://radif.simssa.ca/api
+    API   https://radif.music/api
     Header  Authorization: Bearer <your token>
 
 You see and edit only the pieces assigned to you. You cannot make a piece public, rename it, or mark it proofread:
@@ -25,12 +25,12 @@ a superuser does that after checking your work. A piece already proofread cannot
      image links you can fetch;
    - `proof.transcriber`, `proof.transcription`: who first transcribed it and what they wrote; `proof.note`: notes
      (the first reader's doubts, a person's remarks).
-3. **Read your book's guide** first: `https://radif.simssa.ca/guides/<book>.txt`, where `<book>` is the piece's
+3. **Read your book's guide** first: `https://radif.music/guides/<book>.txt`, where `<book>` is the piece's
    `book:` header in lower case with a dash for the space (`Pirniakan 2001` → `pirniakan-2001`, `During 2006` →
    `during-2006`). It says how this book prints each sign and how to write it, and the key of each dastgah. Where it
    and these general rules differ, the guide wins: books print the same sign differently.
    The notation every book shares (repeats, boxes, octave marks, endings, grace notes, tuplets) is at
-   `https://radif.simssa.ca/guides/notation.txt`: the book's guide adds only its own signs.
+   `https://radif.music/guides/notation.txt`: the book's guide adds only its own signs.
    The owner's example crop of each of a book's signs, with its meaning, is in the radif MCP server
    (`encoding/radiftext/mcp`): `get_sign_sheet(book)` shows them all in one picture, `get_conventions(book)` lists
    them and `get_sign_example(book, image)` gives one. Where a crop's label and the book's guide differ, the guide wins.
@@ -40,7 +40,7 @@ a superuser does that after checking your work. A piece already proofread cannot
    over a passage: `<< ... >>[8 below]` on each line it covers, notes written as printed; I8 or II8 with its line, the
    octave the first time only or on the repeat only: `<< … >>[8 below II]` around the whole repeated phrase). Change only what the page
    shows differently. The syntax and every sign
-   are in the editor's help (https://radif.simssa.ca, the `?` button).
+   are in the editor's help (https://radif.music, the `?` button).
    **The headers too, not only the music:** `gusheh:` the gusheh's name as the book prints it (its title over the
    music, or the book's contents), `heading:` the printed title in its own script, `dastgah:` / `avaz:`, `page:` the
    page it starts on, `number:` its number in the book, `clef:`, `key:` (every sign of the signature), `time:`. A
@@ -60,7 +60,7 @@ a superuser does that after checking your work. A piece already proofread cannot
 
 ## Rules
 
-- Keep the text valid RadifText; the editor at https://radif.simssa.ca shows errors if you paste it in.
+- Keep the text valid RadifText; the editor at https://radif.music shows errors if you paste it in.
 - Where you are unsure, keep the original and say so in `proof.note` (which system, which note, why).
 - Do not remove another person's or reader's notes from `proof.note`; add to them.
 - One save per piece when you are done is best; every save becomes a version.

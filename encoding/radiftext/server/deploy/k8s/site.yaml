@@ -1,6 +1,7 @@
-# The site at radif.simssa.ca: the static pages (nginx, image built by .github/workflows/radif-site-image.yml) and, at
-# the same address, the server's /api/ and /admin/. The lab's front proxy (*.simssa.ca) holds the certificate and
-# passes the requests on to the cluster, so this Ingress has no TLS of its own.
+# The site's static pages (nginx, image built by .github/workflows/radif-site-image.yml), at radif.music (music.yaml)
+# with the server's /api/ and /admin/. radif.simssa.ca, the old address: its pages move to the same page at radif.music;
+# its /api/ still answers, for tools set to it. The lab's front proxy (*.simssa.ca) holds that address's certificate and
+# passes the requests on to the cluster, so its Ingresses have no TLS of their own.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -51,15 +52,30 @@ spec:
             pathType: Prefix
             backend:
               service: {name: radif-server, port: {name: http}}
-          - path: /admin/
-            pathType: Prefix
-            backend:
-              service: {name: radif-server, port: {name: http}}
-          - path: /static/
-            pathType: Prefix
-            backend:
-              service: {name: radif-server, port: {name: http}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: radif-simssa-moved
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: radif-to-radif-music@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: radif.simssa.ca
+      http:
+        paths:
           - path: /
             pathType: Prefix
             backend:
               service: {name: radif-site, port: {name: http}}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: to-radif-music
+spec:
+  redirectRegex:
+    regex: ^https?://[^/]+/(.*)
+    replacement: https://radif.music/${1}
+    permanent: true

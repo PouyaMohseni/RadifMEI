@@ -75,7 +75,7 @@ piece and in the printed line, and their register; `note_table`, `query`, `corre
 
 ## A token
 
-Sign in to the radif editor (https://radif.simssa.ca), open the account menu, choose **Research access…**, then
+Sign in to the radif editor (https://radif.music), open the account menu, choose **Research access…**, then
 **New token**. The token works only for these questions, not for reading or editing pieces. Each token is limited
 per minute and per day (the server's defaults are 20 and 500, and a person can set lower limits). A person may hold
 five research tokens and can revoke any of them there.
