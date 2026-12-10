@@ -1017,3 +1017,20 @@ class BookPages(TestCase):
             Piece.objects.filter(id=self.p1).update(span_first_sys=2)
             call_command("import_book_pages", t)
             self.assertEqual(Piece.objects.get(id=self.p1).span_first_sys, 2)
+
+    def test_import_prefers_numbers_and_skips_bad_spans(self):
+        import tempfile
+        from pathlib import Path
+        from django.core.management import call_command
+        jpg = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffc0000b080064003201011100ffd9")
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "a.jpg").write_bytes(jpg + b"x")
+            (Path(t) / "manifest.json").write_text(json.dumps({"book": "During 1995", "pages": [
+                {"n": 5, "file": "a.jpg", "staves": [[10, 20], [40, 50], [70, 80]]}], "spans": [
+                {"mode": "Shur", "number": "101", "gusheh": "Daramad 1", "first": [5, 3], "last": [5, 3]},   # a list page, by name
+                {"mode": "Shur", "number": "1", "gusheh": "Daramad 1", "first": [5, 1], "last": [5, 1]},
+                {"mode": "Shur", "number": "1", "gusheh": "Daramad 1", "first": [5, 2], "last": [5, 2]},     # cut in two
+                {"mode": "Shur", "number": "2", "gusheh": "Daramad 2", "first": [5, 3], "last": [5, 2]}]}))  # ends before it starts
+            call_command("import_book_pages", t)
+            p1, p2 = Piece.objects.get(id=self.p1), Piece.objects.get(id=self.p2)
+            self.assertEqual((p1.span_first_sys, p1.span_last_sys, p2.span_first_page), (1, 2, None))
