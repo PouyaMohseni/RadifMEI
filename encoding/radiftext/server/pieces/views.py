@@ -26,6 +26,9 @@
   GET    /api/assignments                         superusers: every piece with its proofreaders; POST {pieces, email,
                               assign} gives pieces to an editor or agent (or takes them away); POST {pieces, status}
                               publishes them (public), shares them by link, or makes them private
+  GET    /api/books/<key>/pages                   a book's scanned pages and its pieces on them (a superuser, or an
+                              editor of one of its pieces); POST span {piece, first, last}, split {piece, at, gusheh,
+                              number?}, add {first, last, mode, gusheh, number?}, join {piece, with}
   GET    /api/order                                the gushehs of each dastgah in the books' order (a consensus)
   GET    /api/catalog                              the books, dastgahs and gushehs, with their pieces
   (onsets and jobs: only for the people a superuser lets run on the server)
@@ -1003,8 +1006,7 @@ def book_scan(request, key):
     b, u = book_for(request, key)
     pages = [{"n": x.n, "label": x.label, "image": page_url(x, True), "w": x.width, "h": x.height, "staves": x.staves}
              for x in b.scan_pages.all()]
-    ps = Piece.objects.filter(book=b, gusheh__isnull=False).select_related("gusheh__mode").order_by("place", "number")
-    return {"book": b.name, "key": b.key, "pages": pages, "pieces": [book_piece_json(p, u) for p in ps]}
+    return dict(book_pieces(b, u), book=b.name, key=b.key, pages=pages)
 
 
 @api("POST")
@@ -1039,6 +1041,261 @@ def book_span(request, key):
     p.save(update_fields=["span_first_page", "span_first_sys", "span_last_page", "span_last_sys", "updated_at"])
     return book_piece_json(p, u)
 
+
+
+# Dividing a book into pieces on its pages: split a piece at a system (the rest a new piece), add a piece over
+# systems, join a piece with the next. The music follows the systems: RadifText has one line per printed system.
+def rt_parts(rt):
+    """(header lines, [each system: the lines before it that are not music (a page turn, a new key, comments), then
+    its line], the lines after the last system)."""
+    from .index import HEADER_LINE, NOTE_START
+    lines, i = (rt or "").splitlines(), 0
+    info = lambda l: (lambda b: not b.strip() or (HEADER_LINE.match(b) and not NOTE_START.match(b.strip())))(re.sub(r"%.*", "", l))
+    while i < len(lines) and info(lines[i]):
+        i += 1
+    while i and not HEADER_LINE.match(re.sub(r"%.*", "", lines[i - 1])):  # blank lines and comments before the music: its own
+        i -= 1
+    systems, lead = [], []
+    for l in lines[i:]:
+        if info(l):
+            lead.append(l)
+        else:
+            systems.append(lead + [l])
+            lead = []
+    return lines[:i], systems, lead
+
+
+def header_set(head, **kv):
+    """The header with these keys set (None: taken out; a key given twice in it keeps its first place)."""
+    from .index import HEADER_LINE
+    out, done = [], set()
+    for l in head:
+        m = HEADER_LINE.match(re.sub(r"%.*", "", l))
+        k = m.group(1).lower() if m else None
+        if k in kv:
+            if k not in done and kv[k] is not None:
+                out.append(f"{k}: {kv[k]}")
+            done.add(k)
+            continue
+        out.append(l)
+    j = len(out)
+    while j and not out[j - 1].strip():
+        j -= 1
+    return out[:j] + [f"{k}: {v}" for k, v in kv.items() if k not in done and v is not None] + out[j:]
+
+
+CARRIED = ("clef", "key", "time")
+
+
+def carried(head, systems):
+    """The clef, key and time in force after these systems."""
+    from .index import header, HEADER_LINE
+    h = header("\n".join(head))
+    out = {k: h[k] for k in CARRIED if h.get(k)}
+    for sy in systems:
+        for l in sy[:-1]:
+            m = HEADER_LINE.match(re.sub(r"%.*", "", l))
+            if m and m.group(1).lower() in CARRIED:
+                out[m.group(1).lower()] = m.group(2)
+    return out
+
+
+def split_rt(rt, k, **head):
+    """The music cut before its system k (from 0): the first k systems, and the rest as a piece of its own with the
+    header given (the clef, key and time in force at the cut carried over). None when it has k systems or fewer."""
+    from .index import HEADER_LINE
+    h, systems, tail = rt_parts(rt)
+    if not 0 < k < len(systems):
+        return None
+    first = h + [l for sy in systems[:k] for l in sy]
+    keep = carried(h, systems[:k])
+    lead = []
+    for l in systems[k][:-1]:  # a page turn or a new key before the cut: the new piece's header
+        m = HEADER_LINE.match(re.sub(r"%.*", "", l))
+        if m and m.group(1).lower() in CARRIED:
+            keep[m.group(1).lower()] = m.group(2)
+        elif not (m and m.group(1).lower() == "page"):
+            lead.append(l)
+    rest = [l for sy in systems[k + 1:] for l in sy] + tail
+    while lead and not lead[0].strip():
+        lead.pop(0)
+    second = header_set(h, **{"heading": None, "order": None, **keep, **head}) + [""] + lead + systems[k][-1:] + rest
+    return "\n".join(first) + "\n", "\n".join(second).rstrip("\n") + "\n"
+
+
+def span_systems(b, first, last, pages=None):
+    """The systems from first to last ([page, system] each), page by page (a page with no staves: one system)."""
+    pages = pages or {x.n: x for x in b.scan_pages.all()}
+    out = []
+    for n in range(first[0], last[0] + 1):
+        if n not in pages:
+            continue
+        for k in range(1, max(1, len(pages[n].staves or [])) + 1):
+            if tuple(first) <= (n, k) <= tuple(last):
+                out.append((n, k))
+    return out
+
+
+def book_at(b, v, what, pages):
+    if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in v)):
+        raise Problem(f"Send {what} as [page, system].")
+    n, k = v
+    if n not in pages:
+        raise Problem(f"The book has no page {n}.")
+    if not 1 <= k <= max(1, len(pages[n].staves or [])):
+        raise Problem(f"Page {n} has no system {k}.")
+    return n, k
+
+
+def page_name(pages, n):
+    return (pages[n].label or str(n)) if n in pages else str(n)
+
+
+def order_on(b, at):
+    """The piece's order among the pieces that start on its first page (None: the first)."""
+    n = Piece.objects.filter(book=b, span_first_page=at[0], span_first_sys__lt=at[1]).count()
+    return str(n + 1) if n else None
+
+
+def book_pieces(b, u):
+    ps = Piece.objects.filter(book=b, gusheh__isnull=False).select_related("gusheh__mode").order_by("place", "number")
+    return {"pieces": [book_piece_json(p, u) for p in ps]}
+
+
+def editable_in(b, u, pid):
+    p = Piece.objects.filter(id=str(pid or ""), book=b).select_related("gusheh__mode").first()
+    if not p:
+        raise Problem("No such piece in this book.", 404)
+    if not p.editable_by(u):
+        raise Problem("You cannot change this piece.", 403)
+    return p
+
+
+def name_fields(data):
+    g, num = str(data.get("gusheh") or "").strip()[:120], str(data.get("number") or "").strip()[:20]
+    if not g:
+        raise Problem("Name the gusheh.")
+    return g, num
+
+
+def waits(p, u):
+    """A public piece changed by someone not a superuser waits for approval again."""
+    if p.status == Piece.PUBLIC and not u.is_superuser:
+        p.status = Piece.PENDING
+
+
+@api("POST")
+def book_split(request, key):
+    """{"piece": id, "at": [page, system], "gusheh": name, "number"?}: the piece ends before that system; from it to
+    the piece's last system is a new piece, its music the lines of those systems."""
+    b, u = book_for(request, key)
+    p = editable_in(b, u, request.data.get("piece"))
+    g, num = name_fields(request.data)
+    pages = {x.n: x for x in b.scan_pages.all()}
+    at = book_at(b, request.data.get("at"), "at", pages)
+    if not has_span(p):
+        raise Problem("The piece is on no pages.")
+    first, last = (p.span_first_page, p.span_first_sys), (p.span_last_page, p.span_last_sys)
+    sys = span_systems(b, first, last, pages)
+    if at not in sys or at == first:
+        raise Problem("Split a piece at one of its systems after its first.")
+    k, lines = sys.index(at), len(rt_parts(p.rt)[1])
+    if lines != len(sys):
+        raise Problem(f"Its music has {lines} line{'s' if lines != 1 else ''} for {len(sys)} systems: split it in the editor.")
+    head = {"gusheh": g, "number": num or None, "page": page_name(pages, at[0]), "order": order_on(b, at)}
+    a, rest = split_rt(p.rt, k, **head)
+    tr = split_rt(p.transcription, k, **head) if p.transcription else None
+    with transaction.atomic():
+        q = Piece(owner_id=p.owner_id, status=p.status, rt=rest, transcriber=p.transcriber, transcription=tr[1] if tr else "",
+                  span_first_page=at[0], span_first_sys=at[1], span_last_page=last[0], span_last_sys=last[1])
+        al = json.loads(json.dumps(p.align)) if isinstance(p.align, dict) else None
+        if al:
+            if isinstance(al.get("page"), dict):
+                al["page"]["notes"] = []  # its pins name the notes of the piece split
+            if isinstance(al.get("proof"), dict):
+                al["proof"]["note"] = f"Split from {p.title}. " + str(al["proof"].get("note") or "")
+        q.align = al
+        waits(q, u)
+        q.save(by=u, note=f"Split from {p.title}"[:200])
+        q.editors.set(p.editors.all())
+        prev = sys[k - 1]
+        p.rt, p.span_last_page, p.span_last_sys = a, prev[0], prev[1]
+        if tr:
+            p.transcription = tr[0]
+        waits(p, u)
+        p.save(by=u, note=f"Split at p. {page_name(pages, at[0])}, system {at[1]}: the rest is {q.title}"[:200])
+    return dict(book_pieces(b, u), made=q.id)
+
+
+@api("POST")
+def book_add(request, key):
+    """{"first": [page, system], "last": [page, system], "mode": dastgah, "gusheh": name, "number"?}: a new piece of the
+    book over those systems, with no music yet; its owner, the people editing it and its clef those of the piece
+    before it (the one who adds it among its editors)."""
+    b, u = book_for(request, key)
+    g, num = name_fields(request.data)
+    mode = str(request.data.get("mode") or "").strip()[:80]
+    if not mode:
+        raise Problem("Name the dastgah.")
+    pages = {x.n: x for x in b.scan_pages.all()}
+    first, last = book_at(b, request.data.get("first"), "first", pages), book_at(b, request.data.get("last"), "last", pages)
+    if first > last:
+        raise Problem("The first system comes after the last.")
+    ps = Piece.objects.filter(book=b, gusheh__isnull=False, span_first_page__isnull=False)
+    before = max((x for x in ps if (x.span_first_page, x.span_first_sys) <= first), key=lambda x: (x.span_first_page, x.span_first_sys), default=None) \
+        or Piece.objects.filter(book=b, gusheh__isnull=False).order_by("place").first()
+    from .index import header
+    clef = header(before.rt).get("clef") if before else None
+    rt = "\n".join(header_set([], book=b.name, dastgah=mode, gusheh=g, page=page_name(pages, first[0]), number=num or None,
+                              order=order_on(b, first), clef=clef)) + "\n\n"
+    shown = [page_url(pages[n], False) for n in range(first[0], last[0] + 1) if n in pages]
+    with transaction.atomic():
+        q = Piece(owner_id=before.owner_id if before else u.pk, status=Piece.PRIVATE, rt=rt,
+                  align={"format": "radif-alignment", "version": "2", "page": {"image": shown[0], "images": shown, "staves": [], "notes": []}},
+                  span_first_page=first[0], span_first_sys=first[1], span_last_page=last[0], span_last_sys=last[1])
+        q.save(by=u, note="Added on the book's pages")
+        eds = list(before.editors.all()) if before else []
+        if not u.is_superuser and u.pk != q.owner_id and u not in eds:
+            eds.append(u)
+        q.editors.set(eds)
+    return dict(book_pieces(b, u), made=q.id)
+
+
+@api("POST")
+def book_join(request, key):
+    """{"piece": id, "with": id}: the second piece (it must start where the first ends, or after) becomes the end of
+    the first, its music after the first's; then it is deleted."""
+    b, u = book_for(request, key)
+    p, q = editable_in(b, u, request.data.get("piece")), editable_in(b, u, request.data.get("with"))
+    if p.id == q.id or not (has_span(p) and has_span(q)):
+        raise Problem("Join two pieces on the pages.")
+    if (q.span_first_page, q.span_first_sys) < (p.span_last_page, p.span_last_sys):
+        raise Problem("Join a piece with the one after it.")
+    from .index import header
+
+    def joined(a, c):
+        h, sys, tail = rt_parts(a)
+        h2, sys2, tail2 = rt_parts(c)
+        if not sys2:
+            return a
+        now, then, mid = carried(h, sys), carried(h2, []), []
+        if q.span_first_page != p.span_last_page and header("\n".join(h2)).get("page"):
+            mid.append("page: " + header("\n".join(h2))["page"])
+        mid += [f"{k}: {then[k]}" for k in CARRIED if then.get(k) and then[k] != now.get(k)]
+        body2 = [l for sy in sys2 for l in sy]
+        while body2 and not body2[0].strip():
+            body2.pop(0)
+        return "\n".join(h + [l for sy in sys for l in sy] + tail + mid + body2 + tail2).rstrip("\n") + "\n"
+    with transaction.atomic():
+        p.rt = joined(p.rt, q.rt)
+        if p.transcription and q.transcription:
+            p.transcription = joined(p.transcription, q.transcription)
+        if (q.span_last_page, q.span_last_sys) > (p.span_last_page, p.span_last_sys):
+            p.span_last_page, p.span_last_sys = q.span_last_page, q.span_last_sys
+        waits(p, u)
+        p.save(by=u, note=f"Joined with {q.title}"[:200])
+        q.delete()
+    return book_pieces(b, u)
 
 def image(request, name):
     """A page image kept by the server (pieces/images.py): open once a piece showing it is approved; before that,
