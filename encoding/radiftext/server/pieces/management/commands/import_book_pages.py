@@ -77,7 +77,7 @@ class Command(BaseCommand):
                 matched.append((p, sps[0]))
             else:
                 missed += len(sps)
-        # printed page numbers: a page's scan number plus the offset most of the matched pieces show
+        # how the pieces' page numbers stand to the scan's (reported, not used)
         offs = Counter(int(p.page) - sp["first"][0] for p, sp in matched if p.page.isdigit())
         off = offs.most_common(1)[0][0] if offs else None
         n_pages = 0
@@ -88,7 +88,7 @@ class Command(BaseCommand):
             if not name or not size:
                 raise CommandError(f"{pg['file']}: not a JPEG image.")
             n = int(pg["n"])
-            label = pg.get("label") or (str(n + off) if off is not None and n + off >= 1 else "")
+            label = pg.get("label") or ""  # printed page numbers only from the manifest: the pieces' pages mix printed and scan numbers
             BookPage.objects.update_or_create(book=book, n=n, defaults=dict(
                 label=str(label)[:20], image=name, width=size[0], height=size[1],
                 staves=[[round(t), round(b)] for t, b in pg.get("staves") or []]))
