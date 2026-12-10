@@ -47,15 +47,36 @@ class Command(BaseCommand):
         if not book:
             raise CommandError(f"No book named {m['book']!r}.")
         pieces = list(Piece.objects.filter(book=book, gusheh__isnull=False).select_related("gusheh__mode"))
-        matched, missed = [], 0
+        # a span: whole systems on pages of this manifest, its first not after its last
+        nsys = {int(pg["n"]): max(1, len(pg.get("staves") or [])) for pg in m.get("pages", [])}
+        ok = lambda sp: (all(isinstance(x, list) and len(x) == 2 and x[0] in nsys and 1 <= x[1] <= nsys[x[0]] for x in (sp["first"], sp["last"]))
+                         and tuple(sp["first"]) <= tuple(sp["last"]))
+        by_num, by_name, missed, bad = {}, {}, 0, 0
         for sp in m.get("spans", []):
+            if not ok(sp):
+                bad += 1
+                continue
             same = [p for p in pieces if p.gusheh.mode.name == sp.get("mode") and p.number == str(sp.get("number"))]
-            if len(same) != 1:
-                same = [p for p in pieces if p.gusheh.mode.name == sp.get("mode") and p.gusheh.name == sp.get("gusheh")]
             if len(same) == 1:
-                matched.append((same[0], sp))
+                by_num.setdefault(same[0].id, (same[0], []))[1].append(sp)
+                continue
+            same = [p for p in pieces if p.gusheh.mode.name == sp.get("mode") and p.gusheh.name == sp.get("gusheh")]
+            if len(same) == 1:
+                by_name.setdefault(same[0].id, (same[0], []))[1].append(sp)
             else:
                 missed += 1
+        # by its number first; by its gusheh's name only a piece no number found, and only once. One piece in two
+        # spans by number (a piece the reading cut in two): from the first's start to the last's end
+        matched = []
+        for pid, (p, sps) in by_num.items():
+            matched.append((p, {"first": min(x["first"] for x in sps), "last": max(x["last"] for x in sps)}))
+        for pid, (p, sps) in by_name.items():
+            if pid in by_num:
+                continue
+            if len(sps) == 1:
+                matched.append((p, sps[0]))
+            else:
+                missed += len(sps)
         # printed page numbers: a page's scan number plus the offset most of the matched pieces show
         offs = Counter(int(p.page) - sp["first"][0] for p, sp in matched if p.page.isdigit())
         off = offs.most_common(1)[0][0] if offs else None
@@ -81,4 +102,4 @@ class Command(BaseCommand):
             p.save(update_fields=["span_first_page", "span_first_sys", "span_last_page", "span_last_sys", "updated_at"])
             set_n += 1
         self.stdout.write(f"{book.name}: {n_pages} pages (printed page = scan page {'+' if (off or 0) >= 0 else ''}{off}); "
-                          f"spans set {set_n}, kept {kept}, not matched {missed}")
+                          f"spans set {set_n}, kept {kept}, not matched {missed}, not whole systems {bad}")
