@@ -165,7 +165,7 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 @media (max-width: 600px) { .pick { flex-wrap: wrap; } .pick-panel { position: fixed; left: 8px; right: 8px; top: 8px; width: auto; } }
 /* books */
 .books { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 900px) { .books { grid-template-columns: minmax(16em, 1fr) minmax(0, 3fr); } .booklist { position: sticky; top: 8px; } }
+@media (min-width: 900px) { .books { grid-template-columns: minmax(16em, 1fr) minmax(0, 3fr); } .booklist { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain; align-content: start; } }
 .booklist { display: grid; gap: 6px; min-width: 0; }
 .booklist a { display: block; padding: 8px 10px; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; text-decoration: none; color: var(--ink); }
 .booklist a:hover { background: var(--hover); } .booklist a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
@@ -226,7 +226,7 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .bpop .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
 .bpop .two button { padding: 7px 0; border-radius: 3px; }
 .bpop .go, .bpctl .cfm .go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.bpside { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; }
+.bpside { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; overscroll-behavior: contain; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; }
 .bpctl { padding: 10px; border-bottom: 1px solid var(--pane-line); display: grid; gap: 7px; position: sticky; top: 0; background: var(--sheet); z-index: 1; }
 .bpctl .who { display: flex; flex-wrap: nowrap; gap: 8px; align-items: baseline; min-height: 1.3em; }
 .bpctl .who span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -408,8 +408,10 @@ table.ladder td.none { color: var(--muted); }
 .err { color: var(--bad); }
 [hidden] { display: none !important; }
 .acct { display: flex; padding-left: 10px; border-left: 1px solid var(--rule); }
+.themebtn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); cursor: pointer; }
+.themebtn:hover { background: var(--hover); } .themebtn svg { width: 16px; height: 16px; fill: currentColor; }
 /* narrow screens: the logo and the account on one line, the pages on the next */
-@media (max-width: 640px) { header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; } nav.tabs a { padding: 7px 8px; } }
+@media (max-width: 640px) { header.bar .themebtn { order: 1; margin-left: auto; } header.bar .themebtn ~ .acct { margin-left: 0; } header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; } nav.tabs a { padding: 7px 8px; } }
 .acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; }
 .acct .who:hover { background: var(--hover); }
 .acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
@@ -430,6 +432,7 @@ table.ladder td.none { color: var(--muted); }
     <a href="/assign/" id="tabassign" hidden>Assign</a>
     <a href="/editor/">Editor</a>
   </nav>
+  <button type="button" class="themebtn" id="themebtn" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="themeic" d="M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z"/></svg></button>
   <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
 </header>
 
@@ -547,6 +550,10 @@ const EXAMPLE_ALIGN = {{EXAMPLES_ALIGN_JSON}};
 const API = (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}");
 const MODE = "{{MODE}}";
 const $ = (id) => document.getElementById(id);
+{ const SUN = "M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM7.25 0h1.5v2.5h-1.5zM7.25 13.5h1.5V16h-1.5zM0 7.25h2.5v1.5H0zM13.5 7.25H16v1.5h-2.5zM2.2 3.26l1.06-1.06 1.77 1.77-1.06 1.06zM10.97 12.03l1.06-1.06 1.77 1.77-1.06 1.06zM2.2 12.74l1.77-1.77 1.06 1.06-1.77 1.77zM10.97 3.97l1.77-1.77 1.06 1.06-1.77 1.77z", MOON = "M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z", root = document.documentElement;
+  const ui = () => { const d = root.dataset.theme === "dark", t = d ? "Light mode" : "Dark mode"; $("themeic").setAttribute("d", d ? SUN : MOON); $("themebtn").title = t; $("themebtn").setAttribute("aria-label", t); };
+  ui(); $("themebtn").addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+    try { if (dark) localStorage.setItem("radif-theme", "dark"); else localStorage.removeItem("radif-theme"); } catch (e) {} ui(); }); }
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const hdrOf = (t, k) => (((t || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "").trim();
 const SCHOOL_NAME = (s) => (s === "consensus" ? "Consensus" : s ? s[0].toUpperCase() + s.slice(1) : "");

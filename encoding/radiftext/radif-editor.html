@@ -41,7 +41,8 @@ select, button { font: 500 13px/1 var(--f-body); color: var(--ink); background: 
 button:hover, select:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#helpbtn { width: 32px; padding: 7px 0; }
+#helpbtn, #themebtn { width: 32px; padding: 7px 0; }
+#themebtn .ic { display: block; margin: 0 auto; }
 a.btn { display: inline-flex; align-items: center; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; background: var(--sheet);
   border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 11px; }
 a.btn:hover { background: var(--hover); border-color: var(--btn-line-low); }
@@ -129,7 +130,7 @@ body.proofing #note { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 6px; }
 nav.links a:hover { background: var(--hover); color: var(--accent); }
-nav.links #helpbtn { margin-left: 4px; }
+nav.links #helpbtn { margin-left: 4px; } nav.links #themebtn { margin-left: 2px; }
 .filebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .filebtn .ic { width: 14px; height: 14px; }
 .filebtn .chev { width: 9px; height: 9px; color: var(--muted); }
@@ -322,7 +323,7 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   .brand { grid-column: 1 / 3; grid-row: 1; font-size: 16px; margin: 0; }
   nav.links { grid-column: 3 / 5; grid-row: 1; justify-content: flex-end; margin: 0; }
   nav.links a { padding: 6px 5px; font-size: 12.5px; }
-  nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; }
+  nav.links #helpbtn, nav.links #themebtn { padding: 6px 8px; margin-left: 2px; width: auto; }
   #exmenu { grid-column: 1 / 3; min-width: 0; }
   #exbtn { width: 100%; max-width: none; min-width: 0; }
   #view { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; } #played { grid-column: 1 / -1; }
@@ -791,6 +792,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
+      <button type="button" id="themebtn" aria-label="Dark mode" title="Dark mode"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path id="themeic" d="M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z"/></svg></button>
     </nav>
     <span class="acctwrap" id="acctwrap" hidden>
       <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Sign in</span></button>
@@ -804,7 +806,6 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
         <hr>
         <button type="button" role="menuitem" data-go="research">Research access</button>
-        <button type="button" role="menuitem" data-go="theme" id="accttheme">Dark mode</button>
         <hr>
         <button type="button" role="menuitem" data-go="google" id="acctgoogle" hidden>Connect Google</button>
         <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password</button>
@@ -970,16 +971,21 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     <p id="rtmsg" class="muted" role="status"></p>
   </div>
 </dialog>
+<dialog id="pwdlg" aria-labelledby="pwh">
+  <div class="dlg-h"><span id="pwh">Change password</span><button id="pwclose" aria-label="Close">×</button></div>
+  <div class="dlg-b acct">
+      <form id="pwform" class="acctform two">
+        <label>Current password<input id="pwold" type="password" autocomplete="current-password" required></label>
+        <label>New password<input id="pwnew" type="password" autocomplete="new-password" required minlength="8"></label>
+        <span class="row wide"><button type="submit" class="primary">Change it</button><button type="button" id="pwcancel">Cancel</button><span id="pwmsg" class="muted" role="status"></span></span>
+      </form>
+  </div>
+</dialog>
 <dialog id="acctdlg" aria-labelledby="accth">
   <div class="dlg-h"><span id="accth">My pieces</span><button id="acctclose" aria-label="Close">×</button></div>
   <div class="dlg-b acct">
     <div id="acctin" hidden>
       <p class="accttop"><b id="acctname"></b> <span id="acctmail" class="muted"></span></p>
-      <form id="pwform" class="acctform two" hidden>
-        <label>Current password<input id="pwold" type="password" autocomplete="current-password" required></label>
-        <label>New password<input id="pwnew" type="password" autocomplete="new-password" required minlength="8"></label>
-        <span class="row wide"><button type="submit" class="primary">Change it</button><button type="button" id="pwcancel">Cancel</button></span>
-      </form>
       <section id="savesec">
         <h3>This piece</h3>
         <form id="saveform" class="acctform two">
@@ -7111,12 +7117,13 @@ $("researchdlg").addEventListener("click", (e) => {
 $("researchclose").addEventListener("click", () => { $("researchdlg").close(); $("rtnewsec").hidden = true; $("rtnew").textContent = ""; });
 function closeAcctMenu() { $("acctmenu").hidden = true; $("acctbtn").setAttribute("aria-expanded", "false"); }
 function openAcct(section) {
-  closeAcctMenu(); acctMsg(""); acctUi(); $("pwform").hidden = section !== "pw";
+  closeAcctMenu(); acctMsg(""); acctUi();
+  if (section === "pw") { $("pwmsg").textContent = ""; $("pwold").value = $("pwnew").value = ""; $("pwdlg").showModal(); $("pwold").focus(); return; }
   if (!$("acctdlg").open) $("acctdlg").showModal();
-  const el = { save: "savesec", mine: "minesec", review: "reviewsec", pw: "pwform", versions: "versec" }[section];
+  const el = { save: "savesec", mine: "minesec", review: "reviewsec", versions: "versec" }[section];
   if (section === "versions") loadVersions();
   if (el) $(el).scrollIntoView({ block: "start" });
-  if (section === "save") $("savetitle").focus(); else if (section === "pw") $("pwold").focus();
+  if (section === "save") $("savetitle").focus();
   loadMe();
 }
 $("acctbtn").addEventListener("click", (e) => {
@@ -7132,9 +7139,6 @@ $("acctmenu").addEventListener("click", async (e) => {
   if (go === "update") { closeAcctMenu(); updateSite(); return; }
   if (go === "research") { closeAcctMenu(); openResearch(); return; }
   if (go === "google") { closeAcctMenu(); openGoogleLink(); return; }
-  if (go === "theme") { const dark = !darkUi(); if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
-    try { if (dark) localStorage.setItem("radif-theme", "dark"); else localStorage.removeItem("radif-theme"); } catch (err) {}
-    $("accttheme").textContent = dark ? "Light mode" : "Dark mode"; closeAcctMenu(); return; }
   if (go === "out") { closeAcctMenu(); try { await call("POST", "auth/logout"); } catch (err) {} setToken(""); return; }
   openAcct(go);
 });
@@ -7190,7 +7194,11 @@ function loadGsi() {
   return GSI;
 }
 const darkUi = () => document.documentElement.dataset.theme === "dark";
-if ($("accttheme")) $("accttheme").textContent = darkUi() ? "Light mode" : "Dark mode";
+const SUN = "M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM7.25 0h1.5v2.5h-1.5zM7.25 13.5h1.5V16h-1.5zM0 7.25h2.5v1.5H0zM13.5 7.25H16v1.5h-2.5zM2.2 3.26l1.06-1.06 1.77 1.77-1.06 1.06zM10.97 12.03l1.06-1.06 1.77 1.77-1.06 1.06zM2.2 12.74l1.77-1.77 1.06 1.06-1.77 1.77zM10.97 3.97l1.77-1.77 1.06 1.06-1.77 1.77z", MOON = "M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z";
+function themeUi() { const d = darkUi(), t = d ? "Light mode" : "Dark mode"; $("themeic").setAttribute("d", d ? SUN : MOON); $("themebtn").title = t; $("themebtn").setAttribute("aria-label", t); }
+themeUi();
+$("themebtn").addEventListener("click", () => { const dark = !darkUi(); if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+  try { if (dark) localStorage.setItem("radif-theme", "dark"); else localStorage.removeItem("radif-theme"); } catch (err) {} themeUi(); });
 async function setupGoogle() {
   const cfg = await authConfig();
   signMode(SIGN);
@@ -7248,11 +7256,12 @@ $("signform").addEventListener("submit", async (e) => {
   } catch (err) { signErr(err); }
   finally { $("signsend").disabled = false; }
 });
-$("pwcancel").addEventListener("click", () => { $("pwform").hidden = true; });
+$("pwcancel").addEventListener("click", () => $("pwdlg").close());
+$("pwclose").addEventListener("click", () => $("pwdlg").close());
 $("pwform").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { const out = await call("PATCH", "me", { old_password: $("pwold").value, password: $("pwnew").value }); setToken(out.token); $("pwold").value = $("pwnew").value = ""; $("pwform").hidden = true; acctMsg("Password changed"); await loadMe(); }
-  catch (err) { acctMsg(err.message, true); }
+  try { const out = await call("PATCH", "me", { old_password: $("pwold").value, password: $("pwnew").value }); setToken(out.token); $("pwold").value = $("pwnew").value = ""; $("pwmsg").style.color = ""; $("pwmsg").textContent = "Password changed"; await loadMe(); }
+  catch (err) { $("pwmsg").style.color = "var(--bad)"; $("pwmsg").textContent = err.message; }
 });
 async function savePiece(asNew) {
   flushMarks();
