@@ -1071,6 +1071,21 @@ class BookPages(TestCase):
         self.assertEqual((a.span_last_page, a.span_last_sys), (2, 2))
         self.assertFalse(Piece.objects.filter(id=b.id).exists())
 
+    def test_a_join_across_a_clef_change(self):
+        rt = ("book: During 1995\ndastgah: Shur\ngusheh: Daramad 1\nnumber: 1\npage: 85\nclef: G\nkey: Bk4\n\n"
+              "G4/4 A4\nB4/4 C5\npage: 86\nD5/4 E5\nF5/2\n")
+        self.call("patch", f"pieces/{self.p1}", {"rt": rt}, self.boss)
+        self.call("post", f"books/{self.key}/span", {"piece": self.p1, "first": [1, 2], "last": [2, 2]}, self.boss)
+        st, out = self.call("post", f"books/{self.key}/split", {"piece": self.p1, "at": [2, 1], "gusheh": "Kereshmeh"}, self.ed)
+        self.assertEqual(st, 200, out)
+        b = Piece.objects.get(id=out["made"])
+        Piece.objects.filter(id=b.id).update(rt=b.rt.replace("clef: G", "clef: F"))
+        st, out = self.call("post", f"books/{self.key}/join", {"piece": self.p1, "with": b.id}, self.ed)
+        self.assertEqual(st, 200, out)
+        a = Piece.objects.get(id=self.p1).rt
+        self.assertIn('\n[clef: F] D5/4 ["Kereshmeh"] E5\n', a)  # drawn inside the music: no clef: line between systems
+        self.assertEqual(a.count("clef:"), 2)
+
     def test_a_title_on_the_first_note(self):
         from .views import with_title
         self.assertEqual(with_title("({D5/16 C5/16} A5/2) r/8", "X"), '({D5/16 ["X"] C5/16} A5/2) r/8')
