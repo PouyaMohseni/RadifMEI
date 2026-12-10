@@ -15,21 +15,23 @@
   --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
 }
+/* text on the accent: white, on the dark mode's light teal near-black (as Material did) */
+:root { --on-accent: #fff; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
-    --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
-    --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+    --paper: #212121; --sheet: #303030; --ink: #e0e0e0; --muted: #b0b0b0; --rule: #424242;
+    --accent: #4db6ac; --accent-soft: #37504d; --bad: #e57373; --bad-soft: #452f2f; --warn: #ffd54f; --warn-soft: #423a22;
+    --score-bg: #f4f2ec; --hover: #3d3d3d; --bar-line: #424242; --pane-line: #424242; --hit: #c2410c; color-scheme: dark; --on-accent: #212121;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
-    --r-shahed: #f08a5d; --r-ist: #4fc1c3; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #0f1416;
+    --r-shahed: #f08a5d; --r-ist: #4db6ac; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #212121;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0f1416; --sheet: #161d20; --ink: #e4ebec; --muted: #97a5ab; --rule: #2a3438;
-  --accent: #4fc1c3; --accent-soft: #173537; --bad: #f0a07a; --bad-soft: #2c1c15; --warn: #ffd66b; --warn-soft: #2e2810;
-  --score-bg: #f4f2ec; --hover: #1e272b; --bar-line: #2a3438; --pane-line: #2a3438; --hit: #c2410c; color-scheme: dark;
+  --paper: #212121; --sheet: #303030; --ink: #e0e0e0; --muted: #b0b0b0; --rule: #424242;
+  --accent: #4db6ac; --accent-soft: #37504d; --bad: #e57373; --bad-soft: #452f2f; --warn: #ffd54f; --warn-soft: #423a22;
+  --score-bg: #f4f2ec; --hover: #3d3d3d; --bar-line: #424242; --pane-line: #424242; --hit: #c2410c; color-scheme: dark; --on-accent: #212121;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
-    --r-shahed: #f08a5d; --r-ist: #4fc1c3; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #0f1416;
+    --r-shahed: #f08a5d; --r-ist: #4db6ac; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #212121;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--f-body);
@@ -188,18 +190,16 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .seg button { border: 0; border-radius: 0; background: none; padding: 7px 18px; font: 500 13px/1 var(--f-body); color: var(--ink); }
 .seg button + button { border-left: 1px solid var(--rule); }
 .seg button:hover { background: var(--hover); }
-.seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.seg button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 .books.one { grid-template-columns: minmax(0, 1fr); } .books.one .booklist { display: none; }
 /* a book's scanned pages, for the editors of its pieces: each system with the pieces that take it */
 .bpwrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; padding: 12px; align-items: start; }
-@media (max-width: 1100px) { .bpwrap { grid-template-columns: minmax(0, 1fr); } .bpside { order: -1; position: sticky; top: 0; z-index: 3; max-height: 45vh; } }
 .bpages { display: grid; gap: 14px; min-width: 0; }
 .bpg { margin: 0; }
 .bpg figcaption { font-size: 12px; color: var(--muted); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 .bpg figcaption .no { color: var(--bad); }
 .bpg.empty .pic { opacity: .55; }
 .bpg-in { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px; }
-@media (max-width: 600px) { .bpg-in { grid-template-columns: 5.5em minmax(0, 1fr); } .bpwrap { padding: 6px; } }
 .bpg .gut { position: relative; font-size: 11.5px; line-height: 1.25; }
 .bpg .gut span { position: absolute; left: 0; right: 0; padding: 1px 5px; border-left: 3px solid var(--rule); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sheet); }
 .bpg .gut span.cont { color: var(--muted); border-left-style: dotted; }
@@ -227,6 +227,28 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .bplist .n { color: var(--muted); font-variant-numeric: tabular-nums; }
 .bplist .at { grid-column: 2; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bplist .at.none { color: var(--bad); }
+#bppick, .bpctl .row.m { display: none; }
+/* a phone or a tablet: the controls in a bar along the bottom, the pieces in a menu, one Earlier/Later for the end
+   chosen (Start or End); the pieces' names over the page */
+@media (max-width: 1100px) {
+  .bpwrap { grid-template-columns: minmax(0, 1fr); padding-bottom: 140px; }
+  .bpside { position: fixed; left: 0; right: 0; bottom: 0; top: auto; max-height: none; overflow: visible; z-index: 20; border-width: 1px 0 0; border-radius: 0; }
+  .bplist, .bpctl .who, .bpctl .row.d { display: none; }
+  .bpctl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-bottom: 0; }
+  #bppick { display: block; grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 16px; padding: 7px 8px; }
+  .bpctl .seg { grid-column: 1 / 3; }
+  .bpctl .row.m { display: contents; }
+  .bpctl .row.m button { padding: 8px 0; font-size: 13px; }
+  .bpctl .row.m .bpclear { grid-row: 3; grid-column: 4; }
+  .bpctl .say { grid-row: 3; grid-column: 1 / 4; align-self: center; min-height: 0; }
+}
+@media (max-width: 700px) {
+  .bpwrap { padding: 6px 6px 140px; }
+  .bpg-in { grid-template-columns: minmax(0, 1fr); }
+  .bpg .gut, .bpg .pic { grid-area: 1 / 1; }
+  .bpg .gut { z-index: 2; pointer-events: none; }
+  .bpg .gut span { right: auto; max-width: 70%; background: color-mix(in srgb, var(--sheet) 88%, transparent); }
+}
 /* each book's contents, set like the fehrest at the back of the book: the gusheh, its name in the book, a dotted
    leader to the page */
 table.contents.fehrest td { border-bottom: 0; padding-block: 4px; }
@@ -359,7 +381,7 @@ table.ladder td.none { color: var(--muted); }
 @media (max-width: 640px) { header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; } nav.tabs a { padding: 7px 8px; } }
 .acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; }
 .acct .who:hover { background: var(--hover); }
-.acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
+.acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
 .pageload { margin: 48px auto; text-align: center; color: var(--muted); }
 #pieces.loading { opacity: .5; transition: opacity .2s; }
 </style>
@@ -1735,10 +1757,12 @@ function booksPage() {
         <div class="bpg-in"><div class="gut"></div><div class="pic" style="aspect-ratio:${pg.w} / ${pg.h}"><img loading="lazy" decoding="async" alt="${esc(b)}, scan ${pg.n}" src="${esc(atApi(pg.image))}">${sysOf(pg).map((_, i) => { const [t, bt] = bandOf(pg, i + 1);
           return `<div class="sys" data-n="${pg.n}" data-k="${i + 1}" style="top:${(t / pg.h) * 100}%;height:${((bt - t) / pg.h) * 100}%"></div>`; }).join("")}</div></div></figure>`).join("") : `<p class="status">This book's pages are not on the server yet.</p>`}</div>
       <aside class="bpside"><div class="bpctl"><div class="who" id="bpwho"></div>
+        <select id="bppick" aria-label="Piece"><option value="">Choose a piece</option>${d.pieces.map((p) => `<option value="${esc(p.id)}"${p.editable ? "" : " disabled"}>${esc([p.number, p.gusheh].filter(Boolean).join(". "))} · ${esc(p.mode)}</option>`).join("")}</select>
         <span class="seg" role="tablist" aria-label="A click on a system sets"><button type="button" role="tab" data-end="0">Start</button><button type="button" role="tab" data-end="1">End</button></span>
-        <div class="row"><span>Start</span><button type="button" data-mv="first,-1">Earlier</button><button type="button" data-mv="first,1">Later</button></div>
-        <div class="row"><span>End</span><button type="button" data-mv="last,-1">Earlier</button><button type="button" data-mv="last,1">Later</button></div>
-        <div class="row"><span></span><button type="button" id="bpclear">No pages</button><button type="button" id="bpgo">Show</button></div>
+        <div class="row d"><span>Start</span><button type="button" data-mv="first,-1">Earlier</button><button type="button" data-mv="first,1">Later</button></div>
+        <div class="row d"><span>End</span><button type="button" data-mv="last,-1">Earlier</button><button type="button" data-mv="last,1">Later</button></div>
+        <div class="row d"><span></span><button type="button" class="bpclear">No pages</button><button type="button" id="bpgo">Show</button></div>
+        <div class="row m"><button type="button" data-mv="cur,-1">Earlier</button><button type="button" data-mv="cur,1">Later</button><button type="button" class="bpclear">No pages</button></div>
         <div class="say" id="bpsay"></div></div>
         <ul class="bplist" id="bplist">${d.pieces.map((p) => `<li><button type="button" data-id="${esc(p.id)}"${p.editable ? "" : " disabled"}><span class="n">${esc(p.number)}</span><span>${esc(p.mode)} · ${esc(p.gusheh)}</span><span class="at"></span></button></li>`).join("")}</ul></aside></div></section>`;
     paintPages();
@@ -1773,7 +1797,8 @@ function booksPage() {
       bt.setAttribute("aria-pressed", String(p.id === PG.sel)); at.textContent = atText(p.span, d.pages); at.classList.toggle("none", !p.span); }
     $("bpwho").textContent = sel ? `${pieceName(sel)}, ${sel.mode}` : "Choose a piece";
     document.querySelectorAll(".bpctl [data-end]").forEach((x) => x.setAttribute("aria-selected", String(!!sel && (x.dataset.end === "1") === PG.end)));
-    document.querySelectorAll(".bpctl button").forEach((x) => { x.disabled = !sel || (!sel.span && !!x.dataset.mv) || (!sel.span && (x.id === "bpclear" || x.id === "bpgo")); });
+    document.querySelectorAll(".bpctl button").forEach((x) => { x.disabled = !sel || (!sel.span && (!!x.dataset.mv || x.classList.contains("bpclear") || x.id === "bpgo")); });
+    $("bppick").value = PG.sel;
     const say = $("bpsay"); say.textContent = PG.say; say.classList.toggle("bad", PG.bad);
   };
   const saveSpan = async (p, first, last) => {
@@ -1792,12 +1817,12 @@ function booksPage() {
     const mode = e.target.closest(".bpctl [data-end]");
     if (mode && sel) { PG.end = mode.dataset.end === "1"; paintPages(); return; }
     const mv = e.target.closest(".bpctl [data-mv]");
-    if (mv && sel && sel.span) { const [which, by] = mv.dataset.mv.split(","), all = flat(), i = all.findIndex((x) => cmpAt(x, sel.span[which]) === 0), j = i + +by;
+    if (mv && sel && sel.span) { let [which, by] = mv.dataset.mv.split(","); if (which === "cur") which = PG.end ? "last" : "first"; const all = flat(), i = all.findIndex((x) => cmpAt(x, sel.span[which]) === 0), j = i + +by;
       if (i < 0 || j < 0 || j >= all.length) return;
       const sp = { first: sel.span.first, last: sel.span.last, [which]: all[j] };
       if (cmpAt(sp.first, sp.last) > 0) return;
       saveSpan(sel, sp.first, sp.last); return; }
-    if (e.target.id === "bpclear" && sel) { saveSpan(sel, null, null); return; }
+    if (e.target.closest(".bpclear") && sel) { saveSpan(sel, null, null); return; }
     if (e.target.id === "bpgo" && sel) { showPiece(sel); return; }
     if (e.target.id === "bpnext") { const y = window.scrollY + 80, gaps = [...$("bpages").querySelectorAll(".sys.none, .bpg.empty")], next = gaps.find((x) => x.getBoundingClientRect().top + window.scrollY > y) || gaps[0];
       if (next) next.scrollIntoView({ behavior: "smooth", block: next.classList.contains("bpg") ? "start" : "center" }); return; }
@@ -1811,6 +1836,9 @@ function booksPage() {
       saveSpan(sel, first, last);
     }
   });
+  $("toc").addEventListener("change", (e) => {
+    if (e.target.id !== "bppick" || !PG.data) return;
+    PG.sel = e.target.value; PG.end = false; PG.say = ""; paintPages(); showPiece(PG.data.pieces.find((p) => p.id === PG.sel)); });
   const filterRows = (val) => {
     const w = gnorm(val), wf = val.trim();
     $("toc").querySelectorAll("table.contents").forEach((tb) => { let n = 0;
