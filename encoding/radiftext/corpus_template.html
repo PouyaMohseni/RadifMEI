@@ -196,6 +196,8 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .bpages { display: grid; gap: 14px; min-width: 0; }
 .bpg { margin: 0; }
 .bpg figcaption { font-size: 12px; color: var(--muted); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.bpg figcaption .no { color: var(--bad); }
+.bpg.empty .pic { opacity: .55; }
 .bpg-in { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px; }
 @media (max-width: 600px) { .bpg-in { grid-template-columns: 5.5em minmax(0, 1fr); } .bpwrap { padding: 6px; } }
 .bpg .gut { position: relative; font-size: 11.5px; line-height: 1.25; }
@@ -1729,7 +1731,7 @@ function booksPage() {
     }
     const d = PG.data;
     $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><button type="button" id="bpnext" style="margin-left:auto">Next uncovered</button></header>
-      <div class="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}</figcaption>
+      <div class="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}<span class="no"></span></figcaption>
         <div class="bpg-in"><div class="gut"></div><div class="pic" style="aspect-ratio:${pg.w} / ${pg.h}"><img loading="lazy" decoding="async" alt="${esc(b)}, scan ${pg.n}" src="${esc(atApi(pg.image))}">${sysOf(pg).map((_, i) => { const [t, bt] = bandOf(pg, i + 1);
           return `<div class="sys" data-n="${pg.n}" data-k="${i + 1}" style="top:${(t / pg.h) * 100}%;height:${((bt - t) / pg.h) * 100}%"></div>`; }).join("")}</div></div></figure>`).join("") : `<p class="status">This book's pages are not on the server yet.</p>`}</div>
       <aside class="bpside"><div class="bpctl"><div class="who" id="bpwho"></div>
@@ -1745,10 +1747,14 @@ function booksPage() {
   const paintPages = () => {
     const d = PG.data; if (!d || !$("bpages")) return;
     const sel = d.pieces.find((p) => p.id === PG.sel);
-    let none = 0;
+    let none = 0, empty = 0;
     for (const fig of $("bpages").querySelectorAll(".bpg")) {
       const pg = d.pages.find((x) => x.n === +fig.dataset.n), gut = fig.querySelector(".gut"), marks = [];
-      const music = !!(pg.staves && pg.staves.length);
+      // a page no piece touches (often text, its lines of prose taken for systems): marked as a whole
+      const used = d.pieces.some((p) => p.span && cmpAt(p.span.first, [pg.n, 999]) <= 0 && cmpAt([pg.n, 0], p.span.last) <= 0);
+      fig.classList.toggle("empty", !used); empty += !used;
+      fig.querySelector("figcaption .no").textContent = used ? "" : " · no piece";
+      const music = used && !!(pg.staves && pg.staves.length);
       for (const el of fig.querySelectorAll(".sys")) {
         const at = [pg.n, +el.dataset.k], by = d.pieces.filter((p) => covers(p.span, at));
         const empty = music && !by.length; none += empty;
@@ -1761,8 +1767,8 @@ function booksPage() {
       gut.innerHTML = marks.filter(([, p]) => !seen.has(p.id) && seen.add(p.id)).map(([top, p, starts]) => { const k = at.get(top) || 0; at.set(top, k + 1);
         return `<span style="top:calc(${top} + ${k * 1.35}em)" class="${[p.id === PG.sel ? "sel" : "", starts ? "" : "cont"].join(" ").trim()}" title="${esc(p.mode + " · " + p.gusheh)}">${esc(pieceName(p))}</span>`; }).join("");
     }
-    $("bpmeta").textContent = `${d.pages.length} pages · ${none} system${none === 1 ? "" : "s"} in no piece`;
-    $("bpnext").disabled = !none;
+    $("bpmeta").textContent = `${d.pages.length} pages · ${empty} with no piece · ${none} system${none === 1 ? "" : "s"} in no piece on the others`;
+    $("bpnext").disabled = !none && !empty;
     for (const bt of $("bplist").querySelectorAll("button")) { const p = d.pieces.find((x) => x.id === bt.dataset.id), at = bt.querySelector(".at");
       bt.setAttribute("aria-pressed", String(p.id === PG.sel)); at.textContent = atText(p.span, d.pages); at.classList.toggle("none", !p.span); }
     $("bpwho").textContent = sel ? `${pieceName(sel)}, ${sel.mode}` : "Choose a piece";
@@ -1793,8 +1799,8 @@ function booksPage() {
       saveSpan(sel, sp.first, sp.last); return; }
     if (e.target.id === "bpclear" && sel) { saveSpan(sel, null, null); return; }
     if (e.target.id === "bpgo" && sel) { showPiece(sel); return; }
-    if (e.target.id === "bpnext") { const y = window.scrollY + 80, next = [...$("bpages").querySelectorAll(".sys.none")].find((x) => x.getBoundingClientRect().top + window.scrollY > y) || $("bpages").querySelector(".sys.none");
-      if (next) next.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (e.target.id === "bpnext") { const y = window.scrollY + 80, gaps = [...$("bpages").querySelectorAll(".sys.none, .bpg.empty")], next = gaps.find((x) => x.getBoundingClientRect().top + window.scrollY > y) || gaps[0];
+      if (next) next.scrollIntoView({ behavior: "smooth", block: next.classList.contains("bpg") ? "start" : "center" }); return; }
     const sys = e.target.closest(".bpg .sys");
     if (sys) {
       const at = [+sys.dataset.n, +sys.dataset.k];
