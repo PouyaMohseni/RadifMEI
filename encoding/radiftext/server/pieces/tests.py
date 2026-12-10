@@ -1066,9 +1066,18 @@ class BookPages(TestCase):
         st, out = self.call("post", f"books/{self.key}/join", {"piece": self.p1, "with": b.id}, self.ed)
         self.assertEqual(st, 200, out)
         a = Piece.objects.get(id=self.p1)
-        self.assertEqual(a.rt, rt.replace("% the second page\n", "").replace("key: Bk4 Ek5\n", "key: Bk4 Ek5\n% the second page\n"))
+        self.assertEqual(a.rt, rt.replace("% the second page\n", "").replace("key: Bk4 Ek5\n", "key: Bk4 Ek5\n% the second page\n")
+                         .replace("D5/4 E5", 'D5/4 ["Kereshmeh"] E5'))  # the joined piece's name, on its staff
         self.assertEqual((a.span_last_page, a.span_last_sys), (2, 2))
         self.assertFalse(Piece.objects.filter(id=b.id).exists())
+
+    def test_a_title_on_the_first_note(self):
+        from .views import with_title
+        self.assertEqual(with_title("({D5/16 C5/16} A5/2) r/8", "X"), '({D5/16 ["X"] C5/16} A5/2) r/8')
+        self.assertEqual(with_title("free E5/2 [fermata] r/4", "X"), 'free E5/2 ["X", fermata] r/4')
+        self.assertEqual(with_title("E4+F4/4 [f0] G4", "X"), 'E4+F4/4 ["X", f0] G4')
+        self.assertEqual(with_title('D5/16 ["X", tempo 4=76] C5', "X"), 'D5/16 ["X", tempo 4=76] C5')
+        self.assertEqual(with_title("r/4 G4/8", "X"), 'r/4 ["X"] G4/8')
 
     def test_add_a_piece_on_the_pages(self):
         url = f"books/{self.key}/add"
