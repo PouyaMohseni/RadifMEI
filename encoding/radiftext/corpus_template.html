@@ -1,4 +1,5 @@
 <title>{{PAGE_TITLE}} | Radif Editor</title>
+<script>try { if (localStorage.getItem("radif-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,15 +18,6 @@
 }
 /* text on the accent: white, on the dark mode's light teal near-black (as Material did) */
 :root { --on-accent: #fff; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #212121; --sheet: #303030; --ink: #e0e0e0; --muted: #b0b0b0; --rule: #424242;
-    --accent: #4db6ac; --accent-soft: #37504d; --bad: #e57373; --bad-soft: #452f2f; --warn: #ffd54f; --warn-soft: #423a22;
-    --score-bg: #f4f2ec; --hover: #3d3d3d; --bar-line: #424242; --pane-line: #424242; --hit: #c2410c; color-scheme: dark; --on-accent: #212121;
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
-    --r-shahed: #f08a5d; --r-ist: #4db6ac; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #212121;
-  }
-}
 :root[data-theme="dark"] {
   --paper: #212121; --sheet: #303030; --ink: #e0e0e0; --muted: #b0b0b0; --rule: #424242;
   --accent: #4db6ac; --accent-soft: #37504d; --bad: #e57373; --bad-soft: #452f2f; --warn: #ffd54f; --warn-soft: #423a22;
@@ -194,11 +186,13 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .books.one { grid-template-columns: minmax(0, 1fr); } .books.one .booklist { display: none; }
 /* a book's scanned pages, for the editors of its pieces: each system with the pieces that take it */
 .bpwrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; padding: 12px; align-items: start; }
+.bphead { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.bphead .seg button { padding: 7px 16px; }
 .bpages { display: grid; gap: 14px; min-width: 0; }
 .bpg { margin: 0; }
 .bpg figcaption { font-size: 12px; color: var(--muted); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 .bpg figcaption .no { color: var(--bad); }
-.bpg.empty .pic { opacity: .55; }
+.bpg.empty .pic img { opacity: .55; }
 .bpg-in { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px; }
 .bpg .gut { position: relative; font-size: 11.5px; line-height: 1.25; }
 .bpg .gut span { position: absolute; left: 0; right: 0; padding: 1px 5px; border-left: 3px solid var(--rule); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sheet); }
@@ -206,19 +200,43 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .bpg .gut span.sel { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
 .bpg .pic { position: relative; border: 1px solid var(--pane-line); background: #fff; max-width: 760px; }
 .bpg .pic img { display: block; width: 100%; height: auto; }
-.bpg .sys { position: absolute; left: 0; right: 0; border-top: 1px dashed rgb(0 0 0 / .12); cursor: pointer; }
-.bpg .sys:hover { background: rgb(13 115 120 / .08); }
+/* a system: where a piece starts, a line over it; in no piece, red; of the piece chosen, teal with its start and end named */
+.bpg .sys { position: absolute; left: 0; right: 0; border-top: 1px dashed rgb(0 0 0 / .12); }
+.bpg .sys.in, .bpwrap.edit .bpg .sys { cursor: pointer; }
+.bpg .sys.top { border-top: 2px solid rgb(0 0 0 / .45); }
+.bpg .sys.in:hover, .bpwrap.edit .bpg .sys:hover { background: rgb(13 115 120 / .08); }
 .bpg .sys.none { background: color-mix(in srgb, var(--bad) 13%, transparent); }
 .bpg .sys.on { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.bpg .sys.here { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bpg .sys .end { position: absolute; right: 0; padding: 2px 7px; font: 600 11px/1.2 var(--f-body); background: var(--accent); color: var(--on-accent); pointer-events: none; }
+.bpg .sys .end.s { top: 0; border-radius: 0 0 0 3px; } .bpg .sys .end.e { bottom: 0; border-radius: 3px 0 0 0; }
+/* what can be done at a system (Edit): under it */
+.bpop { position: absolute; left: 10px; z-index: 6; width: min(250px, calc(100% - 20px)); background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .14); padding: 4px; display: grid; gap: 1px; font: 13px/1.3 var(--f-body); color: var(--ink); }
+.bpop .hd { display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bpop .hd button { margin-left: auto; border: 0; background: none; padding: 4px; display: grid; color: var(--muted); border-radius: 3px; }
+.bpop .hd button:hover { background: var(--hover); color: var(--ink); }
+.bpop > button { text-align: left; border: 0; background: none; padding: 8px; border-radius: 3px; font: 13px/1.3 var(--f-body); color: var(--ink); }
+.bpop > button:hover { background: var(--hover); }
+.bpop > button:disabled { color: var(--muted); cursor: default; background: none; }
+.bpop hr { border: 0; border-top: 1px solid var(--pane-line); margin: 3px 0; width: 100%; }
+.bpop form { display: grid; gap: 7px; padding: 2px 6px 6px; }
+.bpop label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.bpop input, .bpop select { font: 14px/1.2 var(--f-body); padding: 6px 7px; width: 100%; min-width: 0; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; }
+.bpop .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+.bpop .two button { padding: 7px 0; border-radius: 3px; }
+.bpop .go, .bpctl .ops .go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .bpside { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; }
 .bpctl { padding: 10px; border-bottom: 1px solid var(--pane-line); display: grid; gap: 7px; position: sticky; top: 0; background: var(--sheet); z-index: 1; }
-.bpctl .who { font-weight: 600; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bpctl .row { display: grid; grid-template-columns: 3.2em 1fr 1fr; gap: 6px; align-items: center; font-size: 12.5px; }
-.bpctl .row button { padding: 5px 0; font-size: 12.5px; }
-.bpctl .seg { display: grid; grid-template-columns: 1fr 1fr; }
-.bpctl .seg button { padding: 6px 0; }
-.bpctl .say { font-size: 12px; color: var(--muted); min-height: 1.3em; }
-.bpctl .say.bad { color: var(--bad); }
+.bpctl .who { display: flex; flex-wrap: nowrap; gap: 8px; align-items: baseline; min-height: 1.3em; }
+.bpctl .who span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.bpctl .who a { margin-left: auto; font-size: 12.5px; }
+.bpctl .mvs { display: grid; grid-template-columns: 3.2em 1fr 1fr; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.bpctl .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bpctl .mvs button, .bpctl .ops button { padding: 6px 0; font-size: 12.5px; border-radius: 3px; }
+.bpctl .say { font-size: 12px; color: var(--muted); min-height: 1.3em; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bpctl .say.bad { color: var(--bad); white-space: normal; }
+.bpwrap.view .edonly { display: none; }
 .bplist { list-style: none; margin: 0; padding: 4px; }
 .bplist button { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 2px 6px; width: 100%; text-align: left; border: 0; border-radius: 3px; background: none; padding: 5px 6px; font: 13px/1.3 var(--f-body); color: var(--ink); }
 .bplist button:hover { background: var(--hover); }
@@ -227,23 +245,25 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .bplist .n { color: var(--muted); font-variant-numeric: tabular-nums; }
 .bplist .at { grid-column: 2; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bplist .at.none { color: var(--bad); }
-#bppick, .bpctl .row.m { display: none; }
-/* a phone or a tablet: the controls in a bar along the bottom, the pieces in a menu, one Earlier/Later for the end
-   chosen (Start or End); the pieces' names over the page */
+#bppick { display: none; }
+/* a phone or a tablet: the controls in a bar along the bottom, the pieces in a menu; the pieces' names over the page */
 @media (max-width: 1100px) {
-  .bpwrap { grid-template-columns: minmax(0, 1fr); padding-bottom: 140px; }
+  .bpwrap { grid-template-columns: minmax(0, 1fr); padding-bottom: 150px; }
   .bpside { position: fixed; left: 0; right: 0; bottom: 0; top: auto; max-height: none; overflow: visible; z-index: 20; border-width: 1px 0 0; border-radius: 0; }
-  .bplist, .bpctl .who, .bpctl .row.d { display: none; }
-  .bpctl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-bottom: 0; }
-  #bppick { display: block; grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 16px; padding: 7px 8px; }
-  .bpctl .seg { grid-column: 1 / 3; }
-  .bpctl .row.m { display: contents; }
-  .bpctl .row.m button { padding: 8px 0; font-size: 13px; }
-  .bpctl .row.m .bpclear { grid-row: 3; grid-column: 4; }
-  .bpctl .say { grid-row: 3; grid-column: 1 / 4; align-self: center; min-height: 0; }
+  .bplist, .bpctl .who { display: none; }
+  .bpctl { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "pick pick pick" "mvs mvs mvs" "say join clear"; gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-bottom: 0; }
+  .bpwrap.view .bpctl { grid-template-areas: "pick pick pick" "say say say"; }
+  #bppick { display: block; grid-area: pick; width: 100%; min-width: 0; font-size: 16px; padding: 7px 8px; }
+  .bpctl .mvs { grid-area: mvs; grid-template-columns: auto 1fr 1fr auto 1fr 1fr; }
+  .bpctl .ops { display: contents; }
+  #bpjoin { grid-area: join; } .bpctl .bpclear { grid-area: clear; }
+  .bpctl .mvs button, .bpctl .ops button { padding: 8px 12px; font-size: 13px; }
+  .bpctl .say { grid-area: say; align-self: center; min-height: 0; }
 }
 @media (max-width: 700px) {
-  .bpwrap { padding: 6px 6px 140px; }
+  .bpwrap { padding: 6px 6px 150px; }
+  .bphead .seg button { padding: 7px 12px; }
   .bpg-in { grid-template-columns: minmax(0, 1fr); }
   .bpg .gut, .bpg .pic { grid-area: 1 / 1; }
   .bpg .gut { z-index: 2; pointer-events: none; }
@@ -1718,9 +1738,11 @@ function booksPage() {
       return v ? `<td>${v.map((it) => it.closed ? `<span class="shut">${it.page ? "p. " + esc(it.page) : "–"}</span>` : `<a href="${esc(it.href)}">${it.page ? "p. " + esc(it.page) : "open"}</a>`).join(", ")}</td>` : `<td class="no">–</td>`; }).join("")}<td class="lk"><a href="${cmp(m, g)}">Compare</a></td></tr>`).join("");
     $("toc").innerHTML = `<section class="toc"><header><h2>${esc(m)}${DASTGAH_FA[m] ? ` <span class="fa" lang="fa" style="font-weight:400;color:var(--muted)">${DASTGAH_FA[m]}</span>` : ""}</h2><span class="meta">${gs.length} gushehs · ${here.length} book${here.length > 1 ? "s" : ""}</span></header>${nav}<div class="wide"><table class="counts map">${head}<tbody>${body}</tbody></table></div></section>`;
   };
-  // 3. the book's scanned pages: each system with the pieces that take it (none: marked); a piece chosen in the list,
-  // a click on a system moves its start or its end there, and Earlier / Later move them by one system
-  const PG = { key: "", data: null, sel: "", end: false, say: "", bad: false };
+  // 3. the book's scanned pages: each system with the pieces that take it (none: marked). View: a piece chosen (in the
+  // list or on the page) is shown where it stands. Edit: a click on a system opens what can be done there (start or end
+  // the piece chosen there, split it there, extend it to there, a new piece over systems in none); Earlier / Later move
+  // its start and end by one system, Join next makes the next piece its end
+  const PG = { key: "", data: null, sel: "", say: "", bad: false, edit: false, pop: null, form: "", join: false, ids: "" };
   const tokOf = () => { try { return localStorage.getItem("radif-editor-token"); } catch (e) { return null; } };
   const bookApi = async (key, path, body) => {
     const r = await fetch(API + "/api/books/" + encodeURIComponent(key) + "/" + path, body ? { method: "POST", headers: { Authorization: "Bearer " + tokOf(), "Content-Type": "application/json" }, body: JSON.stringify(body) } : { headers: { Authorization: "Bearer " + tokOf() } });
@@ -1735,9 +1757,21 @@ function booksPage() {
   const cmpAt = (a, b) => a[0] - b[0] || a[1] - b[1];
   const covers = (sp, at) => !!(sp && cmpAt(sp.first, at) <= 0 && cmpAt(at, sp.last) <= 0);
   const flat = () => PG.data.pages.flatMap((pg) => sysOf(pg).map((_, i) => [pg.n, i + 1]));
-  const atText = (sp, pages) => { if (!sp) return "no pages"; const lb = (n) => { const pg = pages.find((x) => x.n === n); return pg && pg.label ? "p. " + pg.label : "scan " + n; };
-    return `${lb(sp.first[0])} · ${sp.first[1]} – ${sp.first[0] === sp.last[0] ? "" : lb(sp.last[0]) + " · "}${sp.last[1]}`; };
+  const pgName = (n) => { const pg = PG.data.pages.find((x) => x.n === n); return pg && pg.label ? "p. " + pg.label : "scan " + n; };
+  const atText = (sp) => (!sp ? "no pages" : `${pgName(sp.first[0])} · ${sp.first[1]} – ${sp.first[0] === sp.last[0] ? "" : pgName(sp.last[0]) + " · "}${sp.last[1]}`);
   const pieceName = (p) => [p.number, p.gusheh].filter(Boolean).join(" ");
+  // the pieces in the book's order: where each starts on the pages (one on none: by its page)
+  const ordered = (ps) => { const k = (p) => (p.span ? p.span.first[0] * 1000 + p.span.first[1] : Math.floor((p.place || 0) / 100) * 1000);
+    return ps.slice().sort((a, b) => k(a) - k(b) || String(a.number).localeCompare(String(b.number), undefined, { numeric: true })); };
+  const hrefOf = (id) => (CORPUS.find((it) => it.meta && it.meta.id === id && !it.closed) || {}).href || "";
+  // the piece after one: the first to start where it ends or later
+  const nextOf = (p) => (p && p.span ? PG.data.pieces.filter((q) => q.id !== p.id && q.span && cmpAt(q.span.first, p.span.last) >= 0).sort((a, b) => cmpAt(a.span.first, b.span.first))[0] : null);
+  // a new piece at a system in none: to the end of the systems in none that follow it on pages of music
+  const gapEnd = (at) => { const all = flat(), music = (n) => { const pg = PG.data.pages.find((x) => x.n === n); return !!(pg.staves && pg.staves.length); };
+    let i = all.findIndex((x) => cmpAt(x, at) === 0);
+    while (i + 1 < all.length && music(all[i + 1][0]) && !PG.data.pieces.some((p) => covers(p.span, all[i + 1]))) i++;
+    return all[i]; };
+  const X_ICON = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
   const drawPages = async () => {
     const [list, cur] = bookList();
     $("booklist").innerHTML = list.map(([b, ps]) => `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${ps.length} piece${ps.length > 1 ? "s" : ""}</span></a>`).join("");
@@ -1745,32 +1779,73 @@ function booksPage() {
     const [b, ps] = cur, key = ((ps.find((it) => it.meta && it.meta.book_key) || {}).meta || {}).book_key || slug(b);
     document.title = `${b} | Pages | Radif Editor`;
     if (PG.key !== key || !PG.data) {
-      PG.key = key; PG.data = null; PG.sel = ""; PG.say = "";
+      Object.assign(PG, { key, data: null, sel: "", say: "", edit: false, pop: null, form: "", join: false });
       $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">Loading</span></header></section>`;
       let d; try { d = await bookApi(key, "pages"); } catch (e) { if (PG.key === key) $("toc").querySelector(".meta").textContent = e.message; return; }
       if (PG.key !== key) return;
-      PG.data = d;
+      d.pieces = ordered(d.pieces); PG.data = d;
     }
-    const d = PG.data;
-    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><button type="button" id="bpnext" style="margin-left:auto">Next uncovered</button></header>
-      <div class="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}<span class="no"></span></figcaption>
+    const d = PG.data, canEdit = d.pieces.some((p) => p.editable);
+    if (!canEdit) PG.edit = false;
+    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><span class="bphead">${canEdit ? `<span class="seg" role="tablist" aria-label="Mode" id="bpmode"><button type="button" role="tab" data-ed="0">View</button><button type="button" role="tab" data-ed="1">Edit</button></span>` : ""}<button type="button" id="bpnext">Next uncovered</button></span></header>
+      <div class="bpwrap" id="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}<span class="no"></span></figcaption>
         <div class="bpg-in"><div class="gut"></div><div class="pic" style="aspect-ratio:${pg.w} / ${pg.h}"><img loading="lazy" decoding="async" alt="${esc(b)}, scan ${pg.n}" src="${esc(atApi(pg.image))}">${sysOf(pg).map((_, i) => { const [t, bt] = bandOf(pg, i + 1);
           return `<div class="sys" data-n="${pg.n}" data-k="${i + 1}" style="top:${(t / pg.h) * 100}%;height:${((bt - t) / pg.h) * 100}%"></div>`; }).join("")}</div></div></figure>`).join("") : `<p class="status">This book's pages are not on the server yet.</p>`}</div>
-      <aside class="bpside"><div class="bpctl"><div class="who" id="bpwho"></div>
-        <select id="bppick" aria-label="Piece"><option value="">Choose a piece</option>${d.pieces.map((p) => `<option value="${esc(p.id)}"${p.editable ? "" : " disabled"}>${esc([p.number, p.gusheh].filter(Boolean).join(". "))} · ${esc(p.mode)}</option>`).join("")}</select>
-        <span class="seg" role="tablist" aria-label="A click on a system sets"><button type="button" role="tab" data-end="0">Start</button><button type="button" role="tab" data-end="1">End</button></span>
-        <div class="row d"><span>Start</span><button type="button" data-mv="first,-1">Earlier</button><button type="button" data-mv="first,1">Later</button></div>
-        <div class="row d"><span>End</span><button type="button" data-mv="last,-1">Earlier</button><button type="button" data-mv="last,1">Later</button></div>
-        <div class="row d"><span></span><button type="button" class="bpclear">No pages</button><button type="button" id="bpgo">Show</button></div>
-        <div class="row m"><button type="button" data-mv="cur,-1">Earlier</button><button type="button" data-mv="cur,1">Later</button><button type="button" class="bpclear">No pages</button></div>
-        <div class="say" id="bpsay"></div></div>
-        <ul class="bplist" id="bplist">${d.pieces.map((p) => `<li><button type="button" data-id="${esc(p.id)}"${p.editable ? "" : " disabled"}><span class="n">${esc(p.number)}</span><span>${esc(p.mode)} · ${esc(p.gusheh)}</span><span class="at"></span></button></li>`).join("")}</ul></aside></div></section>`;
-    paintPages();
+      <aside class="bpside" id="bpside"><div class="bpctl"><div class="who"><span id="bpwho"></span><a id="bpopen" hidden>Open</a></div>
+        <select id="bppick" aria-label="Piece"></select>
+        <div class="say" id="bpsay"></div>
+        <div class="mvs edonly"><span>Start</span><button type="button" data-mv="first,-1">Earlier</button><button type="button" data-mv="first,1">Later</button><span>End</span><button type="button" data-mv="last,-1">Earlier</button><button type="button" data-mv="last,1">Later</button></div>
+        <div class="ops edonly"><button type="button" id="bpjoin">Join next</button><button type="button" class="bpclear">No pages</button></div></div>
+        <ul class="bplist" id="bplist"></ul></aside></div></section>`;
+    PG.ids = ""; paintPages();
+  };
+  // what can be done at a system: for the piece chosen, start or end it there, split it there or extend it to there;
+  // in no piece, a new one; the other pieces there to choose
+  const popHtml = (at) => {
+    const d = PG.data, sel = d.pieces.find((p) => p.id === PG.sel && p.editable), here = d.pieces.filter((p) => covers(p.span, at));
+    const head = `<div class="hd"><span>${esc(pgName(at[0]))} · system ${at[1]}</span><button type="button" data-pop="close" aria-label="Close">${X_ICON}</button></div>`;
+    if (PG.form) {
+      const before = d.pieces.filter((p) => p.span && cmpAt(p.span.first, at) <= 0).sort((a, b) => cmpAt(b.span.first, a.span.first))[0], mode = (sel || before || d.pieces[0] || {}).mode;
+      const modes = [...new Set(d.pieces.map((p) => p.mode).filter(Boolean))];
+      return head + `<form data-form="${PG.form}">${PG.form === "add" ? `<label>Dastgah<select name="mode">${modes.map((m) => `<option${m === mode ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label>` : ""}
+        <label>Gusheh<input name="gusheh" autocomplete="off" required></label><label>Number<input name="number" autocomplete="off"></label>
+        <div class="two"><button type="button" data-pop="cancel">Cancel</button><button type="submit" class="go">${PG.form === "split" ? "Split" : "Add"}</button></div></form>`;
+    }
+    const acts = [];
+    if (sel && covers(sel.span, at)) {
+      if (cmpAt(at, sel.span.first)) acts.push(["start", "Start here"], ["split", "Split here"]);
+      if (cmpAt(at, sel.span.last)) acts.push(["end", "End here"]);
+    } else if (sel) acts.push(["extend", sel.span ? "Extend to here" : "Place here"]);
+    if (!here.length) acts.push(["add", "New piece here"]);
+    const others = here.filter((p) => p.id !== PG.sel);
+    return head + acts.map(([k, t]) => `<button type="button" data-pop="${k}">${t}</button>`).join("") + (others.length && acts.length ? "<hr>" : "")
+      + others.map((p) => `<button type="button" data-choose="${esc(p.id)}"${p.editable ? "" : " disabled"}>${esc(pieceName(p))}</button>`).join("");
+  };
+  const placePop = () => {
+    const old = $("bpages").querySelector(".bpop"), at = PG.edit && PG.pop, key = at ? at.join(",") + PG.form : "";
+    if (old && PG.form && old.dataset.key === key) return;  // a form being filled stays as it is
+    if (old) old.remove();
+    $("bpages").querySelectorAll(".sys.here").forEach((x) => x.classList.remove("here"));
+    if (!at) return;
+    const el = $("bpages").querySelector(`.sys[data-n="${at[0]}"][data-k="${at[1]}"]`); if (!el) return;
+    el.classList.add("here");
+    const pop = document.createElement("div"); pop.className = "bpop"; pop.dataset.key = key; pop.style.top = `calc(${el.style.top} + ${el.style.height} + 4px)`;
+    pop.innerHTML = popHtml(at); el.parentElement.appendChild(pop);
+    const r = pop.getBoundingClientRect(), room = innerHeight - (innerWidth <= 1100 ? $("bpside").getBoundingClientRect().height : 0) - 8;  // clear of the bar along the bottom
+    if (r.bottom > room) window.scrollBy({ top: r.bottom - room, behavior: "smooth" });
+    if (PG.form) pop.querySelector("input[name=gusheh]").focus();
   };
   // what changes on a click: the marks on the systems, the names in the margin, the list's places, the controls
   const paintPages = () => {
     const d = PG.data; if (!d || !$("bpages")) return;
-    const sel = d.pieces.find((p) => p.id === PG.sel);
+    const sel = d.pieces.find((p) => p.id === PG.sel), ed = PG.edit;
+    $("bpwrap").classList.toggle("view", !ed); $("bpwrap").classList.toggle("edit", ed);
+    document.querySelectorAll("#bpmode [data-ed]").forEach((x) => x.setAttribute("aria-selected", String((x.dataset.ed === "1") === ed)));
+    // the list and the menu of pieces: again when the pieces change
+    const ids = d.pieces.map((p) => [p.id, p.editable, p.number, p.gusheh, p.mode].join("/")).join("|") + ed;
+    if (ids !== PG.ids) { PG.ids = ids;
+      $("bplist").innerHTML = d.pieces.map((p) => `<li><button type="button" data-id="${esc(p.id)}"${ed && !p.editable ? " disabled" : ""}><span class="n">${esc(p.number)}</span><span>${esc(p.mode)} · ${esc(p.gusheh)}</span><span class="at"></span></button></li>`).join("");
+      $("bppick").innerHTML = `<option value="">Choose a piece</option>` + d.pieces.map((p) => `<option value="${esc(p.id)}"${ed && !p.editable ? " disabled" : ""}>${esc([p.number, p.gusheh].filter(Boolean).join(". "))} · ${esc(p.mode)}</option>`).join(""); }
     let none = 0, empty = 0;
     for (const fig of $("bpages").querySelectorAll(".bpg")) {
       const pg = d.pages.find((x) => x.n === +fig.dataset.n), gut = fig.querySelector(".gut"), marks = [];
@@ -1780,10 +1855,12 @@ function booksPage() {
       fig.querySelector("figcaption .no").textContent = used ? "" : " · no piece";
       const music = used && !!(pg.staves && pg.staves.length);
       for (const el of fig.querySelectorAll(".sys")) {
-        const at = [pg.n, +el.dataset.k], by = d.pieces.filter((p) => covers(p.span, at));
-        const empty = music && !by.length; none += empty;
-        el.classList.toggle("none", empty); el.classList.toggle("on", covers(sel && sel.span, at));
+        const at = [pg.n, +el.dataset.k], by = d.pieces.filter((p) => covers(p.span, at)), on = covers(sel && sel.span, at);
+        const gap = music && !by.length; none += gap;
+        el.classList.toggle("none", gap); el.classList.toggle("on", on); el.classList.toggle("in", !!by.length);
+        el.classList.toggle("top", by.some((p) => cmpAt(p.span.first, at) === 0));
         el.title = by.map(pieceName).join(", ") || (music ? "In no piece" : "");
+        el.innerHTML = on && ed ? (cmpAt(sel.span.first, at) === 0 ? `<span class="end s">Start</span>` : "") + (cmpAt(sel.span.last, at) === 0 ? `<span class="end e">End</span>` : "") : "";
         for (const p of by) if (cmpAt(p.span.first, at) === 0 || (+el.dataset.k === 1)) marks.push([el.style.top, p, cmpAt(p.span.first, at) === 0]);
       }
       // each piece once per page, at its first system on it; two starting on one system stack
@@ -1794,51 +1871,88 @@ function booksPage() {
     $("bpmeta").textContent = `${d.pages.length} pages · ${empty} with no piece · ${none} system${none === 1 ? "" : "s"} in no piece on the others`;
     $("bpnext").disabled = !none && !empty;
     for (const bt of $("bplist").querySelectorAll("button")) { const p = d.pieces.find((x) => x.id === bt.dataset.id), at = bt.querySelector(".at");
-      bt.setAttribute("aria-pressed", String(p.id === PG.sel)); at.textContent = atText(p.span, d.pages); at.classList.toggle("none", !p.span); }
+      bt.setAttribute("aria-pressed", String(p.id === PG.sel)); at.textContent = atText(p.span); at.classList.toggle("none", !p.span); }
     $("bpwho").textContent = sel ? `${pieceName(sel)}, ${sel.mode}` : "Choose a piece";
-    document.querySelectorAll(".bpctl [data-end]").forEach((x) => x.setAttribute("aria-selected", String(!!sel && (x.dataset.end === "1") === PG.end)));
-    document.querySelectorAll(".bpctl button").forEach((x) => { x.disabled = !sel || (!sel.span && (!!x.dataset.mv || x.classList.contains("bpclear") || x.id === "bpgo")); });
+    const h = sel && !ed ? hrefOf(sel.id) : ""; $("bpopen").hidden = !h; if (h) $("bpopen").href = h;
     $("bppick").value = PG.sel;
-    const say = $("bpsay"); say.textContent = PG.say; say.classList.toggle("bad", PG.bad);
+    const say = $("bpsay"); say.textContent = PG.say || (sel ? atText(sel.span) : ""); say.classList.toggle("bad", PG.bad && !!PG.say);
+    const mine = !!(sel && sel.editable), nx = nextOf(sel);
+    document.querySelectorAll(".bpctl [data-mv]").forEach((x) => { x.disabled = !mine || !sel.span; });
+    $("bpjoin").disabled = !mine || !nx || !nx.editable; $("bpjoin").textContent = PG.join ? "Join" : "Join next";
+    $("bpjoin").classList.toggle("go", PG.join);
+    document.querySelector(".bpctl .bpclear").disabled = !mine || !sel.span;
+    placePop();
   };
+  const busy = () => { PG.say = "Saving"; PG.bad = false; PG.join = false; paintPages(); };
   const saveSpan = async (p, first, last) => {
-    PG.say = "Saving"; PG.bad = false; paintPages();
-    try { const out = await bookApi(PG.key, "span", { piece: p.id, first, last }); p.span = out.span; PG.say = "Saved"; }
+    busy();
+    try { const out = await bookApi(PG.key, "span", { piece: p.id, first, last }); p.span = out.span; PG.data.pieces = ordered(PG.data.pieces); PG.say = "Saved"; }
+    catch (e) { PG.say = e.message; PG.bad = true; }
+    paintPages();
+  };
+  // split, add, join: the server answers with the book's pieces as they are now
+  const change = async (path, body) => {
+    busy();
+    try { const out = await bookApi(PG.key, path, body); PG.data.pieces = ordered(out.pieces); PG.sel = out.made || (out.pieces.some((p) => p.id === PG.sel) ? PG.sel : "");
+      PG.pop = null; PG.form = ""; PG.say = "Saved"; }
     catch (e) { PG.say = e.message; PG.bad = true; }
     paintPages();
   };
   const showPiece = (p) => { const f = p && p.span && $("bpages").querySelector(`.sys[data-n="${p.span.first[0]}"][data-k="${p.span.first[1]}"]`);
     if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  const choose = (id, go) => { Object.assign(PG, { sel: id, say: "", join: false, pop: null, form: "" }); paintPages(); if (go) showPiece(PG.data.pieces.find((p) => p.id === id)); };
+  const popClick = (b) => {
+    const d = PG.data, sel = d.pieces.find((p) => p.id === PG.sel), at = PG.pop;
+    if (b.dataset.choose) { PG.sel = b.dataset.choose; PG.form = ""; PG.say = ""; paintPages(); return; }
+    const k = b.dataset.pop;
+    if (k === "close" || k === "cancel") { PG.pop = null; PG.form = ""; paintPages(); return; }
+    if (k === "split" || k === "add") { PG.form = k; paintPages(); return; }
+    if (!sel) return;
+    let first = sel.span ? sel.span.first : at, last = sel.span ? sel.span.last : at;
+    if (k === "start") first = at; else if (k === "end") last = at;
+    else if (k === "extend") { if (!sel.span) first = last = at; else if (cmpAt(at, first) < 0) first = at; else last = at; }
+    PG.pop = null; saveSpan(sel, first, last);
+  };
   $("toc").addEventListener("click", (e) => {
     if (VIEW !== "pages" || !PG.data) return;
     const d = PG.data, sel = d.pieces.find((p) => p.id === PG.sel);
+    const md = e.target.closest("#bpmode [data-ed]");
+    if (md) { Object.assign(PG, { edit: md.dataset.ed === "1", pop: null, form: "", join: false, say: "" }); if (PG.edit && sel && !sel.editable) PG.sel = ""; paintPages(); return; }
+    if (e.target.closest(".bpop")) { const b = e.target.closest(".bpop [data-pop], .bpop [data-choose]"); if (b && b.type !== "submit") popClick(b); return; }
     const pick = e.target.closest(".bplist button[data-id]");
-    if (pick) { PG.sel = pick.dataset.id === PG.sel ? "" : pick.dataset.id; PG.end = false; PG.say = ""; paintPages(); showPiece(d.pieces.find((p) => p.id === PG.sel)); return; }
-    const mode = e.target.closest(".bpctl [data-end]");
-    if (mode && sel) { PG.end = mode.dataset.end === "1"; paintPages(); return; }
+    if (pick) { choose(pick.dataset.id === PG.sel ? "" : pick.dataset.id, true); return; }
     const mv = e.target.closest(".bpctl [data-mv]");
-    if (mv && sel && sel.span) { let [which, by] = mv.dataset.mv.split(","); if (which === "cur") which = PG.end ? "last" : "first"; const all = flat(), i = all.findIndex((x) => cmpAt(x, sel.span[which]) === 0), j = i + +by;
+    if (mv && sel && sel.span) { const [which, by] = mv.dataset.mv.split(","), all = flat(), i = all.findIndex((x) => cmpAt(x, sel.span[which]) === 0), j = i + +by;
       if (i < 0 || j < 0 || j >= all.length) return;
       const sp = { first: sel.span.first, last: sel.span.last, [which]: all[j] };
       if (cmpAt(sp.first, sp.last) > 0) return;
-      saveSpan(sel, sp.first, sp.last); return; }
-    if (e.target.closest(".bpclear") && sel) { saveSpan(sel, null, null); return; }
-    if (e.target.id === "bpgo" && sel) { showPiece(sel); return; }
+      PG.pop = null; PG.form = ""; saveSpan(sel, sp.first, sp.last); return; }
+    if (e.target.closest(".bpclear") && sel) { PG.pop = null; PG.form = ""; saveSpan(sel, null, null); return; }
+    if (e.target.id === "bpjoin" && sel) { const nx = nextOf(sel); if (!nx) return;
+      if (!PG.join) { Object.assign(PG, { join: true, say: "With " + pieceName(nx), bad: false }); paintPages(); return; }
+      change("join", { piece: sel.id, with: nx.id }); return; }
     if (e.target.id === "bpnext") { const y = window.scrollY + 80, gaps = [...$("bpages").querySelectorAll(".sys.none, .bpg.empty")], next = gaps.find((x) => x.getBoundingClientRect().top + window.scrollY > y) || gaps[0];
       if (next) next.scrollIntoView({ behavior: "smooth", block: next.classList.contains("bpg") ? "start" : "center" }); return; }
     const sys = e.target.closest(".bpg .sys");
     if (sys) {
-      const at = [+sys.dataset.n, +sys.dataset.k];
-      if (!sel) { const by = d.pieces.filter((p) => p.editable && covers(p.span, at)); if (by.length) { PG.sel = by[0].id; PG.end = false; PG.say = ""; paintPages(); } return; }
-      let first = sel.span ? sel.span.first : at, last = sel.span ? sel.span.last : at;
-      if (!PG.end) { first = at; if (cmpAt(last, first) < 0) last = at; } else { last = at; if (cmpAt(last, first) < 0) first = at; }
-      PG.end = !PG.end;
-      saveSpan(sel, first, last);
+      const at = [+sys.dataset.n, +sys.dataset.k], here = d.pieces.filter((p) => covers(p.span, at));
+      if (!PG.edit) { if (!here.length) return; const i = here.findIndex((p) => p.id === PG.sel); choose(here[(i + 1) % here.length].id); return; }
+      if (!sel || !sel.editable || (!covers(sel.span, at) && here.length === 1 && here[0].editable && !PG.pop)) { const m = here.find((p) => p.editable); if (m) PG.sel = m.id; }
+      Object.assign(PG, { pop: at, form: "", join: false, say: "" }); paintPages(); return;
     }
+    if ((PG.pop || PG.join) && !e.target.closest(".bpctl")) { Object.assign(PG, { pop: null, form: "", join: false, say: "" }); paintPages(); }
   });
+  $("toc").addEventListener("submit", (e) => {
+    const f = e.target.closest(".bpop form"); if (!f || !PG.data) return; e.preventDefault();
+    const sel = PG.data.pieces.find((p) => p.id === PG.sel), at = PG.pop, v = (n) => (f.elements[n] ? f.elements[n].value.trim() : "");
+    if (!v("gusheh")) { f.elements.gusheh.focus(); return; }
+    if (f.dataset.form === "split" && sel) change("split", { piece: sel.id, at, gusheh: v("gusheh"), number: v("number") });
+    else if (f.dataset.form === "add") change("add", { first: at, last: gapEnd(at), mode: v("mode"), gusheh: v("gusheh"), number: v("number") });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && VIEW === "pages" && PG.data && (PG.pop || PG.join)) { Object.assign(PG, { pop: null, form: "", join: false, say: "" }); paintPages(); } });
   $("toc").addEventListener("change", (e) => {
     if (e.target.id !== "bppick" || !PG.data) return;
-    PG.sel = e.target.value; PG.end = false; PG.say = ""; paintPages(); showPiece(PG.data.pieces.find((p) => p.id === PG.sel)); });
+    choose(e.target.value, true); });
   const filterRows = (val) => {
     const w = gnorm(val), wf = val.trim();
     $("toc").querySelectorAll("table.contents").forEach((tb) => { let n = 0;

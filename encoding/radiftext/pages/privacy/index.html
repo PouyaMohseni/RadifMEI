@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try { if (localStorage.getItem("radif-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy | Radif Editor</title>
 <meta name="description" content="What the Radif Editor keeps about you, why, and how to have it deleted.">
@@ -10,7 +11,7 @@
 <meta name="theme-color" content="#109097">
 <style>
   :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; }
-  @media (prefers-color-scheme: dark) { :root { --ink: #e0e0e0; --muted: #b0b0b0; --teal: #4db6ac; --teal-dk: #80cbc4; --rule: #424242; --bg: #212121; } }
+  :root[data-theme="dark"] { --ink: #e0e0e0; --muted: #b0b0b0; --teal: #4db6ac; --teal-dk: #80cbc4; --rule: #424242; --bg: #212121; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .top { display: flex; align-items: center; gap: 8px 14px; font-size: 14px; border-bottom: 1px solid var(--rule);

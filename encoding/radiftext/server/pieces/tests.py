@@ -1034,3 +1034,52 @@ class BookPages(TestCase):
             call_command("import_book_pages", t)
             p1, p2 = Piece.objects.get(id=self.p1), Piece.objects.get(id=self.p2)
             self.assertEqual((p1.span_first_sys, p1.span_last_sys, p2.span_first_page), (1, 2, None))
+
+    def test_split_a_piece_at_a_system(self):
+        url = f"books/{self.key}/split"
+        rt = ("book: During 1995\ndastgah: Shur\ngusheh: Daramad 1\nnumber: 1\npage: 85\nheading: درآمد\nclef: G\nkey: Bk4\n\n"
+              "G4/4 A4\nB4/4 C5\npage: 86\nkey: Bk4 Ek5\n% the second page\nD5/4 E5\nF5/2\n")
+        self.call("patch", f"pieces/{self.p1}", {"rt": rt}, self.boss)
+        Piece.objects.filter(id=self.p1).update(transcription=rt)
+        self.call("post", f"books/{self.key}/span", {"piece": self.p1, "first": [1, 2], "last": [2, 2]}, self.boss)
+        self.assertEqual(self.call("post", url, {"piece": self.p1, "at": [1, 2], "gusheh": "X"}, self.ed)[0], 400)  # its first
+        self.assertEqual(self.call("post", url, {"piece": self.p1, "at": [2, 1]}, self.ed)[0], 400)  # no name
+        self.assertEqual(self.call("post", url, {"piece": self.p2, "at": [2, 1], "gusheh": "X"}, self.ed)[0], 403)
+        st, out = self.call("post", url, {"piece": self.p1, "at": [2, 1], "gusheh": "Kereshmeh", "number": "1a"}, self.ed)
+        self.assertEqual(st, 200, out)
+        a, b = Piece.objects.get(id=self.p1), Piece.objects.get(id=out["made"])
+        self.assertEqual(a.rt.split("\n\n")[1], "G4/4 A4\nB4/4 C5\n")
+        self.assertEqual((a.span_last_page, a.span_last_sys), (1, 3))
+        self.assertEqual(b.rt, "book: During 1995\ndastgah: Shur\ngusheh: Kereshmeh\nnumber: 1a\npage: 86\nclef: G\nkey: Bk4 Ek5\n\n"
+                               "% the second page\nD5/4 E5\nF5/2\n")
+        self.assertEqual((b.span_first_page, b.span_first_sys, b.span_last_page, b.span_last_sys, b.gusheh.name, b.owner_id),
+                         (2, 1, 2, 2, "Kereshmeh", a.owner_id))
+        self.assertEqual(b.transcription, b.rt)
+        self.assertEqual(list(b.editors.values_list("email", flat=True)), ["ed@test.org"])
+        self.assertIn(b.id, [x["id"] for x in out["pieces"]])
+        # music lines and systems apart: not cut
+        self.call("post", f"books/{self.key}/span", {"piece": self.p1, "first": [1, 1], "last": [1, 3]}, self.boss)
+        self.assertEqual(self.call("post", url, {"piece": self.p1, "at": [1, 2], "gusheh": "Y"}, self.ed)[0], 400)
+        # joined back: one piece, the second's page turn and key in its music, the second gone
+        self.call("post", f"books/{self.key}/span", {"piece": self.p1, "first": [1, 2], "last": [1, 3]}, self.boss)
+        self.assertEqual(self.call("post", f"books/{self.key}/join", {"piece": b.id, "with": self.p1}, self.ed)[0], 400)  # before it
+        st, out = self.call("post", f"books/{self.key}/join", {"piece": self.p1, "with": b.id}, self.ed)
+        self.assertEqual(st, 200, out)
+        a = Piece.objects.get(id=self.p1)
+        self.assertEqual(a.rt, rt.replace("% the second page\n", "").replace("key: Bk4 Ek5\n", "key: Bk4 Ek5\n% the second page\n"))
+        self.assertEqual((a.span_last_page, a.span_last_sys), (2, 2))
+        self.assertFalse(Piece.objects.filter(id=b.id).exists())
+
+    def test_add_a_piece_on_the_pages(self):
+        url = f"books/{self.key}/add"
+        self.call("post", f"books/{self.key}/span", {"piece": self.p1, "first": [1, 1], "last": [1, 2]}, self.boss)
+        self.assertEqual(self.call("post", url, {"first": [1, 3], "last": [1, 3], "mode": "Shur"}, self.ed)[0], 400)
+        self.assertEqual(self.call("post", url, {"first": [1, 3], "last": [1, 3], "mode": "Shur", "gusheh": "Z"}, self.other_ed)[0], 403)
+        st, out = self.call("post", url, {"first": [1, 3], "last": [2, 1], "mode": "Shur", "gusheh": "Zirkesh-e Salmak", "number": "3"}, self.ed)
+        self.assertEqual(st, 200, out)
+        q = Piece.objects.get(id=out["made"])
+        self.assertEqual(q.rt, "book: During 1995\ndastgah: Shur\ngusheh: Zirkesh-e Salmak\npage: 85\nnumber: 3\norder: 2\n\n")
+        self.assertEqual((q.status, q.owner_id, q.span_first_sys, q.span_last_page, q.title),
+                         (Piece.PRIVATE, Piece.objects.get(id=self.p1).owner_id, 3, 2, "During 1995, Zirkesh-e Salmak (no. 3)"))
+        self.assertEqual(list(q.editors.values_list("email", flat=True)), ["ed@test.org"])
+        self.assertEqual(len(q.align["page"]["images"]), 2)
