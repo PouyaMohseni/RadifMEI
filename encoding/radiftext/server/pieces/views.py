@@ -1302,7 +1302,9 @@ def book_join(request, key):
         now, then, mid = carried(h, sys), carried(h2, []), []
         if q.span_first_page != p.span_last_page and header("\n".join(h2)).get("page"):
             mid.append("page: " + header("\n".join(h2))["page"])
-        mid += [f"{k}: {then[k]}" for k in CARRIED if then.get(k) and then[k] != now.get(k)]
+        mid += [f"{k}: {then[k]}" for k in ("key", "time") if then.get(k) and then[k] != now.get(k)]
+        if then.get("clef") in ("G", "F") and then["clef"] != now.get("clef"):  # no clef: line between systems; drawn, [clef: G]
+            sys2[0] = sys2[0][:-1] + [f"[clef: {then['clef']}] " + sys2[0][-1].lstrip()]
         body2 = [l for sy in sys2 for l in sy]
         while body2 and not body2[0].strip():
             body2.pop(0)
