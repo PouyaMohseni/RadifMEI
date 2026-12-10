@@ -1261,10 +1261,29 @@ def book_add(request, key):
     return dict(book_pieces(b, u), made=q.id)
 
 
+FIRST_NOTE = re.compile(r"(^|\s)([{(~<]*)((?:[A-Ga-g][#bksnx]*\d|r/)[^\s)}\[\]>]*)")
+
+
+def with_title(line, name):
+    """The system's line with the name as a title on its first note (["name"], or put first in the note's signs);
+    as it was when the name is on the line already."""
+    if not name or f'"{name}"' in line:
+        return line
+    m = FIRST_NOTE.search(re.sub(r"%.*", "", line))
+    if not m:
+        return line
+    end = m.end(3)
+    signs = re.match(r"\s*\[", line[end:])
+    if signs:
+        return line[:end + signs.end()] + f'"{name}", ' + line[end + signs.end():]
+    return line[:end] + f' ["{name}"]' + line[end:]
+
+
 @api("POST")
 def book_join(request, key):
     """{"piece": id, "with": id}: the second piece (it must start where the first ends, or after) becomes the end of
-    the first, its music after the first's; then it is deleted."""
+    the first, its music after the first's with its name (its printed heading, else its gusheh) as a title on its first
+    note, as the book prints it on that staff; then it is deleted."""
     b, u = book_for(request, key)
     p, q = editable_in(b, u, request.data.get("piece")), editable_in(b, u, request.data.get("with"))
     if p.id == q.id or not (has_span(p) and has_span(q)):
@@ -1278,6 +1297,8 @@ def book_join(request, key):
         h2, sys2, tail2 = rt_parts(c)
         if not sys2:
             return a
+        h2v = header("\n".join(h2))
+        sys2[0] = sys2[0][:-1] + [with_title(sys2[0][-1], (h2v.get("heading") or [""])[0].strip() or (h2v.get("gusheh") or "").strip())]
         now, then, mid = carried(h, sys), carried(h2, []), []
         if q.span_first_page != p.span_last_page and header("\n".join(h2)).get("page"):
             mid.append("page: " + header("\n".join(h2))["page"])

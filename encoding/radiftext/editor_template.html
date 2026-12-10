@@ -89,6 +89,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .exm-item .tag.model { border-style: dashed; text-transform: none; }
 .exm-item .tag + .tag { margin-left: 4px; }
 dialog.signdlg { width: min(380px, calc(100vw - 32px)); }
+dialog.suredlg #surewhat { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+dialog.suredlg .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .signdlg .gwrap { display: grid; gap: 10px; }
 .signdlg .gsignin { display: flex; justify-content: center; min-height: 44px; }
 .signdlg .glinkbtn { justify-self: center; border: 0; background: none; padding: 2px 4px; font-size: 12.5px; color: var(--muted); text-decoration: underline; cursor: pointer; }
@@ -898,6 +900,11 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </div>
 
 <div id="printbox" class="printbox" aria-hidden="true"></div>
+
+<dialog id="suredlg" class="signdlg suredlg" aria-labelledby="sureh">
+  <div class="dlg-h"><span id="sureh"></span></div>
+  <div class="dlg-b"><p id="surewhat"></p><div class="two"><button type="button" id="sureno">Cancel</button><button type="button" id="sureyes" class="primary">Save</button></div></div>
+</dialog>
 
 <dialog id="sharedlg">
   <div class="dlg-h"><span>Share</span><button id="shareclose" aria-label="Close">×</button></div>
@@ -2569,6 +2576,8 @@ function proofStats(before, after) {
 }
 async function proofSet(status) {
   if (!CLOUD || !ALIGN || !ALIGN.proof) return;
+  const [q, ok] = status === "approved" ? ["Mark it proofread?", "Proofread"] : status === "flagged" ? ["Flag it?", "Flag"] : ["Save this piece?", "Save"];
+  if (!(await sure(q, CLOUD.title || "", ok))) return;
   flushMarks();
   // Save keeps the piece where it is in the queue (to check, or flagged): only the text and the note are saved
   const keep = status === "saved";
@@ -2742,7 +2751,7 @@ function acctUi() {
     li.querySelector("[data-open]").onclick = () => { $("acctdlg").close(); openCloud(p.id); };
     li.querySelector("[data-copy]").onclick = (e) => copyLink(p.id, e.target);
     li.querySelector("[data-del]").onclick = async (e) => {
-      if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "Delete it?"; e.target.classList.add("danger"); return; }
+      if (!(await sure("Delete this piece?", p.title || "Untitled", "Delete"))) return;
       try { await call("DELETE", "pieces/" + p.id); if (CLOUD && CLOUD.id === p.id) setCloud(null); acctMsg("Deleted"); await loadMe(); loadShared(); } catch (err) { acctMsg(err.message, true); }
     };
     $("mylist").appendChild(li);
@@ -2950,7 +2959,7 @@ async function loadVersions() {
       catch (e) { acctMsg(e.message, true); }
     };
     if (rs) rs.onclick = async (ev) => {
-      if (ev.target.dataset.sure !== "1") { ev.target.dataset.sure = "1"; ev.target.textContent = "Restore it?"; ev.target.classList.add("primary"); return; }
+      if (!(await sure(`Restore version ${x.n}?`, "", "Restore"))) return;
       try {
         const p = await call("POST", `pieces/${id}/versions/${x.n}/restore`, {});
         if (p.example) { ACCT.examples[p.example] = { id: p.id, rt: p.rt, align: p.align }; EXAMPLES[p.example] = p.rt; if (p.align) EXAMPLE_ALIGN[p.example] = p.align; store.set("radif-editor-base-v3", p.rt); showVersionText(p.rt, p.align); }
@@ -2993,7 +3002,21 @@ function adoptPageFiles(p) {
   const sc = RadifText.toAlign(p.align).scan || "";
   if (sc && !/data:/.test(sc) && sc.split(/\s+/).length === String(ALIGN.scan).split(/\s+/).length) { ALIGN.scan = sc; saveAlign(); mediaAfterRender(); }
 }
+// every change sent to the server waits for this: what it is, then Cancel or the change's own word (Escape: Cancel)
+function sure(title, what, ok = "Save") {
+  const d = document.getElementById("suredlg");
+  document.getElementById("sureh").textContent = title;
+  const w = document.getElementById("surewhat"); w.textContent = what || ""; w.hidden = !what;
+  document.getElementById("sureyes").textContent = ok;
+  return new Promise((res) => {
+    const done = (v) => { d.onclose = null; if (d.open) d.close(); res(v); };
+    document.getElementById("sureyes").onclick = () => done(true); document.getElementById("sureno").onclick = () => done(false);
+    d.onclose = () => done(false); d.showModal(); document.getElementById("sureyes").focus();
+  });
+}
+const pieceShown = () => (CLOUD && CLOUD.title) || ($("example").selectedOptions[0] || {}).textContent || "";
 async function liveSave() {
+  if (!(await sure("Save this piece?", pieceShown()))) return;
   const lp = livePiece(); if (!lp) return;
   flushMarks();
   const body = { rt: src.value, align: RadifText.fromAlign(ALIGN) };
@@ -3022,7 +3045,7 @@ async function loadReview() {
     li.innerHTML = `<span class="t"><b></b><small></small></span><button type="button" data-open>Open</button><button type="button" data-ok class="primary">Approve</button><button type="button" data-back>Send back</button><span class="note" hidden><input placeholder="Note" maxlength="500"> <button type="button" data-send>Send</button></span>`;
     li.querySelector("b").textContent = p.title || "Untitled"; li.querySelector("small").textContent = [p.folder, (p.owner_name || "") + " " + (p.owner_email ? "<" + p.owner_email + ">" : "")].filter((x) => x.trim()).join(" · ");
     li.querySelector("[data-open]").onclick = () => { $("acctdlg").close(); openCloud(p.id); };
-    const decide = async (decision, note) => { try { await call("POST", `pieces/${p.id}/review`, { decision, note }); acctMsg(decision === "approve" ? "Approved" : "Sent back"); loadMe(); loadShared(); } catch (e) { acctMsg(e.message, true); } };
+    const decide = async (decision, note) => { if (!(await sure(decision === "approve" ? "Approve it?" : "Send it back?", p.title || "", decision === "approve" ? "Approve" : "Send back"))) return; try { await call("POST", `pieces/${p.id}/review`, { decision, note }); acctMsg(decision === "approve" ? "Approved" : "Sent back"); loadMe(); loadShared(); } catch (e) { acctMsg(e.message, true); } };
     if (!p.approvable) { li.querySelector("[data-ok]").remove(); li.querySelector("[data-back]").remove(); } // seen, not assigned
     else li.querySelector("[data-ok]").onclick = () => decide("approve");
     if (p.approvable) li.querySelector("[data-back]").onclick = () => { li.querySelector(".note").hidden = false; li.querySelector(".note input").focus(); };
@@ -3043,6 +3066,7 @@ async function updateSite() {
   }
   const cur = CLOUD && v === "@" + CLOUD.id && CLOUD.editable ? CLOUD : null;
   if (!jobs.length && !cur) { setStatus("Nothing to update"); return; }
+  if (!(await sure("Update the site?", [...jobs.map((j) => j.name), ...(cur ? [cur.title || cur.id] : [])].join(", "), "Update"))) return;
   setStatus("Updating", "", true);
   const done = [], failed = [];
   for (const j of jobs) {
