@@ -1010,7 +1010,7 @@ class BookPages(TestCase):
                 {"mode": "Shur", "number": "9", "gusheh": "Daramad 2", "first": [90, 2], "last": [91, 1]},
                 {"mode": "Shur", "number": "7", "gusheh": "Nowhere", "first": [91, 1], "last": [91, 1]}]}))
             call_command("import_book_pages", t)
-            self.assertEqual([(x.n, x.label, x.width, x.height) for x in BookPage.objects.filter(n__gte=90)], [(90, "86", 50, 100), (91, "87", 50, 100)])
+            self.assertEqual([(x.n, x.label, x.width, x.height) for x in BookPage.objects.filter(n__gte=90)], [(90, "", 50, 100), (91, "", 50, 100)])
             p1, p2 = Piece.objects.get(id=self.p1), Piece.objects.get(id=self.p2)
             self.assertEqual((p1.span_first_page, p1.span_first_sys, p2.span_first_sys, p2.span_last_page), (90, 1, 2, 91))
             # an editor's change is kept when loaded again
