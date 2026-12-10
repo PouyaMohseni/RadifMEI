@@ -13,6 +13,7 @@ The tables:
     ├── Recording      the recordings in its alignment, in order (an index, made again on each save)
     └── PageImage      the page images in its alignment, in order (an index, made again on each save)
   Book ← Piece          the edition (book: During 1995), from the text's header
+    └── BookPage       the edition's pages, scanned, each with its systems (staves); a piece spans some of them
   Mode ← Gusheh ← Piece the dastgah or avaz and the gusheh, from the header
   OnsetRun              onsets found by the server in an audio file (kept by the file's hash; the audio is not kept)
 
@@ -108,6 +109,37 @@ class Book(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class BookPage(models.Model):
+    """A scanned page of a book, in the scan's order (n from 1; a sheet of two pages is two), with its printed page
+    number (label) when it has one, the image (a file of pieces/images.py) and its systems: [top, bottom] of each staff
+    in the image's pixels, from the top of the page."""
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="scan_pages")
+    n = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=20, blank=True)
+    image = models.CharField(max_length=80)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    staves = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["book", "n"]
+        constraints = [models.UniqueConstraint(fields=["book", "n"], name="book_page_once")]
+
+    def __str__(self):
+        return f"{self.book} {self.n}"
+
+    def band(self, first=None, last=None):
+        """[top, bottom] of the part of the page from system `first` to system `last` (whole page without them): half
+        way to the staff above and below, the page's edge for the first and last staff."""
+        st = [s for s in (self.staves or []) if isinstance(s, (list, tuple)) and len(s) >= 2]
+        top, bot = 0, self.height
+        if first and st and 1 < first <= len(st):
+            top = round((st[first - 2][1] + st[first - 1][0]) / 2)
+        if last and st and 1 <= last < len(st):
+            bot = round((st[last - 1][1] + st[last][0]) / 2)
+        return [top, bot]
 
 
 class Mode(models.Model):
@@ -208,6 +240,13 @@ class Piece(models.Model):
     proofread_at = models.DateTimeField(null=True, blank=True)
     proof_note = models.TextField(blank=True, help_text="About the proofreading: what was changed and why (readers', agents' and people's notes).")
     proof_changes = models.JSONField(null=True, blank=True, help_text="What proofreading changed: notes, durations, signs.")
+    # where it stands in its book's scanned pages (BookPage.n): from a system of one page to a system of another,
+    # systems counted from 1 at the top of the page. Set by the book's division, changed by an editor in the book's
+    # pages; two pieces may share a system.
+    span_first_page = models.PositiveSmallIntegerField(null=True, blank=True)
+    span_first_sys = models.PositiveSmallIntegerField(null=True, blank=True)
+    span_last_page = models.PositiveSmallIntegerField(null=True, blank=True)
+    span_last_sys = models.PositiveSmallIntegerField(null=True, blank=True)
     notes = models.JSONField(null=True, blank=True, editable=False,
                              help_text="Its notes without the text ([letter, accidental, octave, dur, dots, grace, page, system, bar]): what search and compare get of a piece one may not open.")
     created_at = models.DateTimeField(auto_now_add=True)

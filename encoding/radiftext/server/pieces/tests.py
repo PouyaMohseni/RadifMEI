@@ -919,3 +919,101 @@ class GoogleSignIn(TestCase):
         self.assertEqual(st, 409)
         self.assertEqual(self.call("post", "auth/google/link", {"credential": "jwt"})[0], 401)
 
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+                   CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class BookPages(TestCase):
+    """A book's scanned pages: an editor of its pieces sees them and sets where each piece stands on them; the
+    corpus gives each piece the part of each page it takes."""
+    PW = "tar-and-setar-1922"
+    RT = "book: During 1995\ndastgah: Shur\ngusheh: {g}\nnumber: {n}\npage: 86\n\nG4/4 A4\n"
+
+    def call(self, method, url, data=None, token=None):
+        kw = {"content_type": "application/json"}
+        if token:
+            kw["HTTP_AUTHORIZATION"] = "Bearer " + token
+        r = getattr(self.client, method)("/api/" + url, json.dumps(data) if data is not None else None, **kw)
+        return r.status_code, r.json()
+
+    def setUp(self):
+        from .images import keep
+        from .models import BookPage
+        cache.clear()
+        self.boss = make_account(self.client, "boss@test.org", self.PW)
+        User.objects.filter(email="boss@test.org").update(is_superuser=True)
+        self.ed = make_account(self.client, "ed@test.org", self.PW)
+        self.other_ed = make_account(self.client, "ed2@test.org", self.PW)
+        Profile.objects.filter(user__email__in=["ed@test.org", "ed2@test.org"]).update(role=Profile.EDITOR)
+        self.p1 = self.call("post", "pieces", {"title": "One", "rt": self.RT.format(g="Daramad 1", n=1)}, self.boss)[1]["id"]
+        self.p2 = self.call("post", "pieces", {"title": "Two", "rt": self.RT.format(g="Daramad 2", n=2)}, self.boss)[1]["id"]
+        self.call("patch", f"pieces/{self.p1}", {"editors": ["ed@test.org"]}, self.boss)
+        book = Book.objects.get(name="During 1995")
+        jpg = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffc0000b080064003201011100ffd9")  # 50 x 100
+        for n in (1, 2):
+            BookPage.objects.create(book=book, n=n, label=str(84 + n), image=keep(jpg + bytes([n])), width=50, height=100,
+                                    staves=[[10, 20], [40, 50], [70, 80]])
+        self.key = book.key
+
+    def test_who_sees_a_books_pages(self):
+        self.assertEqual(self.call("get", f"books/{self.key}/pages")[0], 401)
+        self.assertEqual(self.call("get", f"books/{self.key}/pages", token=self.other_ed)[0], 403)  # no piece of it
+        st, out = self.call("get", f"books/{self.key}/pages", token=self.ed)
+        self.assertEqual((st, [x["n"] for x in out["pages"]], out["pages"][0]["staves"][1]), (200, [1, 2], [40, 50]))
+        self.assertIn("?k=", out["pages"][0]["image"])
+        self.assertEqual({x["id"]: x["editable"] for x in out["pieces"]}, {self.p1: True, self.p2: False})
+        self.assertEqual(self.call("get", "books/During 1995/pages", token=self.boss)[0], 200)  # by name too
+
+    def test_set_spans(self):
+        url = f"books/{self.key}/span"
+        st, out = self.call("post", url, {"piece": self.p1, "first": [1, 2], "last": [2, 1]}, self.ed)
+        self.assertEqual((st, out["span"]), (200, {"first": [1, 2], "last": [2, 1]}))
+        self.assertEqual(self.call("post", url, {"piece": self.p2, "first": [1, 1], "last": [1, 1]}, self.ed)[0], 403)  # not theirs
+        # two pieces may share a system
+        st, out = self.call("post", url, {"piece": self.p2, "first": [2, 1], "last": [2, 3]}, self.boss)
+        self.assertEqual(st, 200, out)
+        for bad in ({"first": [1, 4], "last": [2, 1]}, {"first": [3, 1], "last": [3, 1]}, {"first": [2, 1], "last": [1, 3]},
+                    {"first": [1, "2"], "last": [2, 1]}, {"first": [1, 1]}):
+            self.assertEqual(self.call("post", url, dict(bad, piece=self.p1), self.ed)[0], 400, bad)
+        # the corpus: each page's band, from half way above the first system to half way below the last
+        span = {x["id"]: x.get("span") for x in self.call("get", "corpus", token=self.ed)[1]["pieces"]}[self.p1]
+        self.assertEqual([(x["n"], x["band"]) for x in span["pages"]], [(1, [30, 100]), (2, [0, 30])])
+        self.assertIn("?k=", span["pages"][0]["image"])
+        # none: cleared
+        st, out = self.call("post", url, {"piece": self.p1, "first": None, "last": None}, self.ed)
+        self.assertEqual((st, out["span"]), (200, None))
+
+    def test_page_images_open_with_a_public_piece(self):
+        from .models import BookPage
+        name = BookPage.objects.get(n=2).image
+        self.assertEqual(self.client.get(f"/api/images/{name}").status_code, 404)
+        self.call("post", f"books/{self.key}/span", {"piece": self.p2, "first": [2, 1], "last": [2, 3]}, self.boss)
+        Piece.objects.filter(id=self.p2).update(status=Piece.PUBLIC)
+        self.assertEqual(self.client.get(f"/api/images/{name}").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/images/{BookPage.objects.get(n=1).image}").status_code, 404)
+        span = {x["id"]: x.get("span") for x in self.call("get", "corpus")[1]["pieces"]}[self.p2]
+        self.assertEqual((span["pages"][0]["band"], "?k=" in span["pages"][0]["image"]), ([0, 100], False))
+
+    def test_import_book_pages(self):
+        import tempfile
+        from pathlib import Path
+        from django.core.management import call_command
+        from .models import BookPage
+        jpg = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffc0000b080064003201011100ffd9")
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "a.jpg").write_bytes(jpg + b"a")
+            (Path(t) / "b.jpg").write_bytes(jpg + b"b")
+            # the pieces' printed page is 86: scan 90 is page 86
+            (Path(t) / "manifest.json").write_text(json.dumps({"book": "During 1995", "pages": [
+                {"n": 90, "file": "a.jpg", "staves": [[10, 20], [40, 50]]}, {"n": 91, "file": "b.jpg", "staves": []}], "spans": [
+                {"mode": "Shur", "number": "1", "gusheh": "Daramad 1", "first": [90, 1], "last": [90, 2]},
+                {"mode": "Shur", "number": "9", "gusheh": "Daramad 2", "first": [90, 2], "last": [91, 1]},
+                {"mode": "Shur", "number": "7", "gusheh": "Nowhere", "first": [91, 1], "last": [91, 1]}]}))
+            call_command("import_book_pages", t)
+            self.assertEqual([(x.n, x.label, x.width, x.height) for x in BookPage.objects.filter(n__gte=90)], [(90, "86", 50, 100), (91, "87", 50, 100)])
+            p1, p2 = Piece.objects.get(id=self.p1), Piece.objects.get(id=self.p2)
+            self.assertEqual((p1.span_first_page, p1.span_first_sys, p2.span_first_sys, p2.span_last_page), (90, 1, 2, 91))
+            # an editor's change is kept when loaded again
+            Piece.objects.filter(id=self.p1).update(span_first_sys=2)
+            call_command("import_book_pages", t)
+            self.assertEqual(Piece.objects.get(id=self.p1).span_first_sys, 2)

@@ -32,6 +32,8 @@ urlpatterns = [
     path("assignments", views.assignments),
     path("examples", views.examples),
     path("images/<str:name>", views.image),
+    path("books/<str:key>/pages", views.book_scan),
+    path("books/<str:key>/span", views.book_span),
     path("research", research_views.research_about),
     path("research/tokens", research_views.research_tokens),
     path("research/tokens/<int:tid>", research_views.research_token),

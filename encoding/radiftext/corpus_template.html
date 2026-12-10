@@ -84,6 +84,9 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .page { min-width: 0; }
 .page img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-line); background: #fff; }
 .page .pn { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.page .crop { overflow: hidden; border: 1px solid var(--pane-line); background: #fff; }
+.page .crop + .crop { border-top: 0; }
+.page .crop img { border: 0; max-height: none; }
 @media (max-width: 860px) { .body.withpage { grid-template-columns: minmax(0, 1fr); } .page img { max-height: 70vh; object-fit: contain; } }
 
 .melody { display: grid; gap: 12px; margin-bottom: 14px; }
@@ -187,6 +190,41 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .seg button:hover { background: var(--hover); }
 .seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
 .books.one { grid-template-columns: minmax(0, 1fr); } .books.one .booklist { display: none; }
+/* a book's scanned pages, for the editors of its pieces: each system with the pieces that take it */
+.bpwrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; padding: 12px; align-items: start; }
+@media (max-width: 1100px) { .bpwrap { grid-template-columns: minmax(0, 1fr); } .bpside { order: -1; position: sticky; top: 0; z-index: 3; max-height: 45vh; } }
+.bpages { display: grid; gap: 14px; min-width: 0; }
+.bpg { margin: 0; }
+.bpg figcaption { font-size: 12px; color: var(--muted); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.bpg-in { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 6px; }
+@media (max-width: 600px) { .bpg-in { grid-template-columns: 5.5em minmax(0, 1fr); } .bpwrap { padding: 6px; } }
+.bpg .gut { position: relative; font-size: 11.5px; line-height: 1.25; }
+.bpg .gut span { position: absolute; left: 0; right: 0; padding: 1px 5px; border-left: 3px solid var(--rule); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sheet); }
+.bpg .gut span.cont { color: var(--muted); border-left-style: dotted; }
+.bpg .gut span.sel { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+.bpg .pic { position: relative; border: 1px solid var(--pane-line); background: #fff; max-width: 760px; }
+.bpg .pic img { display: block; width: 100%; height: auto; }
+.bpg .sys { position: absolute; left: 0; right: 0; border-top: 1px dashed rgb(0 0 0 / .12); cursor: pointer; }
+.bpg .sys:hover { background: rgb(13 115 120 / .08); }
+.bpg .sys.none { background: color-mix(in srgb, var(--bad) 13%, transparent); }
+.bpg .sys.on { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.bpside { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; }
+.bpctl { padding: 10px; border-bottom: 1px solid var(--pane-line); display: grid; gap: 7px; position: sticky; top: 0; background: var(--sheet); z-index: 1; }
+.bpctl .who { font-weight: 600; min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bpctl .row { display: grid; grid-template-columns: 3.2em 1fr 1fr; gap: 6px; align-items: center; font-size: 12.5px; }
+.bpctl .row button { padding: 5px 0; font-size: 12.5px; }
+.bpctl .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.bpctl .seg button { padding: 6px 0; }
+.bpctl .say { font-size: 12px; color: var(--muted); min-height: 1.3em; }
+.bpctl .say.bad { color: var(--bad); }
+.bplist { list-style: none; margin: 0; padding: 4px; }
+.bplist button { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 2px 6px; width: 100%; text-align: left; border: 0; border-radius: 3px; background: none; padding: 5px 6px; font: 13px/1.3 var(--f-body); color: var(--ink); }
+.bplist button:hover { background: var(--hover); }
+.bplist button[aria-pressed="true"] { background: var(--accent-soft); }
+.bplist button:disabled { color: var(--muted); }
+.bplist .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bplist .at { grid-column: 2; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bplist .at.none { color: var(--bad); }
 /* each book's contents, set like the fehrest at the back of the book: the gusheh, its name in the book, a dotted
    leader to the page */
 table.contents.fehrest td { border-bottom: 0; padding-block: 4px; }
@@ -366,7 +404,7 @@ table.ladder td.none { color: var(--muted); }
 </main>
 
 <main id="bookspage" hidden>
-  <div class="controls"><span class="seg" role="tablist" aria-label="View"><button type="button" role="tab" data-v="contents" aria-selected="true">Books</button><button type="button" role="tab" data-v="gusheh" aria-selected="false">Gushehs</button></span></div>
+  <div class="controls"><span class="seg" role="tablist" aria-label="View"><button type="button" role="tab" data-v="contents" aria-selected="true">Books</button><button type="button" role="tab" data-v="gusheh" aria-selected="false">Gushehs</button><button type="button" role="tab" data-v="pages" aria-selected="false" id="bpagestab" hidden>Pages</button></span></div>
   <div class="status" id="bstatus"></div>
   <div class="books" id="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
 </main>
@@ -614,6 +652,16 @@ function conv(it) {
   if (it.closed) return { errors: [], warnings: [], mei: "", positions: {} };
   if (!it.conv) { try { it.conv = RadifText.convert(it.rt, { align: it.align }); } catch (e) { it.conv = { errors: [{ msg: e.message }], warnings: [], mei: "", positions: {} }; } }
   return it.conv;
+}
+// the part of each scanned page a piece takes (its span: from its first system to its last), from the server
+const atApi = (src) => { try { return new URL(src, (API || location.origin) + "/").href; } catch (e) { return src; } };  // the server's links may be its own paths
+const spanPages = (it) => ((it.meta && it.meta.span && it.meta.span.pages) || []).filter((x) => x.image && x.w && x.band && x.band[1] > x.band[0]);
+function pageCrop(x, alt) {
+  const d = document.createElement("div"), i = new Image(), [t, b] = x.band;
+  d.className = "crop"; d.style.aspectRatio = `${x.w} / ${b - t}`;
+  i.decoding = "async"; i.alt = alt; i.src = atApi(x.image); i.style.marginTop = `${(-t / x.w) * 100}%`;
+  d.appendChild(i);
+  return d;
 }
 const pageImages = (it) => {
   const pg = (it.align && it.align.page) || {};
@@ -930,13 +978,14 @@ function comparePage() {
         a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([editions(it).instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", movedNote(it)].filter(Boolean).join(" · "))}</span><span class="links">${tagChips(it)}</span></header>`;
         box.appendChild(a); return;
       }
-      const ed = editions(it), ims = $("pgs").checked ? pageImages(it) : [];
+      const ed = editions(it), crops = $("pgs").checked ? spanPages(it) : [], ims = $("pgs").checked && !crops.length ? pageImages(it) : [];
       const recs = ((it.align && it.align.recordings) || []).filter((r) => r && r.url);
       const a = document.createElement("article"); a.className = "piece";
       a.innerHTML = `<header><h2>${esc(it.book)}</h2><span class="meta">${esc([ed.instrument, it.page ? "p. " + it.page : "", k2 ? it.mode + " / " + it.gusheh : whole ? it.gusheh : "", SCHOOL_NAME(school || ed.school || "") + " notation", movedNote(it), it.owner].filter(Boolean).join(" · "))}</span>
         <span class="links">${recs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.performer || r.label || "Recording")}</a>`).join("")}<a href="${esc(it.href)}">Open in the editor</a></span></header>
-        <div class="body${ims.length ? " withpage" : ""}">${ims.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing</div></div></div>`;
+        <div class="body${ims.length || crops.length ? " withpage" : ""}">${ims.length || crops.length ? `<div class="page"></div>` : ""}<div class="score"><div class="wait">Drawing</div></div></div>`;
       for (const src of ims) a.querySelector(".page").appendChild(pageImg(src, `${it.book}, page ${it.page}`));
+      for (const x of crops) a.querySelector(".page").appendChild(pageCrop(x, `${it.book}, page ${x.label || x.n}`));
       box.appendChild(a); boxes.push([a.querySelector(".score"), it]);
     });
     $("cstatus").textContent = list.length ? "" : "Nothing here.";
@@ -1592,18 +1641,29 @@ function booksPage() {
     return { books, list };
   };
   const draw = () => {
+    const pagesOk = mayPages();
+    $("bpagestab").hidden = !pagesOk;
+    if (VIEW === "pages" && !pagesOk) { VIEW = "contents"; seg(); }
     const view = VIEW;
-    $("books").classList.toggle("one", view !== "contents");
+    $("books").classList.toggle("one", view === "gusheh");
     $("bstatus").textContent = CORPUS.length ? "" : "No books yet.";
     if (view === "gusheh") return drawGusheh();
+    if (view === "pages") return drawPages();
     drawContents();
   };
-  // 1. each book's contents, as printed
-  const drawContents = () => {
+  const bookList = () => {
     const books = new Map();
     for (const it of CORPUS) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
     const list = [...books].sort((a, b) => byYear(a[0], b[0]));
-    const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([b]) => slug(b) === want) || list[0];
+    const want = decodeURIComponent(location.hash.slice(1));
+    return [list, list.find(([b]) => slug(b) === want) || list[0]];
+  };
+  // the Pages view: for an editor assigned to a piece of the book (a superuser: any book)
+  const isEditor = () => { try { return localStorage.getItem("radif-editor-role") === "editor"; } catch (e) { return false; } };
+  const mayPages = () => { const cur = bookList()[1]; return !!(cur && isEditor() && cur[1].some((it) => it.meta && ["editing", "admin", "mine"].includes(it.meta.access))); };
+  // 1. each book's contents, as printed
+  const drawContents = () => {
+    const [list, cur] = bookList();
     $("booklist").innerHTML = list.map(([b, ps]) => { const m = metaOf(b, ps), np = ps.filter((it) => !(it.tags || []).includes("public")).length;
       return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${ps.length - np} public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
     if (!cur) { $("toc").innerHTML = ""; return; }
@@ -1634,6 +1694,117 @@ function booksPage() {
       return v ? `<td>${v.map((it) => it.closed ? `<span class="shut">${it.page ? "p. " + esc(it.page) : "–"}</span>` : `<a href="${esc(it.href)}">${it.page ? "p. " + esc(it.page) : "open"}</a>`).join(", ")}</td>` : `<td class="no">–</td>`; }).join("")}<td class="lk"><a href="${cmp(m, g)}">Compare</a></td></tr>`).join("");
     $("toc").innerHTML = `<section class="toc"><header><h2>${esc(m)}${DASTGAH_FA[m] ? ` <span class="fa" lang="fa" style="font-weight:400;color:var(--muted)">${DASTGAH_FA[m]}</span>` : ""}</h2><span class="meta">${gs.length} gushehs · ${here.length} book${here.length > 1 ? "s" : ""}</span></header>${nav}<div class="wide"><table class="counts map">${head}<tbody>${body}</tbody></table></div></section>`;
   };
+  // 3. the book's scanned pages: each system with the pieces that take it (none: marked); a piece chosen in the list,
+  // a click on a system moves its start or its end there, and Earlier / Later move them by one system
+  const PG = { key: "", data: null, sel: "", end: false, say: "", bad: false };
+  const tokOf = () => { try { return localStorage.getItem("radif-editor-token"); } catch (e) { return null; } };
+  const bookApi = async (key, path, body) => {
+    const r = await fetch(API + "/api/books/" + encodeURIComponent(key) + "/" + path, body ? { method: "POST", headers: { Authorization: "Bearer " + tokOf(), "Content-Type": "application/json" }, body: JSON.stringify(body) } : { headers: { Authorization: "Bearer " + tokOf() } });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 401 ? "Sign in again in the editor." : out.error || "The server did not answer.");
+    return out;
+  };
+  // the systems of a page (a page with no staves found: one, the whole page), and the part of the page each takes
+  const sysOf = (pg) => (pg.staves && pg.staves.length ? pg.staves : [[0, pg.h]]);
+  const bandOf = (pg, k) => { const st = sysOf(pg), n = st.length;
+    return [k === 1 ? 0 : (st[k - 2][1] + st[k - 1][0]) / 2, k === n ? pg.h : (st[k - 1][1] + st[k][0]) / 2]; };
+  const cmpAt = (a, b) => a[0] - b[0] || a[1] - b[1];
+  const covers = (sp, at) => !!(sp && cmpAt(sp.first, at) <= 0 && cmpAt(at, sp.last) <= 0);
+  const flat = () => PG.data.pages.flatMap((pg) => sysOf(pg).map((_, i) => [pg.n, i + 1]));
+  const atText = (sp, pages) => { if (!sp) return "no pages"; const lb = (n) => { const pg = pages.find((x) => x.n === n); return pg && pg.label ? "p. " + pg.label : "scan " + n; };
+    return `${lb(sp.first[0])} · ${sp.first[1]} – ${sp.first[0] === sp.last[0] ? "" : lb(sp.last[0]) + " · "}${sp.last[1]}`; };
+  const pieceName = (p) => [p.number, p.gusheh].filter(Boolean).join(" ");
+  const drawPages = async () => {
+    const [list, cur] = bookList();
+    $("booklist").innerHTML = list.map(([b, ps]) => `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${ps.length} piece${ps.length > 1 ? "s" : ""}</span></a>`).join("");
+    if (!cur) return;
+    const [b, ps] = cur, key = ((ps.find((it) => it.meta && it.meta.book_key) || {}).meta || {}).book_key || slug(b);
+    document.title = `${b} | Pages | Radif Editor`;
+    if (PG.key !== key || !PG.data) {
+      PG.key = key; PG.data = null; PG.sel = ""; PG.say = "";
+      $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">Loading</span></header></section>`;
+      let d; try { d = await bookApi(key, "pages"); } catch (e) { if (PG.key === key) $("toc").querySelector(".meta").textContent = e.message; return; }
+      if (PG.key !== key) return;
+      PG.data = d;
+    }
+    const d = PG.data;
+    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><button type="button" id="bpnext" style="margin-left:auto">Next uncovered</button></header>
+      <div class="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}</figcaption>
+        <div class="bpg-in"><div class="gut"></div><div class="pic" style="aspect-ratio:${pg.w} / ${pg.h}"><img loading="lazy" decoding="async" alt="${esc(b)}, scan ${pg.n}" src="${esc(atApi(pg.image))}">${sysOf(pg).map((_, i) => { const [t, bt] = bandOf(pg, i + 1);
+          return `<div class="sys" data-n="${pg.n}" data-k="${i + 1}" style="top:${(t / pg.h) * 100}%;height:${((bt - t) / pg.h) * 100}%"></div>`; }).join("")}</div></div></figure>`).join("") : `<p class="status">This book's pages are not on the server yet.</p>`}</div>
+      <aside class="bpside"><div class="bpctl"><div class="who" id="bpwho"></div>
+        <span class="seg" role="tablist" aria-label="A click on a system sets"><button type="button" role="tab" data-end="0">Start</button><button type="button" role="tab" data-end="1">End</button></span>
+        <div class="row"><span>Start</span><button type="button" data-mv="first,-1">Earlier</button><button type="button" data-mv="first,1">Later</button></div>
+        <div class="row"><span>End</span><button type="button" data-mv="last,-1">Earlier</button><button type="button" data-mv="last,1">Later</button></div>
+        <div class="row"><span></span><button type="button" id="bpclear">No pages</button><button type="button" id="bpgo">Show</button></div>
+        <div class="say" id="bpsay"></div></div>
+        <ul class="bplist" id="bplist">${d.pieces.map((p) => `<li><button type="button" data-id="${esc(p.id)}"${p.editable ? "" : " disabled"}><span class="n">${esc(p.number)}</span><span>${esc(p.mode)} · ${esc(p.gusheh)}</span><span class="at"></span></button></li>`).join("")}</ul></aside></div></section>`;
+    paintPages();
+  };
+  // what changes on a click: the marks on the systems, the names in the margin, the list's places, the controls
+  const paintPages = () => {
+    const d = PG.data; if (!d || !$("bpages")) return;
+    const sel = d.pieces.find((p) => p.id === PG.sel);
+    let none = 0;
+    for (const fig of $("bpages").querySelectorAll(".bpg")) {
+      const pg = d.pages.find((x) => x.n === +fig.dataset.n), gut = fig.querySelector(".gut"), marks = [];
+      const music = !!(pg.staves && pg.staves.length);
+      for (const el of fig.querySelectorAll(".sys")) {
+        const at = [pg.n, +el.dataset.k], by = d.pieces.filter((p) => covers(p.span, at));
+        const empty = music && !by.length; none += empty;
+        el.classList.toggle("none", empty); el.classList.toggle("on", covers(sel && sel.span, at));
+        el.title = by.map(pieceName).join(", ") || (music ? "In no piece" : "");
+        for (const p of by) if (cmpAt(p.span.first, at) === 0 || (+el.dataset.k === 1)) marks.push([el.style.top, p, cmpAt(p.span.first, at) === 0]);
+      }
+      // each piece once per page, at its first system on it; two starting on one system stack
+      const seen = new Set(), at = new Map();
+      gut.innerHTML = marks.filter(([, p]) => !seen.has(p.id) && seen.add(p.id)).map(([top, p, starts]) => { const k = at.get(top) || 0; at.set(top, k + 1);
+        return `<span style="top:calc(${top} + ${k * 1.35}em)" class="${[p.id === PG.sel ? "sel" : "", starts ? "" : "cont"].join(" ").trim()}" title="${esc(p.mode + " · " + p.gusheh)}">${esc(pieceName(p))}</span>`; }).join("");
+    }
+    $("bpmeta").textContent = `${d.pages.length} pages · ${none} system${none === 1 ? "" : "s"} in no piece`;
+    $("bpnext").disabled = !none;
+    for (const bt of $("bplist").querySelectorAll("button")) { const p = d.pieces.find((x) => x.id === bt.dataset.id), at = bt.querySelector(".at");
+      bt.setAttribute("aria-pressed", String(p.id === PG.sel)); at.textContent = atText(p.span, d.pages); at.classList.toggle("none", !p.span); }
+    $("bpwho").textContent = sel ? `${pieceName(sel)}, ${sel.mode}` : "Choose a piece";
+    document.querySelectorAll(".bpctl [data-end]").forEach((x) => x.setAttribute("aria-selected", String(!!sel && (x.dataset.end === "1") === PG.end)));
+    document.querySelectorAll(".bpctl button").forEach((x) => { x.disabled = !sel || (!sel.span && !!x.dataset.mv) || (!sel.span && (x.id === "bpclear" || x.id === "bpgo")); });
+    const say = $("bpsay"); say.textContent = PG.say; say.classList.toggle("bad", PG.bad);
+  };
+  const saveSpan = async (p, first, last) => {
+    PG.say = "Saving"; PG.bad = false; paintPages();
+    try { const out = await bookApi(PG.key, "span", { piece: p.id, first, last }); p.span = out.span; PG.say = "Saved"; }
+    catch (e) { PG.say = e.message; PG.bad = true; }
+    paintPages();
+  };
+  const showPiece = (p) => { const f = p && p.span && $("bpages").querySelector(`.sys[data-n="${p.span.first[0]}"][data-k="${p.span.first[1]}"]`);
+    if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  $("toc").addEventListener("click", (e) => {
+    if (VIEW !== "pages" || !PG.data) return;
+    const d = PG.data, sel = d.pieces.find((p) => p.id === PG.sel);
+    const pick = e.target.closest(".bplist button[data-id]");
+    if (pick) { PG.sel = pick.dataset.id === PG.sel ? "" : pick.dataset.id; PG.end = false; PG.say = ""; paintPages(); showPiece(d.pieces.find((p) => p.id === PG.sel)); return; }
+    const mode = e.target.closest(".bpctl [data-end]");
+    if (mode && sel) { PG.end = mode.dataset.end === "1"; paintPages(); return; }
+    const mv = e.target.closest(".bpctl [data-mv]");
+    if (mv && sel && sel.span) { const [which, by] = mv.dataset.mv.split(","), all = flat(), i = all.findIndex((x) => cmpAt(x, sel.span[which]) === 0), j = i + +by;
+      if (i < 0 || j < 0 || j >= all.length) return;
+      const sp = { first: sel.span.first, last: sel.span.last, [which]: all[j] };
+      if (cmpAt(sp.first, sp.last) > 0) return;
+      saveSpan(sel, sp.first, sp.last); return; }
+    if (e.target.id === "bpclear" && sel) { saveSpan(sel, null, null); return; }
+    if (e.target.id === "bpgo" && sel) { showPiece(sel); return; }
+    if (e.target.id === "bpnext") { const y = window.scrollY + 80, next = [...$("bpages").querySelectorAll(".sys.none")].find((x) => x.getBoundingClientRect().top + window.scrollY > y) || $("bpages").querySelector(".sys.none");
+      if (next) next.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const sys = e.target.closest(".bpg .sys");
+    if (sys) {
+      const at = [+sys.dataset.n, +sys.dataset.k];
+      if (!sel) { const by = d.pieces.filter((p) => p.editable && covers(p.span, at)); if (by.length) { PG.sel = by[0].id; PG.end = false; PG.say = ""; paintPages(); } return; }
+      let first = sel.span ? sel.span.first : at, last = sel.span ? sel.span.last : at;
+      if (!PG.end) { first = at; if (cmpAt(last, first) < 0) last = at; } else { last = at; if (cmpAt(last, first) < 0) first = at; }
+      PG.end = !PG.end;
+      saveSpan(sel, first, last);
+    }
+  });
   const filterRows = (val) => {
     const w = gnorm(val), wf = val.trim();
     $("toc").querySelectorAll("table.contents").forEach((tb) => { let n = 0;
@@ -1643,7 +1814,8 @@ function booksPage() {
   draw();
   window.addEventListener("hashchange", draw);
   document.querySelector("#bookspage .seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.dataset.v === VIEW) return;
-    VIEW = b.dataset.v; seg(); history.replaceState(null, "", location.pathname); draw(); });
+    if (VIEW === "gusheh" || b.dataset.v === "gusheh") history.replaceState(null, "", location.pathname);  // the Gushehs view's address is a dastgah
+    VIEW = b.dataset.v; seg(); draw(); });
   $("toc").addEventListener("input", (e) => { if (e.target.id === "bookq") filterRows(e.target.value); });
   $("toc").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-credits]"); if (!b) return;
