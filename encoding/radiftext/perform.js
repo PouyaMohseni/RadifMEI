@@ -680,6 +680,8 @@
     const S = sequence(P);
     const toBeat = (sec) => sec / beatSec;
     const midiVel = (v) => Math.max(2, Math.min(127, Math.round(20 + 85 * (v || 0.8))));
+    // @vel belongs to notes: a chord's goes on each of its notes
+    const setVel = (el, v) => { for (const n of el.localName === "chord" ? Array.from(el.children).filter((x) => x.localName === "note") : [el]) n.setAttribute("vel", String(v)); };
     const bySrc = {};
     for (const e of R.events) if (!e.damp) (bySrc[e.src] = bySrc[e.src] || []).push(e);
     // runs per measure: [{layer, beat, beats, make(layer)}]
@@ -692,8 +694,8 @@
       segs.sort((a, b) => a.t - b.t);
       const first = segs[0];
       const plain = segs.length === 1 && Math.abs(toBeat(first.t) - it.beat) < 0.02 && first.pname === it.pname && String(first.oct) === String(it.oct);
-      if ((plain || it.grace) && !opts.all) { it.el.setAttribute("vel", String(midiVel(first.vel))); continue; }
-      it.el.setAttribute("vel", "1");
+      if ((plain || it.grace) && !opts.all) { setVel(it.el, midiVel(first.vel)); continue; }
+      setVel(it.el, 1);
       // group the segments into runs of one kind
       const groups = [];
       for (const sg of segs) {
@@ -718,7 +720,7 @@
         }
       }
     }
-    for (const it of Object.values(S.byId)) if (it.ftremSkip) it.el.setAttribute("vel", "1"); // sounds in the first note's riz
+    for (const it of Object.values(S.byId)) if (it.ftremSkip) setVel(it.el, 1); // sounds in the first note's riz
     const key = S.key;
     function noteEl(p, durStr, dots, meta) {
       const n = doc.createElementNS(NS, "note");
@@ -728,6 +730,7 @@
       if (a !== (key[p.pname] || null)) n.setAttribute("accid.ges", a || "n");
       else if (a) n.setAttribute("accid.ges", a);
       n.setAttribute("vel", String(meta.vel)); n.setAttribute("type", "radif-gesture"); n.setAttribute("corresp", "#" + meta.src);
+      n.setAttribute("stem.len", "0"); // a hidden stem would push the signs below the written notes further down
       if (meta.label) n.setAttribute("label", meta.label);
       return n;
     }
@@ -788,6 +791,15 @@
         if (end > cur + 1e-9) spaces(layer, end - cur);
         staff.appendChild(layer);
       }
+    }
+    // with a hidden layer beside them Verovio draws the written notes as an upper voice, slurs over them; a slur keeps
+    // the side a single voice gives it, away from the notes' stems
+    const byXml = {};
+    for (const el of els(doc, "note")) { const id = P.idOf(el); if (id) byXml[id] = el; }
+    for (const ms of runs.keys()) for (const c of Array.from(ms.el.children)) {
+      if ((c.localName !== "slur" && c.localName !== "phrase") || c.hasAttribute("curvedir")) continue;
+      const dirs = ["startid", "endid"].map((k) => { const n = byXml[P.ref(c, k)]; return n && n.getAttribute("stem.dir"); });
+      if (dirs[0] && dirs[0] === dirs[1]) c.setAttribute("curvedir", dirs[0] === "up" ? "below" : "above");
     }
     return new XMLSerializer().serializeToString(doc);
   }
