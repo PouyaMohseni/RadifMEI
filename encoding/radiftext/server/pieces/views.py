@@ -59,7 +59,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_agent, is_editor, sha
+from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, BookPage, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_agent, is_editor, sha
 
 User = get_user_model()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -704,7 +704,7 @@ def restore(request, pid, n):
 
 
 # ---------------------------------------------------------------- the corpus: for comparing and searching
-def corpus_json(p, with_text=True, user=None):
+def corpus_json(p, with_text=True, user=None, bp=None):
     from .images import keyed_url
     a = p.align if isinstance(p.align, dict) else {}
     if a:
@@ -719,6 +719,7 @@ def corpus_json(p, with_text=True, user=None):
          "recordings": [{"url": r.url, "performer": r.performer, "instrument": r.instrument, "marks": r.marks} for r in p.recordings.all()],
          "updated_at": p.updated_at.isoformat(), "proof": proof_json(p, full=False)}
     if with_text:
+        d["span"] = span_json(p, bp, key)
         d["rt"] = p.rt
         # the alignment without page images added from a computer (they can be megabytes)
         if a:
@@ -732,6 +733,42 @@ def corpus_json(p, with_text=True, user=None):
         else:
             d["align"] = None
     return d
+
+
+def has_span(p):
+    return bool(p.span_first_page and p.span_first_sys and p.span_last_page and p.span_last_sys)
+
+
+def span_of(p):
+    return {"first": [p.span_first_page, p.span_first_sys], "last": [p.span_last_page, p.span_last_sys]} if has_span(p) else None
+
+
+def book_pages(book_ids):
+    """{(book id, n): BookPage} of these books."""
+    return {(x.book_id, x.n): x for x in BookPage.objects.filter(book_id__in=set(book_ids))} if book_ids else {}
+
+
+def page_url(x, key):
+    from .images import key_for
+    url = f"{api_base()}/api/images/{x.image}"
+    return url + "?k=" + key_for(x.image) if key else url
+
+
+def span_json(p, bp, key=False):
+    """Where the piece stands in its book's scanned pages, with the part of each page it takes (band: [top, bottom]
+    in the image's pixels): from its first system down on its first page, to its last system on its last. None when
+    it has no span or the book's pages are not on the server."""
+    if not has_span(p) or not p.book_id:
+        return None
+    bp = book_pages([p.book_id]) if bp is None else bp
+    out = []
+    for n in range(p.span_first_page, p.span_last_page + 1):
+        x = bp.get((p.book_id, n))
+        if not x:
+            continue
+        band = x.band(p.span_first_sys if n == p.span_first_page else None, p.span_last_sys if n == p.span_last_page else None)
+        out.append({"n": n, "label": x.label, "image": page_url(x, key), "w": x.width, "h": x.height, "band": band})
+    return dict(span_of(p), pages=out) if out else None
 
 
 def public_pieces():
@@ -800,10 +837,10 @@ def corpus(request):
         patch_vary_headers(r, ("Authorization",))
         return r
     out, seen = [], set()
-    for p, access in visible_pieces(request.api_user):
-        if ids is not None and p.id not in ids:
-            continue
-        d = corpus_json(p, with_text=not light, user=request.api_user)
+    vis = [(p, a) for p, a in visible_pieces(request.api_user) if ids is None or p.id in ids]
+    bp = {} if light else book_pages({p.book_id for p, _ in vis if has_span(p)})
+    for p, access in vis:
+        d = corpus_json(p, with_text=not light, user=request.api_user, bp=bp)
         d.update(status=p.status, access=access, tags=tags_of(p))
         if light:
             d["heading_fa"] = heading_fa(p.rt)
@@ -832,7 +869,8 @@ def corpus_version(user, light, ids):
     if user and user.is_authenticated:
         ed = ",".join(sorted(user.editing.values_list("id", flat=True))) if is_editor(user) else ""
         who = f"{user.pk}:{int(user.is_superuser)}:{int(is_editor(user))}:{ed}"
-    raw = f"corpus-v2|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}"
+    from .images import _day  # the page images' keys change each day
+    raw = f"corpus-v2|{_day()}|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}|{BookPage.objects.count()}"
     return '"' + hashlib.sha1(raw.encode()).hexdigest()[:24] + '"'
 
 
@@ -939,6 +977,67 @@ def onsets(request):
     OnsetRun.objects.create(audio_sha=digest, start=start, end=end, duration=round(dur, 3), onsets=found,
                             recording_url=str(request.data.get("url") or "")[:500], by=u, seconds=took)
     return {"onsets": found, "seconds": round(dur, 3), "took": took, "cached": False}
+
+
+def book_for(request, key):
+    """The book, and the person, when they may work on its pages: a superuser, or an editor assigned to one of its
+    pieces."""
+    u = need_user(request)
+    b = Book.objects.filter(Q(key=key) | Q(name=key)).first()
+    if not b:
+        raise Problem("No such book.", 404)
+    if not (u.is_superuser or (is_editor(u) and not is_agent(u) and u.editing.filter(book=b).exists())):
+        raise Problem("Only the editors of this book's pieces work on its pages.", 403)
+    return b, u
+
+
+def book_piece_json(p, u):
+    return {"id": p.id, "title": p.title, "mode": p.gusheh.mode.name if p.gusheh else "", "gusheh": p.gusheh.name if p.gusheh else "",
+            "number": p.number, "page": p.page, "place": p.place, "status": p.status, "proofread": p.proofread,
+            "span": span_of(p), "editable": p.editable_by(u)}
+
+
+@api("GET")
+def book_scan(request, key):
+    """A book's scanned pages, each with its systems, and every piece of the book with where it stands on them."""
+    b, u = book_for(request, key)
+    pages = [{"n": x.n, "label": x.label, "image": page_url(x, True), "w": x.width, "h": x.height, "staves": x.staves}
+             for x in b.scan_pages.all()]
+    ps = Piece.objects.filter(book=b, gusheh__isnull=False).select_related("gusheh__mode").order_by("place", "number")
+    return {"book": b.name, "key": b.key, "pages": pages, "pieces": [book_piece_json(p, u) for p in ps]}
+
+
+@api("POST")
+def book_span(request, key):
+    """Sets where a piece stands in its book's pages: {"piece": id, "first": [page, system], "last": [page, system]}
+    (first and last null: none). A system may belong to two pieces."""
+    b, u = book_for(request, key)
+    p = Piece.objects.filter(id=str(request.data.get("piece") or ""), book=b).select_related("gusheh__mode").first()
+    if not p:
+        raise Problem("No such piece in this book.", 404)
+    if not p.editable_by(u):
+        raise Problem("You cannot change this piece.", 403)
+    first, last = request.data.get("first"), request.data.get("last")
+    if first is None and last is None:
+        p.span_first_page = p.span_first_sys = p.span_last_page = p.span_last_sys = None
+    else:
+        pages = {x.n: x for x in b.scan_pages.all()}
+
+        def at(v, what):
+            if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in v)):
+                raise Problem(f"Send {what} as [page, system].")
+            n, k = v
+            if n not in pages:
+                raise Problem(f"The book has no page {n}.")
+            if not 1 <= k <= max(1, len(pages[n].staves or [])):
+                raise Problem(f"Page {n} has no system {k}.")
+            return n, k
+        (fp, fs), (lp, ls) = at(first, "first"), at(last, "last")
+        if (fp, fs) > (lp, ls):
+            raise Problem("The first system comes after the last.")
+        p.span_first_page, p.span_first_sys, p.span_last_page, p.span_last_sys = fp, fs, lp, ls
+    p.save(update_fields=["span_first_page", "span_first_sys", "span_last_page", "span_last_sys", "updated_at"])
+    return book_piece_json(p, u)
 
 
 def image(request, name):

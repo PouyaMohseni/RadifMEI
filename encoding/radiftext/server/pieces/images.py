@@ -158,5 +158,9 @@ def keyed(align):
 
 
 def is_public(name):
-    from .models import PageImage, Piece
-    return PageImage.objects.filter(src__endswith="/api/images/" + name, piece__status=Piece.PUBLIC).exists()
+    """A piece showing it is approved: in its alignment, or in its span of its book's scanned pages."""
+    from .models import BookPage, PageImage, Piece
+    if PageImage.objects.filter(src__endswith="/api/images/" + name, piece__status=Piece.PUBLIC).exists():
+        return True
+    return any(Piece.objects.filter(status=Piece.PUBLIC, book_id=x.book_id, span_first_page__lte=x.n, span_last_page__gte=x.n).exists()
+               for x in BookPage.objects.filter(image=name))
