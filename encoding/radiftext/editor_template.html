@@ -944,6 +944,10 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   <div class="dlg-h"><span id="researchh">Research access</span><button id="researchclose" aria-label="Close">×</button></div>
   <div class="dlg-b acct">
     <section class="rsec">
+      <h3>MCP server</h3>
+      <div class="rcode"><code id="rtmcpurl"></code><button type="button" data-copy="rtmcpurl">Copy</button></div>
+    </section>
+    <section class="rsec">
       <h3>Tokens <span id="rtcount" class="muted"></span><span id="rtlimits" class="muted rlim"></span></h3>
       <ul class="plist" id="rtlist"></ul>
       <form id="rtform" class="rnew">
@@ -954,13 +958,13 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     <section class="rsec" id="rtnewsec" hidden>
       <h3>New token <small class="muted">shown once</small></h3>
       <div class="rcode"><code id="rtnew"></code><button type="button" data-copy="rtnew">Copy</button></div>
-      <h3>Prompt for any agent</h3>
-      <div class="rcode"><pre id="rtprompt"></pre><button type="button" data-copy="rtprompt">Copy</button></div>
-      <h3>Claude Code</h3>
+      <h3>MCP: Claude Code</h3>
       <div class="rcode"><code id="rtcmd"></code><button type="button" data-copy="rtcmd">Copy</button></div>
-      <h3>Claude Desktop, Gemini CLI and other MCP clients</h3>
+      <h3>MCP: other clients</h3>
       <div class="rcode"><pre id="rtjson"></pre><button type="button" data-copy="rtjson">Copy</button></div>
-      <p class="muted rnote">MCP server: <code>encoding/radiftext/research-mcp</code> in the RadifMEI repository</p>
+      <h3>API: prompt for any agent</h3>
+      <div class="rcode"><pre id="rtprompt"></pre><button type="button" data-copy="rtprompt">Copy</button></div>
+      <p class="muted rnote">MCP server to run yourself: <code>encoding/radiftext/research-mcp</code> in the RadifMEI repository</p>
     </section>
     <p id="rtmsg" class="muted" role="status"></p>
   </div>
@@ -3109,8 +3113,9 @@ function newPiece() {
 // the account, at the right end of the top bar: Sign in, or a menu under your name
 // research access: tokens for an agent asking the corpus questions (the research API only, calls limited a minute and a day)
 function rtMsg(t, bad) { $("rtmsg").textContent = t || ""; $("rtmsg").style.color = bad ? "var(--bad)" : ""; }
+const MCP_URL = () => API + "/mcp";  // the hosted research MCP server (streamable HTTP; the token as a Bearer header)
 function openResearch() {
-  rtMsg(""); $("rtnewsec").hidden = true;
+  rtMsg(""); $("rtnewsec").hidden = true; $("rtmcpurl").textContent = MCP_URL();
   if (!$("researchdlg").open) $("researchdlg").showModal();
   loadResearch(); $("rtname").focus();
 }
@@ -3146,9 +3151,9 @@ $("rtform").addEventListener("submit", async (e) => {
     $("rtprompt").textContent = `Answer my questions about the Iranian radif from the radif research API.\n` +
       `Server: ${api}/research\nSend every request with the header: Authorization: Bearer ${out.token}\n` +
       `First read ${guide}, then GET ${api}/research. Answer only from what the API returns, and say which books and how many proofread pieces each answer rests on.`;
-    $("rtcmd").textContent = `claude mcp add radif-research --env RADIF_RESEARCH_TOKEN=${out.token} --env RADIF_API=${api} -- python -m radif_research_mcp`;
-    $("rtjson").textContent = `{"mcpServers": {"radif-research": {\n  "command": "python", "args": ["-m", "radif_research_mcp"],\n` +
-      `  "env": {"RADIF_RESEARCH_TOKEN": "${out.token}",\n          "RADIF_API": "${api}"}}}}`;
+    $("rtcmd").textContent = `claude mcp add --transport http radif-research ${MCP_URL()} --header "Authorization: Bearer ${out.token}"`;
+    $("rtjson").textContent = `{"mcpServers": {"radif-research": {\n  "type": "http", "url": "${MCP_URL()}",\n` +
+      `  "headers": {"Authorization": "Bearer ${out.token}"}}}}`;
     $("rtnewsec").hidden = false; $("rtname").value = ""; rtMsg("");
     await loadResearch();
     $("rtnewsec").scrollIntoView({ block: "nearest" });
