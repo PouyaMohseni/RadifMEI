@@ -344,6 +344,7 @@ def editor(js_data):
     (site / "scores").mkdir(exist_ok=True)
     for x in slides:
         shutil.copy(sl / x["file"], site / "scores" / x["file"])
+        x["v"] = hashlib.sha256((sl / x["file"]).read_bytes()).hexdigest()[:10]  # a new address when the drawing changes (and past any redirect a browser kept)
     (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL)
                                      .replace("{{SLIDES_JSON}}", json.dumps(slides, ensure_ascii=False))
                                      .replace("{{EDITIONS_JSON}}", json.dumps(eds, ensure_ascii=False)))
