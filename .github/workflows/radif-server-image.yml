@@ -12,6 +12,7 @@ on:
       - encoding/radiftext/server/**
       - encoding/radiftext/worker/**
       - encoding/radiftext/examples/**
+      - encoding/radiftext/research-mcp/**
       - encoding/radiftext/.dockerignore
       - .github/workflows/radif-server-image.yml
   pull_request:

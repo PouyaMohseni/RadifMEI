@@ -3,6 +3,10 @@
 !examples/
 !radiftext.js
 !radiftext-data.js
+!research-mcp/
+research-mcp/.venv/
+research-mcp/*.egg-info/
+**/__pycache__/
 server/.env
 server/db.sqlite3
 server/static/

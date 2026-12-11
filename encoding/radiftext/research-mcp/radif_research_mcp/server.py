@@ -5,8 +5,11 @@ places (book, gusheh, page, system). The transcriptions themselves never leave t
 text or its notes in order. Calls are limited per minute and per day by the research token.
 
 Run: RADIF_RESEARCH_TOKEN=<token> python -m radif_research_mcp        (stdio; --http for streamable HTTP on :8766)
+Hosted: python -m radif_research_mcp --hosted   (streamable HTTP on 0.0.0.0:8766/mcp for many people at once: each
+request brings its own research token as "Authorization: Bearer <token>"; no token is kept in the server)
 A research token is made by a signed-in person in the radif editor (Research token) or with POST /api/research/tokens.
 """
+import contextvars
 import logging
 import os
 import sys
@@ -72,7 +75,17 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 _http = httpx.Client(timeout=120, follow_redirects=True)
 
 
+HOSTED = "--hosted" in sys.argv
+_request_token: contextvars.ContextVar[str] = contextvars.ContextVar("radif_request_token", default="")
+
+
 def _token():
+    if HOSTED:  # the caller's own token, from its request; never one from the environment
+        t = _request_token.get()
+        if not t:
+            raise RuntimeError("No research token: send it as the header \"Authorization: Bearer <token>\" (make one "
+                               "in the radif editor: account menu, Research access).")
+        return t
     t = os.environ.get("RADIF_RESEARCH_TOKEN") or os.environ.get("RADIF_TOKEN") or ""
     if not t:
         raise RuntimeError("No RADIF_RESEARCH_TOKEN: make a research token in the radif editor and set it in the MCP "
@@ -496,8 +509,38 @@ def ask_radif(question: str) -> str:
             "how many (proofread) pieces it rests on, with places for anything a reader should check.")
 
 
+class _BearerToken:
+    """ASGI middleware for --hosted: the request's bearer token, for the tools this request runs."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        auth = dict(scope.get("headers") or []).get(b"authorization", b"").decode("latin-1").strip()
+        reset = _request_token.set(auth[7:].strip() if auth[:7].lower() == "bearer " else "")
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            _request_token.reset(reset)
+
+
+def hosted_app():
+    """The hosted server: stateless streamable HTTP at /mcp (each request stands alone, so any replica answers it)."""
+    from mcp.server.transport_security import TransportSecuritySettings
+    hosts = [h.strip() for h in os.environ.get("MCP_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    sec = TransportSecuritySettings(enable_dns_rebinding_protection=bool(hosts), allowed_hosts=hosts,
+                                    allowed_origins=[f"https://{h}" for h in hosts])
+    return _BearerToken(mcp.streamable_http_app(stateless_http=True, json_response=True, transport_security=sec))
+
+
 def main():
-    if "--http" in sys.argv:
+    if HOSTED:
+        import uvicorn
+        uvicorn.run(hosted_app(), host="0.0.0.0", port=int(os.environ.get("PORT", "8766")), log_level="warning",
+                    proxy_headers=True, forwarded_allow_ips="*")
+    elif "--http" in sys.argv:
         mcp.run("streamable-http", host="127.0.0.1", port=8766)
     else:
         mcp.run()

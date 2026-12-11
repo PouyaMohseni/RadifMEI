@@ -13,6 +13,7 @@ resources:
   - ingress.yaml
   - site.yaml
   - music.yaml
+  - mcp.yaml
   - backup.yaml
 images:
   - name: ghcr.io/pouyamohseni/radif-server
