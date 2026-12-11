@@ -218,13 +218,13 @@
     i = (k + S.length) % S.length; const x = S[i];
     // the next picture loads behind the one shown, then takes its place; only the last asked for (quick clicks)
     const tok = ++seq, img = front.getAttribute("src") ? back : front, other = img === front ? back : front;
-    img.alt = cap(x); img.src = "/scores/" + x.file;
+    img.alt = cap(x); img.src = "/scores/" + x.file + (x.v ? "?v=" + x.v : "");
     const swap = () => { if (tok !== seq) return; img.classList.add("on"); other.classList.remove("on"); front = img; back = other; };
     (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);
     $("scap").textContent = cap(x);
     $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap(x));
     for (const d of $("sdots").children) d.setAttribute("aria-current", String(+d.dataset.k === i));
-    new Image().src = "/scores/" + S[(i + 1) % S.length].file; // the next one, ready
+    { const n = S[(i + 1) % S.length]; new Image().src = "/scores/" + n.file + (n.v ? "?v=" + n.v : ""); } // the next one, ready
     bar();
   };
   const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1), DUR); bar(); };
