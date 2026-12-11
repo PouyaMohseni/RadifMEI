@@ -1,0 +1,56 @@
+# The research MCP server, hosted: https://radif.simssa.ca/mcp and https://radif.music/mcp (streamable HTTP, stateless).
+# Each request brings its own research token (Authorization: Bearer <token>) and the MCP passes it on to the server's
+# /api/research, which limits and logs every call by that token. No token or data is kept in this pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radif-mcp
+  labels: {app: radif-mcp}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: radif-mcp}
+  template:
+    metadata:
+      labels: {app: radif-mcp}
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: NotIn, values: [k3s-test]}
+      imagePullSecrets:
+        - name: ghcr
+      securityContext:
+        runAsUser: 10001
+        runAsNonRoot: true
+      containers:
+        - name: mcp
+          image: ghcr.io/pouyamohseni/radif-server:latest   # the server's image carries the MCP package
+          imagePullPolicy: Always
+          command: ["python", "-m", "radif_research_mcp", "--hosted"]
+          env:
+            - {name: RADIF_API, value: "http://radif-server/api"}
+            - {name: MCP_ALLOWED_HOSTS, value: "radif.simssa.ca,radif.music,www.radif.music"}
+            - {name: PORT, value: "8766"}
+          ports:
+            - {name: http, containerPort: 8766}
+          readinessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: radif-mcp
+spec:
+  selector: {app: radif-mcp}
+  ports:
+    - {name: http, port: 80, targetPort: http}

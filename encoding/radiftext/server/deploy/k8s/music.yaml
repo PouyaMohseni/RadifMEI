@@ -18,6 +18,10 @@ spec:
     - host: radif.music
       http: &routes
         paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service: {name: radif-mcp, port: {name: http}}
           - path: /api/
             pathType: Prefix
             backend:

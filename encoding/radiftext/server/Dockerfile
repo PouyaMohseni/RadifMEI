@@ -16,6 +16,9 @@ RUN pip install -r requirements.txt -r requirements-image.txt
 COPY server/ ./
 COPY examples/ ./examples/
 COPY radiftext.js radiftext-data.js ./
+# the research MCP server (run as its own deployment: deploy/k8s/mcp.yaml)
+COPY research-mcp/ /opt/research-mcp/
+RUN pip install /opt/research-mcp
 RUN rm -f .env db.sqlite3 radif-server.zip \
     && SECRET_KEY=build-only python manage.py collectstatic --noinput -v0 \
     && useradd --uid 10001 --create-home radif && mkdir -p /data && chown radif /data
