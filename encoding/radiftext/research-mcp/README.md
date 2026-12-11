@@ -80,6 +80,15 @@ Sign in to the radif editor (https://radif.music), open the account menu, choose
 per minute and per day (the server's defaults are 20 and 500, and a person can set lower limits). A person may hold
 five research tokens and can revoke any of them there.
 
+## Hosted (nothing to install)
+
+The server runs it at `https://radif.simssa.ca/mcp` (streamable HTTP). Send the research token as a header:
+
+    claude mcp add --transport http radif-research https://radif.simssa.ca/mcp --header "Authorization: Bearer <token>"
+
+Other clients: an HTTP MCP server with that URL and that header. `python -m radif_research_mcp --hosted` runs this
+mode (each request's own token, stateless; `MCP_ALLOWED_HOSTS` lists the host names it answers for).
+
 ## Install
 
 Needs Python 3.10+.
