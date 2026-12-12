@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try { if (localStorage.getItem("radif-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Connect an app | Radif Editor</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#109097">
+<style>
+  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #109097; --teal-dk: #0b7a7f; --rule: #dde4e6; --bg: #ffffff; --field: #ffffff; --on-teal: #ffffff; --bad: #b3261e; }
+  :root[data-theme="dark"] { --ink: #e0e0e0; --muted: #b0b0b0; --teal: #4db6ac; --teal-dk: #80cbc4; --rule: #424242; --bg: #212121; --field: #303030; --on-teal: #212121; --bad: #f2b8b5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { display: flex; align-items: center; gap: 8px 14px; font-size: 14px; border-bottom: 1px solid var(--rule);
+         padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  .brand { display: flex; margin-right: auto; }
+  .brand svg { width: 140px; height: auto; display: block; }
+  @media (max-width: 520px) { .brand svg { width: 112px; } }
+  main { max-width: 26rem; margin: 0 auto; display: grid; gap: 14px;
+         padding: 40px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 22px; margin: 0; line-height: 1.3; }
+  p { margin: 0; }
+  .muted { color: var(--muted); font-size: 14px; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  input { font: 16px system-ui, sans-serif; color: var(--ink); background: var(--field); border: 1px solid var(--rule); border-radius: 3px; padding: 9px 10px; width: 100%; }
+  input:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: 500 15px system-ui, sans-serif; border-radius: 3px; padding: 9px 18px; cursor: pointer; border: 1px solid var(--rule); background: transparent; color: var(--ink); min-width: 104px; }
+  button.go { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+  button:disabled { opacity: .6; cursor: default; }
+  .err { color: var(--bad); font-size: 14px; min-height: 1.4em; }
+  a { color: var(--teal-dk); }
+  form { display: grid; gap: 12px; }
+  #gbtn { min-height: 44px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" title="Radif Editor"><svg viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#lf)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
+</header>
+<main>
+  <section id="signin" hidden>
+    <form id="login">
+      <h1>Log in</h1>
+      <p class="muted" id="forapp"></p>
+      <div id="gbtn"></div>
+      <label>E-mail <input id="email" type="email" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <div class="row"><button class="go" type="submit" id="loginbtn">Log in</button></div>
+      <p class="err" id="loginerr"></p>
+    </form>
+  </section>
+  <section id="consent" hidden>
+    <form id="approve">
+      <h1 id="asks"></h1>
+      <p>Research tools only: counts and shares from the corpus. It cannot read or change your pieces.</p>
+      <p class="muted" id="who"></p>
+      <div class="row"><button class="go" type="submit" id="allow">Allow</button><button type="button" id="deny">Cancel</button></div>
+      <p class="err" id="err"></p>
+    </form>
+  </section>
+  <section id="broken" hidden>
+    <h1>Cannot connect</h1>
+    <p class="err" id="why"></p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const ask = Object.fromEntries(["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method",
+                                  "state", "scope", "resource"].filter(k => q.has(k)).map(k => [k, q.get(k)]));
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+                  del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  const show = (id) => { for (const s of ["signin", "consent", "broken"]) $(s).hidden = s !== id; };
+  const broken = (msg) => { $("why").textContent = msg; show("broken"); };
+  async function call(method, path, data, token) {
+    const h = { "Content-Type": "application/json" };
+    if (token) h.Authorization = "Bearer " + token;
+    const r = await fetch("/api/" + path, { method, headers: h, body: data ? JSON.stringify(data) : undefined });
+    let out = {}; try { out = await r.json(); } catch (e) {}
+    return { status: r.status, out };
+  }
+  function signedIn(token, user) {
+    store.set("radif-editor-token", token);
+    if (user) { store.set("radif-editor-user", JSON.stringify(user)); store.set("radif-editor-me", JSON.stringify({ name: user.name, email: user.email })); }
+    check();
+  }
+  let app = "";
+  async function check() {
+    const token = store.get("radif-editor-token");
+    if (!token) return signin();
+    const { status, out } = await call("POST", "oauth/authorize", { ...ask, decision: "check" }, token);
+    if (status === 401 || status === 403) { store.del("radif-editor-token"); return signin(); }
+    if (status !== 200) return broken(out.error || "The app's request is not valid.");
+    app = out.app;
+    if (out.approved_before) return decide("allow");
+    $("asks").textContent = out.app + " wants to use the radif research tools";
+    $("who").textContent = "As " + out.user + " · sends you back to " + out.redirect_host;
+    show("consent"); $("allow").focus();
+  }
+  async function decide(decision) {
+    $("allow").disabled = $("deny").disabled = true;
+    const { status, out } = await call("POST", "oauth/authorize", { ...ask, decision }, store.get("radif-editor-token"));
+    if (status === 200 && out.redirect) { location.replace(out.redirect); return; }
+    $("err").textContent = out.error || "Something went wrong: try again.";
+    $("allow").disabled = $("deny").disabled = false;
+    show("consent");
+  }
+  async function signin() {
+    $("forapp").textContent = app ? "To connect " + app : "";
+    show("signin"); $("email").focus();
+    try {
+      const { out } = await call("GET", "auth/config");
+      if (!out.google_client_id) return;
+      const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+      sc.onload = () => {
+        google.accounts.id.initialize({ client_id: out.google_client_id, ux_mode: "popup", callback: async (resp) => {
+          const r = await call("POST", "auth/google", { credential: resp.credential });
+          if (r.status === 200) signedIn(r.out.token, r.out.user); else $("loginerr").textContent = r.out.error || "Google sign-in failed.";
+        } });
+        const dark = document.documentElement.dataset.theme === "dark";
+        google.accounts.id.renderButton($("gbtn"), { type: "standard", theme: dark ? "filled_black" : "outline", size: "large", text: "continue_with", width: 300 });
+      };
+      document.head.append(sc);
+    } catch (e) {}
+  }
+  $("login").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); $("loginbtn").disabled = true; $("loginerr").textContent = "";
+    const r = await call("POST", "auth/login", { email: $("email").value, password: $("password").value });
+    $("loginbtn").disabled = false;
+    if (r.status === 200) signedIn(r.out.token, r.out.user); else $("loginerr").textContent = r.out.error || "Log in failed.";
+  });
+  $("approve").addEventListener("submit", (ev) => { ev.preventDefault(); decide("allow"); });
+  $("deny").addEventListener("click", () => decide("deny"));
+  if (!ask.client_id || !ask.redirect_uri) return broken("This page is opened by an app that connects to the research tools.");
+  check();
+})();
+</script>
+</body>
+</html>

@@ -22,6 +22,14 @@ spec:
             pathType: Prefix
             backend:
               service: {name: radif-mcp, port: {name: http}}
+          - path: /.well-known/oauth-protected-resource
+            pathType: Prefix
+            backend:
+              service: {name: radif-mcp, port: {name: http}}
+          - path: /.well-known/oauth-authorization-server
+            pathType: Prefix
+            backend:
+              service: {name: radif-server, port: {name: http}}
           - path: /api/
             pathType: Prefix
             backend:

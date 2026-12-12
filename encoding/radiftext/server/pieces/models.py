@@ -443,12 +443,53 @@ class ApiToken(models.Model):
     name = models.CharField(max_length=80, blank=True, help_text="What the person called it (a research token).")
     per_minute = models.PositiveIntegerField(null=True, blank=True, help_text="Research calls a minute (empty: the server's default).")
     per_day = models.PositiveIntegerField(null=True, blank=True, help_text="Research calls a day (empty: the server's default).")
+    expires_at = models.DateTimeField(null=True, blank=True, help_text="An app's access token (OAuth) ends; others do not.")
+    grant = models.ForeignKey("OAuthGrant", null=True, blank=True, on_delete=models.CASCADE, related_name="tokens",
+                              help_text="The connected app this access token belongs to (OAuth).")
 
     @classmethod
     def issue(cls, user, **kw):
         key = secrets.token_urlsafe(32)
         tok = cls.objects.create(key_hash=sha(key), user=user, **kw)
         return (key, tok) if kw else key
+
+
+class OAuthClient(models.Model):
+    """An app that registered itself (OAuth dynamic client registration), such as claude.ai's connector: a public
+    client (no secret) that must use PKCE and send back to one of its own addresses."""
+    client_id = models.CharField(max_length=64, unique=True)
+    name = models.CharField(max_length=120, blank=True)
+    redirect_uris = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name or self.client_id
+
+
+class OAuthGrant(models.Model):
+    """A person's connection of one app (approved once, so the next sign-in asks nothing): its refresh token, and the
+    access tokens it has been given. Disconnecting deletes it, and with it every token."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="oauth_grants")
+    client = models.ForeignKey(OAuthClient, on_delete=models.CASCADE, related_name="grants")
+    scope = models.CharField(max_length=40, default="research")
+    refresh_hash = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    refresh_expires = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [("user", "client")]
+
+
+class OAuthCode(models.Model):
+    """An authorization code: one use, ten minutes, bound to the PKCE challenge and the address it was sent to."""
+    code_hash = models.CharField(max_length=64, unique=True)
+    grant = models.ForeignKey(OAuthGrant, on_delete=models.CASCADE, related_name="codes")
+    redirect_uri = models.TextField()
+    challenge = models.CharField(max_length=128)
+    resource = models.TextField(blank=True)
+    expires_at = models.DateTimeField()
+    used = models.BooleanField(default=False)
 
 
 def new_job_id():

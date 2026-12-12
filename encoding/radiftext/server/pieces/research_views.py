@@ -5,6 +5,7 @@ Every call needs a token, a research token or the editor's own, and is counted a
 and a day (a superuser's own editor token is not limited). Each call is logged: who, which tool, with what.
 """
 import logging
+from pathlib import Path
 
 from django.conf import settings
 from django.core.cache import cache
@@ -43,6 +44,7 @@ TOOLS = {
     "difference": (R.difference, ("a", "b", "metric", "notes")),
     "transitions": (R.transitions, ("filters", "group_by", "pitch", "top")),
     "name_variants": (R.name_variants, ("field", "name", "filters", "min_score", "limit")),
+    "pieces": (R.pieces, ("filters", "limit", "offset")),
 }
 BATCH_MAX = 10
 
@@ -59,7 +61,8 @@ def count_call(request):
     if user.is_superuser and not (tok and tok.scope == ApiToken.RESEARCH):
         return None
     per_minute, per_day = limits(user, tok)
-    key = f"research:{tok.pk if tok else 'u' + str(user.pk)}"
+    # an app's access tokens turn over every hour: its limits are its connection's
+    key = f"research:{('g' + str(tok.grant_id)) if tok and tok.grant_id else tok.pk if tok else 'u' + str(user.pk)}"
     now = timezone.now()
     km, kd = f"{key}:m:{now:%Y%m%d%H%M}", f"{key}:d:{now:%Y%m%d}"
     for k, lim, ttl, what in ((km, per_minute, 120, "minute"), (kd, per_day, 2 * 86400, "day")):
@@ -166,7 +169,7 @@ def research_tokens(request):
     """A signed-in person's research tokens. POST {name, per_minute, per_day}: a new one (the key is shown once);
     the limits can be set lower than the server's, not higher (a superuser may set any)."""
     user = need_user(request)
-    mine = ApiToken.objects.filter(user=user, scope=ApiToken.RESEARCH).order_by("-created_at")
+    mine = ApiToken.objects.filter(user=user, scope=ApiToken.RESEARCH, grant__isnull=True).order_by("-created_at")
     if request.method == "GET":
         return {"tokens": [token_json(t) for t in mine],
                 "defaults": {"per_minute": settings.RESEARCH_PER_MINUTE, "per_day": settings.RESEARCH_PER_DAY},
@@ -196,7 +199,52 @@ def research_tokens(request):
 @api("DELETE")
 def research_token(request, tid):
     user = need_user(request)
-    n, _ = ApiToken.objects.filter(user=user, scope=ApiToken.RESEARCH, pk=tid).delete()
+    n, _ = ApiToken.objects.filter(user=user, scope=ApiToken.RESEARCH, grant__isnull=True, pk=tid).delete()
     if not n:
         raise Problem("No such research token.", 404)
     return {"ok": True}
+
+
+@api("GET", research=True)
+def research_whoami(request):
+    """Who a token belongs to, not counted against its limits: for the MCP server, which checks each request's token."""
+    user, tok = need_user(request), request.api_token
+    return {"user": user.pk, "scope": "research" if tok and tok.scope == ApiToken.RESEARCH else "editor",
+            "expires_at": int(tok.expires_at.timestamp()) if tok and tok.expires_at else None,
+            "client": tok.grant.client.client_id if tok and tok.grant_id else None}
+
+
+DOCS_DIR = Path(__file__).resolve().parent.parent / "guides"
+TAXONOMY = Path(__file__).resolve().with_name("radif-taxonomy.xml")
+RESEARCH_MD = Path(__file__).resolve().parent.parent / "RESEARCH.md"
+
+
+def docs_list():
+    out = {"research": "How to use the research API: its tools, filters and limits (RESEARCH.md).",
+           "taxonomy": "The radif taxonomy (MEI classDecls): every sign of the note-level grammar, with what it means.",
+           "notation": "General notation read in every book (repeats, endings, 8va, boxes, ...)."}
+    for f in sorted(DOCS_DIR.glob("*.md")):
+        if f.stem != "notation":
+            out["guide/" + f.stem] = f"How {f.stem.replace('-', ' ').title()} writes its signs (the book's own sign guide)."
+    return out
+
+
+@api("GET", research=True)
+def research_docs(request, name=None):
+    """The documents an agent reads beside the tools (not counted): with no name the list, else one document's text."""
+    need_user(request)
+    if name is None:
+        return {"docs": docs_list()}
+    if name == "research":
+        f = RESEARCH_MD
+    elif name == "taxonomy":
+        f = TAXONOMY
+    elif name == "notation":
+        f = DOCS_DIR / "notation.md"
+    elif name.startswith("guide/") and name[6:].replace("-", "").isalnum():
+        f = DOCS_DIR / f"{name[6:]}.md"
+    else:
+        f = None
+    if not f or not f.exists():
+        raise Problem(f"No document {name!r}; documents: {sorted(docs_list())}.", 404)
+    return {"name": name, "type": "application/xml" if f.suffix == ".xml" else "text/markdown", "text": f.read_text()}

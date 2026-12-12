@@ -62,7 +62,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, BookPage, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_agent, is_editor, sha
+from .models import MAX_ALIGN, MAX_PIECES, MAX_RT, ApiToken, Book, OAuthGrant, BookPage, DetectJob, Gusheh, Mode, OnsetRun, Piece, PieceVersion, Profile, can_run, is_agent, is_editor, sha
 
 User = get_user_model()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -87,6 +87,8 @@ def api(*methods, research=False):
             auth = request.headers.get("Authorization", "")
             if auth.startswith("Bearer "):
                 tok = ApiToken.objects.select_related("user").filter(key_hash=sha(auth[7:].strip())).first()
+                if tok and tok.expires_at and tok.expires_at <= timezone.now():  # an app's access token, ended
+                    tok = None
                 if tok and tok.scope == ApiToken.RESEARCH and not research:
                     return JsonResponse({"error": "This token is for the research API only."}, status=403)
                 if tok and tok.user.is_active:
@@ -94,6 +96,8 @@ def api(*methods, research=False):
                     request.api_token = tok
                     if not tok.last_used or (timezone.now() - tok.last_used).total_seconds() > 3600:
                         ApiToken.objects.filter(pk=tok.pk).update(last_used=timezone.now())
+                        if tok.grant_id:
+                            OAuthGrant.objects.filter(pk=tok.grant_id).update(last_used=timezone.now())
             try:
                 if request.content_type == "multipart/form-data":
                     request.data = request.POST.dict()

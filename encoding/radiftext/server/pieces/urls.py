@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import research_views, views
+from . import oauth, research_views, views
 
 urlpatterns = [
     path("health", views.health),
@@ -40,5 +40,14 @@ urlpatterns = [
     path("research", research_views.research_about),
     path("research/tokens", research_views.research_tokens),
     path("research/tokens/<int:tid>", research_views.research_token),
+    path("research/whoami", research_views.research_whoami),
+    path("research/docs", research_views.research_docs),
+    path("research/docs/<path:name>", research_views.research_docs),
     path("research/<str:tool>", research_views.research_call),
+    path("oauth/register", oauth.register),
+    path("oauth/token", oauth.token),
+    path("oauth/revoke", oauth.revoke),
+    path("oauth/authorize", oauth.authorize),
+    path("oauth/connections", oauth.connections),
+    path("oauth/connections/<int:gid>", oauth.connection),
 ]

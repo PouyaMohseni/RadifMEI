@@ -1657,3 +1657,29 @@ def name_variants(field="gusheh", name=None, f=None, min_score=0.75, limit=40):
                               "in": sorted(modes[u] & modes[v])[:4] if field == "gusheh" else None})
     pairs.sort(key=lambda p: (p["same_book"] > 0, -p["score"]))
     return {"scope": scope(es, matched), "field": field, "pairs": len(pairs), "variants": pairs[:lim]}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the pieces themselves: what and where (never their text)
+
+def pieces(f=None, limit=50, offset=0):
+    """The pieces a filter keeps: each one's book, dastgah, gusheh, page, number, whether it is proofread, how many
+    notes and systems it has, and where to see it (its page on the site, if it is public). Never its text."""
+    from .models import Piece
+    es, matched = select(entries(), f)
+    limit, offset = max(1, min(int(limit or 50), 200)), max(0, int(offset or 0))
+    es = sorted(es, key=lambda e: (e.meta["book"], e.meta["mode"], e.meta["place"] or 0, e.id))
+    part = es[offset:offset + limit]
+    info = {p["id"]: p for p in Piece.objects.filter(id__in=[e.id for e in part]).values(
+        "id", "title", "status", "book__key", "span_first_page", "span_last_page")}
+    out = []
+    for e in part:
+        p = info.get(e.id, {})
+        public = p.get("status") == Piece.PUBLIC
+        out.append({"id": e.id, "title": p.get("title", ""), "book": e.meta["book"], "mode": e.meta["mode"],
+                    "gusheh": e.meta["gusheh"], "number": e.meta["number"], "page": e.meta["page"],
+                    "pages": [p.get("span_first_page"), p.get("span_last_page")] if p.get("span_first_page") else None,
+                    "proofread": e.meta["proofread"], "notes": int((~e.grace).sum()), "systems": e.systems,
+                    "public": public, "url": f"/p/{e.id}/" if public else None})
+    return {"scope": scope(es, matched), "total": len(es), "offset": offset, "pieces": out,
+            "more": offset + limit < len(es)}
