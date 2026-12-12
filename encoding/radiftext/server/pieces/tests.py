@@ -1107,3 +1107,124 @@ class BookPages(TestCase):
                          (Piece.PRIVATE, Piece.objects.get(id=self.p1).owner_id, 3, 2, "During 1995, Zirkesh-e Salmak (no. 3)"))
         self.assertEqual(list(q.editors.values_list("email", flat=True)), ["ed@test.org"])
         self.assertEqual(len(q.align["page"]["images"]), 2)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+                   CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+                   OAUTH_ISSUER="https://radif.example")
+class OAuth(TestCase):
+    """An app connects (claude.ai's connector): registers, the person approves on /authorize/, the code becomes
+    tokens with PKCE, the access token opens the research API only, refreshes turn over, and disconnecting ends it."""
+    def setUp(self):
+        import base64, hashlib
+        cache.clear()
+        self.user = make_account(self.client, "o@example.com", "a long password 1", "O")
+        self.verifier = "v" * 64
+        self.challenge = base64.urlsafe_b64encode(hashlib.sha256(self.verifier.encode()).digest()).rstrip(b"=").decode()
+        self.redirect = "https://claude.ai/api/mcp/auth_callback"
+
+    def post(self, url, data, token=None, form=False):
+        kw = {"HTTP_AUTHORIZATION": "Bearer " + token} if token else {}
+        if form:
+            return self.client.post(url, data, **kw)
+        return self.client.post(url, json.dumps(data), content_type="application/json", **kw)
+
+    def register(self):
+        r = self.post("/api/oauth/register", {"redirect_uris": [self.redirect], "client_name": "Claude"})
+        self.assertEqual(r.status_code, 201, r.content)
+        return r.json()["client_id"]
+
+    def code(self, cid, decision="allow", **kw):
+        d = {"client_id": cid, "redirect_uri": self.redirect, "code_challenge": self.challenge,
+             "code_challenge_method": "S256", "state": "xyz", "scope": "research", "decision": decision, **kw}
+        r = self.post("/api/oauth/authorize", d, token=self.user)
+        self.assertEqual(r.status_code, 200, r.content)
+        return r.json()
+
+    def tokens(self, cid):
+        from urllib.parse import parse_qs, urlsplit
+        q = parse_qs(urlsplit(self.code(cid)["redirect"]).query)
+        self.assertEqual(q["state"], ["xyz"]); self.assertEqual(q["iss"], ["https://radif.example"])
+        r = self.post("/api/oauth/token", {"grant_type": "authorization_code", "code": q["code"][0], "client_id": cid,
+                                           "redirect_uri": self.redirect, "code_verifier": self.verifier}, form=True)
+        self.assertEqual(r.status_code, 200, r.content)
+        return r.json(), q["code"][0]
+
+    def test_metadata(self):
+        r = self.client.get("/.well-known/oauth-authorization-server")
+        d = r.json()
+        self.assertEqual(d["issuer"], "https://radif.example")
+        self.assertEqual(d["authorization_endpoint"], "https://radif.example/authorize/")
+        self.assertEqual(d["code_challenge_methods_supported"], ["S256"])
+
+    def test_register_refuses_bad_addresses(self):
+        r = self.post("/api/oauth/register", {"redirect_uris": ["http://evil.example/cb"]})
+        self.assertEqual(r.status_code, 400)
+        r = self.post("/api/oauth/register", {"redirect_uris": ["http://localhost:3333/cb"]})
+        self.assertEqual(r.status_code, 201)
+
+    def test_full_flow(self):
+        cid = self.register()
+        chk = self.code(cid, decision="check")
+        self.assertEqual(chk["app"], "Claude"); self.assertFalse(chk["approved_before"])
+        tok, code = self.tokens(cid)
+        self.assertEqual(tok["token_type"], "Bearer"); self.assertEqual(tok["expires_in"], 3600)
+        a = tok["access_token"]
+        r = self.client.get("/api/research/whoami", HTTP_AUTHORIZATION="Bearer " + a)
+        self.assertEqual(r.status_code, 200); self.assertEqual(r.json()["client"], cid)
+        r = self.client.get("/api/research", HTTP_AUTHORIZATION="Bearer " + a)
+        self.assertEqual(r.status_code, 200)
+        r = self.client.get("/api/me", HTTP_AUTHORIZATION="Bearer " + a)  # never the editor's API
+        self.assertEqual(r.status_code, 403)
+        r = self.post("/api/oauth/authorize", {"client_id": cid, "redirect_uri": self.redirect}, token=a)  # cannot approve apps
+        self.assertEqual(r.status_code, 403)
+        self.assertTrue(self.code(cid, decision="check")["approved_before"])
+        # the code a second time: refused, and the connection's tokens are cut off
+        r = self.post("/api/oauth/token", {"grant_type": "authorization_code", "code": code, "client_id": cid,
+                                           "redirect_uri": self.redirect, "code_verifier": self.verifier}, form=True)
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(self.client.get("/api/research/whoami", HTTP_AUTHORIZATION="Bearer " + a).status_code, 401)
+
+    def test_refresh_turns_over_and_disconnect(self):
+        cid = self.register()
+        tok, _ = self.tokens(cid)
+        r = self.post("/api/oauth/token", {"grant_type": "refresh_token", "refresh_token": tok["refresh_token"], "client_id": cid}, form=True)
+        self.assertEqual(r.status_code, 200)
+        new = r.json()
+        r = self.post("/api/oauth/token", {"grant_type": "refresh_token", "refresh_token": tok["refresh_token"], "client_id": cid}, form=True)
+        self.assertEqual(r.status_code, 400)  # the old refresh token is spent
+        r = self.client.get("/api/oauth/connections", HTTP_AUTHORIZATION="Bearer " + self.user)
+        conns = r.json()["connections"]
+        self.assertEqual([c["app"] for c in conns], ["Claude"])
+        r = self.client.get("/api/research/tokens", HTTP_AUTHORIZATION="Bearer " + self.user)
+        self.assertEqual(r.json()["tokens"], [])  # apps' tokens are not the person's own research tokens
+        self.client.delete(f"/api/oauth/connections/{conns[0]['id']}", HTTP_AUTHORIZATION="Bearer " + self.user)
+        self.assertEqual(self.client.get("/api/research/whoami", HTTP_AUTHORIZATION="Bearer " + new["access_token"]).status_code, 401)
+
+    def test_wrong_verifier_and_expired_token(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from urllib.parse import parse_qs, urlsplit
+        from .models import ApiToken
+        cid = self.register()
+        q = parse_qs(urlsplit(self.code(cid)["redirect"]).query)
+        r = self.post("/api/oauth/token", {"grant_type": "authorization_code", "code": q["code"][0], "client_id": cid,
+                                           "redirect_uri": self.redirect, "code_verifier": "w" * 64}, form=True)
+        self.assertEqual(r.json()["error"], "invalid_grant")
+        tok, _ = self.tokens(cid)
+        ApiToken.objects.filter(grant__isnull=False).update(expires_at=timezone.now() - timedelta(seconds=1))
+        self.assertEqual(self.client.get("/api/research/whoami", HTTP_AUTHORIZATION="Bearer " + tok["access_token"]).status_code, 401)
+
+    def test_deny_and_unregistered_address(self):
+        cid = self.register()
+        self.assertIn("error=access_denied", self.code(cid, decision="deny")["redirect"])
+        r = self.post("/api/oauth/authorize", {"client_id": cid, "redirect_uri": "https://other.example/cb", "decision": "check"}, token=self.user)
+        self.assertEqual(r.status_code, 400)
+
+    def test_docs(self):
+        r = self.client.get("/api/research/docs", HTTP_AUTHORIZATION="Bearer " + self.user)
+        self.assertIn("taxonomy", r.json()["docs"])
+        r = self.client.get("/api/research/docs/taxonomy", HTTP_AUTHORIZATION="Bearer " + self.user)
+        self.assertIn("classDecls", r.json()["text"])
+        r = self.client.get("/api/research/docs/guide/..%2Fsecrets", HTTP_AUTHORIZATION="Bearer " + self.user)
+        self.assertEqual(r.status_code, 404)

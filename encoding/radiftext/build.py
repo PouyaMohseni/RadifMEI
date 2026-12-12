@@ -390,6 +390,10 @@ def server_books(d):
     books = {name: {"key": e["sid"], "instrument": e.get("instrument", ""), "school": e.get("school", "")}
              for name, e in d["editions"].items()}
     (HERE / "server" / "pieces" / "books.json").write_text(json.dumps(books, indent=1, ensure_ascii=False) + "\n")
+    # the taxonomy the research API (and its MCP server) gives agents to read: a copy, kept with the server's files
+    tax = ROOT / "radif-taxonomy.xml"
+    if tax.exists():
+        shutil.copy(tax, HERE / "server" / "pieces" / "radif-taxonomy.xml")
 
 
 if __name__ == "__main__":

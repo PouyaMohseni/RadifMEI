@@ -142,6 +142,7 @@ LOGGING = {"version": 1, "disable_existing_loggers": False,
 RESEARCH_PER_MINUTE = int(env("RESEARCH_PER_MINUTE", "20"))
 RESEARCH_PER_DAY = int(env("RESEARCH_PER_DAY", "500"))
 RESEARCH_TOKENS_PER_USER = int(env("RESEARCH_TOKENS_PER_USER", "5"))
+OAUTH_ISSUER = env("OAUTH_ISSUER", "https://radif.simssa.ca")  # the address apps sign in at (OAuth, for the MCP server)
 LOGGING["loggers"] = {"research": {"handlers": ["console"], "level": "INFO", "propagate": False}}
 
 # Sign in with Google: the OAuth client id (Google Cloud Console, a "Web application" client whose authorized JavaScript

@@ -948,6 +948,10 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <div class="rcode"><code id="rtmcpurl"></code><button type="button" data-copy="rtmcpurl">Copy</button></div>
     </section>
     <section class="rsec">
+      <h3>Connected apps</h3>
+      <ul class="plist" id="rtapps"></ul>
+    </section>
+    <section class="rsec">
       <h3>Tokens <span id="rtcount" class="muted"></span><span id="rtlimits" class="muted rlim"></span></h3>
       <ul class="plist" id="rtlist"></ul>
       <form id="rtform" class="rnew">
@@ -3139,6 +3143,25 @@ async function loadResearch() {
       $("rtlist").appendChild(li);
     }
   } catch (err) { rtMsg(err.message, true); }
+  loadApps();
+}
+// apps connected by signing in (OAuth: claude.ai's connector and other MCP clients): each can be disconnected
+async function loadApps() {
+  try {
+    const out = await call("GET", "oauth/connections");
+    $("rtapps").innerHTML = out.connections.length ? "" : '<li class="muted">None</li>';
+    for (const c of out.connections) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="t"><b></b><small></small></span><span class="st"></span><button type="button" data-del>Disconnect</button>`;
+      li.querySelector("b").textContent = c.app;
+      li.querySelector("small").textContent = `connected ${c.created_at.slice(0, 10)}` + (c.last_used ? ` · last used ${c.last_used.slice(0, 10)}` : "");
+      li.querySelector("[data-del]").onclick = async (e) => {
+        if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "Disconnect it?"; e.target.classList.add("danger"); return; }
+        try { await call("DELETE", "oauth/connections/" + c.id); rtMsg("Disconnected"); loadApps(); } catch (err) { rtMsg(err.message, true); }
+      };
+      $("rtapps").appendChild(li);
+    }
+  } catch (err) { $("rtapps").innerHTML = ""; }
 }
 $("rtform").addEventListener("submit", async (e) => {
   e.preventDefault();

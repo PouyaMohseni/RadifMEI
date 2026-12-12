@@ -69,22 +69,67 @@ When you answer:
 - A difference or a correlation is evidence, not proof: report its p and effect size, and the number of pieces and
   books; many pieces from one book are not independent witnesses."""
 
-mcp = MCPServer("radif-research", instructions=INSTRUCTIONS, version="0.2")
-READ = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
+HOSTED = "--hosted" in sys.argv
+_request_token: contextvars.ContextVar[str] = contextvars.ContextVar("radif_request_token", default="")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 _http = httpx.Client(timeout=120, follow_redirects=True)
 
 
-HOSTED = "--hosted" in sys.argv
-_request_token: contextvars.ContextVar[str] = contextvars.ContextVar("radif_request_token", default="")
+class RadifTokens:
+    """For --hosted: a request's bearer token is good if the radif server says whose it is (/research/whoami): a
+    research token made in the editor, or an app's access token given by signing in (OAuth). Answers are kept a
+    minute, so a disconnected app stops within a minute."""
+
+    def __init__(self):
+        self._seen: dict[str, tuple[float, Any]] = {}
+        self._client = httpx.AsyncClient(timeout=20)
+
+    async def verify_token(self, token: str):
+        import hashlib
+        import time
+        from mcp.server.auth.provider import AccessToken
+        key, now = hashlib.sha256(token.encode()).hexdigest(), time.time()
+        hit = self._seen.get(key)
+        if hit and hit[0] > now:
+            return hit[1]
+        try:
+            r = await self._client.get(f"{API}/research/whoami", headers={"Authorization": f"Bearer {token}"})
+        except httpx.HTTPError:
+            return None
+        out = None
+        if r.status_code == 200:
+            d = r.json()
+            out = AccessToken(token=token, client_id=d.get("client") or "research-token", scopes=["research"],
+                              expires_at=d.get("expires_at"), subject=str(d.get("user")))
+        if len(self._seen) > 5000:
+            self._seen.clear()
+        self._seen[key] = (now + (60 if out else 10), out)
+        return out
+
+
+def _auth():
+    """Sign-in for the hosted server: the protected-resource metadata points apps to the radif site, where a person
+    signs in and approves; tokens are checked by RadifTokens."""
+    if not HOSTED:
+        return {}
+    from mcp.server.auth.settings import AuthSettings
+    issuer = os.environ.get("MCP_ISSUER", "https://radif.simssa.ca").rstrip("/")
+    return {"token_verifier": RadifTokens(),
+            "auth": AuthSettings(issuer_url=issuer, resource_server_url=os.environ.get("MCP_RESOURCE", issuer + "/mcp"),
+                                 required_scopes=["research"], validate_token_resource=False,
+                                 service_documentation_url=issuer + "/RESEARCH.md")}
+
+
+mcp = MCPServer("radif-research", instructions=INSTRUCTIONS, version="0.3", **_auth())
+READ = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
 
 
 def _token():
     if HOSTED:  # the caller's own token, from its request; never one from the environment
         t = _request_token.get()
         if not t:
-            raise RuntimeError("No research token: send it as the header \"Authorization: Bearer <token>\" (make one "
-                               "in the radif editor: account menu, Research access).")
+            raise RuntimeError("No token: connect by signing in (OAuth), or send a research token as the header "
+                               "\"Authorization: Bearer <token>\" (make one in the radif editor: Research access).")
         return t
     t = os.environ.get("RADIF_RESEARCH_TOKEN") or os.environ.get("RADIF_TOKEN") or ""
     if not t:
@@ -379,6 +424,23 @@ def name_variants(field: str = "gusheh", name: str | None = None, filters: dict 
     return _ask("name_variants", field=field, name=name, filters=filters, min_score=min_score, limit=limit)
 
 
+SITE = os.environ.get("RADIF_SITE", API[:-4] if API.endswith("/api") else API).rstrip("/")
+if SITE.startswith("http://radif-server"):  # inside the cluster: links are for people, at the public address
+    SITE = os.environ.get("MCP_ISSUER", "https://radif.simssa.ca").rstrip("/")
+
+
+@mcp.tool(annotations=READ)
+def pieces(filters: dict | None = None, limit: int = 50, offset: int = 0) -> dict:
+    """The pieces a filter keeps, one row each: id, title, book, dastgah (mode), gusheh, number, page and pages, whether
+    proofread, how many notes and systems, and a link to read and hear it on the site if it is public. Never the text
+    itself. Use it to point a reader at the music behind an answer (limit up to 200; offset to page on)."""
+    out = _ask("pieces", filters=filters, limit=limit, offset=offset)
+    for p in out.get("pieces", []) if isinstance(out, dict) else []:
+        if p.get("url"):
+            p["url"] = SITE + p["url"]
+    return out
+
+
 @mcp.tool(annotations=READ)
 def batch(calls: list[dict]) -> dict:
     """Up to ten questions in one request: calls=[{"tool": "query", "args": {...}}, {"tool": "note_table", "args":
@@ -499,6 +561,75 @@ def research_questions() -> dict:
 def questions_resource() -> str:
     """Research questions and the tool calls that answer them."""
     return "\n".join(f"## {t}\n" + "\n".join(f"- {q}\n  {r}" for q, r in qs) for t, qs in QUESTIONS)
+
+
+def _doc(name: str) -> str:
+    out = _call("GET", f"research/docs/{name}")
+    return out.get("text") or f"(not available: {out.get('error', out)})"
+
+
+@mcp.resource("radif://docs", mime_type="application/json")
+def docs_resource() -> dict:
+    """The documents to read beside the tools: the research guide, the taxonomy of signs, general notation, and each
+    book's own sign guide (radif://guide/<book>)."""
+    return _call("GET", "research/docs")
+
+
+@mcp.resource("radif://docs/research", mime_type="text/markdown")
+def research_doc() -> str:
+    """How to use the research API: its tools, filters and limits."""
+    return _doc("research")
+
+
+@mcp.resource("radif://docs/taxonomy", mime_type="application/xml")
+def taxonomy_doc() -> str:
+    """The radif taxonomy (MEI classDecls): every sign of the note-level grammar (ornaments, strokes, accidentals),
+    with what it means. Use it to know what a sign name in an answer stands for."""
+    return _doc("taxonomy")
+
+
+@mcp.resource("radif://docs/notation", mime_type="text/markdown")
+def notation_doc() -> str:
+    """General notation read in every book: repeats, endings, 8va, boxes and the like."""
+    return _doc("notation")
+
+
+@mcp.resource("radif://guide/{book}", mime_type="text/markdown")
+def book_guide(book: str) -> str:
+    """How one book writes its signs (its own sign guide), by key: payvar-1996, during-2006, hedayat-2013 ... (the
+    list is in radif://docs)."""
+    return _doc(f"guide/{book}")
+
+
+@mcp.prompt()
+def compare_gusheh(gusheh: str) -> str:
+    """Compare one gusheh across the books that have it."""
+    return (f"Compare the gusheh {gusheh!r} across the radif books that have it.\n\n"
+            f"1. name_variants(field='gusheh', name={gusheh!r}) to find its spellings; put them in a gushehs filter.\n"
+            "2. compare(gusheh=...) and pitch_profile(group_by=['book'], pitch='relative_final') for the notes each book "
+            "dwells on; seyir(group_by=['book']) for its path; endings(group_by=['book']) for how it closes.\n"
+            "3. sign_profile(group_by=['book']) as rates per 100 notes for its ornaments.\n"
+            "4. pieces(...) for the pieces behind it, with links.\n"
+            "Say how many pieces from how many books, and how many are proofread; give places to check.")
+
+
+@mcp.prompt()
+def book_ornaments(book: str) -> str:
+    """A book's ornament profile against the other books."""
+    return (f"Describe how the book {book!r} writes ornaments, against the other books.\n\n"
+            "Read its sign guide (radif://guide/<its key>, listed in radif://docs) and the taxonomy for what each sign "
+            f"means. Then sign_profile(filters={{'book': {book!r}}}, by_pitch=true), query(group_by=['book'], "
+            "metrics=['signs_per_100_notes']) for where it stands, and sign_context for its commonest sign. Compare rates, "
+            "not raw counts; say how many of its pieces are proofread.")
+
+
+@mcp.prompt()
+def dastgah_seyir(mode: str) -> str:
+    """The path (seyir) of a dastgah or avaz, and how the books agree on it."""
+    return (f"Describe the seyir of {mode!r}: which notes it rises to and rests on, gusheh by gusheh.\n\n"
+            f"gusheh_order(mode={mode!r}) and dastgah_path(mode={mode!r}) for the order of gushehs in each book; "
+            f"seyir(filters={{'mode': {mode!r}}}, group_by=['book'], pitch='relative_final'); pitch_set and endings for "
+            "its notes and cadences. Note where books disagree, and give places.")
 
 
 @mcp.prompt()
