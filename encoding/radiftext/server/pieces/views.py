@@ -155,7 +155,7 @@ def piece_json(p, user=None, full=True):
             d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
                             for x in p.editors.all()]
     d["proof"] = proof_json(p, full)
-    last_v = p.versions.order_by("-n").values_list("n", flat=True).first() if p.pk else None
+    last_v = p.last_n if hasattr(p, "last_n") else (p.versions.order_by("-n").values_list("n", flat=True).first() if p.pk else None)
     d["version"] = last_v  # the latest version: send it back as "base" when saving, so a newer save is not overwritten
     if full:
         d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user),
@@ -555,9 +555,12 @@ def pieces(request):
             ed = u.editing.select_related("owner__profile").order_by("-updated_at") if (is_editor(u) or is_agent(u)) else Piece.objects.none()
             if request.GET.get("todo"):  # not proofread yet
                 qs, ed = qs.filter(proofread=False), ed.filter(proofread=False)
-            qs, ed = qs.select_related("owner__profile", "proofread_by__profile").prefetch_related("editors__profile"), \
-                ed.select_related("proofread_by__profile").prefetch_related("editors__profile")
+            from django.db.models import Max  # each piece's latest version with it (not a query a piece)
+            qs, ed = qs.select_related("owner__profile", "proofread_by__profile").prefetch_related("editors__profile").annotate(last_n=Max("versions__n")), \
+                ed.select_related("proofread_by__profile").prefetch_related("editors__profile").annotate(last_n=Max("versions__n"))
             withproof = bool(request.GET.get("proof"))  # the Proofread page: each piece's align.proof (its reading left out) in this one answer
+            heavy = ("rt", "notes", "transcription") + (() if withproof else ("align",))  # a list sends none of them
+            qs, ed = qs.defer(*heavy), ed.defer(*heavy)
 
             clip = lambda t: t if not isinstance(t, str) or len(t) <= 240 else t[:240].rstrip() + "…"
 
@@ -723,9 +726,11 @@ def restore(request, pid, n):
 # ---------------------------------------------------------------- the corpus: for comparing and searching
 def corpus_json(p, with_text=True, user=None, bp=None):
     from .images import keyed_url
-    a = p.align if isinstance(p.align, dict) else {}
-    if a:
-        a = align_for(p, a, user)
+    a = {}
+    if with_text:  # the light list leaves the alignment unread (megabytes over the corpus)
+        a = p.align if isinstance(p.align, dict) else {}
+        if a:
+            a = align_for(p, a, user)
     key = p.status != Piece.PUBLIC and sees_unapproved(p, user)
     d = {"id": p.id, "example": p.example, "title": p.title, "folder": p.folder, "owner_name": owner_name(p),
          "book": p.book.name if p.book else "", "book_key": p.book.key if p.book else "", "year": p.book.year if p.book else None,
@@ -806,21 +811,25 @@ def public_pieces():
             .select_related("owner__profile", "book", "gusheh__mode").prefetch_related("pages", "recordings"))
 
 
-def visible_pieces(user):
+def visible_pieces(user, defer=(), ids=None):
     """What search and compare go through for this person: the public pieces, their own pieces, and for an editor
     every submitted piece and the pieces assigned to them (a superuser: every piece). Each says why it is there
     (access: public, mine, editing, submitted, admin)."""
     rel = ("owner__profile", "book", "gusheh__mode")
     if not (user and user.is_authenticated):
-        return [(p, "public") for p in public_pieces()]
+        return [(p, "public") for p in (public_pieces() if ids is None else public_pieces().filter(id__in=ids)).defer(*defer)]
     if user.is_superuser:
-        qs = Piece.objects.all().select_related(*rel).prefetch_related("pages", "recordings")
+        qs = Piece.objects.all().select_related(*rel).prefetch_related("pages", "recordings").defer(*defer)
+        if ids is not None:  # the pieces asked for only, not every one read and the rest dropped
+            qs = qs.filter(id__in=ids)
     else:
         q = Q(status=Piece.PUBLIC) | Q(owner=user)
         if is_editor(user):
             q |= Q(status=Piece.PENDING) | Q(editors=user)
-        qs = Piece.objects.filter(q).distinct().select_related(*rel).prefetch_related("pages", "recordings")
-    ed = set(user.editing.values_list("id", flat=True)) if is_editor(user) else set()
+        qs = Piece.objects.filter(q).distinct().select_related(*rel).prefetch_related("pages", "recordings").defer(*defer)
+        if ids is not None:
+            qs = qs.filter(id__in=ids)
+    ed = set(user.editing.values_list("id", flat=True)) if is_editor(user) else set()  # (the access each piece is shown with)
     out = []
     for p in qs:
         access = ("public" if p.status == Piece.PUBLIC else "mine" if p.owner_id == user.pk
@@ -867,7 +876,7 @@ def corpus(request):
         patch_vary_headers(r, ("Authorization",))
         return r
     out, seen = [], set()
-    vis = [(p, a) for p, a in visible_pieces(request.api_user) if ids is None or p.id in ids]
+    vis = visible_pieces(request.api_user, defer=("notes", "transcription", "align") if light else (), ids=ids)
     bp = {} if light else book_pages({p.book_id for p, _ in vis if has_span(p)})
     for p, access in vis:
         d = corpus_json(p, with_text=not light, user=request.api_user, bp=bp)
@@ -875,6 +884,9 @@ def corpus(request):
         if light:
             d["heading_fa"] = heading_fa(p.rt)
             d.pop("recordings", None)
+            pf = d.get("proof")  # a reader's long note (kilobytes each): its start; the Credits box asks for the rest
+            if pf and len(pf.get("note") or "") > 200:
+                pf["note"], pf["note_more"] = pf["note"][:200].rstrip() + "…", True
         out.append(d)
         seen.add(p.id)
     rest = (Piece.objects.filter(owner__is_superuser=True, book__isnull=False, gusheh__isnull=False).exclude(id__in=seen)
@@ -916,12 +928,17 @@ def gusheh_order(pieces):
     """A consensus order of each dastgah's gushehs across the books: in every book its gushehs are put in the order the
     book gives them (where each first appears), each at its relative place from 0 (first) to 1 (last); a gusheh's
     place is the mean over the books that have it. {dastgah: [{gusheh, place, books}]}, earliest first."""
+    rows = ((p.gusheh.mode.name, p.book.name, p.gusheh.name, p.place) for p in pieces
+            if p.gusheh_id and p.book_id and p.place is not None)
+    return gusheh_order_rows(rows)
+
+
+def gusheh_order_rows(rows):
+    """gusheh_order from (dastgah, book, gusheh, place) rows."""
     by = {}  # dastgah -> book -> gusheh -> first place in the book
-    for p in pieces:
-        if not (p.gusheh_id and p.book_id and p.place is not None):
-            continue
-        g = by.setdefault(p.gusheh.mode.name, {}).setdefault(p.book.name, {})
-        g[p.gusheh.name] = min(g.get(p.gusheh.name, p.place), p.place)
+    for mode, book, gusheh, place in rows:
+        g = by.setdefault(mode, {}).setdefault(book, {})
+        g[gusheh] = min(g.get(gusheh, place), place)
     out = {}
     for mode, books in by.items():
         acc = {}
@@ -937,7 +954,19 @@ def gusheh_order(pieces):
 @api("GET")
 def order(request):
     """The consensus order of the gushehs, from the pieces this person may see."""
-    return {"modes": gusheh_order(p for p, _ in visible_pieces(request.api_user))}
+    u = request.api_user
+    # the four values it needs, read as rows (not every piece as an object: a second for a superuser)
+    if not (u and u.is_authenticated):
+        qs = Piece.objects.filter(status=Piece.PUBLIC)
+    elif u.is_superuser:
+        qs = Piece.objects.all()
+    else:
+        q = Q(status=Piece.PUBLIC) | Q(owner=u)
+        if is_editor(u):
+            q |= Q(status=Piece.PENDING) | Q(editors=u)
+        qs = Piece.objects.filter(q).distinct()
+    rows = qs.filter(gusheh__isnull=False, book__isnull=False, place__isnull=False).values_list("pk", "gusheh__mode__name", "book__name", "gusheh__name", "place")
+    return {"modes": gusheh_order_rows({r[0]: r[1:] for r in rows}.values())}
 
 
 @api("GET")

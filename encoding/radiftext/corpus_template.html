@@ -1645,7 +1645,12 @@ function dastgahPage() {
 // all private shows only to whoever may see one of them.
 // who transcribed a piece and who proofread it, in a box from the "…" beside it
 function hasCredits(it) { const pf = it.meta && it.meta.proof; return !!(pf && (pf.transcriber || pf.proofread || pf.note)); }
-function showCredits(it) {
+async function showCredits(it) {
+  if (it.meta.proof && it.meta.proof.note_more && API) {  // the light list holds the note's start: the whole of it first
+    let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+    try { const r = await fetch(API + "/api/corpus?ids=" + encodeURIComponent(it.meta.id), tok ? { headers: { Authorization: "Bearer " + tok } } : {});
+      const p = r.ok ? ((await r.json()).pieces || [])[0] : null; if (p) Object.assign(it, pieceItem(p), { light: false }); } catch (e) {}
+  }
   const pf = it.meta.proof, x = pf.changes, sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
   const rows = [["Transcriber", pf.transcriber], ["Proofread", pf.proofread ? [pf.by, pf.at ? pf.at.slice(0, 10) : ""].filter(Boolean).join(" · ") : "no"],
     ["Changes", x ? `${(x.notes_added || 0) + (x.notes_removed || 0)} notes · ${x.durations || 0} durations · ${sum(x.signs_added) + sum(x.signs_removed)} signs` : ""], ["Note", pf.note]];  // a long note scrolls in its own box (.credits dd)

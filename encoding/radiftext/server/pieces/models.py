@@ -274,7 +274,11 @@ class Piece(models.Model):
 
     def edited_by(self, user):
         """An editor a superuser assigned to this piece."""
-        return bool(user and user.is_authenticated and self.pk and (is_editor(user) or is_agent(user)) and self.editors.filter(pk=user.pk).exists())
+        if not (user and user.is_authenticated and self.pk and (is_editor(user) or is_agent(user))):
+            return False
+        if "editors" in getattr(self, "_prefetched_objects_cache", {}):  # a list with its editors fetched: no query a piece
+            return any(x.pk == user.pk for x in self.editors.all())
+        return self.editors.filter(pk=user.pk).exists()
 
     def readable_by(self, user):
         """Opened by its link: public, link and pending pieces; private ones only by the owner, its editors or a
