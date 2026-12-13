@@ -158,7 +158,8 @@ def piece_json(p, user=None, full=True):
     last_v = p.versions.order_by("-n").values_list("n", flat=True).first() if p.pk else None
     d["version"] = last_v  # the latest version: send it back as "base" when saving, so a newer save is not overwritten
     if full:
-        d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user), span=span_json(p, None))
+        d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user),
+                 span=span_json(p, None, key=p.status != Piece.PUBLIC, systems=True))  # its own systems: for reading and proofreading
     return d
 
 
@@ -770,7 +771,7 @@ def page_url(x, key):
     return url + "?k=" + key_for(x.image) if key else url
 
 
-def span_json(p, bp, key=False):
+def span_json(p, bp, key=False, systems=False):
     """Where the piece stands in its book's scanned pages, with the part of each page it takes (band: [top, bottom]
     in the image's pixels): from its first system down on its first page, to its last system on its last. None when
     it has no span or the book's pages are not on the server."""
@@ -790,7 +791,13 @@ def span_json(p, bp, key=False):
         if n == p.span_last_page and p.span_last_x is not None and p.span_last_x < x.width:
             t, b = x.band(p.span_last_sys, p.span_last_sys)
             hide.append([p.span_last_x, t, x.width, b])
-        out.append({"n": n, "label": x.label, "image": page_url(x, key), "w": x.width, "h": x.height, "band": band, "hide": hide})
+        d = {"n": n, "label": x.label, "image": page_url(x, key), "w": x.width, "h": x.height, "band": band, "hide": hide}
+        if systems:  # the piece's systems on this page: [system on the page, top, bottom] (the staff's top and bottom lines)
+            st = [s for s in (x.staves or []) if isinstance(s, (list, tuple)) and len(s) >= 2]
+            k0 = p.span_first_sys if n == p.span_first_page else 1
+            k1 = p.span_last_sys if n == p.span_last_page else max(1, len(st))
+            d["systems"] = [[k, st[k - 1][0], st[k - 1][1]] if k <= len(st) else [k, 0, x.height] for k in range(k0, k1 + 1)]
+        out.append(d)
     return dict(span_of(p), pages=out) if out else None
 
 

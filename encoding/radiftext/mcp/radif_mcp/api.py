@@ -52,12 +52,14 @@ class Radif:
     def corpus(self):
         return self._call("GET", "corpus").get("pieces", [])
 
-    def save(self, pid: str, rt: str, base: int | None, note: str, proof_note: str | None = None):
+    def save(self, pid: str, rt: str, base: int | None, note: str, proof_note: str | None = None, transcriber: str | None = None):
         body = {"rt": rt, "note": note}
         if base is not None:
             body["base"] = base
         if proof_note is not None:
             body["proof"] = {"note": proof_note}
+        if transcriber:  # a first reading: kept as the transcription, by whom
+            body.setdefault("proof", {}).update(transcriber=transcriber, transcription=rt)
         return self._call("PATCH", f"pieces/{pid}", json=body)
 
     def image(self, url: str) -> bytes:

@@ -1,6 +1,6 @@
 # radif MCP server
 
-Everything an agent proofreading radif pieces needs, as MCP tools: the pieces assigned to it, their pages, staves and
+Everything an agent reading or proofreading radif pieces needs, as MCP tools: the pieces assigned to it, their pages, staves and
 systems as images, RadifText checking and saving, and each book's signs, reading guide and the lessons learned from
 proofreading. It acts as the agent's own account (its token), so it sees and changes only what the agent may.
 
@@ -23,6 +23,11 @@ proofreading. It acts as the agent's own account (its token), so it sees and cha
 | `check_radiftext(text)` | the editor's own converter: errors and warnings with line and column |
 | `replace_system(piece_id, system, new_line, note, base_version, proof_note_add)` | change one system and save (refused if it would not convert or someone saved since) |
 | `save_piece(piece_id, rt, note, base_version, proof_note_add)` | save a whole corrected text |
+| `list_to_read(limit)` | reading: the agent's pieces that still have systems with no line |
+| `get_reading_task(piece_id)` | reading: the piece's own systems in order (printed page, system on it, a cut \| at its start or end), the lines so far, the steps |
+| `set_headers(piece_id, base_version, note, clef, key, time)` | reading: clef:, key:, time: as the first system prints them |
+| `write_line(piece_id, system, line, note, base_version)` | reading: one system's line, written in order (a `page:` line added where the page changes) |
+| `save_reading(piece_id, lines, reader, note, base_version, clef, key, time)` | reading: a whole first reading at once, kept as the piece's transcription by `reader` (refused when it has music already) |
 | `list_books()` | every edition in the conventions, with what is known about it |
 | `get_conventions(book)` | a book's signs: meaning, Persian name, how RadifText writes it, its shape in this book, its example images |
 | `search_conventions(query, book)` | find a sign by meaning, Persian name or look: `"circle"`, `"T"`, `"two dots"`, `"تکیه"` |
@@ -33,7 +38,10 @@ proofreading. It acts as the agent's own account (its token), so it sees and cha
 | `radiftext_reference(part)` | RadifText: `syntax`, `signs` (every sign name), `agents` (AGENTS.md) |
 
 Resources: `radif://reference`, `radif://guide/{book}`, `radif://learned/{book}` (`general` for the general lessons).
-Prompt: `proofread(piece_id)`.
+Prompts: `read(piece_id)`, `proofread(piece_id)`.
+
+A piece placed on its book's pages (its span) is read and checked system by system on exactly its own systems: a
+system it shares with the piece before or after is cut at the `|`, the other piece's part blanked.
 
 `book` is the name a piece's `book:` header gives (`Maroufi 1963`, `During 2006` …).
 

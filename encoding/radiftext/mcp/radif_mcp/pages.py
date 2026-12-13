@@ -141,7 +141,20 @@ class Page:
         return out
 
     # ---------------------------------------------------------------- images
-    def system(self, k: int, blank_neighbours: bool = True) -> Image.Image:
+    def system(self, k: int, blank_neighbours: bool = True, cut: tuple | None = None) -> Image.Image:
+        """System k alone; cut (x0, x1) in the page image's own pixels (None: open): a shared system's other part blanked."""
+        im = self._system(k, blank_neighbours)
+        if cut and (cut[0] is not None or cut[1] is not None):
+            a = np.array(im)
+            paper = int(np.median(a[a > INK])) if (a > INK).any() else 255
+            if cut[0] is not None:
+                x = min(a.shape[1], int(cut[0] * self.scale)); a[:, :x] = paper; a[:, max(0, x - 2):x] = 90
+            if cut[1] is not None:
+                x = max(0, int(cut[1] * self.scale)); a[:, x:] = paper; a[:, x:x + 2] = 90
+            im = Image.fromarray(a)
+        return im
+
+    def _system(self, k: int, blank_neighbours: bool = True) -> Image.Image:
         st = [self.lines(j) for j in range(len(self.staves))]
         h = st[k][0][4] - st[k][0][0]
         pad = int(0.6 * st[k][1])  # clear of the neighbours' own lines (a pixel or two off on a small image)
@@ -161,9 +174,9 @@ class Page:
                 part[y0 - top: y0 - top + n][m[:n]] = paper
         return Image.fromarray(part)
 
-    def zoom(self, k: int, start: float, end: float, scale: float = 2.5) -> Image.Image:
+    def zoom(self, k: int, start: float, end: float, scale: float = 2.5, cut: tuple | None = None) -> Image.Image:
         """Part of system k alone, from start to end (0 = where the staff begins, 1 = the right edge), enlarged."""
-        im = self.system(k)
+        im = self.system(k, cut=cut)
         x0 = self.start(k) - 20
         w = im.width - x0
         a, b = max(0, int(x0 + w * min(start, end))), min(im.width, int(x0 + w * max(start, end)))

@@ -34,6 +34,12 @@ RadifText); each book's guide and the notation every book shares (get_book_guide
 proofreading so far, general and per book (get_learned); saving one system or the whole text (replace_system,
 save_piece).
 
+Reading (a piece with systems that have no line yet: list_to_read): get_reading_task lists its systems, exactly
+its own on the book's pages (a system it shares with another piece is cut at |, the other part blanked); read the
+book's guide, set clef:, key: and time: from the first system (get_key_strip, set_headers), then write each system's
+line in order (get_system, get_zoom, write_line), or all of them at once with save_reading. Write what the page
+prints, nothing more.
+
 Proofread the headers as well as the music: the gusheh's name (gusheh:, heading:), dastgah:, page:, number:, clef:,
 key: and time: should say what the book prints; a wrong name, page or number is as wrong as a wrong note. A piece cut
 in the wrong place is flag_division.
@@ -42,7 +48,7 @@ The rules: change only what the page shows differently; where unsure, keep the t
 save with the base_version you read and a short note of what you changed; others' proof notes are kept (yours are
 added). A save that would not convert, or that comes after someone else's, is refused."""
 
-mcp = MCPServer("radif", instructions=INSTRUCTIONS, version="1.0")
+mcp = MCPServer("radif", instructions=INSTRUCTIONS, version="1.1")
 _api = Radif()
 _pieces: dict[str, tuple[float, dict]] = {}
 _pages: dict[str, Page] = {}
@@ -65,12 +71,41 @@ def _page(url: str) -> Page:
 
 
 def _layout(pid: str) -> list[dict]:
-    """Every system on the piece's page images, numbered through the piece: {system, image, on_page}."""
+    """The piece's systems, numbered from 1 through the piece: {system, image, on_page, idx (the staff on the page
+    image), url, page (as printed), cut (x0, x1): a system it shares with the piece before or after, cut there}.
+    From its place on the book's pages (its span) when it has one: exactly its own systems; else every system on its
+    page images."""
+    p = _piece(pid)
+    span = p.get("span") or {}
+    if span.get("pages") and all("systems" in x for x in span["pages"]):
+        out = []
+        first, last = span.get("first") or [], span.get("last") or []
+        for i, pg in enumerate(span["pages"], 1):
+            page = _page(pg["image"])
+            tops = [t for t, _ in page.staves]
+            for k, top, _ in pg["systems"]:
+                idx = min(range(len(tops)), key=lambda j: abs(tops[j] - top * page.scale)) if tops else 0
+                x0 = first[2] if len(first) > 2 and [pg["n"], k] == first[:2] else None
+                x1 = last[2] if len(last) > 2 and [pg["n"], k] == last[:2] else None
+                out.append({"system": len(out) + 1, "image": i, "on_page": k, "idx": idx, "url": pg["image"],
+                            "page": pg.get("label") or str(pg["n"]), "cut": (x0, x1) if (x0 is not None or x1 is not None) else None})
+        return out
     out = []
-    for i, u in enumerate(page_urls(_piece(pid)), 1):
+    for i, u in enumerate(page_urls(p), 1):
         for k in range(len(_page(u).staves)):
-            out.append({"system": len(out) + 1, "image": i, "on_page": k + 1, "url": u})
+            out.append({"system": len(out) + 1, "image": i, "on_page": k + 1, "idx": k, "url": u, "page": None, "cut": None})
     return out
+
+
+def _sys_image(s: dict, blank_neighbours: bool = True):
+    return _page(s["url"]).system(s["idx"], blank_neighbours, s.get("cut"))
+
+
+def _where(s: dict, n: int) -> str:
+    cut = s.get("cut") or (None, None)
+    return (f"System {s['system']} of {n} (" + (f"p. {s['page']}, " if s.get("page") else f"page image {s['image']}, ")
+            + f"system {s['on_page']} on it)" + (" — the piece starts at the cut (|); the part before it is blanked" if cut[0] is not None else "")
+            + (" — the piece ends at the cut (|); the part after it is blanked" if cut[1] is not None else ""))
 
 
 def _mismatch(pid: str, lay: list) -> str:
@@ -176,10 +211,10 @@ def get_system(piece_id: str, system: int, max_width: int = 1800, blank_neighbou
         if not 1 <= system <= len(lay):
             return f"The page images hold {len(lay)} systems."
         s = lay[system - 1]
-        im = _page(s["url"]).system(s["on_page"] - 1, blank_neighbours)
+        im = _sys_image(s, blank_neighbours)
         sy = encoding.systems(p.get("rt") or "")
         line = sy[system - 1] if system <= len(sy) else None
-        text = (f"System {system} of {len(lay)} (page image {s['image']}, system {s['on_page']} on it). Book: {_book(p)}.\n"
+        text = (f"{_where(s, len(lay))}. Book: {_book(p)}.\n"
                 + (f"clef: {line['clef']}   key: {line['key']}\nRadifText line {line['line_number']}:\n{line['text']}"
                    if line else f"The text has only {len(sy)} systems: this one has no line.") + _mismatch(piece_id, lay))
         return [Image(data=png(im, max_width), format="png"), text]
@@ -195,7 +230,7 @@ def get_key_strip(piece_id: str, system: int) -> list | str:
         if not 1 <= system <= len(lay):
             return f"The page images hold {len(lay)} systems."
         s = lay[system - 1]
-        strip = _page(s["url"]).key_strip(s["on_page"] - 1)
+        strip = _page(s["url"]).key_strip(s["idx"])
         strip = strip.resize((strip.width * 2, strip.height * 2))
         return [Image(data=png(strip), format="png"),
                 "Count the signs between the clef and the first note; name each with its line or space "
@@ -214,7 +249,7 @@ def get_zoom(piece_id: str, system: int, start: float = 0.0, end: float = 0.5, s
         if not 1 <= system <= len(lay):
             return f"The page images hold {len(lay)} systems."
         s = lay[system - 1]
-        im = _page(s["url"]).zoom(s["on_page"] - 1, start, end, scale)
+        im = _page(s["url"]).zoom(s["idx"], start, end, scale, s.get("cut"))
         return [Image(data=png(im, 1800), format="png"), f"System {system}, from {start:.2f} to {end:.2f} of its width, x{scale:g}." + _mismatch(piece_id, lay)]
     except ApiError as e:
         return _err(e)
@@ -244,7 +279,7 @@ def render_text(piece_id: str, system: int, line: str = "") -> list | str:
         if out.get("errors"):
             return "The line does not convert: " + "; ".join(e.get("msg", "") for e in out["errors"][:5])
         s = lay[system - 1]
-        page_im = _page(s["url"]).system(s["on_page"] - 1)
+        page_im = _sys_image(s)
         return [Image(data=png(page_im, 1800), format="png"), Image(data=render.png(out["mei"], 1800), format="png"),
                 f"System {system}: the page (first image), the text drawn (second):\n{text_line}"]
     except ImportError:
@@ -291,7 +326,7 @@ def get_neighbours(piece_id: str) -> list | str:
                 said.append(f"The piece {side} it ({nb.get('gusheh')}, p. {nb.get('page')}) is not open to this account.")
                 continue
             s = lay[which]
-            out.append(Image(data=png(_page(s["url"]).system(s["on_page"] - 1), 1800), format="png"))
+            out.append(Image(data=png(_sys_image(s), 1800), format="png"))
             said.append(f"Image {len(out)}: the {'last' if which else 'first'} system of the piece {side} it: "
                         f"{nb.get('gusheh')} (p. {nb.get('page')}, id {nb['id']}).")
         return out + ["\n".join(said)]
@@ -325,7 +360,7 @@ def check_radiftext(text: str) -> dict:
     return encoding.check(text)
 
 
-def _save(pid, rt, note, base_version, proof_note_add):
+def _save(pid, rt, note, base_version, proof_note_add, transcriber: str | None = None):
     chk = encoding.check(rt)
     if chk["ok"] is False:
         return {"saved": False, "reason": "the text does not convert: fix these first", **chk}
@@ -335,7 +370,7 @@ def _save(pid, rt, note, base_version, proof_note_add):
                                           "get_piece again and redo the change on the new text"}
     old = (p.get("proof") or {}).get("note") or ""
     proof = (old + (" | " if old else "") + proof_note_add.strip()) if proof_note_add.strip() else None
-    r = _api.save(pid, rt, base_version, note, proof)
+    r = _api.save(pid, rt, base_version, note, proof, transcriber=transcriber)
     _pieces.pop(pid, None)
     return {"saved": True, "version": r.get("version"), "warnings": chk["warnings"]}
 
@@ -378,6 +413,107 @@ def flag_division(piece_id: str, problem: str, base_version: int, system: int = 
         what = f"Division: {problem}" + (f" at system {system}" if system else "") + (f": {note.strip()}" if note.strip() else "")
         return _save(piece_id, p.get("rt") or "", f"division flagged: {problem}", base_version, what)
     except ApiError as e:
+        return _err(e)
+
+
+# ================================================================ reading: a first transcription of a piece's systems
+def _lines_and_systems(p: dict, lay: list) -> tuple[int, int]:
+    return len(encoding.systems(p.get("rt") or "")), len(lay)
+
+
+@mcp.tool(annotations=READ)
+def list_to_read(limit: int = 50) -> list[dict] | str:
+    """The pieces assigned to this agent that still have systems with no line (a new piece added on the book's pages,
+    or one read in part): id, title, book, systems, lines written. Looks at up to `limit` pieces."""
+    try:
+        out = []
+        for x in _api.pieces(True)[:max(1, limit)]:
+            p = _piece(x["id"], fresh=True)
+            if not (p.get("span") or {}).get("pages"):
+                continue
+            n_lines, n_sys = _lines_and_systems(p, _layout(x["id"]))
+            if n_lines < n_sys:
+                out.append({"id": x["id"], "title": p.get("title"), "book": _book(p), "systems": n_sys, "lines": n_lines,
+                            "base_version": p.get("version")})
+        return out
+    except ApiError as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=READ)
+def get_reading_task(piece_id: str) -> dict | str:
+    """What reading a piece means here: its headers, book (and the edition whose signs it is read with), base_version,
+    and each of its systems in order (printed page, system on the page, whether it starts or ends at a cut |, the line
+    written so far). Read the book's guide first; then for each system get_key_strip (the first: clef and key) and
+    get_system, get_zoom for small signs; write each line with write_line (or all at once with save_reading)."""
+    try:
+        p = _piece(piece_id, fresh=True)
+        lay = _layout(piece_id)
+    except ApiError as e:
+        return _err(e)
+    rt = p.get("rt") or ""
+    sy = encoding.systems(rt)
+    book = _book(p)
+    try:
+        ed = knowledge.resolve(book) if book else ""
+    except KeyError:
+        ed = ""
+    return {"id": p["id"], "title": p.get("title"), "base_version": p.get("version"), "book": book, "edition": ed,
+            "headers": encoding.headers(rt), "from_span": bool((p.get("span") or {}).get("pages")),
+            "systems": [{"system": s["system"], "page": s.get("page"), "system_on_page": s["on_page"],
+                         "starts_at_cut": bool(s.get("cut") and s["cut"][0] is not None), "ends_at_cut": bool(s.get("cut") and s["cut"][1] is not None),
+                         "line": sy[s["system"] - 1]["text"] if s["system"] <= len(sy) else None} for s in lay],
+            "steps": "get_book_guide(edition) and get_learned(edition); get_key_strip(piece_id, 1) for clef: and key: "
+                     "(set_headers); then system by system get_system and get_zoom, and write_line; render_text to compare a line with the page."}
+
+
+@mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+def set_headers(piece_id: str, base_version: int, note: str, clef: str | None = None, key: str | None = None,
+                time: str | None = None) -> dict | str:
+    """Set the piece's clef:, key: (every sign of the printed signature, e.g. "Bb4 Ek5"; "" for none) and time: headers
+    as the first system prints them (None leaves one as it is), and save."""
+    try:
+        p = _piece(piece_id, fresh=True)
+        rt = encoding.with_headers(p.get("rt") or "", clef=clef, key=key, time=time)
+        return _save(piece_id, rt, note, base_version, "")
+    except (ApiError, ValueError) as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+def write_line(piece_id: str, system: int, line: str, note: str, base_version: int, proof_note_add: str = "") -> dict | str:
+    """Write one system's RadifText line, as the page prints it: the next system with no line is added (with a page:
+    line when it is on a new page), one that has a line is replaced. Systems are written in order. Saved as a new
+    version (note: "<model>: read system N"); refused if it would not convert or someone saved since base_version."""
+    try:
+        p = _piece(piece_id, fresh=True)
+        lay = _layout(piece_id)
+        if not 1 <= system <= len(lay):
+            return f"The piece has {len(lay)} systems."
+        rt = encoding.put_line(p.get("rt") or "", system, line, lay[system - 1].get("page"))
+        return _save(piece_id, rt, note, base_version, proof_note_add)
+    except (ApiError, ValueError) as e:
+        return _err(e)
+
+
+@mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+def save_reading(piece_id: str, lines: list[str], reader: str, note: str, base_version: int, clef: str | None = None,
+                 key: str | None = None, time: str | None = None, proof_note_add: str = "") -> dict | str:
+    """A whole first reading of a piece with no music yet: one line per system, in order (as many as get_reading_task
+    lists), with the clef, key and time of its first system. Kept as the piece's transcription by `reader` (the model),
+    so proofreading later shows what was changed from it. A piece that has music already is refused: correct it with
+    replace_system or write_line."""
+    try:
+        p = _piece(piece_id, fresh=True)
+        lay = _layout(piece_id)
+        if encoding.systems(p.get("rt") or ""):
+            return {"saved": False, "reason": "the piece has music already: correct it with replace_system or write_line"}
+        if len(lines) != len(lay):
+            return {"saved": False, "reason": f"{len(lines)} lines for {len(lay)} systems: one line per system"}
+        rt = encoding.with_headers(p.get("rt") or "", clef=clef, key=key, time=time)
+        rt = encoding.reading(rt, lines, [s.get("page") for s in lay])
+        return _save(piece_id, rt, note, base_version, proof_note_add, transcriber=reader)
+    except (ApiError, ValueError) as e:
         return _err(e)
 
 
@@ -478,6 +614,12 @@ def guide_resource(book: str) -> str:
 @mcp.resource("radif://learned/{book}", mime_type="text/markdown")
 def learned_resource(book: str) -> str:
     return knowledge.learned(None if book == "general" else book)
+
+
+@mcp.prompt()
+def read(piece_id: str) -> str:
+    """Read one piece: a first transcription of its systems."""
+    return f"Read piece {piece_id}: write what each of its systems prints, in RadifText, one line per system."
 
 
 @mcp.prompt()

@@ -49,3 +49,27 @@ def test_page_finds_drawn_staves():
     assert len(pg.staves) == 3
     desc = pg.describe()
     assert abs(desc[1]["lines_y"][0] - 450) <= 4 and abs(desc[1]["staff_starts_x"] - 120) <= 15
+
+
+def test_reading_tools_listed():
+    import asyncio
+    names = {t.name for t in asyncio.run(server.mcp.list_tools())}
+    assert {"list_to_read", "get_reading_task", "set_headers", "write_line", "save_reading"} <= names
+
+
+def test_writing_a_first_reading():
+    rt = "book: Payvar 1996\ndastgah: Segah\ngusheh: Daramad\npage: 341\nclef: G\n\n"
+    rt = encoding.with_headers(rt, key="Bk4 Ek5", time=None)
+    assert "key: Bk4 Ek5" in rt and "time:" not in rt
+    rt = encoding.put_line(rt, 1, "C4 D4 |", "341")
+    rt = encoding.put_line(rt, 2, "E4 F4 ||", "342")
+    assert [s["page"] for s in encoding.systems(rt)] == ["341", "342"] and "\npage: 342\nE4 F4 ||" in rt
+    rt = encoding.put_line(rt, 1, "C4 C4 |", "341")  # replaced in place
+    assert encoding.systems(rt)[0]["text"] == "C4 C4 |" and encoding.check(rt)["ok"]
+    try:
+        encoding.put_line(rt, 4, "G4", "342")
+        assert False, "out of order"
+    except ValueError:
+        pass
+    whole = encoding.reading("book: Payvar 1996\nclef: G\nkey:\n\n", ["C4 |", "D4 |", "E4 ||"], ["90", "90", "91"])
+    assert whole == "book: Payvar 1996\nclef: G\nkey:\npage: 90\n\nC4 |\nD4 |\npage: 91\nE4 ||\n"

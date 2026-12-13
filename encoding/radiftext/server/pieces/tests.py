@@ -1016,6 +1016,10 @@ class BookPages(TestCase):
         pages = {x["id"]: x["span"]["pages"] for x in self.call("get", "corpus", token=self.boss)[1]["pieces"] if x["id"] in (self.p1, self.p2)}
         self.assertEqual(pages[self.p1][0]["hide"], [[30, 30, 50, 60]])  # system 2: half way to the staves above and below
         self.assertEqual(pages[self.p2][0]["hide"], [[0, 30, 30, 60]])
+        # the piece itself: its systems on each page, and page links that open for it (keyed: not public)
+        sp = self.call("get", f"pieces/{self.p2}", token=self.boss)[1]["span"]
+        self.assertEqual([(x["n"], x["systems"]) for x in sp["pages"]], [(1, [[2, 40, 50], [3, 70, 80]]), (2, [[1, 10, 20], [2, 40, 50], [3, 70, 80]])])
+        self.assertIn("?k=", sp["pages"][0]["image"])
         # moving the end elsewhere drops the cut; keeping it there keeps it
         self.call("post", span, {"piece": self.p2, "first": [1, 2, 30], "last": [2, 2]}, self.ed)
         self.assertEqual(Piece.objects.get(id=self.p2).span_value(), {"first": [1, 2, 30], "last": [2, 2]})
