@@ -356,8 +356,15 @@ def editor(js_data):
     shutil.copy(HERE / "server" / "RESEARCH.md", site / "RESEARCH.txt")
     # each book's own signs and keys (the readers' guides, kept in radif-omr/tools/llm/books), at /guides/<book>.txt
     (site / "guides").mkdir(exist_ok=True)
+    books = {}
     for g in sorted((HERE / "server" / "guides").glob("*.md")):
         shutil.copy(g, site / "guides" / (g.stem + ".txt"))
+        m = re.match(r"#\s*(.+?):", g.read_text())
+        if m and g.stem != "notation":
+            books[m.group(1)] = g.stem
+    # the editor's (i): the open piece's book guide (found by its book: header) and RadifText for a person (guide.md)
+    (site / "guides" / "index.json").write_text(json.dumps(books, ensure_ascii=False))
+    shutil.copy(HERE / "guide.md", site / "guides" / "radiftext.txt")
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():
