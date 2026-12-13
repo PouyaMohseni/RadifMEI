@@ -184,6 +184,25 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .seg button:hover { background: var(--hover); }
 .seg button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 .books.one { grid-template-columns: minmax(0, 1fr); } .books.one .booklist { display: none; }
+/* Books on a wide screen: the bar, the view buttons and a book's heading stay in place; the book list, the contents, the scans and the side panel each scroll on their own */
+@media (min-width: 900px) {
+  body.app { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 10px; }
+  body.app > header.bar, body.app #bookspage > .controls, body.app #bookspage > .status { flex: none; }
+  body.app > #bookspage:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.app #books { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  body.app .booklist { position: static; max-height: none; min-height: 0; }
+  body.app #toc { min-height: 0; }
+  body.app .toc { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  body.app .toc > header { position: sticky; top: 0; z-index: 3; background: var(--sheet); }
+  body.app .toc.pv { height: 100%; max-height: none; overflow: hidden; display: flex; flex-direction: column; }
+  body.app .toc.pv > header { position: static; flex: none; }
+  body.app .toc.pv .bpwrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1101px) {
+  body.app .toc.pv .bpwrap { overflow: hidden; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  body.app .bpages { min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; padding-right: 4px; }
+  body.app .bpside { position: static; max-height: none; min-height: 0; }
+}
 /* a book's scanned pages, for the editors of its pieces: each system with the pieces that take it */
 .bpwrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; padding: 12px; align-items: start; }
 .bphead { margin-left: auto; display: flex; gap: 8px; align-items: center; }
@@ -1678,7 +1697,7 @@ const DASTGAHS = [["Shur", "شور"], ["Abu Ata", "ابوعطا"], ["Bayat-e Tor
 const DASTGAH_FA = Object.fromEntries(DASTGAHS);
 const dastgahAt = (m) => { const i = DASTGAHS.findIndex(([n]) => n === m); return i < 0 ? 99 : i; };
 function booksPage() {
-  $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page");
+  $("bookspage").hidden = false; $("tabbooks").setAttribute("aria-current", "page"); document.body.classList.add("app");
   // a book's link keeps its year: "During 1995" and "During 2006" (Hedayat, Massoudieh, Vaziri …) are different books
   const slug = (b) => (b || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "book";
   let info = {};
@@ -1811,6 +1830,7 @@ function booksPage() {
     while (i + 1 < all.length && music(all[i + 1][0]) && !PG.data.pieces.some((p) => covers(spanOf(p), all[i + 1]))) i++;
     return all[i]; };
   const X_ICON = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+  const scroller = () => [$("bpages"), $("bpwrap")].find((x) => x && /auto|scroll/.test(getComputedStyle(x).overflowY)) || window;
   const drawPages = async () => {
     const [list, cur] = bookList();
     $("booklist").innerHTML = list.map(([b, ps]) => `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${ps.length} piece${ps.length > 1 ? "s" : ""}</span></a>`).join("");
@@ -1826,7 +1846,7 @@ function booksPage() {
     }
     const d = PG.data, canEdit = d.pieces.some((p) => p.editable);
     if (!canEdit) PG.edit = false;
-    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><span class="bphead">${canEdit ? `<span class="seg" role="tablist" aria-label="Mode" id="bpmode"><button type="button" role="tab" data-ed="0">View</button><button type="button" role="tab" data-ed="1">Edit</button></span>` : ""}<button type="button" id="bpnext">Next uncovered</button></span></header>
+    $("toc").innerHTML = `<section class="toc pv"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><span class="bphead">${canEdit ? `<span class="seg" role="tablist" aria-label="Mode" id="bpmode"><button type="button" role="tab" data-ed="0">View</button><button type="button" role="tab" data-ed="1">Edit</button></span>` : ""}<button type="button" id="bpnext">Next uncovered</button></span></header>
       <div class="bpwrap" id="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}<span class="no"></span></figcaption>
         <div class="bpg-in"><div class="gut"></div><div class="pic" style="aspect-ratio:${pg.w} / ${pg.h}"><img loading="lazy" decoding="async" alt="${esc(b)}, scan ${pg.n}" src="${esc(atApi(pg.image))}">${sysOf(pg).map((_, i) => { const [t, bt] = bandOf(pg, i + 1);
           return `<div class="sys" data-n="${pg.n}" data-k="${i + 1}" style="top:${(t / pg.h) * 100}%;height:${((bt - t) / pg.h) * 100}%"></div>`; }).join("")}</div></div></figure>`).join("") : `<p class="status">This book's pages are not on the server yet.</p>`}</div>
@@ -1871,8 +1891,8 @@ function booksPage() {
     el.classList.add("here");
     const pop = document.createElement("div"); pop.className = "bpop"; pop.dataset.key = key; pop.style.top = `calc(${el.style.top} + ${el.style.height} + 4px)`;
     pop.innerHTML = popHtml(at); el.parentElement.appendChild(pop);
-    const r = pop.getBoundingClientRect(), room = innerHeight - (innerWidth <= 1100 ? $("bpside").getBoundingClientRect().height : 0) - 8;  // clear of the bar along the bottom
-    if (r.bottom > room) window.scrollBy({ top: r.bottom - room, behavior: "smooth" });
+    const r = pop.getBoundingClientRect(), sc = scroller(), room = Math.min(innerHeight - (innerWidth <= 1100 ? $("bpside").getBoundingClientRect().height : 0), sc === window ? Infinity : sc.getBoundingClientRect().bottom) - 8;  // clear of the bar along the bottom
+    if (r.bottom > room) sc.scrollBy({ top: r.bottom - room, behavior: "smooth" });
     if (PG.form) pop.querySelector("input[name=gusheh]").focus();
   };
   // what changes on a click: the marks on the systems, the names in the margin, the list's places, the controls
@@ -1977,7 +1997,7 @@ function booksPage() {
     if (e.target.id === "bpjoin" && sel) { const nx = nextOf(sel); if (!nx) return; PG.pending = { id: sel.id, join: nx.id }; PG.say = ""; PG.pop = null; PG.form = ""; paintPages(); return; }
     if (e.target.id === "bpsave") { commit(); return; }
     if (e.target.id === "bpcancel") { discard(); PG.say = ""; paintPages(); return; }
-    if (e.target.id === "bpnext") { const y = window.scrollY + 80, gaps = [...$("bpages").querySelectorAll(".sys.none, .bpg.empty")], next = gaps.find((x) => x.getBoundingClientRect().top + window.scrollY > y) || gaps[0];
+    if (e.target.id === "bpnext") { const sc = scroller(), y = (sc === window ? 0 : sc.getBoundingClientRect().top) + 80, gaps = [...$("bpages").querySelectorAll(".sys.none, .bpg.empty")], next = gaps.find((x) => x.getBoundingClientRect().top > y) || gaps[0];
       if (next) next.scrollIntoView({ behavior: "smooth", block: next.classList.contains("bpg") ? "start" : "center" }); return; }
     const sys = e.target.closest(".bpg .sys");
     if (sys) {
