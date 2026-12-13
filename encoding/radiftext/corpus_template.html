@@ -81,6 +81,8 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 .page .crop { overflow: hidden; border: 1px solid var(--pane-line); background: #fff; }
 .page .crop + .crop { border-top: 0; }
 .page .crop img { border: 0; max-height: none; }
+.page .crop { position: relative; } .page .crop i.hide { position: absolute; background: #fff; }
+.page .crop i.hide.l { border-right: 2px solid rgb(0 0 0 / .55); } .page .crop i.hide.r { border-left: 2px solid rgb(0 0 0 / .55); }
 @media (max-width: 860px) { .body.withpage { grid-template-columns: minmax(0, 1fr); } .page img { max-height: 70vh; object-fit: contain; } }
 
 .melody { display: grid; gap: 12px; margin-bottom: 14px; }
@@ -225,7 +227,28 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .bpg .sys.top { border-top: 2px solid rgb(0 0 0 / .45); }
 .bpg .sys.in:hover, .bpwrap.edit .bpg .sys:hover { background: rgb(13 115 120 / .08); }
 .bpg .sys.none { background: color-mix(in srgb, var(--bad) 13%, transparent); }
-.bpg .sys.on { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.bpg .sys.on::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--l, 0%); right: var(--r, 0%); pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+/* "|": a system two pieces share, cut where one ends and the next starts; in Edit it is dragged */
+.bpg .sys .cut { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px solid rgb(0 0 0 / .75); pointer-events: none; z-index: 2; }
+.bpg .sys .cut.sel { border-left-color: var(--accent); }
+.bpg .sys .cut.was { border-left: 2px dashed var(--bad); }
+.bpwrap.edit .bpg .sys .cut.mov { pointer-events: auto; cursor: ew-resize; }
+.bpwrap.edit .bpg .sys .cut.mov::after { content: ""; position: absolute; top: 0; bottom: 0; left: -8px; width: 14px; }
+/* a crop change looked at: where the piece was before it */
+.bpg .sys.was { outline: 2px dashed var(--bad); outline-offset: -2px; }
+.bpchgs { list-style: none; margin: 0; padding: 4px; display: grid; gap: 2px; }
+.bpchgs .hd { display: flex; align-items: center; gap: 8px; padding: 6px; font-size: 12px; color: var(--muted); }
+.bpchgs .hd button { margin-left: auto; padding: 5px 10px; font-size: 12.5px; border-radius: 3px; }
+.bpchgs li { border-radius: 3px; }
+.bpchgs li.on { background: var(--accent-soft); }
+.bpchgs li > button { display: grid; gap: 1px; width: 100%; text-align: left; border: 0; background: none; padding: 6px; font: 13px/1.3 var(--f-body); color: var(--ink); border-radius: 3px; }
+.bpchgs li > button:hover { background: var(--hover); }
+.bpchgs li > button span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bpchgs .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 6px 6px; }
+.bpchgs .two button { padding: 5px 0; font-size: 12.5px; border-radius: 3px; }
+.bpchgs .go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#bpchg[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .bpg .sys.here { outline: 2px solid var(--accent); outline-offset: -2px; }
 .bpg .sys .end { position: absolute; right: 0; padding: 2px 7px; font: 600 11px/1.2 var(--f-body); background: var(--accent); color: var(--on-accent); pointer-events: none; }
 .bpg .sys .end.s { top: 0; border-radius: 0 0 0 3px; } .bpg .sys .end.e { bottom: 0; border-radius: 3px 0 0 0; }
@@ -755,6 +778,11 @@ function pageCrop(x, alt) {
   d.className = "crop"; d.style.aspectRatio = `${x.w} / ${b - t}`;
   i.decoding = "async"; i.alt = alt; i.src = atApi(x.image); i.style.marginTop = `${(-t / x.w) * 100}%`;
   d.appendChild(i);
+  // a shared system's other part (the piece before or after it): covered, the cut drawn
+  for (const [x0, y0, x1, y1] of x.hide || []) { const m = document.createElement("i");
+    m.className = "hide" + (x0 === 0 ? " l" : " r");
+    Object.assign(m.style, { left: `${(100 * x0) / x.w}%`, width: `${(100 * (x1 - x0)) / x.w}%`, top: `${(100 * (Math.max(y0, t) - t)) / (b - t)}%`, height: `${(100 * (Math.min(y1, b) - Math.max(y0, t))) / (b - t)}%` });
+    d.appendChild(m); }
   return d;
 }
 const pageImages = (it) => {
@@ -1794,10 +1822,13 @@ function booksPage() {
   // list or on the page) is shown where it stands. Edit: a click on a system opens what can be done there (start or end
   // the piece chosen there, split it there, extend it to there, a new piece over systems in none); Earlier / Later move
   // its start and end by one system, Join next makes the next piece its end
-  const PG = { key: "", data: null, sel: "", say: "", bad: false, edit: false, pop: null, form: "", pending: null, ids: "" };
+  const PG = { key: "", data: null, sel: "", say: "", bad: false, edit: false, pop: null, form: "", pending: null, ids: "", changes: null, side: "pieces", cv: null, ghost: null, popX: null, sure: false };
   // a change waits on the page until Save: {id, first, last} (a span; first null: no pages) or {id, join} (the next piece
   // joined); each piece is drawn where it would be
+  // or {cut: {before, after, x}} (the system they share cut at x; null: no cut)
   const spanOf = (p) => { const w = PG.pending; if (!w || !p) return p && p.span;
+    if (w.cut) { const c = w.cut, xs = c.x == null ? [] : [c.x];
+      return p.id === c.before ? { first: p.span.first, last: p.span.last.slice(0, 2).concat(xs) } : p.id === c.after ? { first: p.span.first.slice(0, 2).concat(xs), last: p.span.last } : p.span; }
     if (w.join) { if (p.id === w.join) return null; if (p.id === w.id) { const q = PG.data.pieces.find((x) => x.id === w.join); return { first: p.span.first, last: cmpAt(q.span.last, p.span.last) > 0 ? q.span.last : p.span.last }; } }
     return w.id === p.id && !w.join ? (w.first ? { first: w.first, last: w.last } : null) : p.span; };
   const tokOf = () => { try { return localStorage.getItem("radif-editor-token"); } catch (e) { return null; } };
@@ -1815,7 +1846,14 @@ function booksPage() {
   const covers = (sp, at) => !!(sp && cmpAt(sp.first, at) <= 0 && cmpAt(at, sp.last) <= 0);
   const flat = () => PG.data.pages.flatMap((pg) => sysOf(pg).map((_, i) => [pg.n, i + 1]));
   const pgName = (n) => { const pg = PG.data.pages.find((x) => x.n === n); return pg && pg.label ? "p. " + pg.label : "scan " + n; };
-  const atText = (sp) => (!sp ? "no pages" : `${pgName(sp.first[0])} · ${sp.first[1]} – ${sp.first[0] === sp.last[0] ? "" : pgName(sp.last[0]) + " · "}${sp.last[1]}`);
+  const atText = (sp) => (!sp ? "no pages" : `${pgName(sp.first[0])} · ${sp.first[1]}${sp.first[2] != null ? " |" : ""} – ${sp.first[0] === sp.last[0] ? "" : pgName(sp.last[0]) + " · "}${sp.last[1]}${sp.last[2] != null ? " |" : ""}`);
+  const same = (a, b) => !!(a && b) && cmpAt(a, b) === 0;
+  // the pieces that share a system: one ends on it, the next starts on it
+  const pairsAt = (at) => { const ps = PG.data.pieces, out = [];
+    for (const a of ps) for (const b of ps) if (a.id !== b.id && same(spanOf(a) && spanOf(a).last, at) && same(spanOf(b) && spanOf(b).first, at)) out.push([a, b]);
+    return out; };
+  // the book's crop changes (waiting for approval, then the last decided), again after each save
+  const loadChanges = async () => { const key = PG.key; try { const c = await bookApi(key, "changes"); if (PG.key === key) { PG.changes = c; paintPages(); } } catch (e) { /* none to show */ } };
   const pieceName = (p) => [p.number, p.gusheh].filter(Boolean).join(" ");
   // the pieces in the book's order: where each starts on the pages (one on none: by its page)
   const ordered = (ps) => { const k = (p) => (p.span ? p.span.first[0] * 1000 + p.span.first[1] : Math.floor((p.place || 0) / 100) * 1000);
@@ -1838,7 +1876,7 @@ function booksPage() {
     const [b, ps] = cur, key = ((ps.find((it) => it.meta && it.meta.book_key) || {}).meta || {}).book_key || slug(b);
     document.title = `${b} | Pages | Radif Editor`;
     if (PG.key !== key || !PG.data) {
-      Object.assign(PG, { key, data: null, sel: "", say: "", edit: false, pop: null, form: "", pending: null });
+      Object.assign(PG, { key, data: null, sel: "", say: "", edit: false, pop: null, form: "", pending: null, changes: null, side: "pieces", cv: null, ghost: null, sure: false });
       $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">Loading</span></header></section>`;
       let d; try { d = await bookApi(key, "pages"); } catch (e) { if (PG.key === key) $("toc").querySelector(".meta").textContent = e.message; return; }
       if (PG.key !== key) return;
@@ -1846,7 +1884,7 @@ function booksPage() {
     }
     const d = PG.data, canEdit = d.pieces.some((p) => p.editable);
     if (!canEdit) PG.edit = false;
-    $("toc").innerHTML = `<section class="toc pv"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><span class="bphead">${canEdit ? `<span class="seg" role="tablist" aria-label="Mode" id="bpmode"><button type="button" role="tab" data-ed="0">View</button><button type="button" role="tab" data-ed="1">Edit</button></span>` : ""}<button type="button" id="bpnext">Next uncovered</button></span></header>
+    $("toc").innerHTML = `<section class="toc pv"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><span class="bphead">${canEdit ? `<span class="seg" role="tablist" aria-label="Mode" id="bpmode"><button type="button" role="tab" data-ed="0">View</button><button type="button" role="tab" data-ed="1">Edit</button></span>` : ""}<button type="button" id="bpchg" aria-pressed="false" hidden>Changes</button><button type="button" id="bpnext">Next uncovered</button></span></header>
       <div class="bpwrap" id="bpwrap"><div class="bpages" id="bpages">${d.pages.length ? d.pages.map((pg) => `<figure class="bpg" data-n="${pg.n}"><figcaption>${pg.label ? "p. " + esc(pg.label) + " · " : ""}scan ${pg.n}<span class="no"></span></figcaption>
         <div class="bpg-in"><div class="gut"></div><div class="pic" style="aspect-ratio:${pg.w} / ${pg.h}"><img loading="lazy" decoding="async" alt="${esc(b)}, scan ${pg.n}" src="${esc(atApi(pg.image))}">${sysOf(pg).map((_, i) => { const [t, bt] = bandOf(pg, i + 1);
           return `<div class="sys" data-n="${pg.n}" data-k="${i + 1}" style="top:${(t / pg.h) * 100}%;height:${((bt - t) / pg.h) * 100}%"></div>`; }).join("")}</div></div></figure>`).join("") : `<p class="status">This book's pages are not on the server yet.</p>`}</div>
@@ -1856,8 +1894,8 @@ function booksPage() {
         <div class="mvs edonly"><span>Start</span><button type="button" data-mv="first,-1">Earlier</button><button type="button" data-mv="first,1">Later</button><span>End</span><button type="button" data-mv="last,-1">Earlier</button><button type="button" data-mv="last,1">Later</button></div>
         <div class="ops edonly"><button type="button" id="bpjoin">Join next</button><button type="button" class="bpclear">No pages</button></div>
         <div class="cfm edonly"><button type="button" id="bpcancel">Cancel</button><button type="button" id="bpsave">Save</button></div></div>
-        <ul class="bplist" id="bplist"></ul></aside></div></section>`;
-    PG.ids = ""; paintPages();
+        <ul class="bplist" id="bplist"></ul><ul class="bpchgs" id="bpchgs" hidden></ul></aside></div></section>`;
+    PG.ids = ""; paintPages(); if (!PG.changes) loadChanges();
   };
   // what can be done at a system: for the piece chosen, start or end it there, split it there or extend it to there;
   // in no piece, a new one; the other pieces there to choose
@@ -1872,6 +1910,8 @@ function booksPage() {
         <div class="two"><button type="button" data-pop="cancel">Cancel</button><button type="submit" class="go">Save</button></div></form>`;
     }
     const acts = [];
+    const pr = PG.popX == null ? null : (pairsAt(at).filter(([a, b]) => a.editable && b.editable).sort(([a, b]) => (a.id === PG.sel || b.id === PG.sel ? -1 : 1))[0] || null);
+    if (pr) { const cx = spanOf(pr[0]).last[2]; acts.push(["cut", cx != null ? "Move the cut here" : "Cut here"]); if (cx != null) acts.push(["uncut", "No cut"]); }
     if (sel && covers(ss, at)) {
       if (cmpAt(at, ss.first)) acts.push(["start", "Start here"], ["split", "Split here"]);
       if (cmpAt(at, ss.last)) acts.push(["end", "End here"]);
@@ -1920,7 +1960,17 @@ function booksPage() {
         el.classList.toggle("none", gap); el.classList.toggle("on", on); el.classList.toggle("in", !!by.length);
         el.classList.toggle("top", by.some((p) => cmpAt(spanOf(p).first, at) === 0)); el.classList.toggle("pend", !!w && on);
         el.title = by.map(pieceName).join(", ") || (music ? "In no piece" : "");
-        el.innerHTML = on && ed ? (cmpAt(ss.first, at) === 0 ? `<span class="end s">Start</span>` : "") + (cmpAt(ss.last, at) === 0 ? `<span class="end e">End</span>` : "") : "";
+        const pc = (x) => `${(x / pg.w) * 100}%`;
+        el.style.setProperty("--l", on && same(ss.first, at) && ss.first[2] != null ? pc(ss.first[2]) : "0%");
+        el.style.setProperty("--r", on && same(ss.last, at) && ss.last[2] != null ? `${100 - (ss.last[2] / pg.w) * 100}%` : "0%");
+        const cuts = new Map();  // x: [whose (the selected piece's), movable (both pieces may be changed)]
+        for (const [a, c] of pairsAt(at)) { const x = spanOf(a).last[2]; if (x != null) cuts.set(x, [a.id === PG.sel || c.id === PG.sel, a.editable && c.editable, a.id, c.id]); }
+        const g = PG.ghost, was = !!g && covers(g, at) && !on;
+        el.classList.toggle("was", was);
+        const gx = g ? [same(g.first, at) ? g.first[2] : null, same(g.last, at) ? g.last[2] : null].filter((x) => x != null && !cuts.has(x)) : [];
+        el.innerHTML = (on && ed ? (cmpAt(ss.first, at) === 0 ? `<span class="end s">Start</span>` : "") + (cmpAt(ss.last, at) === 0 ? `<span class="end e">End</span>` : "") : "")
+          + [...cuts].map(([x, [mine, mov, a, c]]) => `<i class="cut${mine ? " sel" : ""}${mov ? " mov" : ""}" data-a="${esc(a)}" data-c="${esc(c)}" style="left:${pc(x)}"></i>`).join("")
+          + gx.map((x) => `<i class="cut was" style="left:${pc(x)}"></i>`).join("");
         for (const p of by) if (cmpAt(spanOf(p).first, at) === 0 || (+el.dataset.k === 1)) marks.push([el.style.top, p, cmpAt(spanOf(p).first, at) === 0]);
       }
       // each piece once per page, at its first system on it; two starting on one system stack
@@ -1936,21 +1986,43 @@ function booksPage() {
     const h = sel && !ed ? hrefOf(sel.id) : ""; $("bpopen").hidden = !h; if (h) $("bpopen").href = h;
     $("bppick").value = PG.sel;
     const jw = w && w.join && d.pieces.find((p) => p.id === w.join);
-    const say = $("bpsay"); say.textContent = PG.say || (jw ? "Join with " + pieceName(jw) : sel ? atText(ss) : ""); say.classList.toggle("bad", PG.bad && !!PG.say);
+    const cw = w && w.cut && [w.cut.before, w.cut.after].map((id) => d.pieces.find((p) => p.id === id));
+    const say = $("bpsay"); say.textContent = PG.say || (jw ? "Join with " + pieceName(jw) : cw ? `${w.cut.x == null ? "No cut" : "Cut"}: ${pieceName(cw[0])} | ${pieceName(cw[1])}` : sel ? atText(ss) : ""); say.classList.toggle("bad", PG.bad && !!PG.say);
     const mine = !!(sel && sel.editable), nx = nextOf(sel);
-    document.querySelectorAll(".bpctl [data-mv]").forEach((x) => { x.disabled = !mine || !ss || !!(w && w.join); });
+    document.querySelectorAll(".bpctl [data-mv]").forEach((x) => { x.disabled = !mine || !ss || !!(w && (w.join || w.cut)); });
     $("bpjoin").disabled = !mine || !nx || !nx.editable || !!w;
-    document.querySelector(".bpctl .bpclear").disabled = !mine || !ss || !!(w && w.join);
+    document.querySelector(".bpctl .bpclear").disabled = !mine || !ss || !!(w && (w.join || w.cut));
+    paintChanges();
     $("bpsave").disabled = $("bpcancel").disabled = !w; $("bpsave").classList.toggle("go", !!w);
     placePop();
   };
+  // the crop changes: each with who and when, where the piece was and is; a superuser approves or rejects them
+  const paintChanges = () => {
+    const c = PG.changes, bt = $("bpchg"), ul = $("bpchgs"); if (!bt) return;
+    bt.hidden = !c; if (!c) return;
+    bt.textContent = c.waiting.length ? `Changes ${c.waiting.length}` : "Changes"; bt.setAttribute("aria-pressed", String(PG.side === "changes"));
+    const show = PG.side === "changes"; ul.hidden = !show; $("bplist").hidden = show; if (!show) return;
+    const nm = (x) => { const p = PG.data.pieces.find((q) => q.id === x.piece); return p ? `${pieceName(p)}, ${p.mode}` : x.title; };
+    const when = (t) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    const item = (x, rev) => `<li class="${x.version === PG.cv ? "on" : ""}"><button type="button" data-cv="${x.version}"><b>${esc(nm(x))}</b><span>${esc(atText(x.before))} → ${esc(atText(x.after))}</span>
+      <span>${esc(x.by || "?")} · ${esc(when(x.at))}${x.crop !== "pending" ? ` · ${x.crop} by ${esc(x.reviewed_by || "?")}` : ""}</span></button>${rev ? `<span class="two"><button type="button" data-rev="reject" data-v="${x.version}">Reject</button><button type="button" class="go" data-rev="approve" data-v="${x.version}">Approve</button></span>` : ""}</li>`;
+    ul.innerHTML = `<li class="hd"><span>${c.waiting.length} waiting</span>${c.may_review && c.waiting.length > 1 ? `<button type="button" data-rev="approve-all">${PG.sure ? `Approve all ${c.waiting.length}?` : "Approve all"}</button>` : ""}</li>`
+      + c.waiting.map((x) => item(x, c.may_review)).join("") + (c.done.length ? `<li class="hd"><span>Decided</span></li>` + c.done.map((x) => item(x, false)).join("") : "");
+  };
+  const review = async (versions, how) => {
+    busy();
+    try { const out = await bookApi(PG.key, "review", { versions, do: how }); PG.changes = { waiting: out.waiting, done: out.done, may_review: out.may_review };
+      PG.data.pieces = ordered(out.pieces); PG.say = how === "approve" ? "Approved" : "Rejected"; if (versions.includes(PG.cv)) PG.cv = PG.ghost = null; }
+    catch (e) { PG.say = e.message; PG.bad = true; }
+    PG.sure = false; paintPages();
+  };
   const busy = () => { PG.say = "Saving"; PG.bad = false; paintPages(); };
   const propose = (p, first, last) => { PG.pending = { id: p.id, first, last }; PG.say = ""; PG.bad = false; PG.pop = null; PG.form = ""; paintPages(); };
-  const commit = () => { const w = PG.pending; if (!w) return; const p = PG.data.pieces.find((x) => x.id === w.id); PG.pending = null; if (!p) return paintPages();
+  const commit = () => { const w = PG.pending; if (!w) return; if (w.cut) { PG.pending = null; change("cut", { before: w.cut.before, after: w.cut.after, x: w.cut.x }); return; } const p = PG.data.pieces.find((x) => x.id === w.id); PG.pending = null; if (!p) return paintPages();
     if (w.join) change("join", { piece: p.id, with: w.join }); else saveSpan(p, w.first, w.last); };
   const saveSpan = async (p, first, last) => {
     busy();
-    try { const out = await bookApi(PG.key, "span", { piece: p.id, first, last }); p.span = out.span; PG.data.pieces = ordered(PG.data.pieces); PG.say = "Saved"; }
+    try { const out = await bookApi(PG.key, "span", { piece: p.id, first, last }); p.span = out.span; PG.data.pieces = ordered(PG.data.pieces); PG.say = "Saved"; loadChanges(); }
     catch (e) { PG.say = e.message; PG.bad = true; }
     paintPages();
   };
@@ -1958,7 +2030,7 @@ function booksPage() {
   const change = async (path, body) => {
     busy();
     try { const out = await bookApi(PG.key, path, body); PG.data.pieces = ordered(out.pieces); PG.sel = out.made || (out.pieces.some((p) => p.id === PG.sel) ? PG.sel : "");
-      PG.pop = null; PG.form = ""; PG.say = "Saved"; }
+      PG.pop = null; PG.form = ""; PG.say = "Saved"; loadChanges(); }
     catch (e) { PG.say = e.message; PG.bad = true; }
     paintPages();
   };
@@ -1971,6 +2043,8 @@ function booksPage() {
     const k = b.dataset.pop;
     if (k === "close" || k === "cancel") { PG.pop = null; PG.form = ""; paintPages(); return; }
     if (k === "split" || k === "add") { PG.form = k; paintPages(); return; }
+    if (k === "cut" || k === "uncut") { const pr = pairsAt(at).filter(([a, c]) => a.editable && c.editable).sort(([a, c]) => (a.id === PG.sel || c.id === PG.sel ? -1 : 1))[0]; if (!pr) return;
+      discard(); PG.pending = { cut: { before: pr[0].id, after: pr[1].id, x: k === "cut" ? PG.popX : null, at } }; PG.say = ""; PG.bad = false; PG.pop = null; paintPages(); return; }
     if (!sel) return;
     const ss = spanOf(sel); let first = ss ? ss.first : at, last = ss ? ss.last : at;
     if (k === "start") first = at; else if (k === "end") last = at;
@@ -1984,6 +2058,17 @@ function booksPage() {
     const md = e.target.closest("#bpmode [data-ed]");
     if (md) { Object.assign(PG, { edit: md.dataset.ed === "1", pop: null, form: "", pending: null, say: "" }); if (PG.edit && sel && !sel.editable) PG.sel = ""; paintPages(); return; }
     if (e.target.closest(".bpop")) { const b = e.target.closest(".bpop [data-pop], .bpop [data-choose]"); if (b && b.type !== "submit") popClick(b); return; }
+    if (PG.drag) { PG.drag = false; return; }  // the end of dragging a cut
+    if (e.target.id === "bpchg") { PG.side = PG.side === "changes" ? "pieces" : "changes"; if (PG.side === "pieces") PG.cv = PG.ghost = null; PG.sure = false; paintPages(); return; }
+    const rv = e.target.closest("[data-rev]");
+    if (rv) { const c = PG.changes; if (!c) return;
+      if (rv.dataset.rev === "approve-all") { if (!PG.sure) { PG.sure = true; paintPages(); return; } review(c.waiting.map((x) => x.version), "approve"); return; }
+      review([+rv.dataset.v], rv.dataset.rev); return; }
+    const cvb = e.target.closest("[data-cv]");
+    if (cvb) { const c = PG.changes, x = c && [...c.waiting, ...c.done].find((y) => y.version === +cvb.dataset.cv); if (!x) return;
+      const off = PG.cv === x.version; PG.cv = off ? null : x.version; PG.ghost = off ? null : x.before; PG.sel = x.piece; PG.say = ""; paintPages();
+      if (!off) { const at = (x.after || x.before || {}).first, f = at && $("bpages").querySelector(`.sys[data-n="${at[0]}"][data-k="${at[1]}"]`); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      return; }
     const pick = e.target.closest(".bplist button[data-id]");
     if (pick) { choose(pick.dataset.id === PG.sel ? "" : pick.dataset.id, true); return; }
     const mv = e.target.closest(".bpctl [data-mv]");
@@ -2002,11 +2087,22 @@ function booksPage() {
     const sys = e.target.closest(".bpg .sys");
     if (sys) {
       const at = [+sys.dataset.n, +sys.dataset.k], here = d.pieces.filter((p) => covers(spanOf(p), at));
+      { const r = sys.getBoundingClientRect(), pg = d.pages.find((x) => x.n === at[0]); PG.popX = Math.min(pg.w - 1, Math.max(1, Math.round(((e.clientX - r.left) / r.width) * pg.w))); }
       if (!PG.edit) { if (!here.length) return; const i = here.findIndex((p) => p.id === PG.sel); choose(here[(i + 1) % here.length].id); return; }
       if (!PG.pending && (!sel || !sel.editable || (!covers(ss, at) && here.length === 1 && here[0].editable && !PG.pop))) { const m = here.find((p) => p.editable); if (m) PG.sel = m.id; }
       Object.assign(PG, { pop: at, form: "", say: "" }); paintPages(); return;
     }
     if (PG.pop && !e.target.closest(".bpctl")) { Object.assign(PG, { pop: null, form: "" }); paintPages(); }
+  });
+  $("toc").addEventListener("pointerdown", (e) => {
+    const cut = e.target.closest(".bpwrap.edit .sys .cut.mov"); if (!cut || !PG.data) return;
+    e.preventDefault(); const sys = cut.parentElement, r = sys.getBoundingClientRect(), pg = PG.data.pages.find((x) => x.n === +sys.dataset.n);
+    const at = [pg.n, +sys.dataset.k], a = cut.dataset.a, c = cut.dataset.c;
+    discard(); Object.assign(PG, { pop: null, form: "", say: "", bad: false });
+    const move = (ev) => { const x = Math.min(pg.w - 1, Math.max(1, Math.round(((ev.clientX - r.left) / r.width) * pg.w)));
+      PG.pending = { cut: { before: a, after: c, x, at } }; PG.drag = true; paintPages(); };
+    const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
   });
   $("toc").addEventListener("submit", (e) => {
     const f = e.target.closest(".bpop form"); if (!f || !PG.data) return; e.preventDefault();

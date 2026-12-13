@@ -201,6 +201,16 @@ def notes_index(texts):
     return out if isinstance(out, list) and len(out) == len(texts) else [None] * len(texts)
 
 
+def span_words(book_id, span):
+    """A span as people read it: "p. 85 system 2 | 140 – p. 86 system 1" (printed page numbers; | x: cut there)."""
+    if not span:
+        return "none"
+    lab = dict(BookPage.objects.filter(book_id=book_id, n__in=[span["first"][0], span["last"][0]]).values_list("n", "label")) if book_id else {}
+    def at(v):
+        return f"p. {lab.get(v[0]) or v[0]} system {v[1]}" + (f" | {v[2]}" if len(v) > 2 else "")
+    return f"{at(span['first'])} – {at(span['last'])}"
+
+
 class Piece(models.Model):
     PRIVATE, LINK, PENDING, PUBLIC = "private", "link", "pending", "public"
     STATUS = [
@@ -247,6 +257,10 @@ class Piece(models.Model):
     span_first_sys = models.PositiveSmallIntegerField(null=True, blank=True)
     span_last_page = models.PositiveSmallIntegerField(null=True, blank=True)
     span_last_sys = models.PositiveSmallIntegerField(null=True, blank=True)
+    # a system two pieces share is cut ("|"): the piece starts at x on its first system, ends at x on its last (the
+    # image's pixels from the left); none, the whole system
+    span_first_x = models.PositiveIntegerField(null=True, blank=True)
+    span_last_x = models.PositiveIntegerField(null=True, blank=True)
     notes = models.JSONField(null=True, blank=True, editable=False,
                              help_text="Its notes without the text ([letter, accidental, octave, dur, dots, grace, page, system, bar]): what search and compare get of a piece one may not open.")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -322,6 +336,18 @@ class Piece(models.Model):
             self._proof_event = ""
             self.keep_version(by, ("; ".join(x for x in (note, event) if x)) if event else note, force=bool(event))
 
+    def span_value(self):
+        """{"first": [page, system(, x)], "last": [page, system(, x)]}, or None: on no pages."""
+        if not (self.span_first_page and self.span_first_sys and self.span_last_page and self.span_last_sys):
+            return None
+        return {"first": [self.span_first_page, self.span_first_sys] + ([self.span_first_x] if self.span_first_x is not None else []),
+                "last": [self.span_last_page, self.span_last_sys] + ([self.span_last_x] if self.span_last_x is not None else [])}
+
+    def set_span(self, span):
+        v = span or {}
+        f, l = (list(v.get("first") or []) + [None] * 3)[:3], (list(v.get("last") or []) + [None] * 3)[:3]
+        (self.span_first_page, self.span_first_sys, self.span_first_x), (self.span_last_page, self.span_last_sys, self.span_last_x) = f, l
+
     def content_hash(self):
         import json
         return sha(json.dumps([self.title, self.folder, self.rt, self.align], sort_keys=True, ensure_ascii=False))
@@ -329,7 +355,13 @@ class Piece(models.Model):
     def keep_version(self, by=None, note="", force=False):
         h = self.content_hash()
         prev = self.versions.order_by("-n").first()
-        if prev and not force and (prev.content_hash == h or ((prev.title, prev.folder, prev.align) == (self.title, self.folder, self.align)
+        span = self.span_value()
+        # a new crop (where it stands on the book's pages) is a version of its own, waiting for a superuser's approval
+        moved = bool(prev) and prev.span != span
+        if moved:
+            say = f"crop {span_words(self.book_id, prev.span)} → {span_words(self.book_id, span)}"
+            note = f"{note}; {say}" if note else say
+        if prev and not moved and not force and (prev.content_hash == h or ((prev.title, prev.folder, prev.align) == (self.title, self.folder, self.align)
                                                          and same_text(prev.rt, self.rt))):  # spaces or line ends alone are no change
             if prev.status != self.status:
                 PieceVersion.objects.filter(pk=prev.pk).update(status=self.status)
@@ -338,7 +370,7 @@ class Piece(models.Model):
         # would change nothing); the last one takes the new state and says so
         bare = lambda a: {k: v for k, v in a.items() if k != "proof"} if isinstance(a, dict) else a
         # (a new name alone, as one taken from the header, is no new version either: the last one takes it)
-        if prev and bare(prev.align) == bare(self.align) and same_text(prev.rt, self.rt):
+        if prev and not moved and bare(prev.align) == bare(self.align) and same_text(prev.rt, self.rt):
             upd = {"align": self.align, "status": self.status, "content_hash": h, "title": self.title, "folder": self.folder}
             if force and note and note not in prev.note:
                 upd["note"] = ((prev.note + "; " if prev.note else "") + note)[:200]
@@ -347,7 +379,11 @@ class Piece(models.Model):
         add, rem = changes(prev.rt, self.rt) if prev else (len(tokens(self.rt)), 0)
         v = PieceVersion.objects.create(piece=self, n=(prev.n + 1 if prev else 1), title=self.title, folder=self.folder,
                                         rt=self.rt, align=self.align, status=self.status, content_hash=h,
-                                        saved_by=by if by and by.pk else None, note=note[:200], added=add, removed=rem)
+                                        saved_by=by if by and by.pk else None, note=note[:200], added=add, removed=rem, span=span)
+        if moved:
+            own = bool(by and by.pk and by.is_superuser and not is_agent(by))  # a superuser's own change: approved as made
+            PieceVersion.objects.filter(pk=v.pk).update(crop=PieceVersion.APPROVED if own else PieceVersion.PENDING,
+                                                        crop_by=by if own else None, crop_at=timezone.now() if own else None)
         if MAX_VERSIONS:
             old = list(self.versions.order_by("-n").values_list("pk", flat=True)[MAX_VERSIONS:])
             first = self.versions.order_by("n").values_list("pk", flat=True).first()
@@ -368,6 +404,12 @@ class PieceVersion(models.Model):
     saved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     saved_at = models.DateTimeField(auto_now_add=True)
     note = models.CharField(max_length=200, blank=True)
+    span = models.JSONField(null=True, blank=True, help_text="Where it stood on its book's pages (Piece.span_value).")
+    PENDING, APPROVED, REJECTED = "pending", "approved", "rejected"
+    crop = models.CharField(max_length=10, blank=True, default="", choices=[("", "no new crop"), (PENDING, "waiting for approval"), (APPROVED, "approved"), (REJECTED, "rejected")],
+                            help_text="A new crop (span) in this version: waiting, approved or rejected by a superuser.")
+    crop_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    crop_at = models.DateTimeField(null=True, blank=True)
     added = models.PositiveIntegerField(default=0, help_text="Tokens added since the version before.")
     removed = models.PositiveIntegerField(default=0, help_text="Tokens taken out since the version before.")
 

@@ -157,7 +157,7 @@ def piece_json(p, user=None, full=True):
     last_v = p.versions.order_by("-n").values_list("n", flat=True).first() if p.pk else None
     d["version"] = last_v  # the latest version: send it back as "base" when saving, so a newer save is not overwritten
     if full:
-        d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user))
+        d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user), span=span_json(p, None))
     return d
 
 
@@ -658,11 +658,16 @@ def examples(request):
 
 
 # ---------------------------------------------------------------- versions
+def who_name(u):
+    return ((getattr(u, "profile", None) and u.profile.name) or u.email) if u else ""
+
+
 def version_json(v, full=False):
     who = v.saved_by
     d = {"n": v.n, "saved_at": v.saved_at.isoformat(), "note": v.note, "status": v.status, "title": v.title,
          "saved_by": ((getattr(who, "profile", None) and who.profile.name) or who.email) if who else "",
-         "size": len(v.rt or ""), "added": v.added, "removed": v.removed, "recordings": len((v.align or {}).get("recordings") or []) if isinstance(v.align, dict) else 0}
+         "size": len(v.rt or ""), "added": v.added, "removed": v.removed, "recordings": len((v.align or {}).get("recordings") or []) if isinstance(v.align, dict) else 0,
+         "span": v.span, "crop": v.crop, "crop_by": who_name(v.crop_by), "crop_at": v.crop_at.isoformat() if v.crop_at else None}
     if full:
         d.update(rt=v.rt, align=v.align, folder=v.folder)
     return d
@@ -686,7 +691,8 @@ def own_piece(request, pid, restoring=False):
 def versions(request, pid):
     u, p = own_piece(request, pid)
     qs = p.versions.select_related("saved_by__profile").order_by("-n")
-    return {"piece": p.id, "current": p.content_hash(), "versions": [dict(version_json(v), current=v.content_hash == p.content_hash()) for v in qs]}
+    h, span = p.content_hash(), p.span_value()
+    return {"piece": p.id, "current": h, "versions": [dict(version_json(v), current=v.content_hash == h and (v.span is None or v.span == span)) for v in qs]}
 
 
 @api("GET")
@@ -706,6 +712,8 @@ def restore(request, pid, n):
     if not v:
         raise Problem("No such version.", 404)
     apply_fields(p, {"title": v.title, "folder": v.folder, "rt": v.rt, "align": v.align}, u, creating=False, base=api_base(request))
+    if v.span is not None:  # its crop too
+        p.set_span(v.span)
     p.save(by=u, note=f"restored version {v.n}")
     return piece_json(p, u)
 
@@ -747,7 +755,7 @@ def has_span(p):
 
 
 def span_of(p):
-    return {"first": [p.span_first_page, p.span_first_sys], "last": [p.span_last_page, p.span_last_sys]} if has_span(p) else None
+    return p.span_value()
 
 
 def book_pages(book_ids):
@@ -774,7 +782,14 @@ def span_json(p, bp, key=False):
         if not x:
             continue
         band = x.band(p.span_first_sys if n == p.span_first_page else None, p.span_last_sys if n == p.span_last_page else None)
-        out.append({"n": n, "label": x.label, "image": page_url(x, key), "w": x.width, "h": x.height, "band": band})
+        hide = []  # [x0, y0, x1, y1]: a shared system's part before the piece's start, after its end (another piece's)
+        if n == p.span_first_page and p.span_first_x:
+            t, b = x.band(p.span_first_sys, p.span_first_sys)
+            hide.append([0, t, min(p.span_first_x, x.width), b])
+        if n == p.span_last_page and p.span_last_x is not None and p.span_last_x < x.width:
+            t, b = x.band(p.span_last_sys, p.span_last_sys)
+            hide.append([p.span_last_x, t, x.width, b])
+        out.append({"n": n, "label": x.label, "image": page_url(x, key), "w": x.width, "h": x.height, "band": band, "hide": hide})
     return dict(span_of(p), pages=out) if out else None
 
 
@@ -1025,25 +1040,105 @@ def book_span(request, key):
         raise Problem("You cannot change this piece.", 403)
     first, last = request.data.get("first"), request.data.get("last")
     if first is None and last is None:
-        p.span_first_page = p.span_first_sys = p.span_last_page = p.span_last_sys = None
+        p.span_first_page = p.span_first_sys = p.span_first_x = p.span_last_page = p.span_last_sys = p.span_last_x = None
     else:
         pages = {x.n: x for x in b.scan_pages.all()}
 
-        def at(v, what):
-            if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in v)):
-                raise Problem(f"Send {what} as [page, system].")
-            n, k = v
-            if n not in pages:
-                raise Problem(f"The book has no page {n}.")
-            if not 1 <= k <= max(1, len(pages[n].staves or [])):
-                raise Problem(f"Page {n} has no system {k}.")
-            return n, k
-        (fp, fs), (lp, ls) = at(first, "first"), at(last, "last")
-        if (fp, fs) > (lp, ls):
+        (fp, fs, fx), (lp, ls, lx) = book_at_x(first, "first", pages), book_at_x(last, "last", pages)
+        if (fp, fs) > (lp, ls) or ((fp, fs) == (lp, ls) and fx is not None and lx is not None and fx >= lx):
             raise Problem("The first system comes after the last.")
-        p.span_first_page, p.span_first_sys, p.span_last_page, p.span_last_sys = fp, fs, lp, ls
-    p.save(update_fields=["span_first_page", "span_first_sys", "span_last_page", "span_last_sys", "updated_at"])
+        p.span_first_page, p.span_first_sys, p.span_first_x, p.span_last_page, p.span_last_sys, p.span_last_x = fp, fs, fx, lp, ls, lx
+    p.save(by=u, update_fields=["span_first_page", "span_first_sys", "span_first_x", "span_last_page", "span_last_sys", "span_last_x", "updated_at"])
     return book_piece_json(p, u)
+
+
+def book_at_x(v, what, pages):
+    """[page, system] or [page, system, x] (x: a cut on that system, in the image's pixels; null: none)."""
+    if not (isinstance(v, list) and len(v) in (2, 3) and all(isinstance(x, int) and not isinstance(x, bool) for x in v[:2])
+            and (len(v) == 2 or v[2] is None or (isinstance(v[2], int) and not isinstance(v[2], bool)))):
+        raise Problem(f"Send {what} as [page, system] or [page, system, x].")
+    n, k = v[0], v[1]
+    if n not in pages:
+        raise Problem(f"The book has no page {n}.")
+    if not 1 <= k <= max(1, len(pages[n].staves or [])):
+        raise Problem(f"Page {n} has no system {k}.")
+    x = v[2] if len(v) == 3 else None
+    if x is not None and not 0 < x < pages[n].width:
+        raise Problem(f"A cut on page {n} is inside the page: 1 to {pages[n].width - 1}.")
+    return n, k, x
+
+
+@api("POST")
+def book_cut(request, key):
+    """{"before": id, "after": id, "x": int or null}: the system where one piece ends and the next starts, cut at x (the
+    first piece's part on its left, the next's on its right); null: no cut, the whole system in both."""
+    b, u = book_for(request, key)
+    p, q = editable_in(b, u, request.data.get("before")), editable_in(b, u, request.data.get("after"))
+    if not (has_span(p) and has_span(q)) or (p.span_last_page, p.span_last_sys) != (q.span_first_page, q.span_first_sys):
+        raise Problem("Cut a system where one piece ends and the next starts.")
+    pages = {x.n: x for x in b.scan_pages.all()}
+    n, k, x = book_at_x([q.span_first_page, q.span_first_sys, request.data.get("x")], "x", pages)
+    if (p.span_first_page, p.span_first_sys) == (n, k) and x is not None and p.span_first_x is not None and p.span_first_x >= x:
+        raise Problem("The cut comes before the first piece starts.")
+    if (q.span_last_page, q.span_last_sys) == (n, k) and x is not None and q.span_last_x is not None and q.span_last_x <= x:
+        raise Problem("The cut comes after the next piece ends.")
+    say = f"cut at p. {page_name(pages, n)}, system {k}" if x is not None else f"no cut at p. {page_name(pages, n)}, system {k}"
+    with transaction.atomic():
+        p.span_last_x, q.span_first_x = x, x
+        p.save(by=u, update_fields=["span_last_x", "updated_at"], note=say)
+        q.save(by=u, update_fields=["span_first_x", "updated_at"], note=say)
+    return book_pieces(b, u)
+
+
+def crop_change_json(v):
+    prev = v.piece.versions.filter(n__lt=v.n).exclude(span=None).order_by("-n").first()
+    return {"version": v.pk, "n": v.n, "piece": v.piece_id, "title": v.piece.title, "by": who_name(v.saved_by), "at": v.saved_at.isoformat(),
+            "note": v.note, "before": prev.span if prev else None, "after": v.span, "crop": v.crop,
+            "reviewed_by": who_name(v.crop_by), "reviewed_at": v.crop_at.isoformat() if v.crop_at else None}
+
+
+@api("GET")
+def book_changes(request, key):
+    """The book's crop changes: those waiting for a superuser's approval, then the last ones approved or rejected."""
+    b, u = book_for(request, key)
+    return changes_of(b, u)
+
+
+def changes_of(b, u):
+    qs = PieceVersion.objects.filter(piece__book=b).exclude(crop="").select_related("piece", "saved_by__profile", "crop_by__profile")
+    waiting = [crop_change_json(v) for v in qs.filter(crop=PieceVersion.PENDING).order_by("saved_at", "pk")]
+    done = [crop_change_json(v) for v in qs.exclude(crop=PieceVersion.PENDING).order_by("-crop_at", "-pk")[:40]]
+    return {"waiting": waiting, "done": done, "may_review": u.is_superuser}
+
+
+@api("POST")
+def book_review(request, key):
+    """{"versions": [id, ...], "do": "approve" | "reject"} (a superuser): a crop change kept, or its piece's crop put
+    back as it was before it (refused when the crop has changed again since)."""
+    b, u = book_for(request, key)
+    if not u.is_superuser:
+        raise Problem("Only a superuser approves or rejects a crop.", 403)
+    do = request.data.get("do")
+    if do not in ("approve", "reject"):
+        raise Problem('Send "do": "approve" or "reject".')
+    ids = request.data.get("versions")
+    ids = ids if isinstance(ids, list) else [request.data.get("version")]
+    vs = list(PieceVersion.objects.filter(pk__in=[i for i in ids if isinstance(i, int)], piece__book=b, crop=PieceVersion.PENDING).select_related("piece"))
+    if not vs:
+        raise Problem("No such change waiting.", 404)
+    now = timezone.now()
+    with transaction.atomic():
+        for v in vs:
+            if do == "reject":
+                p = Piece.objects.get(pk=v.piece_id)
+                if p.span_value() != v.span:
+                    raise Problem(f"{p.title}: its crop has changed since; decide the later change first.", 409)
+                prev = p.versions.filter(n__lt=v.n).exclude(span=None).order_by("-n").first()
+                p.set_span(prev.span if prev else None)
+                p.save(by=u, note=f"rejected the crop of version {v.n}")
+                p.versions.filter(n__gt=v.n, crop=PieceVersion.APPROVED, crop_at__gte=now).update(crop="", crop_by=None, crop_at=None)  # the going back: no change of its own to review
+            PieceVersion.objects.filter(pk=v.pk).update(crop=PieceVersion.APPROVED if do == "approve" else PieceVersion.REJECTED, crop_by=u, crop_at=now)
+    return dict(changes_of(b, u), **book_pieces(b, u))
 
 
 
@@ -1211,7 +1306,7 @@ def book_split(request, key):
     tr = split_rt(p.transcription, k, **head) if p.transcription else None
     with transaction.atomic():
         q = Piece(owner_id=p.owner_id, status=p.status, rt=rest, transcriber=p.transcriber, transcription=tr[1] if tr else "",
-                  span_first_page=at[0], span_first_sys=at[1], span_last_page=last[0], span_last_sys=last[1])
+                  span_first_page=at[0], span_first_sys=at[1], span_last_page=last[0], span_last_sys=last[1], span_last_x=p.span_last_x)
         al = json.loads(json.dumps(p.align)) if isinstance(p.align, dict) else None
         if al:
             if isinstance(al.get("page"), dict):
@@ -1223,7 +1318,7 @@ def book_split(request, key):
         q.save(by=u, note=f"Split from {p.title}"[:200])
         q.editors.set(p.editors.all())
         prev = sys[k - 1]
-        p.rt, p.span_last_page, p.span_last_sys = a, prev[0], prev[1]
+        p.rt, p.span_last_page, p.span_last_sys, p.span_last_x = a, prev[0], prev[1], None
         if tr:
             p.transcription = tr[0]
         waits(p, u)
@@ -1318,7 +1413,7 @@ def book_join(request, key):
         if p.transcription and q.transcription:
             p.transcription = joined(p.transcription, q.transcription)
         if (q.span_last_page, q.span_last_sys) > (p.span_last_page, p.span_last_sys):
-            p.span_last_page, p.span_last_sys = q.span_last_page, q.span_last_sys
+            p.span_last_page, p.span_last_sys, p.span_last_x = q.span_last_page, q.span_last_sys, q.span_last_x
         waits(p, u)
         p.save(by=u, note=f"Joined with {q.title}"[:200])
         q.delete()
