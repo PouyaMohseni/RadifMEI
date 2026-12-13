@@ -1823,7 +1823,7 @@ function booksPage() {
   // list or on the page) is shown where it stands. Edit: a click on a system opens what can be done there (start or end
   // the piece chosen there, split it there, extend it to there, a new piece over systems in none); Earlier / Later move
   // its start and end by one system, Join next makes the next piece its end
-  const PG = { key: "", data: null, sel: "", say: "", bad: false, edit: false, pop: null, form: "", pending: null, ids: "", changes: null, side: "pieces", cv: null, ghost: null, popX: null, sure: false };
+  const PG = { books: {}, loading: {}, shown: null, key: "", data: null, sel: "", say: "", bad: false, edit: false, pop: null, form: "", pending: null, ids: "", changes: null, side: "pieces", cv: null, ghost: null, popX: null, sure: false };
   // a change waits on the page until Save: {id, first, last} (a span; first null: no pages) or {id, join} (the next piece
   // joined); each piece is drawn where it would be
   // or {cut: {before, after, x}} (the system they share cut at x; null: no cut)
@@ -1877,12 +1877,20 @@ function booksPage() {
     const [b, ps] = cur, key = ((ps.find((it) => it.meta && it.meta.book_key) || {}).meta || {}).book_key || slug(b);
     document.title = `${b} | Pages | Radif Editor`;
     if (PG.key !== key || !PG.data) {
-      Object.assign(PG, { key, data: null, sel: "", say: "", edit: false, pop: null, form: "", pending: null, changes: null, side: "pieces", cv: null, ghost: null, sure: false });
-      $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">Loading</span></header></section>`;
-      let d; try { d = await bookApi(key, "pages"); } catch (e) { if (PG.key === key) $("toc").querySelector(".meta").textContent = e.message; return; }
-      if (PG.key !== key) return;
-      d.pieces = ordered(d.pieces); PG.data = d;
+      Object.assign(PG, { key, data: PG.books[key] || null, sel: "", say: "", edit: false, pop: null, form: "", pending: null, changes: null, side: "pieces", cv: null, ghost: null, sure: false });
+      if (!PG.data) {
+        // each book by itself: "Loading…" in its place at once; another book clicked meanwhile does not wait for it
+        $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><span class="meta">Loading…</span></header></section>`;
+        let d; try { d = await (PG.loading[key] || (PG.loading[key] = bookApi(key, "pages").finally(() => delete PG.loading[key]))); }
+        catch (e) { if (PG.key === key) $("toc").querySelector(".meta").textContent = e.message; return; }
+        if (!PG.books[key]) { d.pieces = ordered(d.pieces); PG.books[key] = d; }
+        if (PG.key !== key) return;
+        PG.data = PG.books[key];
+      }
     }
+    // drawn already (the catalog or the piece list arriving calls draw again): the book list only, not every scan again
+    if (PG.shown === PG.data && $("bpages")) return;
+    PG.shown = PG.data;
     const d = PG.data, canEdit = d.pieces.some((p) => p.editable);
     if (!canEdit) PG.edit = false;
     $("toc").innerHTML = `<section class="toc pv"><header><h2>${esc(b)}</h2><span class="meta" id="bpmeta"></span><span class="bphead">${canEdit ? `<span class="seg" role="tablist" aria-label="Mode" id="bpmode"><button type="button" role="tab" data-ed="0">View</button><button type="button" role="tab" data-ed="1">Edit</button></span>` : ""}<button type="button" id="bpchg" aria-pressed="false" hidden>Changes</button><button type="button" id="bpnext">Next uncovered</button></span></header>
