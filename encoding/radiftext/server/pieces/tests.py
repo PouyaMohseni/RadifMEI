@@ -983,6 +983,51 @@ class BookPages(TestCase):
         st, out = self.call("post", url, {"piece": self.p1, "first": None, "last": None}, self.ed)
         self.assertEqual((st, out["span"]), (200, None))
 
+    def test_crop_history_review_and_cut(self):
+        from .models import PieceVersion
+        span, cut = f"books/{self.key}/span", f"books/{self.key}/cut"
+        self.call("patch", f"pieces/{self.p2}", {"editors": ["ed@test.org"]}, self.boss)
+        # an editor's crop: a version of its own, waiting; a superuser's: approved as made
+        self.assertEqual(self.call("post", span, {"piece": self.p1, "first": [1, 1], "last": [1, 2]}, self.ed)[0], 200)
+        self.call("post", span, {"piece": self.p2, "first": [1, 2], "last": [2, 3]}, self.boss)
+        v1 = PieceVersion.objects.filter(piece_id=self.p1).order_by("-n").first()
+        self.assertEqual((v1.crop, v1.span, v1.saved_by.email), ("pending", {"first": [1, 1], "last": [1, 2]}, "ed@test.org"))
+        self.assertIn("crop none → p. 85 system 1 – p. 85 system 2", v1.note)
+        self.assertEqual(PieceVersion.objects.filter(piece_id=self.p2).order_by("-n").first().crop, "approved")
+        # the system they share, cut at x: the first piece's part is on its left, the next's on its right
+        st, out = self.call("post", cut, {"before": self.p1, "after": self.p2, "x": 30}, self.ed)
+        self.assertEqual(st, 200, out)
+        sp = {x["id"]: x["span"] for x in out["pieces"]}
+        self.assertEqual((sp[self.p1]["last"], sp[self.p2]["first"]), ([1, 2, 30], [1, 2, 30]))
+        for bad in ({"x": 0}, {"x": 50}, {"x": "3"}, {"before": self.p2, "after": self.p1, "x": 20}):
+            self.assertEqual(self.call("post", cut, dict({"before": self.p1, "after": self.p2}, **bad), self.ed)[0], 400, bad)
+        pages = {x["id"]: x["span"]["pages"] for x in self.call("get", "corpus", token=self.boss)[1]["pieces"] if x["id"] in (self.p1, self.p2)}
+        self.assertEqual(pages[self.p1][0]["hide"], [[30, 30, 50, 60]])  # system 2: half way to the staves above and below
+        self.assertEqual(pages[self.p2][0]["hide"], [[0, 30, 30, 60]])
+        # moving the end elsewhere drops the cut; keeping it there keeps it
+        self.call("post", span, {"piece": self.p2, "first": [1, 2, 30], "last": [2, 2]}, self.ed)
+        self.assertEqual(Piece.objects.get(id=self.p2).span_value(), {"first": [1, 2, 30], "last": [2, 2]})
+        # the book's changes: waiting ones, for a superuser to approve or reject
+        st, ch = self.call("get", f"books/{self.key}/changes", token=self.ed)
+        self.assertEqual((st, ch["may_review"], len(ch["waiting"])), (200, False, 4))
+        last = ch["waiting"][-1]
+        self.assertEqual((last["piece"], last["before"], last["after"]), (self.p2, {"first": [1, 2, 30], "last": [2, 3]}, {"first": [1, 2, 30], "last": [2, 2]}))
+        self.assertEqual(self.call("post", f"books/{self.key}/review", {"versions": [last["version"]], "do": "reject"}, self.ed)[0], 403)
+        st, out = self.call("post", f"books/{self.key}/review", {"versions": [last["version"]], "do": "reject"}, self.boss)
+        self.assertEqual((st, Piece.objects.get(id=self.p2).span_value()), (200, {"first": [1, 2, 30], "last": [2, 3]}))
+        self.assertEqual((len(out["waiting"]), out["done"][0]["crop"]), (3, "rejected"))
+        # an earlier change of a piece changed since: decided after the later one
+        first = [c for c in out["waiting"] if c["piece"] == self.p1][0]
+        self.assertEqual(self.call("post", f"books/{self.key}/review", {"versions": [first["version"]], "do": "reject"}, self.boss)[0], 409)
+        st, out = self.call("post", f"books/{self.key}/review", {"versions": [c["version"] for c in out["waiting"]], "do": "approve"}, self.boss)
+        self.assertEqual((st, out["waiting"]), (200, []))
+        # going back to a version takes its crop too
+        n = PieceVersion.objects.filter(piece_id=self.p1, span={"first": [1, 1], "last": [1, 2]}).first().n
+        self.call("post", f"pieces/{self.p1}/versions/{n}/restore", {}, self.boss)
+        self.assertEqual(Piece.objects.get(id=self.p1).span_value(), {"first": [1, 1], "last": [1, 2]})
+        vs = self.call("get", f"pieces/{self.p1}/versions", token=self.boss)[1]["versions"]
+        self.assertEqual((vs[0]["current"], vs[0]["span"], vs[1]["current"]), (True, {"first": [1, 1], "last": [1, 2]}, False))
+
     def test_page_images_open_with_a_public_piece(self):
         from .models import BookPage
         name = BookPage.objects.get(n=2).image

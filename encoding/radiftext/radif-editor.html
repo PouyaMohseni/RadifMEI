@@ -536,6 +536,10 @@ button.livesave.dirty { background: var(--accent); color: var(--sheet); border-c
 .mscan-in img { display: block; max-width: 100%; max-height: 30vh; width: auto; height: auto; user-select: none; -webkit-user-drag: none; }
 .mscan-in img[hidden] { display: none; }
 .scanstack { position: absolute; inset: 0; pointer-events: none; }
+/* the piece's crop on its book's pages: the rest of each page (other pieces', a shared system's other part) covered */
+.cropmask { position: absolute; inset: 0; pointer-events: none; }
+.cropmask i { position: absolute; background: #fff; }
+.cropmask i.l { border-right: 2px solid rgb(0 0 0 / .55); } .cropmask i.r { border-left: 2px solid rgb(0 0 0 / .55); }
 .scanstack img { position: absolute; left: 0; width: 100%; }
 .scanmark { position: absolute; border: 2px solid var(--accent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none; }
 .scanmark.guess { border-style: dashed; }
@@ -950,6 +954,14 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   <div class="dlg-h"><span id="researchh">Research access</span><button id="researchclose" aria-label="Close">×</button></div>
   <div class="dlg-b acct">
     <section class="rsec">
+      <h3>MCP server</h3>
+      <div class="rcode"><code id="rtmcpurl"></code><button type="button" data-copy="rtmcpurl">Copy</button></div>
+    </section>
+    <section class="rsec">
+      <h3>Connected apps</h3>
+      <ul class="plist" id="rtapps"></ul>
+    </section>
+    <section class="rsec">
       <h3>Tokens <span id="rtcount" class="muted"></span><span id="rtlimits" class="muted rlim"></span></h3>
       <ul class="plist" id="rtlist"></ul>
       <form id="rtform" class="rnew">
@@ -960,13 +972,13 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     <section class="rsec" id="rtnewsec" hidden>
       <h3>New token <small class="muted">shown once</small></h3>
       <div class="rcode"><code id="rtnew"></code><button type="button" data-copy="rtnew">Copy</button></div>
-      <h3>Prompt for any agent</h3>
-      <div class="rcode"><pre id="rtprompt"></pre><button type="button" data-copy="rtprompt">Copy</button></div>
-      <h3>Claude Code</h3>
+      <h3>MCP: Claude Code</h3>
       <div class="rcode"><code id="rtcmd"></code><button type="button" data-copy="rtcmd">Copy</button></div>
-      <h3>Claude Desktop, Gemini CLI and other MCP clients</h3>
+      <h3>MCP: other clients</h3>
       <div class="rcode"><pre id="rtjson"></pre><button type="button" data-copy="rtjson">Copy</button></div>
-      <p class="muted rnote">MCP server: <code>encoding/radiftext/research-mcp</code> in the RadifMEI repository</p>
+      <h3>API: prompt for any agent</h3>
+      <div class="rcode"><pre id="rtprompt"></pre><button type="button" data-copy="rtprompt">Copy</button></div>
+      <p class="muted rnote">MCP server to run yourself: <code>encoding/radiftext/research-mcp</code> in the RadifMEI repository</p>
     </section>
     <p id="rtmsg" class="muted" role="status"></p>
   </div>
@@ -6562,7 +6574,7 @@ $("proofflag").addEventListener("click", () => proofSet("flagged"));
 $("proofsave").addEventListener("click", () => proofSet("saved"));
 $("proofprev").addEventListener("click", () => proofGo(-1));
 $("proofnext").addEventListener("click", () => proofGo(1));
-function setCloud(p) { setTimeout(proofUi, 0); setTimeout(() => { if (typeof verbarUi === "function") { VS.id = ""; verbarUi(); } }, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null, version: p.version || null } : null; store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
+function setCloud(p) { setTimeout(proofUi, 0); setTimeout(() => { if (typeof verbarUi === "function") { VS.id = ""; verbarUi(); } }, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null, version: p.version || null, span: p.span !== undefined ? p.span : (CLOUD && CLOUD.id === p.id ? CLOUD.span : null) } : null; setTimeout(() => { if (typeof drawCrop === "function") drawCrop(); }, 0); store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
 function cloudOption(p) {
   const sel = $("example"), v = "@" + p.id;
   let o = sel.querySelector(`option[value="${v}"]`);
@@ -7061,8 +7073,9 @@ function newPiece() {
 // the account, at the right end of the top bar: Sign in, or a menu under your name
 // research access: tokens for an agent asking the corpus questions (the research API only, calls limited a minute and a day)
 function rtMsg(t, bad) { $("rtmsg").textContent = t || ""; $("rtmsg").style.color = bad ? "var(--bad)" : ""; }
+const MCP_URL = () => API + "/mcp";  // the hosted research MCP server (streamable HTTP; the token as a Bearer header)
 function openResearch() {
-  rtMsg(""); $("rtnewsec").hidden = true;
+  rtMsg(""); $("rtnewsec").hidden = true; $("rtmcpurl").textContent = MCP_URL();
   if (!$("researchdlg").open) $("researchdlg").showModal();
   loadResearch(); $("rtname").focus();
 }
@@ -7086,6 +7099,25 @@ async function loadResearch() {
       $("rtlist").appendChild(li);
     }
   } catch (err) { rtMsg(err.message, true); }
+  loadApps();
+}
+// apps connected by signing in (OAuth: claude.ai's connector and other MCP clients): each can be disconnected
+async function loadApps() {
+  try {
+    const out = await call("GET", "oauth/connections");
+    $("rtapps").innerHTML = out.connections.length ? "" : '<li class="muted">None</li>';
+    for (const c of out.connections) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="t"><b></b><small></small></span><span class="st"></span><button type="button" data-del>Disconnect</button>`;
+      li.querySelector("b").textContent = c.app;
+      li.querySelector("small").textContent = `connected ${c.created_at.slice(0, 10)}` + (c.last_used ? ` · last used ${c.last_used.slice(0, 10)}` : "");
+      li.querySelector("[data-del]").onclick = async (e) => {
+        if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "Disconnect it?"; e.target.classList.add("danger"); return; }
+        try { await call("DELETE", "oauth/connections/" + c.id); rtMsg("Disconnected"); loadApps(); } catch (err) { rtMsg(err.message, true); }
+      };
+      $("rtapps").appendChild(li);
+    }
+  } catch (err) { $("rtapps").innerHTML = ""; }
 }
 $("rtform").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -7098,9 +7130,9 @@ $("rtform").addEventListener("submit", async (e) => {
     $("rtprompt").textContent = `Answer my questions about the Iranian radif from the radif research API.\n` +
       `Server: ${api}/research\nSend every request with the header: Authorization: Bearer ${out.token}\n` +
       `First read ${guide}, then GET ${api}/research. Answer only from what the API returns, and say which books and how many proofread pieces each answer rests on.`;
-    $("rtcmd").textContent = `claude mcp add radif-research --env RADIF_RESEARCH_TOKEN=${out.token} --env RADIF_API=${api} -- python -m radif_research_mcp`;
-    $("rtjson").textContent = `{"mcpServers": {"radif-research": {\n  "command": "python", "args": ["-m", "radif_research_mcp"],\n` +
-      `  "env": {"RADIF_RESEARCH_TOKEN": "${out.token}",\n          "RADIF_API": "${api}"}}}}`;
+    $("rtcmd").textContent = `claude mcp add --transport http radif-research ${MCP_URL()} --header "Authorization: Bearer ${out.token}"`;
+    $("rtjson").textContent = `{"mcpServers": {"radif-research": {\n  "type": "http", "url": "${MCP_URL()}",\n` +
+      `  "headers": {"Authorization": "Bearer ${out.token}"}}}}`;
     $("rtnewsec").hidden = false; $("rtname").value = ""; rtMsg("");
     await loadResearch();
     $("rtnewsec").scrollIntoView({ block: "nearest" });
@@ -7845,7 +7877,7 @@ function loadScan() {
     const kept = keptDetection();
     if (kept) { findSystems(img); M.detected = kept.staves; M.srvHeads = { src: url, heads: kept.heads }; } // found before: kept with the piece
     else M.detected = M.unreadable ? [] : findSystems(img); // the browser's own quick look; the cluster only from Find notes
-    restage(); findUi();
+    restage(); findUi(); drawCrop();
   };
   img.onload = done;
   // a page that failed (a dropped connection) is asked for once more; after that the next drawing tries again
@@ -7875,6 +7907,25 @@ function loadScan() {
       c.toBlob((b) => { if (M.src === url) img.src = URL.createObjectURL(b); }, "image/jpeg", 0.9);
     })
     .catch(() => pagesUnread(urls, url, img));
+}
+// the piece's crop (its span on the book's pages, from the server): what is not its own on the pages shown is covered —
+// a page outside it, above its first system and below its last, and a shared system's part on the other side of a cut
+function drawCrop() {
+  const img = $("scanimg"), urls = pageUrls(), dims = M.pageDims, sp = CLOUD && CLOUD.span;
+  let m = $("cropmask");
+  if (!sp || !sp.pages || !sp.pages.length || !dims || dims.length !== urls.length || img.hidden || !img.naturalWidth) { if (m) m.hidden = true; return; }
+  if (!m) { m = document.createElement("div"); m.id = "cropmask"; m.className = "cropmask"; img.after(m); }
+  const name = (u) => String(u).split("?")[0].split("/").pop(), L = pageLayout(dims), W = L.W, rects = [];
+  const H = dims.reduce((t, d, k) => Math.max(t, L.tops[k] + Math.round(d[1] * L.s[k])), 0);
+  urls.forEach((u, k) => {
+    const pg = sp.pages.find((x) => name(x.image) === name(u)), s = L.s[k], top = L.tops[k], w = dims[k][0], h = dims[k][1];
+    if (!pg) { rects.push([0, top, W, top + h * s, ""]); return; }
+    const f = (w / pg.w) * s, R = (x0, y0, x1, y1, c) => { if (x1 > x0 && y1 > y0) rects.push([x0 * f, top + y0 * f, x1 * f, top + y1 * f, c]); };
+    R(0, 0, pg.w, pg.band[0], ""); R(0, pg.band[1], pg.w, pg.h, "");
+    for (const [x0, y0, x1, y1] of pg.hide || []) R(x0, y0, x1, y1, x0 === 0 ? "l" : "r");
+  });
+  m.innerHTML = rects.map(([x0, y0, x1, y1, c]) => `<i${c ? ` class="${c}"` : ""} style="left:${(100 * x0) / W}%;top:${(100 * y0) / H}%;width:${(100 * (x1 - x0)) / W}%;height:${(100 * (y1 - y0)) / H}%"></i>`).join("");
+  m.hidden = !rects.length;
 }
 // pages from a site that does not let them be read (no CORS): shown as they are, over a blank page of the same size
 // (pins and the marks keep their places); the staves are not looked for
