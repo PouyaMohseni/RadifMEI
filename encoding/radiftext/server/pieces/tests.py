@@ -448,6 +448,18 @@ class Api(TestCase):
         st, out = self.call("post", f"pieces/{p['id']}/versions/60/restore", {}, a)
         self.assertEqual((st, out["rt"]), (200, "v59"))
 
+    def test_an_assigned_editor_proofreads(self):
+        a, _ = self.sign_in("owner@test.org")
+        _, p = self.call("post", "pieces", {"title": "To check", "rt": "v0"}, a)
+        e, _ = self.sign_in("ed@test.org"); o, _ = self.sign_in("other@test.org")
+        Profile.objects.filter(user__email__in=["ed@test.org", "other@test.org"]).update(role=Profile.EDITOR)
+        Piece.objects.get(pk=p["id"]).editors.add(User.objects.get(email="ed@test.org"))
+        self.assertEqual(self.call("get", f"pieces/{p['id']}", token=e)[1]["may_proofread"], True)
+        self.assertIn(self.call("patch", f"pieces/{p['id']}", {"proof": {"proofread": True}}, o)[0], (403, 404))  # not assigned
+        st, out = self.call("patch", f"pieces/{p['id']}", {"proof": {"proofread": True, "note": "checked"}}, e)
+        self.assertEqual((st, out["proof"]["proofread"], out["proof"]["by"]), (200, True, "ed"))
+        self.assertEqual(self.call("patch", f"pieces/{p['id']}", {"rt": "later"}, e)[0], 403)  # proofread: a superuser only
+
     def test_corpus_tables(self):
         s, _ = self.sign_in("boss@test.org")
         User.objects.filter(email="boss@test.org").update(is_superuser=True)
