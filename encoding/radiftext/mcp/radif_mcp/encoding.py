@@ -77,6 +77,63 @@ def replace_system(rt: str, n: int, new_line: str) -> str:
     return "\n".join(lines)
 
 
+def _head_end(lines: list[str]) -> int:
+    """Where the music starts: the index of the first music line (len: none yet)."""
+    return next((i for i, l in enumerate(lines) if is_music(l)), len(lines))
+
+
+def put_line(rt: str, n: int, line: str, page: str | None = None) -> str:
+    """The text with system n's line: replaced when it has one, added when it is the next (a page: line before it when
+    it is on a new page); systems are written in order."""
+    if not is_music(line) or "\n" in line.strip():
+        raise ValueError("one line of music, no headers")
+    sy = systems(rt)
+    if n <= len(sy):
+        return replace_system(rt, n, line.strip())
+    if n != len(sy) + 1:
+        raise ValueError(f"write the systems in order: the text has {len(sy)}, the next is {len(sy) + 1}")
+    lines = rt.rstrip("\n").split("\n") if rt.strip() else []
+    now = sy[-1]["page"] if sy else headers(rt).get("page")
+    if not sy and lines and lines[-1].strip():
+        lines.append("")
+    if page is not None and str(page) != str(now or ""):
+        if sy:
+            lines.append(f"page: {page}")
+        else:  # the first line: the header's page
+            lines = with_headers("\n".join(lines), page=str(page)).rstrip("\n").split("\n") + [""]
+    lines.append(line.strip())
+    return "\n".join(lines) + "\n"
+
+
+def with_headers(rt: str, **vals) -> str:
+    """The text with these headers set (in the header block, before the music): replaced where they are, else added
+    after the last header; None leaves one as it is, "" writes it empty (key: with no signs)."""
+    lines = rt.split("\n")
+    end = _head_end(lines)
+    for name, val in vals.items():
+        if val is None:
+            continue
+        new = f"{name}: {val}".rstrip()
+        at = next((i for i in range(end) if (m := HEADER.match(lines[i].strip())) and m.group(1) == name), None)
+        if at is not None:
+            lines[at] = new
+            continue
+        last = max((i for i in range(end) if HEADER.match(lines[i].strip())), default=-1)
+        lines.insert(last + 1, new)
+        end += 1
+    return "\n".join(lines)
+
+
+def reading(rt: str, lines: list[str], pages: list[str | None]) -> str:
+    """A first reading: the text's headers, then one line per system (pages: each system's page, a page: line where it
+    changes)."""
+    head = rt.split("\n")[:_head_end(rt.split("\n"))]
+    out = "\n".join(head).rstrip("\n") + "\n"
+    for i, (l, pg) in enumerate(zip(lines, pages), 1):
+        out = put_line(out, i, l, pg)
+    return out
+
+
 def signs() -> list[dict]:
     """Every sign name RadifText knows, with its Persian name and its settings."""
     node = shutil.which("node")
