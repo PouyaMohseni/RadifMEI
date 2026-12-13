@@ -1784,7 +1784,8 @@ function booksPage() {
   };
   // the Pages view: for an editor assigned to a piece of the book (a superuser: any book)
   const isEditor = () => { try { return localStorage.getItem("radif-editor-role") === "editor"; } catch (e) { return false; } };
-  const mayPages = () => { const cur = bookList()[1]; return !!(cur && isEditor() && cur[1].some((it) => it.meta && ["editing", "admin", "mine"].includes(it.meta.access))); };
+  // (the server says "editing" and "admin" only to editors and superusers: no need to wait for the role this browser kept)
+  const mayPages = () => { const cur = bookList()[1]; return !!(cur && cur[1].some((it) => it.meta && (["editing", "admin"].includes(it.meta.access) || (it.meta.access === "mine" && isEditor())))); };
   // 1. each book's contents, as printed
   const drawContents = () => {
     const [list, cur] = bookList();
