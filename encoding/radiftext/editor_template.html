@@ -41,8 +41,10 @@ select, button { font: 500 13px/1 var(--f-body); color: var(--ink); background: 
 button:hover, select:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#helpbtn, #themebtn, #guidebtn { width: 32px; padding: 7px 0; }
-#guidebtn { font: italic 600 14px/1 Georgia, serif; }
+#helpbtn { width: 32px; padding: 7px 0; }
+.viewlist select { margin: 2px 6px 4px; }
+.viewlist button[aria-pressed]::before { content: ""; display: inline-block; width: 16px; }
+.viewlist button[aria-pressed="true"]::before { content: "✓"; color: var(--accent); }
 dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { margin-right: auto; font-weight: 400; }
 .guide { font-size: 13.5px; line-height: 1.5; display: block; }
 .guide h2 { font-size: 16px; margin: 4px 0 8px; } .guide h3 { font-size: 14px; margin: 16px 0 6px; } .guide h4 { font-size: 13.5px; margin: 12px 0 4px; }
@@ -51,7 +53,6 @@ dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { margin-right
 .guide pre { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; overflow-x: auto; }
 .guide pre code { color: var(--ink); white-space: pre; }
 .guide table { border-collapse: collapse; margin: 0 0 10px; } .guide td, .guide th { border-bottom: 1px solid var(--rule); padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
-#themebtn .ic { display: block; margin: 0 auto; }
 a.btn { display: inline-flex; align-items: center; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; background: var(--sheet);
   border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 11px; }
 a.btn:hover { background: var(--hover); border-color: var(--btn-line-low); }
@@ -139,7 +140,7 @@ body.proofing #note { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 6px; }
 nav.links a:hover { background: var(--hover); color: var(--accent); }
-nav.links #helpbtn { margin-left: 4px; } nav.links #guidebtn { margin-left: 2px; } nav.links #themebtn { margin-left: 2px; }
+nav.links #helpbtn { margin-left: 4px; }
 .filebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .filebtn .ic { width: 14px; height: 14px; }
 .filebtn .chev { width: 9px; height: 9px; color: var(--muted); }
@@ -321,8 +322,8 @@ header.bar { background: var(--sheet); border: 1px solid var(--bar-line); border
 dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 10px 30px rgb(0 0 0 / .22); }
 .dlg-h { background: var(--sheet); border-bottom-color: var(--bar-line); text-shadow: none; }
 #tempov:focus { border-radius: 2px; }
-/* ---- phones: a compact header (name, Learn and ? on one line; the two menus side by side; the file buttons
-   sharing one row) and the playback bar in two rows ---- */
+/* ---- phones: a compact header (name and account on one line, the links and ? on the next; the piece menu, View,
+   File and Share below) and the playback bar in two rows ---- */
 @media (max-width: 600px) {
   body { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); padding-block: 8px; gap: 8px; }
   header.bar { padding: 6px; gap: 6px; }
@@ -330,19 +331,18 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   header.bar .row:first-child { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
   header.bar .grp { display: contents; }
   .brand { grid-column: 1 / 3; grid-row: 1; font-size: 16px; margin: 0; }
-  nav.links { grid-column: 3 / 5; grid-row: 1; justify-content: flex-end; margin: 0; }
+  nav.links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; margin: 0; min-width: 0; }
   nav.links a { padding: 6px 5px; font-size: 12.5px; }
-  nav.links #helpbtn, nav.links #themebtn, nav.links #guidebtn { padding: 6px 8px; margin-left: 2px; width: auto; }
+  nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; width: auto; }
   #exmenu { grid-column: 1 / 3; min-width: 0; }
   #exbtn { width: 100%; max-width: none; min-width: 0; }
-  #view { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; } #played { grid-column: 1 / -1; }
-  .acctwrap { grid-column: 4; justify-self: end; margin: 0; padding: 0; border: 0; }
+  #viewmenu { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; }
+  .acctwrap { grid-column: 3 / 5; grid-row: 1; justify-self: end; margin: 0; padding: 0; border: 0; }
   header.bar .row:first-child { grid-auto-flow: row dense; }
   #example { grid-column: 1 / 3; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
-  #school { grid-column: 3 / 5; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
-  #view, #played, #filebtn, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
-  #filemenu { display: block; min-width: 0; }
-  #filebtn { width: 100%; }
+  #viewbtn, #filebtn, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
+  #filemenu, #viewmenu { display: block; min-width: 0; }
+  #filebtn, #viewbtn { width: 100%; }
   #livesave { grid-column: 1 / -1; justify-content: center; }
   .transport { padding: 5px; gap: 5px; }
   #play { flex: 1 1 auto; min-width: 0; }
@@ -764,10 +764,17 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     <span id="note" role="status" aria-live="polite"></span>
     <span class="exmenu" id="exmenu"><button type="button" id="exbtn" aria-haspopup="menu" aria-expanded="false" title="Open a piece: dastgāh › gusheh › book"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="exlabel"></span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="exm-panel" id="expanel" hidden></div></span>
     <select id="example" aria-label="Example" hidden></select>
-    <select id="school" aria-label="Font"></select>
     <span class="grp">
-      <button id="view" aria-pressed="false">MEI</button>
-      <button id="played" aria-pressed="false" title="A staff under the score with what is played: the ornaments written out">As played</button>
+      <span class="more" id="viewmenu"><button type="button" id="viewbtn" class="filebtn" aria-haspopup="menu" aria-expanded="false" title="What the score shows, its font, dark mode"><span>View</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+        <span class="morelist filelist viewlist" id="viewlist" hidden>
+          <span class="mh">Show</span>
+          <button type="button" id="view" aria-pressed="false" title="The MEI instead of the score">MEI</button>
+          <button type="button" id="played" aria-pressed="false" title="A staff under the score with what is played: the ornaments written out">As played</button>
+          <span class="mh">Font</span>
+          <select id="school" aria-label="Font"></select>
+          <span class="mh">Look</span>
+          <button type="button" id="themebtn" aria-pressed="false">Dark mode</button>
+        </span></span>
       <span class="more" id="filemenu"><button id="filebtn" class="filebtn" aria-haspopup="menu" aria-expanded="false" title="Download, save, open"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8M4.8 6.4 8 9.6l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11v3h11v-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>File</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
         <span class="morelist filelist" id="filelist" hidden>
           <span class="mh">Download</span>
@@ -797,10 +804,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="prlink" href="proofread/" title="Model readings to check and approve" hidden>Proofread</a>
       <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
-      <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
-      <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
-      <button type="button" id="guidebtn" aria-label="Guide" title="This book's signs and RadifText">i</button>
-      <button type="button" id="themebtn" aria-label="Dark mode" title="Dark mode"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path id="themeic" d="M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z"/></svg></button>
+      <button id="helpbtn" aria-label="Guide" title="Guide: this book's signs, RadifText, syntax">?</button>
     </nav>
     <span class="acctwrap" id="acctwrap" hidden>
       <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Sign in</span></button>
@@ -1063,7 +1067,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </dialog>
 
 <dialog id="guide" class="guidedlg">
-  <div class="dlg-h"><span>Guide</span><span class="seg" role="group" aria-label="Guide"><button type="button" id="gdbook" aria-pressed="true">This book</button><button type="button" id="gdrt" aria-pressed="false">RadifText</button></span><button id="guideclose" aria-label="Close">×</button></div>
+  <div class="dlg-h"><span>Guide</span><span class="seg" role="group" aria-label="Guide"><button type="button" id="gdbook" aria-pressed="true">This book</button><button type="button" id="gdrt" aria-pressed="false">RadifText</button><button type="button" id="gdsyn" aria-pressed="false">Syntax</button></span><button id="guideclose" aria-label="Close">×</button></div>
   <div class="dlg-b"><div class="guide" id="guidebody"></div></div>
 </dialog>
 
@@ -1543,8 +1547,7 @@ $("view").addEventListener("click", () => {
   $("mei").hidden = !on; $("score").hidden = on;
   $("view").setAttribute("aria-pressed", String(on)); $("view").textContent = on ? "Score" : "MEI";
 });
-$("helpbtn").addEventListener("click", () => $("help").showModal());
-$("helpclose").addEventListener("click", () => $("help").close());
+
 // (i): the open piece's book guide (its signs, as the readers get them) and RadifText, for the person who checks a piece
 (() => {
   const cache = {}, get = (u) => cache[u] || (cache[u] = fetch(u).then((r) => (r.ok ? r.text() : "")).then((t) => (/^\s*</.test(t) ? "" : t)).catch(() => ""));
@@ -1564,19 +1567,23 @@ $("helpclose").addEventListener("click", () => $("help").close());
       const p = []; while (i < L.length && L[i].trim() && !/^(#|\||```|\s*- )/.test(L[i])) p.push(L[i++].trim()); out.push(`<p>${inline(p.join(" "))}</p>`); }
     return out.join(""); };
   let which = "book";
+  const syn = document.querySelector("#help .dlg-b"); syn.hidden = true; $("guide").appendChild(syn); $("help").remove();
   const show = async () => {
     const book = ((src.value.match(/^book:\s*(.+?)\s*$/m) || [])[1] || "");
     const idx = JSON.parse((await get("guides/index.json")) || "{}"), stem = idx[book];
     $("gdbook").disabled = !stem; if (!stem && which === "book") which = "rt";
-    $("gdbook").setAttribute("aria-pressed", String(which === "book")); $("gdrt").setAttribute("aria-pressed", String(which === "rt"));
+    for (const [b, w] of [["gdbook", "book"], ["gdrt", "rt"], ["gdsyn", "syn"]]) $(b).setAttribute("aria-pressed", String(which === w));
+    syn.hidden = which !== "syn"; $("guidebody").parentElement.hidden = which === "syn"; if (which === "syn") { syn.scrollTop = 0; return; }
     const t = await get(which === "book" ? `guides/${stem}.txt` : "guides/radiftext.txt");
     $("guidebody").innerHTML = t ? md(t) : "<p>Not found.</p>"; $("guidebody").parentElement.scrollTop = 0; };
-  $("guidebtn").addEventListener("click", () => { which = "book"; $("guide").showModal(); show(); });
+  const open = (w) => { which = w; $("guide").showModal(); show(); };
+  $("helpbtn").addEventListener("click", () => open("book"));
+  $("gdsyn").addEventListener("click", () => { which = "syn"; show(); });
+  if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { open("syn"); } catch (e) {} }, 0); // /editor/?help: the syntax, opened
   $("gdbook").addEventListener("click", () => { which = "book"; show(); });
   $("gdrt").addEventListener("click", () => { which = "rt"; show(); });
   $("guideclose").addEventListener("click", () => $("guide").close());
 })();
-if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { $("help").showModal(); } catch (e) {} }, 0); // /editor/?help: the syntax, opened
 
 // signs table
 {
@@ -1992,6 +1999,10 @@ async function saveEverything() {
 // File: the music (.rt) and its alignment (.align.json) open and save as two files
 {
   const base = fileBase, save = saveFile;
+  { const vclose = () => { $("viewlist").hidden = true; $("viewbtn").setAttribute("aria-expanded", "false"); };
+    $("viewbtn").addEventListener("click", (e) => { e.stopPropagation(); $("viewlist").hidden = !$("viewlist").hidden; $("viewbtn").setAttribute("aria-expanded", String(!$("viewlist").hidden)); });
+    document.addEventListener("click", (e) => { if (!$("viewlist").hidden && !e.target.closest("#viewmenu")) vclose(); });
+    $("viewlist").addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(vclose, 0); }); }
   const close = () => { $("filelist").hidden = true; $("filebtn").setAttribute("aria-expanded", "false"); };
   $("filebtn").addEventListener("click", (e) => { e.stopPropagation(); $("filelist").hidden = !$("filelist").hidden; $("filebtn").setAttribute("aria-expanded", String(!$("filelist").hidden)); });
   document.addEventListener("click", (e) => { if (!$("filelist").hidden && !e.target.closest("#filemenu")) close(); });
@@ -3320,8 +3331,7 @@ function loadGsi() {
   return GSI;
 }
 const darkUi = () => document.documentElement.dataset.theme === "dark";
-const SUN = "M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM7.25 0h1.5v2.5h-1.5zM7.25 13.5h1.5V16h-1.5zM0 7.25h2.5v1.5H0zM13.5 7.25H16v1.5h-2.5zM2.2 3.26l1.06-1.06 1.77 1.77-1.06 1.06zM10.97 12.03l1.06-1.06 1.77 1.77-1.06 1.06zM2.2 12.74l1.77-1.77 1.06 1.06-1.77 1.77zM10.97 3.97l1.77-1.77 1.06 1.06-1.77 1.77z", MOON = "M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z";
-function themeUi() { const d = darkUi(), t = d ? "Light mode" : "Dark mode"; $("themeic").setAttribute("d", d ? SUN : MOON); $("themebtn").title = t; $("themebtn").setAttribute("aria-label", t); }
+function themeUi() { $("themebtn").setAttribute("aria-pressed", String(darkUi())); }
 themeUi();
 $("themebtn").addEventListener("click", () => { const dark = !darkUi(); if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   try { if (dark) localStorage.setItem("radif-theme", "dark"); else localStorage.removeItem("radif-theme"); } catch (err) {} themeUi(); });
