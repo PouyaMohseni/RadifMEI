@@ -2548,8 +2548,8 @@ function proofUi() {
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
   $("proofnote").title = pr.note || "";
   $("proofprev").disabled = !proofStep(-1); $("proofnext").disabled = !proofStep(1);
-  const su = !!(ACCT.user && ACCT.user.superuser), done = !!(CLOUD.proof && CLOUD.proof.proofread);
-  $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser approves" : "Sign in to approve";
+  const su = !!(ACCT.user && (ACCT.user.superuser || CLOUD.may_proofread)), done = !!(CLOUD.proof && CLOUD.proof.proofread);
+  $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser or the piece's editors approve" : "Sign in to approve";
   if (done) $("proofstate").textContent = "proofread" + (CLOUD.proof.by ? " by " + CLOUD.proof.by : "");
   // on a phone: the place in the queue and the state in one short label, the note behind a button (marked when there is one)
   const st = done || pr.status === "approved" ? "done" : pr.status === "flagged" ? "flagged" : "";
@@ -2606,7 +2606,7 @@ async function proofSet(status) {
   setStatus("Saving", "", true);
   try {
     const body = { rt: src.value, align: RadifText.fromAlign(ALIGN), note: keep ? "saved in proofreading" : status === "approved" ? "approved in proofreading" : "flagged in proofreading" };
-    if (ACCT.user && ACCT.user.superuser) body.proof = keep ? { note: pr.note, changes: pr.stats || null } : { proofread: status === "approved", note: pr.note, changes: pr.stats || null };
+    if (ACCT.user && (ACCT.user.superuser || CLOUD.may_proofread)) body.proof = keep ? { note: pr.note, changes: pr.stats || null } : { proofread: status === "approved", note: pr.note, changes: pr.stats || null };
     const p = await call("PATCH", "pieces/" + CLOUD.id, body);
     setCloud(p); setStatus(keep ? "Saved" : status === "approved" ? "Approved" : "Flagged");
     if (!keep && status === "approved") proofGo(1);
@@ -2622,7 +2622,7 @@ $("proofflag").addEventListener("click", () => proofSet("flagged"));
 $("proofsave").addEventListener("click", () => proofSet("saved"));
 $("proofprev").addEventListener("click", () => proofGo(-1));
 $("proofnext").addEventListener("click", () => proofGo(1));
-function setCloud(p) { setTimeout(proofUi, 0); setTimeout(() => { if (typeof verbarUi === "function") { VS.id = ""; verbarUi(); } }, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null, version: p.version || null, span: p.span !== undefined ? p.span : (CLOUD && CLOUD.id === p.id ? CLOUD.span : null) } : null; setTimeout(() => { if (typeof drawCrop === "function") drawCrop(); }, 0); store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
+function setCloud(p) { setTimeout(proofUi, 0); setTimeout(() => { if (typeof verbarUi === "function") { VS.id = ""; verbarUi(); } }, 0); CLOUD = p ? { id: p.id, title: p.title, folder: p.folder, status: p.status, editable: p.editable !== false, mine: !!p.mine, example: p.example || null, review_note: p.review_note || "", proof: p.proof || null, version: p.version || null, may_proofread: !!p.may_proofread, span: p.span !== undefined ? p.span : (CLOUD && CLOUD.id === p.id ? CLOUD.span : null) } : null; setTimeout(() => { if (typeof drawCrop === "function") drawCrop(); }, 0); store.set("radif-editor-cloud-v1", JSON.stringify(CLOUD)); }
 function cloudOption(p) {
   const sel = $("example"), v = "@" + p.id;
   let o = sel.querySelector(`option[value="${v}"]`);
@@ -2754,7 +2754,7 @@ function acctUi() {
   $("saveexrow").hidden = !(u.superuser && (ex || (cur && cur.example)));
   const pf = (own && cur.proof) || {};
   $("savetranscriber").value = pf.transcriber || ""; $("saveproofnote").value = pf.note || ""; $("saveproofnote").title = pf.note || "";
-  $("saveproofrow").hidden = !u.superuser; $("saveproof").checked = !!pf.proofread;
+  $("saveproofrow").hidden = !(u.superuser || (own && CLOUD && CLOUD.may_proofread)); $("saveproof").checked = !!pf.proofread;
   $("saveproofwho").textContent = pf.proofread ? [pf.by, pf.at ? pf.at.slice(0, 10) : ""].filter(Boolean).join(", ") : "";
   $("saveex").checked = !!((cur && cur.example) || (u.superuser && ex)); // a superuser on an example edits the example
   $("savebtn").textContent = own ? "Save" : "Save as my piece";

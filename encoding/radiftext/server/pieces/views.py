@@ -150,6 +150,7 @@ def piece_json(p, user=None, full=True):
     if user and user.is_authenticated and p.pk:
         d["editing"] = p.edited_by(user)
         d["approvable"] = p.status == Piece.PENDING and p.approvable_by(user)
+        d["may_proofread"] = p.approvable_by(user)
         if user.is_superuser or user.pk == p.owner_id:  # who checks it: for its owner and a superuser
             d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
                             for x in p.editors.all()]
@@ -174,8 +175,8 @@ def proof_json(p, full=True):
 
 
 def apply_proof(p, data, user):
-    """Transcriber, transcription and the note: whoever may edit the piece. Proofread: a superuser only, who becomes its
-    proofreader (now); the model's reading in align.proof follows, so the proofreading tools see it."""
+    """Transcriber, transcription and the note: whoever may edit the piece. Proofread: a superuser or an editor assigned to
+    the piece (not an agent), who becomes its proofreader (now); once proofread, only a superuser changes it; the model's reading in align.proof follows, so the proofreading tools see it."""
     pd = data.get("proof")
     if not isinstance(pd, dict):
         return
@@ -197,8 +198,8 @@ def apply_proof(p, data, user):
             raise Problem("The changes must be a small JSON object.")
         p.proof_changes = c
     if "proofread" in pd and bool(pd["proofread"]) != p.proofread:
-        if not user.is_superuser:
-            raise Problem("Only a superuser marks a piece proofread.", 403)
+        if not p.approvable_by(user):
+            raise Problem("Only a superuser or the piece's editors mark it proofread.", 403)
         p.proofread = bool(pd["proofread"])
         p.proofread_by, p.proofread_at = (user, timezone.now()) if p.proofread else (None, None)
         p._proof_event = "proofread" if p.proofread else "proofread taken back"
