@@ -267,9 +267,9 @@ def site_head(title, extra=""):
 def corpus_pages(site, js_data, fonts, examples, aligns, template):
     """/compare/ (one gusheh in every book, each in its own notation beside its page) and /search/ (notes and the signs
     on them, across the corpus): one template, the editor's converter and fonts."""
-    # the editor's logo without its word "editor": these pages are the site's (Radif), not the editor's
+    # the editor's logo without its word "editor": these pages are the site's (Digital Corpus of the Radif), not the editor's
     brand = (re.search(r'<a class="brand".*?</a>', template, re.S).group(0).replace('href="./"', 'href="/"')
-             .replace('title="Radif Editor"', 'title="Radif"').replace('aria-label="Radif Editor"', 'aria-label="Radif"'))
+             .replace('title="Radif Editor"', 'title="Digital Corpus of the Radif"').replace('aria-label="Radif Editor"', 'aria-label="Digital Corpus of the Radif"'))
     brand = re.sub(r'<text[^>]*>editor</text>', '', brand)
     src = (HERE / "corpus_template.html").read_text()
     for mode, title in (("compare", "Compare"), ("search", "Search"), ("dastgah", "Dastgah"), ("books", "Corpus"), ("proofread", "Proofread"), ("assign", "Assign")):
@@ -335,7 +335,7 @@ def editor(js_data):
     for f in (HERE / "icons").iterdir():
         if f.name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png"):
             shutil.copy(f, site / f.name)
-    (site / "site.webmanifest").write_text(json.dumps({"name": "Radif", "short_name": "Radif", "start_url": "/",
+    (site / "site.webmanifest").write_text(json.dumps({"name": "Digital Corpus of the Radif", "short_name": "Radif", "start_url": "/",
         "display": "standalone", "background_color": "#ffffff", "theme_color": "#0d7378",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
     piece_pages(site, examples)
