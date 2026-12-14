@@ -248,12 +248,20 @@ def externalize(page, assets, prefix="assets/"):
     return re.sub(r"<script>\n(.*?)\n</script>", one, page, flags=re.S)
 
 
+CHROME = """<style id="chrome">
+:root[data-theme="dark"] { --logo: #4db6ac; --logo-2: #b0b0b0; --focus: #4db6ac; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus, #0d7378); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+</style>
+"""
+
+
 def site_head(title, extra=""):
     return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content\">\n" + title
             + '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n'
-            '<meta name="theme-color" content="#109097">\n' + extra + "</head>\n<body>\n")
+            '<meta name="theme-color" content="#0d7378">\n' + extra + "</head>\n<body>\n")
 
 
 def corpus_pages(site, js_data, fonts, examples, aligns, template):
@@ -317,7 +325,7 @@ def editor(js_data):
     site_page = site_page.replace(title.group(0), "", 1)
     icons = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
              '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n'
-             '<meta name="theme-color" content="#109097">\n')
+             '<meta name="theme-color" content="#0d7378">\n')
     (site / "index.html").write_text("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                                      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content\">\n"
                                      + title.group(0) + icons + "</head>\n<body>\n" + site_page + "\n</body>\n</html>\n")
@@ -325,7 +333,7 @@ def editor(js_data):
         if f.name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png"):
             shutil.copy(f, site / f.name)
     (site / "site.webmanifest").write_text(json.dumps({"name": "Radif Editor", "short_name": "Radif", "start_url": "/",
-        "display": "standalone", "background_color": "#ffffff", "theme_color": "#109097",
+        "display": "standalone", "background_color": "#ffffff", "theme_color": "#0d7378",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
     piece_pages(site, examples)
     corpus_pages(site, js_data, fonts, examples, {p.name[:-len(".align.json")]: json.loads(p.read_text()) for p in sorted((HERE / "examples").glob("*.align.json"))},
@@ -389,6 +397,12 @@ def editor(js_data):
         dst = site / pg.parent.name
         shutil.copytree(pg.parent, dst, dirs_exist_ok=True)  # the page and its own files (audio/ …)
         shutil.copy(HERE / "perform.js", dst / "perform.js")
+    # the same marks on every page: the logo's colours in dark mode, one keyboard focus ring, motion off for those who
+    # turn it off (each page's own rules come first; these fill in where a page has none)
+    for f in [HERE / "radif-editor.html", *site.rglob("*.html")]:
+        t = f.read_text()
+        if "</head>" in t and 'id="chrome"' not in t:
+            f.write_text(t.replace("</head>", CHROME + "</head>", 1))
     print(f"wrote radif-editor.html ({len(page) // 1024} KB)")
 
 
