@@ -834,7 +834,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
     </span>
     <nav class="links" aria-label="Pages">
       <a id="bklink" href="corpus/" title="Each book's pieces">Corpus</a>
-      <a id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
+      <a id="cmplink" href="analysis/" title="This gusheh in every book">Analysis</a>
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Guide" title="Guide: RadifText and its syntax, in English or Persian">?</button>
@@ -1500,7 +1500,7 @@ const pieceHash = () => {
     const tt = piece ? [h("dastgah"), h("gusheh"), h("book")].filter(Boolean).join(" · ") || (($("example").selectedOptions[0] || {}).textContent || "").trim() : "";
     document.title = tt ? tt + " | Radif Editor" : "Radif Editor";
     const g = (k) => hdrOf(src.value, k), dg = g("dastgah") || g("avaz");
-    $("cmplink").href = dg ? "compare/#" + encodeURI(dg + " / " + (g("gusheh") || "(whole)")) : "compare/";
+    $("cmplink").href = dg ? "analysis/#" + encodeURI(dg + " / " + (g("gusheh") || "(whole)")) : "analysis/";
     if (v[0] === "@") { document.title = ([dg, g("gusheh"), g("book")].filter(Boolean).join(" · ") || ($("example").selectedOptions[0] || {}).textContent) + " | Radif Editor"; if (WEB) history.replaceState(null, "", "/p/" + v.slice(1) + "/" + (/[?&]proof\b/.test(location.search) ? "?proof" : "")); return; }  // proofreading stays on while the piece is edited
     if (WEB) history.replaceState(null, "", piece ? "/" + v + "/" : "/editor/");
     else if (piece) history.replaceState(null, "", location.pathname + location.search + "#" + v);
