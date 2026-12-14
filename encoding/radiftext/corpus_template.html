@@ -1445,7 +1445,7 @@ function comparePage() {
     if (OFF.size) f.exclude_books = [...OFF];
     $("wstatus").textContent = "Counting";
     const [q, sp, iv, rh] = await research([
-      ["query", { filters: f, group_by: [by], metrics: ["pieces", "gushehs", "notes", "length_beats", "systems", "range_quarter_tones", "signs_per_100_notes", "proofread_pieces"], limit: 200 }],
+      ["query", { filters: f, group_by: [by], metrics: ["pieces", "gushehs", "notes", "length_beats", "systems", "lowest", "highest", "range_quarter_tones", "signs_per_100_notes", "proofread_pieces"], limit: 200 }],
       ["sign_profile", { filters: f, group_by: [by], top: 40 }], ["interval_profile", { filters: f, group_by: [by] }], ["rhythm_profile", { filters: f, group_by: [by] }]]);
     if (my !== gen) return;
     for (const t of ["wtotals", "wsigns", "wints", "wvals"]) $(t).innerHTML = "";
@@ -1458,8 +1458,8 @@ function comparePage() {
     const pc = (v) => (v ? (v * 100).toFixed(1) : "0");
     const rows = order(q.rows || []);
     const mxs = Math.max(...rows.map((r) => r.signs_per_100_notes || 0), 1e-9);
-    $("wtotals").innerHTML = head(["pieces", "gushehs", "notes", "length in quarter notes", "printed lines", "range in quarter tones", "signs per 100 notes", "proofread"])
-      + "<tbody>" + rows.map((r) => `<tr><td>${esc(ROWNAME(by, r[by]))}</td><td>${r.pieces}</td><td>${r.gushehs}</td><td>${r.notes}</td><td>${Math.round(r.length_beats)}</td><td>${r.systems}</td><td>${r.range_quarter_tones ?? "–"}</td>${bar(r.signs_per_100_notes, mxs, r.signs_per_100_notes)}<td>${r.proofread_pieces}</td></tr>`).join("") + "</tbody>";
+    $("wtotals").innerHTML = head(["pieces", "gushehs", "notes", "length in quarter notes", "printed lines", "lowest–highest", "a piece's range in quarter tones", "signs per 100 notes", "proofread"])
+      + "<tbody>" + rows.map((r) => `<tr><td>${esc(ROWNAME(by, r[by]))}</td><td>${r.pieces}</td><td>${r.gushehs}</td><td>${r.notes}</td><td>${Math.round(r.length_beats)}</td><td>${r.systems}</td><td>${esc((r.lowest || "–") + "–" + (r.highest || "–"))}</td><td>${r.range_quarter_tones && typeof r.range_quarter_tones === "object" ? `${r.range_quarter_tones.mean} (${r.range_quarter_tones.min}–${r.range_quarter_tones.max})` : r.range_quarter_tones ?? "–"}</td>${bar(r.signs_per_100_notes, mxs, r.signs_per_100_notes)}<td>${r.proofread_pieces}</td></tr>`).join("") + "</tbody>";
     if (sp) { const gs = order(sp.groups || []), tot = new Map();
       for (const g of gs) for (const x of g.signs || []) tot.set(x.sign, (tot.get(x.sign) || 0) + x.written);
       const top = [...tot].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n]) => n), mx = Math.max(1e-9, ...gs.flatMap((g) => (g.signs || []).map((x) => x.per_100_notes)));
