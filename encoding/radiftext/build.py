@@ -213,10 +213,10 @@ def piece_pages(site, examples):
     # pieces taken off the site (examples/archive/): their links lead to their book on the Books page
     for pid, name in reg.get("retired", {}).items():
         m = re.match(r"^([a-z]+(?:-[a-z]+)*-\d{4})", name)
-        to = f"books/#{m.group(1)}" if m else "books"
+        to = f"corpus/#{m.group(1)}" if m else "corpus/"
         page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Radif Editor</title>'
                 f'<meta http-equiv="refresh" content="0; url=/{to}"><script>location.replace("/{to}")</script></head>'
-                f'<body><a href="/{to}">Books</a></body></html>\n')
+                f'<body><a href="/{to}">Corpus</a></body></html>\n')
         for d in (site / "p" / pid, site / name):
             d.mkdir(parents=True, exist_ok=True)
             (d / "index.html").write_text(page)
@@ -285,8 +285,15 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
         body = externalize(page, site / "assets", "/assets/")
         t = re.search(r"<title>.*?</title>\n?", body)
         body = body.replace(t.group(0), "", 1)
-        (site / mode).mkdir(exist_ok=True)
-        (site / mode / "index.html").write_text(site_head(t.group(0)) + body + "\n</body>\n</html>\n")
+        out = "corpus" if mode == "books" else mode  # the Corpus page is at /corpus/; /books/ forwards there
+        (site / out).mkdir(exist_ok=True)
+        (site / out / "index.html").write_text(site_head(t.group(0)) + body + "\n</body>\n</html>\n")
+    (site / "books").mkdir(exist_ok=True)
+    (site / "books" / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Corpus | Digital Corpus of the Radif</title>'
+        '<link rel="canonical" href="/corpus/"><meta http-equiv="refresh" content="0; url=/corpus/">'
+        '<script>location.replace("/corpus/" + location.search + location.hash)</script></head>'
+        '<body><a href="/corpus/">Corpus</a></body></html>\n')
 
 
 def editor(js_data):
