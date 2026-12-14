@@ -131,9 +131,17 @@ def _entry(p, ix):
     return e
 
 
+_seen = {"agg": None}
+
+
 def entries():
-    """Every corpus piece, indexed and up to date."""
+    """Every corpus piece, indexed and up to date: a piece saved, added or taken away since the last question is read
+    again (how many pieces there are and when the last was saved say whether anything changed: one small query)."""
+    from django.db.models import Count, Max
     with _lock:
+        agg = corpus_qs().aggregate(n=Count("id"), t=Max("updated_at"))
+        if _index and agg == _seen["agg"]:
+            return list(_index.values())
         current = dict(corpus_qs().values_list("id", "updated_at"))
         for pid in list(_index):
             if pid not in current:
@@ -145,6 +153,7 @@ def entries():
                 "book__instrument", "book__school", "gusheh__name", "gusheh__mode__name", "gusheh__mode__kind"))
             for p, ix in zip(ps, _run_index([p.rt for p in ps])):
                 _index[p.id] = _entry(p, ix)
+        _seen["agg"] = agg
         return list(_index.values())
 
 
@@ -754,7 +763,8 @@ def _sign_names(names):
 
 def find_signs(query_text, f=None, ignore_grace=True, limit=200, group_by=None):
     """Where notes in a row carry these signs: one word a note, a sign's name (tekiyeh, riz, rast, chap, dorrab,
-    staccato, trill ...), names joined by | for either (riz|dorrab), * any note, - a note with no sign. "tekiyeh * riz":
+    staccato, trill ...), names joined by | for either (riz|dorrab) and by + for both on one note (tekiyeh+riz), * any
+    note, - a note with no sign. "tekiyeh * riz":
     a tekiyeh, any note, then a riz. Only places are returned."""
     es, matched = select(entries(), f)
     gb = check_group(group_by)
@@ -767,8 +777,10 @@ def find_signs(query_text, f=None, ignore_grace=True, limit=200, group_by=None):
         if t in ("*", "-"):
             pat.append(t)
             continue
-        alts = {norm(a) for a in t.split("|") if a}
-        bad = [a for a in alts if a not in {norm(k) for k in known}]
+        # | either, + both on the same note: riz|dorrab, tekiyeh+riz, tekiyeh+riz|dorrab
+        alts = [frozenset(norm(x) for x in a.split("+") if x) for a in t.split("|") if a]
+        names = {norm(k) for k in known}
+        bad = [x for a in alts for x in a if x not in names]
         if bad:
             raise Bad(f"No sign named {bad[0]!r} in this scope; values(field='sign') lists them.")
         pat.append(alts)
@@ -779,7 +791,7 @@ def find_signs(query_text, f=None, ignore_grace=True, limit=200, group_by=None):
         idx = _melody(e, ignore_grace)
         have = [{norm(n) for n in _sign_names(e.signs.get(int(i), ()))} for i in idx]
         for i in range(len(idx) - len(pat) + 1):
-            if all(x == "*" or (x == "-" and not have[i + j]) or (isinstance(x, set) and have[i + j] & x)
+            if all(x == "*" or (x == "-" and not have[i + j]) or (isinstance(x, list) and any(a <= have[i + j] for a in x))
                    for j, x in enumerate(pat)):
                 hits.append(_place(e, int(idx[i])))
                 per_e[e.id] += 1
@@ -862,12 +874,55 @@ def _finds(run, q):
     return out
 
 
+def _text_index(e):
+    """A piece's text as it is searched, made once (until the piece changes): its syllables as one run, exact and by
+    consonants, with the note each character came from; its words likewise; and its poem lines' two forms."""
+    if "text" not in e.feat:
+        notes = sorted(e.syl)
+        ws = _words(e)
+        e.feat["text"] = {
+            "notes": notes,
+            "syl": {k: _runs(notes, lambda i: f(e.syl[i].rstrip("-"))) for k, f in (("exact", text_key), ("close", text_skel))},
+            "words": {k: _runs(ws, lambda w: f(w[0])) for k, f in (("exact", text_key), ("close", text_skel))},
+            "poem": {i: (text_key(line), text_skel(line)) for i, line in e.poem.items()}}
+    return e.feat["text"]
+
+
+def _parts(text):
+    """A query's parts joined by +, each as it is searched (exact, and by consonants when it has three or more)."""
+    out = []
+    for x in str(text or "").split("+"):
+        k, sk = text_key(x), text_skel(x)
+        if k:
+            out.append((k, sk if len(sk) >= SKEL_MIN else ""))
+    return out
+
+
+def _lines_of(e, where):
+    """A piece's lines: each printed poem line, and the words sung on each printed line of music; (in, its first
+    note, exact form, consonants)."""
+    tx = _text_index(e) if (e.syl or e.poem) else None
+    if not tx:
+        return []
+    if "lines" not in tx:
+        out = [("poem", i, k, sk) for i, (k, sk) in sorted(tx["poem"].items())]
+        byline = defaultdict(list)
+        for w, i, sy in _words(e):
+            byline[sy].append((w, i))
+        for sy, xs in sorted(byline.items()):
+            t = " ".join(w for w, _ in xs)
+            out.append(("sung", xs[0][1], text_key(t), text_skel(t)))
+        tx["lines"] = out
+    return [x for x in tx["lines"] if where == "both" or x[0] == where]
+
+
 def find_text(query_text, f=None, where="both", limit=200, group_by=None):
     """Where words of a poem are: in the syllables sung under the notes (written as the book writes them, Persian or
     Latin; a word's syllables are joined, so "beruye" finds be-rū-ye), or in a line of the poem printed under the
     music (where="sung", "poem" or "both"). Accents, spaces and Persian letter forms do not matter. Only places are
     returned, with in: sung or poem. A query of three consonants or more also finds the same words in the other script
-    (نظر finds na zar, nazar finds نظر), after the exact matches, each marked close: true."""
+    (نظر finds na zar, nazar finds نظر), after the exact matches, each marked close: true. Parts joined by + must all be
+    in one line, in any order ("دل + عشق": a printed line, or the words sung on one printed line of music)."""
     es, matched = select(entries(), f)
     gb = check_group(group_by)
     if where not in ("both", "sung", "poem"):
@@ -875,17 +930,31 @@ def find_text(query_text, f=None, where="both", limit=200, group_by=None):
     q = text_key(query_text)
     if len(q) < 2:
         raise Bad("Give a word or a few (two letters at least).")
+    parts = _parts(query_text)
+    if len(parts) > 1:  # words + words: a line (printed, or sung on one printed line) that has every part
+        hits, per_e = [], Counter()
+        for e in es:
+            for kind, i, k, sk in _lines_of(e, where):
+                ok = [(pk in k) or (ps and ps in sk) for pk, ps in parts]
+                if all(ok):
+                    hits.append(dict(_place(e, i), **{"in": kind}, **({} if all(pk in k for pk, _ in parts) else {"close": True})))
+                    per_e[e.id] += 1
+        hits.sort(key=lambda h: bool(h.get("close")))
+        return _found(es, matched, {"text": str(query_text), "where": where, "all_of": [str(x) for x in str(query_text).split("+")]}, hits, per_e, limit, gb)
     qs = text_skel(query_text)
     qs = qs if len(qs) >= SKEL_MIN else ""
     hits, close, per_e = [], [], Counter()
     for e in es:
         seen = set()
+        if not e.syl and not e.poem:
+            continue
+        tx = _text_index(e)
         if where in ("both", "sung") and e.syl:
-            notes = sorted(e.syl)
-            for kind, key, q_ in (("exact", text_key, q), ("close", text_skel, qs)):
+            notes = tx["notes"]
+            for kind, q_ in (("exact", q), ("close", qs)):
                 if not q_:
                     continue
-                run, owner = _runs(notes, lambda i: key(e.syl[i].rstrip("-")))
+                run, owner = tx["syl"][kind]
                 for at in _finds(run, q_):
                     i = notes[owner[at]]
                     if i in seen:
@@ -895,11 +964,12 @@ def find_text(query_text, f=None, where="both", limit=200, group_by=None):
                     per_e[e.id] += 1
         if where in ("both", "poem"):
             for i, line in sorted(e.poem.items()):
-                n = text_key(line).count(q)
+                key, sk = tx["poem"][i]
+                n = key.count(q)
                 for _ in range(n):
                     hits.append(dict(_place(e, i), **{"in": "poem"}))
                     per_e[e.id] += 1
-                if not n and qs and qs in text_skel(line):
+                if not n and qs and qs in sk:
                     close.append(dict(_place(e, i), **{"in": "poem", "close": True}))
                     per_e[e.id] += 1
     hits += close
@@ -943,6 +1013,7 @@ def poem_lines(query_text=None, f=None, where="both", limit=20):
         raise Bad("Give two letters at least.")
     qs = text_skel(query_text) if query_text else ""
     qs = qs if len(qs) >= SKEL_MIN else ""
+    parts = _parts(query_text) if query_text else []
     lines = {}
 
     def add(text, kind, e, i, close=False):
@@ -962,19 +1033,29 @@ def poem_lines(query_text=None, f=None, where="both", limit=20):
             x["places"].append(dict(p, **{"in": kind}))
 
     for e in es:
+        if not e.syl and not e.poem:
+            continue
+        if len(parts) > 1:  # every part in one line
+            for kind, i, k, sk in _lines_of(e, where):
+                if all((pk in k) or (ps and ps in sk) for pk, ps in parts):
+                    text = e.poem[i] if kind == "poem" else " ".join(w for w, j, _ in _words(e) if int(e.system[j]) == int(e.system[i]))
+                    add(text, kind, e, i, close=not all(pk in k for pk, _ in parts))
+            continue
+        tx = _text_index(e)
         if where in ("both", "poem"):
             for i, line in sorted(e.poem.items()):
-                if not q or q in text_key(line):
+                key, sk = tx["poem"][i]
+                if not q or q in key:
                     add(line, "poem", e, i)
-                elif qs and qs in text_skel(line):
+                elif qs and qs in sk:
                     add(line, "poem", e, i, close=True)
         if where in ("both", "sung") and e.syl:
             ws = _words(e)
             if q:
-                for key, q_, close in ((text_key, q, False), (text_skel, qs, True)):
+                for kind, q_, close in (("exact", q, False), ("close", qs, True)):
                     if not q_:
                         continue
-                    run, owner = _runs(ws, lambda w: key(w[0]))
+                    run, owner = tx["words"][kind]
                     for start in _finds(run, q_):
                         w0, w1 = owner[start], owner[start + len(q_) - 1]
                         add(" ".join(w for w, _, _ in ws[w0:max(w1 + 1, w0 + POEM_PHRASE)]), "sung", e, ws[w0][1], close)

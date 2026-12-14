@@ -733,8 +733,11 @@ class Research(TestCase):
         self.assertEqual((st, out["matches"]), (200, 0), out)  # the riz is on D5, the tekiyeh two notes later
         st, out = self.call("post", "research/find_signs", {"query": "riz * tekiyeh", "group_by": ["book"]}, tok)
         self.assertEqual((st, out["matches"], out["places"][0]["book"]), (200, 1, "Talai 1995"), out)
+        Piece(owner=self.boss, rt=self.HEAD.format(book="Talai 1995", g="Shahnaz", page="30") + "D5/4 [tekiyeh, riz] C5/4 Bk4/2 ||\n").save(by=self.boss)
+        st, out = self.call("post", "research/find_signs", {"query": "tekiyeh+riz"}, tok)  # both on one note
+        self.assertEqual((st, out["matches"], out["places"][0]["gusheh"]), (200, 1, "Shahnaz"), out)
         st, out = self.call("post", "research/find_signs", {"query": "rast|tekiyeh"}, tok)
-        self.assertEqual(out["matches"], 5)
+        self.assertEqual(out["matches"], 6)
         self.assertEqual(self.call("post", "research/find_signs", {"query": "nosuchsign"}, tok)[0], 400)
         st, out = self.call("post", "research/find_rhythm", {"query": "4 4 4 2"}, tok)
         self.assertEqual((st, out["matches"]), (200, 2), out)
@@ -751,6 +754,9 @@ class Research(TestCase):
         self.assertEqual((st, out["matches"], out["places"][0].get("close")), (200, 1, True), out)
         st, out = self.call("post", "research/poem_lines", {"query": "heyrat"}, tok)  # and Latin the Persian line
         self.assertEqual((out["found"][0]["text"], out["found"][0]["close"]), ("نه از حیرت", True), out)
+        st, out = self.call("post", "research/find_text", {"query": "kard + nazar"}, tok)  # both, in any order, on one line
+        self.assertEqual((st, out["matches"]), (200, 1), out)
+        self.assertEqual(self.call("post", "research/find_text", {"query": "kard + delam"}, tok)[1]["matches"], 0)
         st, out = self.call("post", "research/poem_lines", {"query": "naz"}, tok)
         self.assertEqual((st, out["found"][0]["text"], out["found"][0]["in"]), (200, "nazar kard", ["sung"]), out)
         st, out = self.call("post", "research/poem_lines", {"query": "حيرت"})  # the site asks without a sign-in
