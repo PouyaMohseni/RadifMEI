@@ -28,10 +28,11 @@ try:
     BOOK_META = json.loads(Path(__file__).with_name("book_meta.json").read_text())
 except (OSError, ValueError):
     BOOK_META = {}
-MAX_GROUPS = 200
+MAX_GROUPS = 2000
 SEYIR_MAX_PARTS = 40
 MOTIF_MIN_PIECES = 2
 SEARCH_LEN = (3, 16)
+MAX_PLACES = 20000  # a search's places (book, gusheh, page, system): as many as are asked for, up to this
 
 # ---------------------------------------------------------------------------------------------------------------
 # the index
@@ -441,7 +442,7 @@ def values(field, f=None, limit=100):
         rows = [{"value": v, "notes": n} for v, n in c.most_common()]
     else:
         raise Bad(f"Field: {list(FIELDS) + ['sign', 'pitch']}.")
-    return {"scope": scope(es, matched), "field": field, "count": len(rows), "values": rows[:max(1, min(int(limit or 100), 500))]}
+    return {"scope": scope(es, matched), "field": field, "count": len(rows), "values": rows[:max(1, min(int(limit or 100), 5000))]}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -464,7 +465,7 @@ def pitch_profile(f=None, group_by=None, weight="duration", pitch="spelled", top
                 c[lab] += float(e.beats[i]) if weight == "duration" else 1
         tot = sum(c.values()) or 1
         out.append(dict(label(key, by), pieces=len(grp),
-                        shares={k: round(v / tot, 4) for k, v in c.most_common(max(1, min(int(top or 30), 60)))}))
+                        shares={k: round(v / tot, 4) for k, v in c.most_common(max(1, min(int(top or 30), 500)))}))
     return {"scope": scope(es, matched), "weight": weight, "pitch": pitch, "groups": out}
 
 
@@ -534,7 +535,7 @@ def sign_profile(f=None, group_by=None, family=None, sign=None, by_pitch=False, 
                         length[s].append(float(e.beats[i]))
         n = notes or 1
         rows = []
-        for s, k in c.most_common(max(1, min(int(top or 40), 100))):
+        for s, k in c.most_common(max(1, min(int(top or 40), 500))):
             fam, typ = sign_family(s)
             r = {"sign": s.partition(":")[2], "family": fam, "type": typ, "written": k, "per_100_notes": round(100 * k / n, 2),
                  "pieces": len(pieces[s])}
@@ -566,7 +567,7 @@ def pitch_signs(f=None, group_by=None, pitch="spelled", family=None, top=20):
                     for s in set(ss):
                         which[lab][s.partition(":")[2]] += 1
         rows = [{"pitch": p, "notes": n, "signed_share": round(signed[p] / n, 3),
-                 "signs": dict(which[p].most_common(6))} for p, n in total.most_common(max(1, min(int(top or 20), 60)))]
+                 "signs": dict(which[p].most_common(6))} for p, n in total.most_common(max(1, min(int(top or 20), 500)))]
         out.append(dict(label(key, by), pieces=len(grp), pitches=rows))
     return {"scope": scope(es, matched), "pitch": pitch, "groups": out}
 
@@ -641,7 +642,7 @@ def motifs(f=None, length=3, unit="interval", top=20, min_pieces=3, ignore_grace
             pieces[m].add(e.id)
             books[m].add(e.meta["book"])
     rows = [{"motif": m, "times": n, "pieces": len(pieces[m]), "books": len(books[m])}
-            for m, n in c.most_common() if len(pieces[m]) >= min_pieces][:max(1, min(int(top or 20), 100))]
+            for m, n in c.most_common() if len(pieces[m]) >= min_pieces][:max(1, min(int(top or 20), 500))]
     return {"scope": scope(es, matched), "unit": unit, "length": length, "min_pieces": min_pieces, "motifs": rows}
 
 
@@ -664,7 +665,7 @@ def _parse_query(text):
     return "notes", qs
 
 
-def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repeats=False, limit=30, group_by=None):
+def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repeats=False, limit=200, group_by=None):
     """Where a melody occurs: notes at their pitch (or, with match="transposed", at any pitch), intervals, or a contour,
     optionally within a quarter tone (match="close"). Only places are returned (book, gusheh, page, system), never the
     notes around them. With group_by, how often it occurs in each group (per 1,000 notes)."""
@@ -703,9 +704,9 @@ def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repe
                              "proofread": e.meta["proofread"]})
                 per[(e.meta["book"], e.meta["mode"], e.meta["gusheh"])] += 1
                 per_e[e.id] += 1
-    by_place = [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(50)]
+    by_place = [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(1000)]
     out = {"scope": scope(es, matched), "query": {"kind": kind, "notes": n_notes, "match": match}, "matches": len(hits),
-           "by_gusheh": by_place, "places": hits[:max(1, min(int(limit or 30), 100))]}
+           "by_gusheh": by_place, "places": hits[:max(1, min(int(limit or 200), MAX_PLACES))]}
     if gb:
         rows = []
         for key, grp in grouped(es, gb)[:MAX_GROUPS]:
@@ -727,8 +728,8 @@ def _found(es, matched, query, hits, per_e, limit, gb):
     """A search's answer: how many places, by gusheh, the first places, and with group_by how often per group."""
     per = Counter((h["book"], h["mode"], h["gusheh"]) for h in hits)
     out = {"scope": scope(es, matched), "query": query, "matches": len(hits),
-           "by_gusheh": [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(50)],
-           "places": hits[:max(1, min(int(limit or 30), 500))]}
+           "by_gusheh": [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(1000)],
+           "places": hits[:max(1, min(int(limit or 200), MAX_PLACES))]}
     if gb:
         rows = []
         for key, grp in grouped(es, gb)[:MAX_GROUPS]:
@@ -745,7 +746,7 @@ def _sign_names(names):
     return {x.split(":", 1)[1] if x.split(":", 1)[0] in ("radif", "western") else x for x in names}
 
 
-def find_signs(query_text, f=None, ignore_grace=True, limit=30, group_by=None):
+def find_signs(query_text, f=None, ignore_grace=True, limit=200, group_by=None):
     """Where notes in a row carry these signs: one word a note, a sign's name (tekiyeh, riz, rast, chap, dorrab,
     staccato, trill ...), names joined by | for either (riz|dorrab), * any note, - a note with no sign. "tekiyeh * riz":
     a tekiyeh, any note, then a riz. Only places are returned."""
@@ -783,7 +784,7 @@ RHYTHM_WORDS = {"1": 4, "whole": 4, "2": 2, "half": 2, "4": 1, "quarter": 1, "8"
                 "32": .125, "32nd": .125, "64": .0625, "64th": .0625}
 
 
-def find_rhythm(query_text, f=None, limit=30, group_by=None):
+def find_rhythm(query_text, f=None, limit=200, group_by=None):
     """Where a rhythm occurs: note values in a row, as numbers (4 a quarter, 8 an eighth, 16 a 16th, 2 a half; a dot
     after one dots it: 8. 16 4) or words (quarter, eighth), * any value. Grace notes are left out; written lengths
     (a tuplet's notes match only *). Only places are returned."""
@@ -823,7 +824,7 @@ def text_key(t):
     return "".join(ch for ch in t if ch.isalnum())
 
 
-def find_text(query_text, f=None, where="both", limit=30, group_by=None):
+def find_text(query_text, f=None, where="both", limit=200, group_by=None):
     """Where words of a poem are: in the syllables sung under the notes (written as the book writes them, Persian or
     Latin; a word's syllables are joined, so "beruye" finds be-rū-ye), or in a line of the poem printed under the
     music (where="sung", "poem" or "both"). Accents, spaces and Persian letter forms do not matter. Only places are
@@ -1035,7 +1036,7 @@ def contrast(a=None, b=None, what="pitches", length=3, pitch="relative_final", t
     eps = 1e-3
     rows = [{"item": k, "share_a": round(pa.get(k, 0), 4), "share_b": round(pb.get(k, 0), 4),
              "lift": round((pa.get(k, 0) + eps) / (pb.get(k, 0) + eps), 2)} for k in keys]
-    top = max(1, min(int(top or 15), 50))
+    top = max(1, min(int(top or 15), 500))
     more_a = sorted([r for r in rows if r["share_a"] > r["share_b"]], key=lambda r: r["share_a"] - r["share_b"], reverse=True)[:top]
     more_b = sorted([r for r in rows if r["share_b"] > r["share_a"]], key=lambda r: r["share_b"] - r["share_a"], reverse=True)[:top]
     only_a = [r["item"] for r in rows if r["share_b"] == 0 and r["share_a"] >= 0.005][:top]
@@ -1421,7 +1422,7 @@ def note_table(f=None, by=None, notes=None, group_by=None, top=20):
     if not 1 <= len(feats) <= 2 or any(x not in NOTE_FEATURES for x in feats):
         raise Bad(f"by: one or two note features of {sorted(NOTE_FEATURES)}.")
     nf = check_notes(notes)
-    top = max(1, min(int(top or 20), 40))
+    top = max(1, min(int(top or 20), 500))
     out = []
     for key, grp in grouped(es, gb)[:MAX_GROUPS]:
         c, pieces, matched_notes = Counter(), defaultdict(set), 0
@@ -1698,7 +1699,7 @@ def pivot(f=None, rows="gusheh", cols="book", metric="pieces", notes=None, limit
         v = r[metric]
         cell[(r[rows], r[cols])] = v.get("mean") if isinstance(v, dict) else v
     C = sorted(C, key=lambda x: str(x))
-    lim = max(1, min(int(limit or 60), 200))
+    lim = max(1, min(int(limit or 60), 5000))
     return {"scope": res["scope"], "rows": rows, "cols": cols, "metric": metric, "row_values": len(R), "col_values": len(C),
             "header": C[:40], "table": [{"row": x, "cells": [cell.get((x, y)) for y in C[:40]]} for x in R[:lim]]}
 
@@ -1710,7 +1711,7 @@ def transitions(f=None, group_by=None, pitch="degree", top=12):
     gb = check_group(group_by)
     if pitch not in ("degree", "pitch_class", "pitch"):
         raise Bad("pitch: degree (from the ending note), pitch_class or pitch (spelled).")
-    top = max(1, min(int(top or 12), 30))
+    top = max(1, min(int(top or 12), 500))
     out = []
     for key, grp in grouped(es, gb)[:MAX_GROUPS]:
         c, pieces = Counter(), defaultdict(set)
@@ -1791,7 +1792,7 @@ def name_variants(field="gusheh", name=None, f=None, min_score=0.75, limit=40):
             if b > a:
                 return b, "consonants"
         return a, "spelling"
-    lim = max(1, min(int(limit or 40), 200))
+    lim = max(1, min(int(limit or 40), 5000))
     if name:
         cands = sorted(((sim(name, v), v) for v in pieces), key=lambda t: -t[0][0])[:lim]
         return {"scope": scope(es, matched), "field": field, "name": name,
@@ -1821,7 +1822,7 @@ def pieces(f=None, limit=50, offset=0):
     notes and systems it has, and where to see it (its page on the site, if it is public). Never its text."""
     from .models import Piece
     es, matched = select(entries(), f)
-    limit, offset = max(1, min(int(limit or 50), 200)), max(0, int(offset or 0))
+    limit, offset = max(1, min(int(limit or 50), 5000)), max(0, int(offset or 0))
     es = sorted(es, key=lambda e: (e.meta["book"], e.meta["mode"], e.meta["place"] or 0, e.id))
     part = es[offset:offset + limit]
     info = {p["id"]: p for p in Piece.objects.filter(id__in=[e.id for e in part]).values(

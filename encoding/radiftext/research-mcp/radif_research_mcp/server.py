@@ -259,18 +259,18 @@ def motifs(filters: dict | None = None, length: int = 3, unit: str = "interval",
 
 @mcp.tool(annotations=READ)
 def find_melody(query: str, filters: dict | None = None, match: str = "exact", ignore_grace: bool = True,
-                merge_repeats: bool = False, limit: int = 30, group_by: list[str] | None = None) -> dict:
+                merge_repeats: bool = False, limit: int = 200, group_by: list[str] | None = None) -> dict:
     """Where a melody occurs (3 to 16 notes): as notes ("D5 C5 Bk4 A4"), intervals in quarter tones ("-4 -3 -4") or a
     contour ("d d d u"). match: exact, close (within a quarter tone), or transposed (the notes' intervals at any
-    pitch). Gives the number of matches, the gushehs they are in, and their places (book, gusheh, page, system); never
-    the surrounding notes. group_by (e.g. ["mode"]): how often it occurs in each group, per 1,000 notes, and in how
+    pitch). Gives the number of matches, the gushehs they are in, and their places (book, gusheh, page, system; limit:
+    how many places, up to 20,000); never the surrounding notes. group_by (e.g. ["mode"]): how often it occurs in each group, per 1,000 notes, and in how
     many pieces: is the figure a dastgah's own or shared?"""
     return _ask("find_melody", query=query, filters=filters, match=match, ignore_grace=ignore_grace,
                 merge_repeats=merge_repeats, limit=limit, group_by=group_by)
 
 
 @mcp.tool(annotations=READ)
-def find_signs(query: str, filters: dict | None = None, ignore_grace: bool = True, limit: int = 30,
+def find_signs(query: str, filters: dict | None = None, ignore_grace: bool = True, limit: int = 200,
                group_by: list[str] | None = None) -> dict:
     """Where notes in a row carry these signs (ornaments, strokes, marks): one word per note, a sign's name as
     values("sign") gives it (tekiyeh, riz, rast, chap, dorrab, naleh, staccato, trill ...), names joined by | for either
@@ -281,7 +281,7 @@ def find_signs(query: str, filters: dict | None = None, ignore_grace: bool = Tru
 
 
 @mcp.tool(annotations=READ)
-def find_rhythm(query: str, filters: dict | None = None, limit: int = 30, group_by: list[str] | None = None) -> dict:
+def find_rhythm(query: str, filters: dict | None = None, limit: int = 200, group_by: list[str] | None = None) -> dict:
     """Where a rhythm occurs (2 to 16 notes, grace notes left out): note values as numbers (4 a quarter, 8 an eighth,
     16 a 16th, 2 a half, 1 a whole; a dot after one dots it: "8. 16 4") or words (quarter eighth eighth), * any value.
     Written lengths: a tuplet's notes match only *. Places only, as find_melody; group_by: how often per group."""
@@ -289,7 +289,7 @@ def find_rhythm(query: str, filters: dict | None = None, limit: int = 30, group_
 
 
 @mcp.tool(annotations=READ)
-def find_text(query: str, filters: dict | None = None, where: str = "both", limit: int = 30,
+def find_text(query: str, filters: dict | None = None, where: str = "both", limit: int = 200,
               group_by: list[str] | None = None) -> dict:
     """Where words of a poem are: sung under the notes (the syllables as the book writes them, Persian script or Latin
     transliteration; a word's syllables are joined, so "beruye" finds be-rū-ye) or printed as a line of the poem under
