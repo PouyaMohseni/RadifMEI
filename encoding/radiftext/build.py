@@ -272,6 +272,7 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
              .replace('title="Radif Editor"', 'title="Digital Corpus of the Radif"').replace('aria-label="Radif Editor"', 'aria-label="Digital Corpus of the Radif"'))
     brand = re.sub(r'<text[^>]*>editor</text>', '', brand)
     src = (HERE / "corpus_template.html").read_text()
+    meta = book_meta()
     for mode, title in (("compare", "Analysis"), ("search", "Search"), ("dastgah", "Dastgah"), ("books", "Corpus"), ("proofread", "Proofread"), ("assign", "Assign")):
         page = (src.replace("{{PAGE_TITLE}}", title).replace("{{MODE}}", mode).replace("{{BRAND}}", brand)
                    .replace("{{VEROVIO_VERSION}}", VEROVIO).replace("{{DATA_JS}}", js_data)
@@ -281,7 +282,8 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
                    .replace("{{EXAMPLES_JSON}}", json.dumps(examples, ensure_ascii=False))
                    .replace("{{EXAMPLES_ALIGN_JSON}}", json.dumps(aligns, ensure_ascii=False))
                    .replace("{{API_URL}}", API_URL)
-                   .replace("{{THEORY_JSON}}", json.dumps(json.loads((HERE / "theory.json").read_text()), ensure_ascii=False)))
+                   .replace("{{THEORY_JSON}}", json.dumps(json.loads((HERE / "theory.json").read_text()), ensure_ascii=False))
+                   .replace("{{BOOK_META_JSON}}", json.dumps(meta, ensure_ascii=False)))
         body = externalize(page, site / "assets", "/assets/")
         t = re.search(r"<title>.*?</title>\n?", body)
         body = body.replace(t.group(0), "", 1)
@@ -423,6 +425,30 @@ def editor(js_data):
         if "</head>" in t and 'id="chrome"' not in t:
             f.write_text(t.replace("</head>", CHROME + "</head>", 1))
     print(f"wrote radif-editor.html ({len(page) // 1024} KB)")
+
+
+def book_meta():
+    """Each book's transcriber and narration, from the edition model (osf_upload/radif_model.json): an edition's
+    transcription names its transcriber and its narration, whose radif has a master (Mirza Abdollah, Abdollah Davami
+    ...); a radif without one (Learnings: a teacher's own method) is named by its narrator. Written beside the server's
+    files (book_meta.json, for the research API) and returned for the pages."""
+    src = ROOT.parent / "osf_upload" / "radif_model.json"
+    out_file = HERE / "server" / "pieces" / "book_meta.json"
+    if not src.exists():
+        return json.loads(out_file.read_text()) if out_file.exists() else {}
+    m = json.loads(src.read_text())
+    tr = {t["id"]: t for t in m.get("transcription", [])}
+    nar = {n["id"]: n for n in m.get("narration", [])}
+    rad = {r["name"]: r for r in m.get("radif", [])}
+    out = {}
+    for e in m.get("edition", []):
+        t = tr.get(e.get("transcription")) or {}
+        n = nar.get(t.get("narration")) or {}
+        master = (rad.get(n.get("radif")) or {}).get("master")
+        out[e["id"]] = {"transcriber": t.get("transcriber") or "", "narrator": n.get("narrator") or "",
+                        "narration": master or n.get("narrator") or ""}
+    out_file.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    return out
 
 
 def server_books(d):

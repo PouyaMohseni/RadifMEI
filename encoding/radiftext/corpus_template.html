@@ -35,9 +35,10 @@ a.brand { display: flex; align-items: center; color: var(--ink); text-decoration
 nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 nav.tabs a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 3px; border: 1px solid transparent; }
 nav.tabs a:hover { background: var(--hover); }
+nav.tabs a.ed { display: inline-flex; align-items: center; gap: 6px; position: relative; margin-left: 9px; }  /* the editor: a place to work, apart from the pages to read */
+nav.tabs a.ed::before { content: ""; position: absolute; left: -6px; top: 22%; bottom: 22%; border-left: 1px solid var(--rule, var(--line)); }
+nav.tabs a.ed svg { width: 14px; height: 14px; flex: none; }
 nav.tabs a[aria-current="page"] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
-nav.tabs a.ed { margin-left: 8px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }  /* the editor: a place to work, not a page to read */
-nav.tabs a.ed:hover { filter: brightness(.9); }
 select, button, input[type="search"] { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; }
 select, button { cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); }
@@ -55,7 +56,7 @@ button:hover, select:hover { border-color: var(--accent); }
 #bfilters > #fclear { width: auto; }
 /* narrower: three rows, words and Clear, instrument and school, dastgah and gusheh */
 @media (max-width: 899px) { #bfilters { display: flex; flex-wrap: wrap; } #bfilters > * { width: auto; }
-  #ffind { flex: 1 1 calc(100% - 80px); order: 0; } #fclear { flex: none; order: 1; } #finst, #fschool { flex: 1 1 40%; order: 2; } #fmode { flex: 1 1 56%; order: 3; } #fgusheh { flex: 1 1 36%; order: 3; } }
+  #ffind { flex: 1 1 calc(100% - 80px); order: 0; } #fclear { flex: none; order: 1; } #finst, #fschool { flex: 1 1 40%; order: 2; } #fdast { flex: 1 1 56%; order: 3; } #fgusheh { flex: 1 1 36%; order: 3; } }
 .muted { color: var(--muted); }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .score { background: var(--score-bg); color: #000; padding: 6px; border-radius: 3px; overflow-x: auto; min-height: 60px; }
@@ -99,6 +100,9 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 @media (max-width: 860px) { .body.withpage { grid-template-columns: minmax(0, 1fr); } .page img { max-height: 70vh; object-fit: contain; } }
 
 .melody { display: grid; gap: 12px; margin-bottom: 14px; }
+#ascope select { width: 10rem; } #ascope #anarr, #ascope #atrans { width: 13rem; }  /* fixed: the row keeps its place */
+@media (max-width: 640px) { #ascope { display: grid; grid-template-columns: 1fr 1fr; } #ascope select { width: auto; min-width: 0; } }
+#wide { display: grid; gap: 12px; margin-bottom: 14px; } #wide > .controls { margin-bottom: 0; }
 .mgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
 .mcard { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 .mcard h3 { font-size: 13px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
@@ -497,13 +501,14 @@ table.ladder td.none { color: var(--muted); }
     <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
     <a href="/about/">About</a>
-    <a class="ed" href="/editor/">Editor</a>
+    <a class="ed" href="/editor/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.8l2.2 2.2-7.7 7.7-2.9.7.7-2.9z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Editor</a>
   </nav>
   <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
 </header>
 
 <p id="pageload" class="pageload" hidden>Loading</p>
 <main id="comparepage" hidden>
+  <div class="controls" id="ascope" role="search"><select id="ainst" aria-label="Instrument"><option value="">All instruments</option></select><select id="aschool" aria-label="School"><option value="">All schools</option></select><select id="anarr" aria-label="Narration"><option value="">All narrations</option></select><select id="atrans" aria-label="Transcriber"><option value="">All transcribers</option></select><button type="button" id="aclear" disabled>Clear</button></div>
   <div class="controls">
     <span class="pick" data-for="gsel"><span class="pl">Dastgah / gusheh</span></span><select id="gsel" hidden></select>
     <span class="pick" data-for="gsel2"><span class="pl">Compare with</span></span><select id="gsel2" hidden></select>
@@ -524,6 +529,15 @@ table.ladder td.none { color: var(--muted); }
     </div>
     <details class="signs" id="signs"><summary>Signs<button type="button" class="qh" data-help="signs" aria-label="What this shows" aria-expanded="false">?</button></summary><div class="tablewrap"><table class="counts" id="signtable"></table></div></details>
   </section>
+  <section class="wide" id="wide" hidden>
+    <div class="controls"><label>Rows <select id="arows"><option value="book">Book</option><option value="instrument">Instrument</option><option value="school">School</option><option value="narration">Narration</option><option value="transcriber">Transcriber</option><option value="mode">Dastgah or avaz</option></select></label><span class="status" id="wstatus"></span></div>
+    <div class="mcard"><h3>Pieces and length</h3><div class="tablewrap"><table class="counts" id="wtotals"></table></div></div>
+    <div class="mcard"><h3>Signs per 100 notes</h3><div class="tablewrap"><table class="counts" id="wsigns"></table></div></div>
+    <div class="mgrid">
+      <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="wints"></table></div></div>
+      <div class="mcard"><h3>Note values</h3><div class="tablewrap"><table class="counts" id="wvals"></table></div></div>
+    </div>
+  </section>
   <div class="pieces" id="pieces"></div>
 </main>
 
@@ -532,7 +546,7 @@ table.ladder td.none { color: var(--muted); }
     <span class="filters" id="bfilters" role="search"><input type="search" id="ffind" placeholder="Book, dastgah, gusheh or master" aria-label="Find a book, dastgah, gusheh or master">
     <select id="finst" aria-label="Instrument"><option value="">All instruments</option></select>
     <select id="fschool" aria-label="School"><option value="">All schools</option></select>
-    <select id="fmode" aria-label="Dastgah or avaz"><option value="">All dastgahs and avazes</option></select>
+    <select id="fdast" aria-label="Dastgah or avaz"><option value="">All dastgahs and avazes</option></select>
     <select id="fgusheh" aria-label="Gusheh" disabled><option value="">All gushehs</option></select>
     <button type="button" id="fclear" disabled>Clear</button></span></div>
   <div class="status" id="bstatus"></div>
@@ -582,6 +596,9 @@ table.ladder td.none { color: var(--muted); }
       <option value="int">Same intervals</option>
       <option value="contour">Same contour</option>
       <option value="close">Close intervals (± ¼ tone)</option>
+      <option value="rhythm">Same rhythm</option>
+      <option value="signs">Same signs</option>
+      <option value="words">Words of the poem</option>
     </select>
     <select id="fbook" aria-label="Book"><option value="">All books</option></select>
     <select id="fmode" aria-label="Dastgah"><option value="">All dastgahs</option></select>
@@ -631,6 +648,20 @@ const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</
 const hdrOf = (t, k) => (((t || "").match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "").trim();
 const SCHOOL_NAME = (s) => (s === "consensus" ? "Consensus" : s ? s[0].toUpperCase() + s.slice(1) : "");
 const EDITIONS = (window.RADIF_DATA || {}).editions || {};
+// each book's transcriber and narration (the master whose radif it gives, else its narrator): the edition model's
+const BOOK_META = {{BOOK_META_JSON}};
+// the research API (counts, shares and places; the pieces' signs and words stay on the server): several questions in
+// one request, each answer or null
+async function research(calls) {
+  if (!API) return calls.map(() => null);
+  let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+  try {
+    const r = await fetch(API + "/api/research/batch", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
+      body: JSON.stringify({ calls: calls.map(([tool, args]) => ({ tool, args })) }) });
+    const j = await r.json();
+    return (j.results || []).map((x) => (x && x.answer) || null).concat(calls.map(() => null)).slice(0, calls.length);
+  } catch (e) { return calls.map(() => null); }
+}
 // each note's part in a dastgah, avaz or gusheh, from the literature (theory.json: who says what, with pages)
 const THEORY = {{THEORY_JSON}};
 const SRC_RANK = ["farhat", "fakhreddini", "barkeshli", "iranica", "safvat", "nettl", "talai", "farbodmanesh", "yaghoubian", "ableton", "enwiki", "fawiki"];
@@ -949,10 +980,10 @@ function classWords(cls, words) {
 }
 function notesOf(it) {
   if (it.notes) return it.notes;
-  if (it.closed) {  // the server's notes: [letter, accidental, octave, dur, dots, grace, page, system, bar]
+  if (it.closed) {  // the server's notes: [letter, accidental, octave, dur, dots, grace, page, system, bar] (no signs or words)
     it.notes = it.index.map((x, i) => ({ id: it.key + "-" + i, line: 0, col: 0, len: 0, measure: x[8], page: x[6], sys: x[7],
       letter: x[0], oct: x[2], acc: x[1], q: x[0] in STEP ? qOf(x[0], x[2], x[1]) : null, isGrace: !!x[5], dur: x[3], dots: x[4],
-      words: new Set(x[5] ? ["grace"] : []), restAfter: false }));
+      words: new Set(x[5] ? ["grace"] : []), syl: "", poem: "", restAfter: false }));
     return it.notes;
   }
   const r = conv(it);
@@ -991,6 +1022,10 @@ function notesOf(it) {
     const grace = m[2] || (el.getAttribute("grace") ? "~" : "");
     if (grace) { words.add("grace"); if (grace === "~~" || el.getAttribute("grace") === "unacc") words.add("slash"); }
     const meas = el.closest ? el.closest("measure") : null;
+    // the syllable sung on it ("pā-": its word goes on) and a line of the poem printed from it
+    const verse = [...el.children].find((c) => c.localName === "verse" && (c.getAttribute("n") || "1") === "1"), sy = verse && verse.getElementsByTagName("syl")[0];
+    const sylT = sy ? (sy.textContent || "").replace(/\u2060/g, "").trim() : "", wp = sy ? sy.getAttribute("wordpos") : "";
+    const poemEl = (ctrl.get(id) || []).find((c) => c.localName === "dir" && c.getAttribute("type") === "radif-poem");
     const letter = (m[3] || el.getAttribute("pname") || "").toUpperCase(), oct = m[5] ? +m[5] : el.getAttribute("oct") ? +el.getAttribute("oct") : null;
     // the accidental written on the note (an <accid> inside it), else the one the key or the measure gives (@accid.ges)
     const wa = [...el.children].find((c) => c.localName === "accid");
@@ -998,6 +1033,7 @@ function notesOf(it) {
     it.notes.push({ id, line: pos.line, col: pos.col, len: pos.len, measure: meas ? meas.getAttribute("n") : "",
       letter, oct, acc, q: letter in STEP && oct != null ? qOf(letter, oct, acc) : null, isGrace: !!grace,
       dur: +(m[6] || el.getAttribute("dur") || 0), dots: (m[7] || "").length, words,
+      syl: sylT ? sylT + (wp === "i" || wp === "m" ? "-" : "") : "", poem: poemEl ? (poemEl.textContent || "").trim() : "",
       restAfter: /^(?:\s*(?:\[[^\]]*\]|"[^"]*"|[)}>-]+))*\s*r(?:\/|\s|$)/.test((lines[pos.line - 1] || "").slice(pos.col - 1 + pos.len)) });
   }
   return it.notes;
@@ -1088,8 +1124,9 @@ function comparePage() {
         og.appendChild(new Option(`${k} · ${nb2} book${nb2 > 1 ? "s" : ""}${v.length > nb2 ? `, ${v.length} pieces` : ""}`, k)); }
       sel.appendChild(og);
     }
+    groups.set("*", [...CORPUS].sort(byYear)); sel.insertBefore(new Option("All dastgahs and avazes", "*"), sel.firstChild);
     const keep2 = $("gsel2").value, sel2 = $("gsel2");
-    sel2.innerHTML = sel.innerHTML; sel2.insertBefore(new Option("–", ""), sel2.firstChild);
+    sel2.innerHTML = sel.innerHTML; sel2.querySelector('option[value="*"]').remove(); sel2.insertBefore(new Option("–", ""), sel2.firstChild);
     const [want, want2] = decodeURIComponent(location.hash.slice(1)).split("~");
     if (groups.has(want)) sel.value = want;
     else if (groups.has(keep)) sel.value = keep;
@@ -1099,11 +1136,16 @@ function comparePage() {
     sel2.value = groups.has(want2) ? want2 : want ? "" : groups.has(keep2) ? keep2 : "";
   };
   // the columns: one per book, or, with a second dastgah or gusheh chosen, one per choice (its books together)
-  const keyName = (k) => (k.includes(" / ") ? k : k + ", all");
-  const other = () => { const k2 = $("gsel2").value; return k2 && k2 !== $("gsel").value && groups.has(k2) ? k2 : ""; };
+  const keyName = (k) => (k === "*" ? "All dastgahs and avazes" : k.includes(" / ") ? k : k + ", all");
+  const other = () => { const k2 = $("gsel2").value; return k2 && k2 !== "*" && $("gsel").value !== "*" && k2 !== $("gsel").value && groups.has(k2) ? k2 : ""; };
   // the books left out of the comparison (none: every book), kept while you move between gushehs
   const OFF = new Set();
-  const kept = (v) => { const k = (v || []).filter((it) => !OFF.has(it.book)); return k.length ? k : v || []; }; // none of its books left on: all of them
+  // the scope: instrument, school, narration and transcriber (each book's, from the edition model)
+  const FA = { inst: "", school: "", narr: "", trans: "" };
+  const infoOf = (b) => Object.assign({}, EDITIONS[b] || {}, BOOK_META[b] || {});
+  const passes = (it) => { const m = infoOf(it.book);
+    return (!FA.inst || m.instrument === FA.inst) && (!FA.school || m.school === FA.school) && (!FA.narr || m.narration === FA.narr) && (!FA.trans || m.transcriber === FA.trans); };
+  const kept = (v) => { const f = (v || []).filter(passes), k = f.filter((it) => !OFF.has(it.book)); return k.length ? k : f; }; // none of its books left on: all of them
   function columns() {
     const k = $("gsel").value, k2 = other(), list = kept(groups.get(k));
     if (!k2) return byBook(list);
@@ -1112,18 +1154,21 @@ function comparePage() {
   let gen = 0;
   const show = async () => {
     const k = $("gsel").value, k2 = other(), school = $("nsel").value, my = ++gen;
+    // all of the corpus (a book, an instrument, a school … with the scope): the server's counts, no scores
+    $("wide").hidden = k !== "*"; $("melody").hidden = k === "*";
+    if (k === "*") { $("pieces").innerHTML = ""; history.replaceState(null, "", "#*"); document.title = "All dastgahs and avazes | Analysis | Digital Corpus of the Radif"; wideView(my); return; }
     // the notes of the dastgahs shown (Same key sets each book's key from its whole dastgah), fetched now if not yet here
     const need = [...new Set([k, k2].filter(Boolean).map((x) => x.split(" / ")[0]))].flatMap((m) => groups.get(m) || []);
     if (need.some((it) => it.light)) { $("pieces").classList.add("loading"); await ensureFull(need); $("pieces").classList.remove("loading"); if (my !== gen) return; }
-    const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []);
+    const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []).filter(passes);
     const hk = (x) => encodeURIComponent(x).replace(/%20/g, " ").replace(/%2F/g, "/");
     history.replaceState(null, "", "#" + hk(k) + (k2 ? "~" + hk(k2) : ""));
     document.title = `${k}${k2 ? " vs " + k2 : ""} | Analysis | Digital Corpus of the Radif`;
     const whole = !k.includes(" / ") || (k2 && !k2.includes(" / "));
-    const cols = columns(); melodyView(cols); signTable(cols);
+    const cols = columns(); melodyView(cols); signTable(cols); serverSigns(cols, my);
     const box = $("pieces"); box.innerHTML = "";
     const boxes = [];
-    const nA = (groups.get(k) || []).length;
+    const nA = (groups.get(k) || []).filter(passes).length;
     list.forEach((it, i) => {
       if (k2 && (i === 0 || i === nA)) { const h = document.createElement("h2"); h.className = "grp"; h.textContent = keyName(i ? k2 : k); box.appendChild(h); }
       if (it.closed) {
@@ -1366,6 +1411,74 @@ function comparePage() {
       + signs.map((s) => `<tr><td>${esc(s)}</td>${counts.map((c, i) => cell(c.get(s) || 0, notes[i])).join("")}</tr>`).join("") + "</tbody>";
     $("signs").hidden = !list.length;
   }
+  // the Signs card from the server's counts: every piece's signs (those one may not open too), each column's notes,
+  // written length, printed lines and signs per 100 notes; the browser's own count stays if the server does not answer
+  const QM = ["pieces", "notes", "grace_notes", "length_beats", "systems", "signs_per_100_notes"];
+  const scopeOf = (key, books) => { const [m, g] = key.split(" / "), f = { modes: [m] }; if (g) f.gushehs = [g]; if (books && books.length) f.books = books; return f; };
+  async function serverSigns(cols, my) {
+    const k = $("gsel").value, k2 = other();
+    const calls = !k2 ? [["sign_profile", { filters: scopeOf(k, cols.map((c) => c.book)), group_by: ["book"], top: 40 }], ["query", { filters: scopeOf(k, cols.map((c) => c.book)), group_by: ["book"], metrics: QM }]]
+      : [k, k2].flatMap((key) => { const bs = [...new Set(kept(groups.get(key)).map((it) => it.book))];
+        return [["sign_profile", { filters: scopeOf(key, bs), top: 40 }], ["query", { filters: scopeOf(key, bs), metrics: QM }]]; });
+    const ans = await research(calls);
+    if (my !== gen || ans.some((a) => !a)) return;
+    let data;
+    if (!k2) { const sg = new Map((ans[0].groups || []).map((g) => [g.book, g])), qr = new Map((ans[1].rows || []).map((r) => [r.book, r])); data = cols.map((c) => ({ sp: sg.get(c.book), q: qr.get(c.book) })); }
+    else data = [0, 1].map((i) => ({ sp: (ans[2 * i].groups || [])[0], q: (ans[2 * i + 1].rows || [])[0] }));
+    const written = data.map((d) => new Map(((d.sp && d.sp.signs) || []).map((x) => [x.sign, x])));
+    const signs = [...new Set(written.flatMap((w) => [...w.keys()]))].sort((a, b) => written.reduce((t, w) => t + ((w.get(b) || {}).written || 0), 0) - written.reduce((t, w) => t + ((w.get(a) || {}).written || 0), 0));
+    const max = Math.max(1, ...written.flatMap((w) => [...w.values()].map((x) => x.written)));
+    const num = (v) => (v == null ? "–" : Math.round(v * 10) / 10);
+    const cell = (x) => (x ? `<td title="${x.per_100_notes} per 100 notes"><span class="bar" style="width:${Math.max(2, Math.round(x.written / max * 40))}px"></span>${x.written}</td>` : '<td class="zero">0</td>');
+    const row = (name, f) => `<tr class="sub"><td>${name}</td>${data.map((d) => `<td>${d.q ? num(f(d.q)) : "–"}</td>`).join("")}</tr>`;
+    $("signtable").innerHTML = `<thead><tr><th></th>${cols.map((it) => `<th>${esc(it.book)}<span class="np">${colNote(it)}</span></th>`).join("")}</tr></thead><tbody>`
+      + row("notes", (q) => q.notes) + row("length in quarter notes", (q) => q.length_beats) + row("printed lines", (q) => q.systems)
+      + row("grace notes", (q) => q.grace_notes) + row("signs per 100 notes", (q) => q.signs_per_100_notes)
+      + signs.map((sn) => `<tr><td>${esc(sn)}</td>${written.map((w) => cell(w.get(sn))).join("")}</tr>`).join("") + "</tbody>";
+    $("signs").hidden = !cols.length;
+  }
+  // all of the corpus: one row per book (or instrument, school, narration, transcriber, dastgah), from the server
+  const ROWNAME = (by, v) => (by === "school" ? SCHOOL_NAME(v) : v || "–");
+  async function wideView(my) {
+    const by = $("arows").value, f = {};
+    if (FA.inst) f.instrument = FA.inst; if (FA.school) f.school = FA.school; if (FA.narr) f.narration = FA.narr; if (FA.trans) f.transcriber = FA.trans;
+    if (OFF.size) f.exclude_books = [...OFF];
+    $("wstatus").textContent = "Counting";
+    const [q, sp, iv, rh] = await research([
+      ["query", { filters: f, group_by: [by], metrics: ["pieces", "gushehs", "notes", "length_beats", "systems", "range_quarter_tones", "signs_per_100_notes", "proofread_pieces"], limit: 200 }],
+      ["sign_profile", { filters: f, group_by: [by], top: 40 }], ["interval_profile", { filters: f, group_by: [by] }], ["rhythm_profile", { filters: f, group_by: [by] }]]);
+    if (my !== gen) return;
+    for (const t of ["wtotals", "wsigns", "wints", "wvals"]) $(t).innerHTML = "";
+    if (!q) { $("wstatus").textContent = "The server did not answer."; return; }
+    const sc = q.scope || {};
+    $("wstatus").textContent = `${sc.pieces || 0} pieces · ${sc.books || 0} books · ${sc.proofread_pieces || 0} proofread`;
+    const order = (rows) => [...rows].sort((a, b) => (by === "book" ? yearOf({ book: a.book }) - yearOf({ book: b.book }) : 0) || String(a[by]).localeCompare(String(b[by])));
+    const head = (cs) => `<thead><tr><th></th>${cs.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>`;
+    const bar = (v, mx, txt) => `<td><span class="bar" style="width:${Math.max(1, Math.round((v || 0) / (mx || 1) * 40))}px"></span>${txt}</td>`;
+    const pc = (v) => (v ? (v * 100).toFixed(1) : "0");
+    const rows = order(q.rows || []);
+    const mxs = Math.max(...rows.map((r) => r.signs_per_100_notes || 0), 1e-9);
+    $("wtotals").innerHTML = head(["pieces", "gushehs", "notes", "length in quarter notes", "printed lines", "range in quarter tones", "signs per 100 notes", "proofread"])
+      + "<tbody>" + rows.map((r) => `<tr><td>${esc(ROWNAME(by, r[by]))}</td><td>${r.pieces}</td><td>${r.gushehs}</td><td>${r.notes}</td><td>${Math.round(r.length_beats)}</td><td>${r.systems}</td><td>${r.range_quarter_tones ?? "–"}</td>${bar(r.signs_per_100_notes, mxs, r.signs_per_100_notes)}<td>${r.proofread_pieces}</td></tr>`).join("") + "</tbody>";
+    if (sp) { const gs = order(sp.groups || []), tot = new Map();
+      for (const g of gs) for (const x of g.signs || []) tot.set(x.sign, (tot.get(x.sign) || 0) + x.written);
+      const top = [...tot].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n]) => n), mx = Math.max(1e-9, ...gs.flatMap((g) => (g.signs || []).map((x) => x.per_100_notes)));
+      $("wsigns").innerHTML = head(top) + "<tbody>" + gs.map((g) => { const m = new Map((g.signs || []).map((x) => [x.sign, x]));
+        return `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${top.map((n) => (m.get(n) ? bar(m.get(n).per_100_notes, mx, m.get(n).per_100_notes) : '<td class="zero">0</td>')).join("")}</tr>`; }).join("") + "</tbody>"; }
+    if (iv) { const COLS = [["repeat", ["unison"]], ["¼ tone", ["quarter tone"]], ["semitone", ["semitone"]], ["¾ tone", ["three-quarter tone"]], ["tone", ["whole tone", "five-quarter tone"]],
+        ["3rds", ["minor third", "neutral third", "major third", "nine-quarter (wide third)"]], ["4th–5th", ["fourth", "wide fourth", "narrow fifth", "fifth"]], ["larger", ["sixth or seventh", "octave or more"]]];
+      $("wints").innerHTML = head(COLS.map((c) => c[0]).concat(["up", "down"])) + "<tbody>" + order(iv.groups || []).map((g) => `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${COLS.map(([, ks]) => bar(ks.reduce((t, x) => t + ((g.shares || {})[x] || 0), 0), 0.5, pc(ks.reduce((t, x) => t + ((g.shares || {})[x] || 0), 0)) + "%")).join("")}<td>${pc(g.up)}%</td><td>${pc(g.down)}%</td></tr>`).join("") + "</tbody>"; }
+    if (rh) { const VS = ["32nd", "16th", "dotted 16th", "eighth", "dotted eighth", "quarter", "dotted quarter", "half", "grace"];
+      $("wvals").innerHTML = head(VS.concat(["other", "notes a beat"])) + "<tbody>" + order(rh.groups || []).map((g) => { const v = g.values || {}, other = Object.entries(v).filter(([n]) => !VS.includes(n)).reduce((t, [, x]) => t + x, 0);
+        return `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${VS.map((n) => bar(v[n], 0.6, pc(v[n]) + "%")).join("")}<td>${pc(other)}%</td><td>${g.notes_per_beat ?? "–"}</td></tr>`; }).join("") + "</tbody>"; }
+  }
+  // the scope's lists: the values the corpus's books have
+  const fillScope = () => {
+    const bs = [...new Set(CORPUS.map((it) => it.book))].map(infoOf);
+    const opts = (id, all, vals, name) => { const el = $(id), cur = el.value; el.innerHTML = `<option value="">${all}</option>` + [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((v) => `<option value="${esc(v)}">${esc(name ? name(v) : v)}</option>`).join(""); el.value = cur; };
+    opts("ainst", "All instruments", bs.map((b) => b.instrument)); opts("aschool", "All schools", bs.map((b) => b.school), SCHOOL_NAME);
+    opts("anarr", "All narrations", bs.map((b) => b.narration)); opts("atrans", "All transcribers", bs.map((b) => b.transcriber));
+  };
   // the page images, each loaded once and kept: drawing again moves them, never loads them again
   const IMGS = new Map();
   function pageImg(src, alt) {
@@ -1397,11 +1510,11 @@ function comparePage() {
     const S = { m: null, q: "" };
     const label = () => { const k = sel.value, v = groups.get(k) || [];
       btn.innerHTML = `<span class="v"></span>${k ? `<span class="c">${counted(v)}</span>` : ""}${CHEV}`;
-      btn.firstChild.textContent = !k ? "Nothing" : k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all"; };
+      btn.firstChild.textContent = !k ? "Nothing" : k === "*" ? "All dastgahs and avazes" : k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all"; };
     const choose = (k) => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); if (sel.value !== k) { sel.value = k; sel.dispatchEvent(new Event("change")); } label(); };
     const item = (html, k, cur) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html; if (k === sel.value) b.classList.add("cur"); if (cur) b.setAttribute("aria-current", "true");
       b.addEventListener("click", (e) => { e.stopPropagation(); if (typeof k === "function") k(); else choose(k); }); const li = document.createElement("li"); li.appendChild(b); return li; };
-    const modes = () => [...new Set([...groups.keys()].map((k) => k.split(" / ")[0]))].sort((a, b) => dastgahAt(a) - dastgahAt(b) || a.localeCompare(b));
+    const modes = () => [...new Set([...groups.keys()].filter((k) => k !== "*").map((k) => k.split(" / ")[0]))].sort((a, b) => dastgahAt(a) - dastgahAt(b) || a.localeCompare(b));
     const gushehs = (m) => [...groups].filter(([k]) => k.startsWith(m + " / ")).map(([k, v]) => [k.slice(m.length + 3), v]).sort((a, b) => place(m, a[0]) - place(m, b[0]) || a[0].localeCompare(b[0]));
     const draw = () => {
       panel.innerHTML = "";
@@ -1411,12 +1524,13 @@ function comparePage() {
       const cols = document.createElement("div"); cols.className = "pick-cols"; panel.append(q, cols);
       const w = gnorm(S.q);
       if (w) { const ul = document.createElement("ul"); ul.className = "pick-col all";
-        const hits = [...groups].filter(([k]) => gnorm(k).includes(w)).sort((a, b) => dastgahAt(a[0].split(" / ")[0]) - dastgahAt(b[0].split(" / ")[0]) || a[0].localeCompare(b[0]));
+        const hits = [...groups].filter(([k]) => k !== "*" && gnorm(k).includes(w)).sort((a, b) => dastgahAt(a[0].split(" / ")[0]) - dastgahAt(b[0].split(" / ")[0]) || a[0].localeCompare(b[0]));
         if (!hits.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "Nothing found"; ul.appendChild(li); }
         for (const [k, v] of hits.slice(0, 200)) ul.appendChild(item(`<span class="nm"></span><span class="n">${counted(v)}</span>`.replace('<span class="nm"></span>', `<span class="nm">${esc(k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all")}</span>`), k));
         cols.appendChild(ul); return; }
       const c0 = document.createElement("ul"), c1 = document.createElement("ul"); c0.className = c1.className = "pick-col";
       if (none) { c0.appendChild(item(`<span class="nm">Nothing</span>`, "")); c0.appendChild(document.createElement("hr")); }
+      else { c0.appendChild(item(`<span class="nm">All dastgahs and avazes</span><span class="n" title="${counted(groups.get("*"))}">${books(groups.get("*"))}</span>`, "*")); c0.appendChild(document.createElement("hr")); }
       // a dastgah: click compares all of it; hover (or a first tap on a phone) shows its gushehs beside it
       const hover = matchMedia("(hover: hover)").matches;
       for (const m of modes()) { const li = item(`<span class="nm">${esc(m)}</span>${DASTGAH_FA[m] ? `<span class="fa" lang="fa">${DASTGAH_FA[m]}</span>` : ""}<span class="n" title="${counted(groups.get(m))}">${books(groups.get(m))}</span>`,
@@ -1439,7 +1553,7 @@ function comparePage() {
   });
   // Books: the books of this comparison, each on or off ("only" keeps one)
   const bp = $("bookpick"), bbtn = bp.querySelector("button"), bpanel = bp.querySelector(".books-panel");
-  const here = () => { const v = [...(groups.get($("gsel").value) || []), ...(groups.get(other()) || [])]; const n = new Map(); for (const it of v) n.set(it.book, (n.get(it.book) || 0) + 1);
+  const here = () => { const v = [...(groups.get($("gsel").value) || []), ...(groups.get(other()) || [])].filter(passes); const n = new Map(); for (const it of v) n.set(it.book, (n.get(it.book) || 0) + 1);
     return [...n].sort((a, b) => yearOf({ book: a[0] }) - yearOf({ book: b[0] }) || a[0].localeCompare(b[0])); };
   const bookLabel = () => { const bs = here(), on = bs.filter(([b]) => !OFF.has(b));
     bbtn.querySelector(".v").textContent = on.length === bs.length ? "All" : on.length === 1 ? on[0][0] : `${on.length} of ${bs.length}`; };
@@ -1458,6 +1572,11 @@ function comparePage() {
   const syncPickers = () => { pickers.forEach((p) => p.label()); bookLabel(); };
   document.addEventListener("click", () => pickers.forEach((p) => p.close()));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") pickers.forEach((p) => p.close()); });
+  fillScope();
+  for (const [id, k] of [["ainst", "inst"], ["aschool", "school"], ["anarr", "narr"], ["atrans", "trans"]])
+    $(id).addEventListener("change", (e) => { FA[k] = e.target.value; $("aclear").disabled = !Object.values(FA).some(Boolean); bookLabel(); show(); });
+  $("aclear").addEventListener("click", () => { for (const k in FA) FA[k] = ""; for (const id of ["ainst", "aschool", "anarr", "atrans"]) $(id).value = ""; $("aclear").disabled = true; bookLabel(); show(); });
+  $("arows").addEventListener("change", show);
   syncPickers(); show();
   $("gsel").addEventListener("change", () => { bookLabel(); show(); });
   $("gsel2").addEventListener("change", () => { bookLabel(); show(); });
@@ -1478,7 +1597,7 @@ function comparePage() {
   let w = innerWidth; window.addEventListener("resize", () => { if (Math.abs(innerWidth - w) < 80) return; w = innerWidth; clearTimeout(window._rz); window._rz = setTimeout(show, 300); });
   // the server's copies: drawn again only when they differ from the site's own
   let before = sig();
-  const took = (ok) => { if (ok && sig() !== before) { before = sig(); fill(); fillKeyBooks(); syncPickers(); show(); } };
+  const took = (ok) => { if (ok && sig() !== before) { before = sig(); fill(); fillScope(); fillKeyBooks(); syncPickers(); show(); } };
   loadList(took).then(took);
 }
 
@@ -1525,7 +1644,52 @@ function searchPage() {
       sel.value = keep;
     }
   };
-  let RESULTS = [], CUR = null, CURMATCH = null;
+  let RESULTS = [], CUR = null, CURMATCH = null, RUNS = 0;
+  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "tekiyeh * riz", words: "nazar or نظر" };
+  // a note's signs as named in a search: riz, tekiyeh, staccato (a setting after : left out; grace is no sign)
+  const signsOf = (x) => new Set([...x.n.words].filter((w) => w !== "grace" && w !== "slash").map((w) => w.split(":")[0].toLowerCase()));
+  // note values: 4 a quarter, 8 an eighth, 16, 2, 1; a dot after one dots it; * any. In whole notes, as melody() counts
+  const VAL = { 1: 1, 2: 0.5, 4: 0.25, 8: 0.125, 16: 0.0625, 32: 0.03125, 64: 0.015625 };
+  const valName = (t) => { for (const [k, v] of Object.entries(VAL)) { if (Math.abs(t - v) < 1e-6) return k; if (Math.abs(t - 1.5 * v) < 1e-6) return k + "."; if (Math.abs(t - 1.75 * v) < 1e-6) return k + ".."; } return "~"; };
+  const FA = { "ي": "ی", "ى": "ی", "ك": "ک", "ة": "ه", "أ": "ا", "إ": "ا", "آ": "ا", "ؤ": "و", "ۀ": "ه" };
+  // text as it is searched: no accents, case, spaces or marks, Persian letters in one form (the research API's text_key)
+  const textKey = (t) => [...(t || "").replace(/[يىكةأإآؤۀ]/g, (c) => FA[c]).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()].filter((c) => /[\p{L}\p{N}]/u.test(c)).join("");
+  const OTHER = {
+    rhythm: (q) => {
+      const pat = [];
+      for (const t of q.split(/[\s,]+/).filter(Boolean)) {
+        if (t === "*") { pat.push(null); continue; }
+        const m = t.match(/^(1|2|4|8|16|32|64)(\.*)$/);
+        if (!m) return { error: `Not a rhythm: note values as 4 (a quarter), 8, 16, 2; 8. a dotted eighth; * any. Not read: ${t}` };
+        pat.push(VAL[m[1]] * (2 - 0.5 ** m[2].length));
+      }
+      if (pat.length < 2) return { error: "Two notes at least." };
+      return { shown: q.trim().split(/[\s,]+/).join(" "), MEL: (xs) => xs.map((x) => valName(x.t)).join(" ") + "   " + xs.map((x) => noteName(x.n)).join(" "),
+        FIND: (it) => { const S = melody(it, false, $("qmerge").checked), out = [];
+          for (let i = 0; i + pat.length <= S.length; i++) if (pat.every((v, j) => v == null || Math.abs(S[i + j].t - v) < 1e-6)) out.push(S.slice(i, i + pat.length));
+          return out; } };
+    },
+    signs: (q) => {
+      const pat = q.toLowerCase().split(/[\s,]+/).filter(Boolean).map((t) => (t === "*" || t === "-" ? t : new Set(t.split("|").filter(Boolean))));
+      if (!pat.some((x) => x instanceof Set)) return { error: "Name one sign at least: tekiyeh, riz, rast, chap, dorrab, staccato …; * any note, - a note with no sign." };
+      return { shown: q.trim(), tool: "find_signs", MEL: (xs) => (xs[0].n.label != null ? q.trim() : xs.map((x) => [...signsOf(x)].join("+") || "–").join(" ") + "   " + xs.map((x) => noteName(x.n)).join(" ")),
+        FIND: (it, S) => { const have = S.map(signsOf), out = [];
+          for (let i = 0; i + pat.length <= S.length; i++) if (pat.every((x, j) => x === "*" || (x === "-" ? !have[i + j].size : [...x].some((n) => have[i + j].has(n))))) out.push(S.slice(i, i + pat.length));
+          return out; } };
+    },
+    words: (q) => {
+      const key = textKey(q);
+      if (key.length < 2) return { error: "Two letters at least." };
+      return { shown: q.trim(), tool: "find_text", MEL: (xs) => (xs[0].n.label != null ? xs[0].n.label : xs.length === 1 && xs[0].n.poem && !xs[0].n.syl ? xs[0].n.poem : xs.map((x) => x.n.syl).join(" ").replace(/- /g, "")),
+        FIND: (it) => { const ns = notesFor(it), out = [], at = [];
+          let run = "";
+          ns.forEach((n, i) => { if (n.syl) { const k = textKey(n.syl); run += k; for (let c = 0; c < k.length; c++) at.push(i); } });
+          for (let p = run.indexOf(key); p >= 0; p = run.indexOf(key, p + key.length))
+            out.push(ns.slice(at[p], at[p + key.length - 1] + 1).filter((n) => n.syl).map((n) => ({ q: n.q, n, ids: [n.id], t: 0 })));
+          ns.forEach((n) => { if (n.poem) { const k = textKey(n.poem); for (let p = k.indexOf(key); p >= 0; p = k.indexOf(key, p + key.length)) out.push([{ q: n.q, n, ids: [n.id], t: 0 }]); } });
+          return out; } };
+    },
+  };
   const run = () => {
     const q = $("q").value.trim(), mode = $("qmode").value, grace = $("qgrace").checked, merge = $("qmerge").checked;
     const params = new URLSearchParams();
@@ -1533,11 +1697,16 @@ function searchPage() {
     if ($("fmode").value) params.set("dastgah", $("fmode").value); if (grace) params.set("grace", "1"); if (merge) params.set("merge", "1");
     history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
     $("hits").innerHTML = ""; $("preview").hidden = true; $("res").classList.remove("open"); $("bybook").hidden = true;
-    const Q = q ? parseQuery(q) : null;
-    if (!Q) { $("sstatus").textContent = q ? "Not a melody: notes (Ak4 G4), steps (-1½ -2) or a contour (d d u)." : ""; return; }
+    $("q").placeholder = PLACEHOLDER[mode] || PLACEHOLDER.notes;
+    let k, test, shown, FIND = null, MEL = (xs) => xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
+    const other = OTHER[mode] ? (q ? OTHER[mode](q) : { error: "" }) : null;
+    if (other && other.error != null) { $("sstatus").textContent = other.error; return; }
+    if (other) ({ FIND, shown, MEL } = other);
+    const Q = other ? null : q ? parseQuery(q) : null;
+    if (!other && !Q) { $("sstatus").textContent = q ? "Not a melody: notes (Ak4 G4), steps (-1½ -2) or a contour (d d u)." : ""; return; }
     // what each step between two notes must be: an interval (with a tolerance), a direction, or a note
-    let k, test, shown;
-    if (Q.kind === "notes" && mode === "notes") {
+    if (other) { /* rhythm, signs or words: FIND says where */ }
+    else if (Q.kind === "notes" && mode === "notes") {
       k = Q.notes.length;
       const ok = (n, x) => !n || (x.n.letter === n.L && (n.o == null || x.n.oct === n.o) && (n.a == null || x.n.acc === n.a || (n.a === "natural" && !x.n.acc)));
       test = (S, i) => Q.notes.every((n, j) => ok(n, S[i + j]));
@@ -1559,20 +1728,26 @@ function searchPage() {
       };
       shown = dirs ? dirs.map((d) => (d == null ? "*" : d > 0 ? "u" : d < 0 ? "d" : "=")).join(" ") : ints.map((d) => (d == null ? "*" : ivName(d))).join(" ");
     }
-    if (k < 2 && Q.kind !== "notes") { $("sstatus").textContent = "Two notes at least."; return; }
+    if (!other && k < 2 && Q.kind !== "notes") { $("sstatus").textContent = "Two notes at least."; return; }
     const scope = CORPUS.filter((it) => (!$("fbook").value || it.book === $("fbook").value) && (!$("fmode").value || it.mode === $("fmode").value))
       .sort((a, b) => a.mode.localeCompare(b.mode) || a.gusheh.localeCompare(b.gusheh) || byYear(a, b));
     RESULTS = [];
     const perBook = new Map();
     for (const it of scope) {
-      const S = melody(it, grace, merge), found = [];
-      for (let i = 0; i + k <= S.length; i++) if (test(S, i)) found.push(S.slice(i, i + k));
+      const S = melody(it, grace, merge), found = FIND ? FIND(it, S) : [];
+      if (!FIND) for (let i = 0; i + k <= S.length; i++) if (test(S, i)) found.push(S.slice(i, i + k));
       const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.notes += S.length; b.hits += found.length; perBook.set(it.book, b);
       if (found.length) RESULTS.push({ it, found });
     }
+    // signs and words of the pieces one may not open stay on the server: it answers with their places only
+    const myRun = ++RUNS;
+    let note = "";
+    const finish = () => {
+    if (myRun !== RUNS) return;
+    RESULTS.sort((a, b) => a.it.mode.localeCompare(b.it.mode) || a.it.gusheh.localeCompare(b.it.gusheh) || byYear(a.it, b.it));
     const total = RESULTS.reduce((t, r) => t + r.found.length, 0);
     $("sstatus").innerHTML = `<b>${esc(shown)}</b> · ${total} match${total === 1 ? "" : "es"} in ${RESULTS.length} piece${RESULTS.length === 1 ? "" : "s"}`
-      + (Q.bad && Q.bad.length ? ` · <span class="err">not read: ${Q.bad.map(esc).join(" ")}</span>` : "");
+      + (Q && Q.bad && Q.bad.length ? ` · <span class="err">not read: ${Q.bad.map(esc).join(" ")}</span>` : "") + (note ? ` · <span class="err">${esc(note)}</span>` : "");
     const rows = [...perBook].sort((a, b) => (+(a[0].match(/\d{4}/) || [0])[0]) - (+(b[0].match(/\d{4}/) || [0])[0]));
     const mx = Math.max(1e-9, ...rows.map(([, b]) => b.hits / Math.max(1, b.notes)));
     $("booktable").innerHTML = `<thead><tr><th>Book</th><th>matches</th><th>notes</th><th>per 100 notes</th></tr></thead><tbody>`
@@ -1587,7 +1762,7 @@ function searchPage() {
       res.found.slice(0, SHOW).forEach((xs, idx) => {
         const n0 = xs[0].n, nl = xs[xs.length - 1].n, li = document.createElement("li");
         if (res.it.closed) {  // where it is in the book, not its text
-          const mel = xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
+          const mel = MEL(xs);
           const at = [n0.page ? "p. " + n0.page : "", n0.sys ? "line " + n0.sys : "", n0.measure && n0.measure !== "1" ? "bar " + n0.measure : ""].filter(Boolean).join(", ");
           li.className = "closed"; li.innerHTML = `<span class="where">${esc(at)}</span><span><span class="mel">${esc(mel)}</span></span>`;
           ol.appendChild(li); return;
@@ -1595,7 +1770,7 @@ function searchPage() {
         const text = lines(res.it)[n0.line - 1] || "";
         const a = n0.col - 1, b = nl.line === n0.line ? nl.col - 1 + nl.len : text.length;
         const from = Math.max(0, a - 30), to = Math.min(text.length, b + 30);
-        const mel = xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
+        const mel = MEL(xs);
         li.innerHTML = `<span class="where">line ${n0.line}</span><span><code>${from ? "… " : ""}${esc(text.slice(from, a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, to))}${to < text.length ? " …" : ""}</code><span class="mel">${esc(mel)}</span></span>`;
         li.onclick = () => preview(res, idx, li);
         ol.appendChild(li);
@@ -1604,6 +1779,24 @@ function searchPage() {
       $("hits").appendChild(g);
     }
     const first = $("hits").querySelector("li:not(.closed)"); if (first && innerWidth >= 1000) first.click();
+    };
+    const shut = scope.filter((it) => it.closed);
+    if (!other || !other.tool || !API || !shut.length) { finish(); return; }
+    $("sstatus").innerHTML = `<b>${esc(shown)}</b> · searching`;
+    const byId = new Map(shut.map((it) => [String(it.key).replace(/^@/, ""), it])), filters = {};
+    if ($("fbook").value) filters.books = [$("fbook").value];
+    if ($("fmode").value) filters.modes = [$("fmode").value];
+    let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
+    fetch(API + "/api/research/" + other.tool, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
+      body: JSON.stringify({ query: q, filters, limit: 500 }) })
+      .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(j.error || "")))).then((ans) => {
+        const per = new Map();
+        for (const pl of ans.places || []) { const it = byId.get(String(pl.piece)); if (!it) continue;
+          if (!per.has(it)) per.set(it, []);
+          per.get(it).push([{ q: null, ids: [], t: 0, n: { page: pl.page, sys: pl.system, measure: "", words: new Set(), syl: "", poem: "", label: pl.in === "poem" ? "in the poem" : pl.in === "sung" ? "sung" : "" } }]); }
+        for (const [it, found] of per) { RESULTS.push({ it, found }); const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.hits += found.length; perBook.set(it.book, b); }
+        if ((ans.matches || 0) > (ans.places || []).length) note = `the first ${(ans.places || []).length} of ${ans.matches} places in the closed pieces`;
+      }).catch(() => { note = "the closed pieces were not searched"; }).finally(finish);
   };
   async function preview(res, k, li) {
     for (const x of document.querySelectorAll(".group li.cur")) x.classList.remove("cur");
@@ -1631,7 +1824,7 @@ function searchPage() {
   repeatsSwitch("qrep", () => { CUR = null; run(); });
   const p = new URLSearchParams(location.search);
   fillFilters();
-  $("q").value = p.get("q") || ""; $("qmode").value = ["notes", "int", "contour", "close"].includes(p.get("match")) ? p.get("match") : "notes"; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
+  $("q").value = p.get("q") || ""; $("qmode").value = ["notes", "int", "contour", "close", "rhythm", "signs", "words"].includes(p.get("match")) ? p.get("match") : "notes"; $("fbook").value = p.get("book") || ""; $("fmode").value = p.get("dastgah") || "";
   $("qgrace").checked = p.get("grace") === "1"; $("qmerge").checked = p.get("merge") === "1";
   run();
   const took = (ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; $("fmode").value = p.get("dastgah") || $("fmode").value; CUR = null; run(); } };
@@ -1785,14 +1978,14 @@ function booksPage() {
       if ((FL.inst && m.instrument !== FL.inst) || (FL.school && m.school !== FL.school) || (FL.mode && it.mode !== FL.mode) || (FL.gusheh && it.gusheh !== FL.gusheh)) return false;
       if (!wf) return true;
       return (w && gnorm([it.book, m.author, it.mode, it.gusheh].join(" ")).includes(w)) || [faOf(it), DASTGAH_FA[it.mode] || ""].some((x) => x.includes(wf)); }); };
-  const ALL = { finst: "All instruments", fschool: "All schools", fmode: "All dastgahs and avazes", fgusheh: "All gushehs" };
+  const ALL = { finst: "All instruments", fschool: "All schools", fdast: "All dastgahs and avazes", fgusheh: "All gushehs" };
   const fillFilters = () => {
     const opts = (id, vals, name, cur) => { const el = $(id), html = `<option value="">${esc(ALL[id])}</option>` + vals.map((v) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(name(v))}</option>`).join("");
       if (el.innerHTML !== html) el.innerHTML = html; el.value = cur; };
     const ms = CORPUS.map((it) => metaOf(it.book, [it])), uniq = (v) => [...new Set(v.filter(Boolean))].sort((a, b) => a.localeCompare(b));
     opts("finst", uniq(ms.map((m) => m.instrument)), (v) => v, FL.inst);
     opts("fschool", uniq(ms.map((m) => m.school)), SCHOOL_NAME, FL.school);
-    opts("fmode", [...new Set(CORPUS.map((it) => it.mode).filter(Boolean))].sort((a, b) => dastgahAt(a) - dastgahAt(b) || a.localeCompare(b)), (v) => v, FL.mode);
+    opts("fdast", [...new Set(CORPUS.map((it) => it.mode).filter(Boolean))].sort((a, b) => dastgahAt(a) - dastgahAt(b) || a.localeCompare(b)), (v) => v, FL.mode);
     const at = gushehOrder();
     opts("fgusheh", FL.mode ? [...new Set(CORPUS.filter((it) => it.mode === FL.mode).map((it) => it.gusheh).filter(Boolean))].sort((a, b) => at(FL.mode, a) - at(FL.mode, b) || a.localeCompare(b)) : [], (v) => v, FL.gusheh);
     $("fgusheh").disabled = !FL.mode; $("fclear").disabled = !filtering();
@@ -2201,7 +2394,7 @@ function booksPage() {
     VIEW = b.dataset.v; seg(); draw(); });
   $("toc").addEventListener("input", (e) => { if (e.target.id === "bookq") filterRows(e.target.value); });
   $("ffind").addEventListener("input", (e) => { FL.q = e.target.value; draw(); });
-  for (const [id, k] of [["finst", "inst"], ["fschool", "school"], ["fmode", "mode"], ["fgusheh", "gusheh"]])
+  for (const [id, k] of [["finst", "inst"], ["fschool", "school"], ["fdast", "mode"], ["fgusheh", "gusheh"]])
     $(id).addEventListener("change", (e) => { FL[k] = e.target.value; if (k === "mode") FL.gusheh = ""; draw(); });
   $("fclear").addEventListener("click", () => { Object.assign(FL, { q: "", inst: "", school: "", mode: "", gusheh: "" }); $("ffind").value = ""; draw(); });
   $("toc").addEventListener("click", (e) => {

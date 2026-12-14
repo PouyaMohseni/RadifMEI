@@ -141,6 +141,9 @@ LOGGING = {"version": 1, "disable_existing_loggers": False,
 # research tokens a person may hold
 RESEARCH_PER_MINUTE = int(env("RESEARCH_PER_MINUTE", "20"))
 RESEARCH_PER_DAY = int(env("RESEARCH_PER_DAY", "500"))
+# the site's pages without a sign-in (Analysis): the counting tools only, per address
+RESEARCH_PUBLIC_PER_MINUTE = int(env("RESEARCH_PUBLIC_PER_MINUTE", "60"))
+RESEARCH_PUBLIC_PER_DAY = int(env("RESEARCH_PUBLIC_PER_DAY", "3000"))
 RESEARCH_TOKENS_PER_USER = int(env("RESEARCH_TOKENS_PER_USER", "5"))
 OAUTH_ISSUER = env("OAUTH_ISSUER", "https://radif.simssa.ca")  # the address apps sign in at (OAuth, for the MCP server)
 LOGGING["loggers"] = {"research": {"handlers": ["console"], "level": "INFO", "propagate": False}}

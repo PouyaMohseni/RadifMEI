@@ -2,7 +2,8 @@
 out), and /api/research/tokens (a signed-in person's research tokens: make, list, revoke).
 
 Every call needs a token, a research token or the editor's own, and is counted against that token's limits a minute
-and a day (a superuser's own editor token is not limited). Each call is logged: who, which tool, with what.
+and a day (a superuser's own editor token is not limited); the site's own pages may ask the counting tools
+(PUBLIC_TOOLS) without one, counted by the asker's address. Each call is logged: who, which tool, with what.
 """
 import logging
 from pathlib import Path
@@ -28,6 +29,9 @@ TOOLS = {
     "seyir": (R.seyir, ("filters", "group_by", "parts", "pitch")),
     "motifs": (R.motifs, ("filters", "length", "unit", "top", "min_pieces", "ignore_grace", "merge_repeats")),
     "find_melody": (R.find_melody, ("query", "filters", "match", "ignore_grace", "merge_repeats", "limit", "group_by")),
+    "find_signs": (R.find_signs, ("query", "filters", "ignore_grace", "limit", "group_by")),
+    "find_rhythm": (R.find_rhythm, ("query", "filters", "limit", "group_by")),
+    "find_text": (R.find_text, ("query", "filters", "where", "limit", "group_by")),
     "compare": (R.compare, ("gusheh", "mode", "books", "pitch")),
     "endings": (R.endings, ("filters", "group_by", "length", "pitch", "top")),
     "pitch_set": (R.pitch_set, ("filters", "group_by", "min_share")),
@@ -47,6 +51,10 @@ TOOLS = {
     "pieces": (R.pieces, ("filters", "limit", "offset")),
 }
 BATCH_MAX = 10
+# what the site's pages ask without a sign-in: counts and shares over a scope (Analysis), and where signs, a rhythm or
+# words of a poem are (Search: places only, never a piece's notes or text)
+PUBLIC_TOOLS = {"values", "query", "pitch_profile", "interval_profile", "sign_profile", "rhythm_profile", "pitch_set", "seyir",
+                "find_signs", "find_rhythm", "find_text"}
 
 
 def limits(user, tok):
@@ -55,14 +63,26 @@ def limits(user, tok):
     return settings.RESEARCH_PER_MINUTE, settings.RESEARCH_PER_DAY
 
 
-def count_call(request):
-    """Counts the call against the token's limits; 429 past either."""
-    user, tok = need_user(request), request.api_token
-    if user.is_superuser and not (tok and tok.scope == ApiToken.RESEARCH):
+def asker(request):
+    fwd = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return (fwd.split(",")[0].strip() if fwd else "") or request.META.get("REMOTE_ADDR", "") or "?"
+
+
+def count_call(request, tool=None):
+    """Counts the call against the token's limits (without a sign-in, a counting tool's against the address's);
+    429 past either."""
+    user, tok = request.api_user, request.api_token
+    if not user:
+        if tool not in PUBLIC_TOOLS:
+            need_user(request)
+        per_minute, per_day = settings.RESEARCH_PUBLIC_PER_MINUTE, settings.RESEARCH_PUBLIC_PER_DAY
+        key = f"research:ip:{asker(request)}"
+    elif user.is_superuser and not (tok and tok.scope == ApiToken.RESEARCH):
         return None
-    per_minute, per_day = limits(user, tok)
-    # an app's access tokens turn over every hour: its limits are its connection's
-    key = f"research:{('g' + str(tok.grant_id)) if tok and tok.grant_id else tok.pk if tok else 'u' + str(user.pk)}"
+    else:
+        per_minute, per_day = limits(user, tok)
+        # an app's access tokens turn over every hour: its limits are its connection's
+        key = f"research:{('g' + str(tok.grant_id)) if tok and tok.grant_id else tok.pk if tok else 'u' + str(user.pk)}"
     now = timezone.now()
     km, kd = f"{key}:m:{now:%Y%m%d%H%M}", f"{key}:d:{now:%Y%m%d}"
     for k, lim, ttl, what in ((km, per_minute, 120, "minute"), (kd, per_day, 2 * 86400, "day")):
@@ -121,11 +141,11 @@ def batch(request):
             results.append({"tool": tool, "error": f"{tool} takes {list(TOOLS[tool][1])}; not {sorted(unknown)}."})
             continue
         try:
-            usage = count_call(request)
+            usage = count_call(request, tool)
         except Problem as e:  # past the limits: the answers so far, and why the rest were not asked
             results.append({"tool": tool, "error": str(e), "status": e.status})
             break
-        log.info("research user=%s token=%s tool=%s (batch) args=%s", request.api_user.pk,
+        log.info("research user=%s token=%s tool=%s (batch) args=%s", request.api_user.pk if request.api_user else "ip:" + asker(request),
                  request.api_token.pk if request.api_token else "-", tool, {k: args[k] for k in sorted(args)})
         try:
             results.append({"tool": tool, "answer": run(TOOLS[tool][0], TOOLS[tool][1], args)})
@@ -143,12 +163,12 @@ def research_call(request, tool):
         return batch(request)
     if tool not in TOOLS:
         raise Problem(f"No tool {tool!r}; tools: {sorted(TOOLS) + ['batch']}.", 404)
-    usage = count_call(request)
+    usage = count_call(request, tool)
     fn, args = TOOLS[tool]
     unknown = set(request.data) - set(args)
     if unknown:
         raise Problem(f"{tool} takes {list(args)}; not {sorted(unknown)}.")
-    log.info("research user=%s token=%s tool=%s args=%s", request.api_user.pk,
+    log.info("research user=%s token=%s tool=%s args=%s", request.api_user.pk if request.api_user else "ip:" + asker(request),
              request.api_token.pk if request.api_token else "-", tool, {k: request.data[k] for k in sorted(request.data)})
     out = run(fn, args, request.data)
     if usage:
