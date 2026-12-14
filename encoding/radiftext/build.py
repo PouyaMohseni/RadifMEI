@@ -376,6 +376,11 @@ def editor(js_data):
     # the editor's (i): the open piece's book guide (found by its book: header) and RadifText for a person (guide.md)
     (site / "guides" / "index.json").write_text(json.dumps(books, ensure_ascii=False))
     shutil.copy(HERE / "guide.md", site / "guides" / "radiftext.txt")
+    # the RadifText guide in Persian (guides-fa/radiftext.md) at /guides/radiftext.fa.txt
+    fa = sorted((HERE / "guides-fa").glob("*.md"))
+    for g in fa:
+        shutil.copy(g, site / "guides" / (g.stem + ".fa.txt"))
+    (site / "guides" / "fa.json").write_text(json.dumps([g.stem for g in fa]))
     # the recorded tar (samples/tar, CC BY, Berklee BISA), fetched by the player on the first play
     if (HERE / "samples" / "tar").exists():
         if (site / "samples").exists():
