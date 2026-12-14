@@ -152,8 +152,8 @@ def piece_json(p, user=None, full=True):
         d["approvable"] = p.status == Piece.PENDING and p.approvable_by(user)
         d["may_proofread"] = p.approvable_by(user)
         if user.is_superuser or user.pk == p.owner_id:  # who checks it: for its owner and a superuser
-            d["editors"] = [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")}
-                            for x in p.editors.all()]
+            d["editors"] = ([{"email": e[1], "name": e[2]} for e in p._editors] if hasattr(p, "_editors") else
+                            [{"email": x.email, "name": getattr(getattr(x, "profile", None), "name", "")} for x in p.editors.all()])
     d["proof"] = proof_json(p, full)
     last_v = p.last_n if hasattr(p, "last_n") else (p.versions.order_by("-n").values_list("n", flat=True).first() if p.pk else None)
     d["version"] = last_v  # the latest version: send it back as "base" when saving, so a newer save is not overwritten
@@ -161,6 +161,24 @@ def piece_json(p, user=None, full=True):
         d.update(rt=p.rt, align=align_for(p, p.align, user), editable=p.editable_by(user),
                  span=span_json(p, None, key=p.status != Piece.PUBLIC, systems=True))  # its own systems: for reading and proofreading
     return d
+
+
+def with_editors(pieces):
+    """Each piece's editors as p._editors [(user id, email, name)] and its latest version as p.last_n, for a list: a
+    query for all, not one a piece (nor the thousands of objects a prefetch makes)."""
+    from django.db.models import Max
+    pieces = list(pieces)
+    eds, last = {}, {}
+    ids = [p.pk for p in pieces]
+    for i in range(0, len(ids), 900):  # (SQLite's limit on a query's values)
+        rows = (Piece.editors.through.objects.filter(piece_id__in=ids[i:i + 900]).order_by("id")
+                .values_list("piece_id", "user_id", "user__email", "user__profile__name"))
+        for pid, uid, email, name in rows:
+            eds.setdefault(pid, []).append((uid, email, name or ""))
+        last.update(PieceVersion.objects.filter(piece_id__in=ids[i:i + 900]).values("piece_id").annotate(m=Max("n")).values_list("piece_id", "m"))
+    for p in pieces:
+        p._editors, p.last_n = eds.get(p.pk, []), last.get(p.pk)
+    return pieces
 
 
 def proof_json(p, full=True):
@@ -555,12 +573,14 @@ def pieces(request):
             ed = u.editing.select_related("owner__profile").order_by("-updated_at") if (is_editor(u) or is_agent(u)) else Piece.objects.none()
             if request.GET.get("todo"):  # not proofread yet
                 qs, ed = qs.filter(proofread=False), ed.filter(proofread=False)
-            from django.db.models import Max  # each piece's latest version with it (not a query a piece)
-            qs, ed = qs.select_related("owner__profile", "proofread_by__profile").prefetch_related("editors__profile").annotate(last_n=Max("versions__n")), \
-                ed.select_related("proofread_by__profile").prefetch_related("editors__profile").annotate(last_n=Max("versions__n"))
+            qs, ed = qs.select_related("owner__profile", "proofread_by__profile"), ed.select_related("proofread_by__profile")
             withproof = bool(request.GET.get("proof"))  # the Proofread page: each piece's align.proof (its reading left out) in this one answer
-            heavy = ("rt", "notes", "transcription") + (() if withproof else ("align",))  # a list sends none of them
+            heavy = ("rt", "notes", "transcription", "align")  # a list sends none of them
             qs, ed = qs.defer(*heavy), ed.defer(*heavy)
+            if withproof:  # align.proof without its reading, taken out by the database (not each alignment read whole)
+                from django.db.models.expressions import RawSQL
+                pj = RawSQL("CASE json_type(pieces_piece.align, '$.proof') WHEN 'object' THEN json_remove(json_extract(pieces_piece.align, '$.proof'), '$.reading') END", ())
+                qs, ed = qs.annotate(proof_j=pj), ed.annotate(proof_j=pj)
 
             clip = lambda t: t if not isinstance(t, str) or len(t) <= 240 else t[:240].rstrip() + "…"
 
@@ -570,9 +590,11 @@ def pieces(request):
                 if isinstance(d.get("proof"), dict) and d["proof"].get("note"):
                     d["proof"]["note"] = clip(d["proof"]["note"])
                 if withproof:
-                    if (p.align or {}).get("proof"):
-                        d["align"] = {"proof": {k: (clip(v) if k == "note" else v) for k, v in p.align["proof"].items() if k != "reading"}}
+                    pr = json.loads(p.proof_j) if p.proof_j else None
+                    if isinstance(pr, dict) and pr:
+                        d["align"] = {"proof": {k: (clip(v) if k == "note" else v) for k, v in pr.items()}}
                 return d
+            qs, ed = with_editors(qs), with_editors(ed)  # the piece list's editors in one query
             return {"pieces": [item(p) for p in qs], "editing": [item(p) for p in ed], "user": user_json(u)}
         qs = Piece.objects.filter(status=Piece.PUBLIC, example__isnull=True).select_related("owner__profile")
         return {"pieces": [piece_json(p, request.api_user, full=False) for p in qs]}
@@ -724,7 +746,7 @@ def restore(request, pid, n):
 
 
 # ---------------------------------------------------------------- the corpus: for comparing and searching
-def corpus_json(p, with_text=True, user=None, bp=None):
+def corpus_json(p, with_text=True, user=None, bp=None, lists=True):
     from .images import keyed_url
     a = {}
     if with_text:  # the light list leaves the alignment unread (megabytes over the corpus)
@@ -737,9 +759,10 @@ def corpus_json(p, with_text=True, user=None, bp=None):
          "school": p.book.school if p.book else "", "instrument": p.book.instrument if p.book else "",
          "mode": p.gusheh.mode.name if p.gusheh else "", "kind": p.gusheh.mode.kind if p.gusheh else "",
          "gusheh": p.gusheh.name if p.gusheh else "", "number": p.number, "page": p.page,
-         "pages": [keyed_url(x.src) if key else x.src for x in p.pages.all() if x.src],
-         "recordings": [{"url": r.url, "performer": r.performer, "instrument": r.instrument, "marks": r.marks} for r in p.recordings.all()],
          "updated_at": p.updated_at.isoformat(), "proof": proof_json(p, full=False)}
+    if lists:  # its page images and recordings (lists=False: the light list, which shows neither)
+        d["pages"] = [keyed_url(x.src) if key else x.src for x in p.pages.all() if x.src]
+        d["recordings"] = [{"url": r.url, "performer": r.performer, "instrument": r.instrument, "marks": r.marks} for r in p.recordings.all()]
     if with_text:
         d["span"] = span_json(p, bp, key)
         d["rt"] = p.rt
@@ -808,27 +831,36 @@ def span_json(p, bp, key=False, systems=False):
 
 def public_pieces():
     return (Piece.objects.filter(status=Piece.PUBLIC)
-            .select_related("owner__profile", "book", "gusheh__mode").prefetch_related("pages", "recordings"))
+            .select_related("owner__profile", "book", "gusheh__mode", "proofread_by__profile").prefetch_related("pages", "recordings"))
 
 
-def visible_pieces(user, defer=(), ids=None):
+def visible_pieces(user, defer=(), ids=None, head=False, lists=True):
     """What search and compare go through for this person: the public pieces, their own pieces, and for an editor
     every submitted piece and the pieces assigned to them (a superuser: every piece). Each says why it is there
-    (access: public, mine, editing, submitted, admin)."""
-    rel = ("owner__profile", "book", "gusheh__mode")
+    (access: public, mine, editing, submitted, admin). head: the music left unread but its start (rt_head), where
+    the header is. lists=False: without each piece's page images and recordings."""
+    from django.db.models.functions import Substr
+    pre = ("pages", "recordings") if lists else ()
+    rel = ("owner__profile", "book", "gusheh__mode", "proofread_by__profile")  # the proofreader's name: not a query a piece
+    if head:
+        defer = (*defer, "rt")
+    def headed(qs):
+        return qs.annotate(rt_head=Substr("rt", 1, RT_HEAD)) if head else qs
     if not (user and user.is_authenticated):
-        return [(p, "public") for p in (public_pieces() if ids is None else public_pieces().filter(id__in=ids)).defer(*defer)]
+        qs = public_pieces() if lists else public_pieces().prefetch_related(None)
+        return [(p, "public") for p in headed(qs if ids is None else qs.filter(id__in=ids)).defer(*defer)]
     if user.is_superuser:
-        qs = Piece.objects.all().select_related(*rel).prefetch_related("pages", "recordings").defer(*defer)
+        qs = Piece.objects.all().select_related(*rel).prefetch_related(*pre).defer(*defer)
         if ids is not None:  # the pieces asked for only, not every one read and the rest dropped
             qs = qs.filter(id__in=ids)
     else:
         q = Q(status=Piece.PUBLIC) | Q(owner=user)
         if is_editor(user):
             q |= Q(status=Piece.PENDING) | Q(editors=user)
-        qs = Piece.objects.filter(q).distinct().select_related(*rel).prefetch_related("pages", "recordings").defer(*defer)
+        qs = Piece.objects.filter(q).distinct().select_related(*rel).prefetch_related(*pre, "editors").defer(*defer)
         if ids is not None:
             qs = qs.filter(id__in=ids)
+    qs = headed(qs)
     ed = set(user.editing.values_list("id", flat=True)) if is_editor(user) else set()  # (the access each piece is shown with)
     out = []
     for p in qs:
@@ -842,6 +874,7 @@ def tags_of(p):
     return [t for t, on in (("public", p.status == Piece.PUBLIC), ("proofread", p.proofread)) if on]
 
 
+RT_HEAD = 4000  # the header of a piece's music is in its first lines
 FA_HEADING = re.compile(r"^heading:\s*(.*[\u0600-\u06ff].*)$", re.M)
 
 
@@ -876,14 +909,13 @@ def corpus(request):
         patch_vary_headers(r, ("Authorization",))
         return r
     out, seen = [], set()
-    vis = visible_pieces(request.api_user, defer=("notes", "transcription", "align") if light else (), ids=ids)
+    vis = visible_pieces(request.api_user, defer=("notes", "transcription", "align") if light else (), ids=ids, head=light, lists=not light)
     bp = {} if light else book_pages({p.book_id for p, _ in vis if has_span(p)})
     for p, access in vis:
-        d = corpus_json(p, with_text=not light, user=request.api_user, bp=bp)
+        d = corpus_json(p, with_text=not light, user=request.api_user, bp=bp, lists=not light)
         d.update(status=p.status, access=access, tags=tags_of(p))
         if light:
-            d["heading_fa"] = heading_fa(p.rt)
-            d.pop("recordings", None)
+            d["heading_fa"] = heading_fa(p.rt_head)
             pf = d.get("proof")  # a reader's long note (kilobytes each): its start; the Credits box asks for the rest
             if pf and len(pf.get("note") or "") > 200:
                 pf["note"], pf["note_more"] = pf["note"][:200].rstrip() + "…", True
@@ -1683,9 +1715,13 @@ def assignments(request):
             (p.editors.add if on else p.editors.remove)(who)
         return {"changed": qs.count()}
     people = [people_json(x) for x in User.objects.filter(profile__role__in=[Profile.EDITOR, Profile.AGENT]).select_related("profile").order_by("email")]
-    qs = (Piece.objects.filter(book__isnull=False).select_related("book", "gusheh__mode").prefetch_related("editors"))
-    out = [{"id": p.id, "title": p.title, "book": p.book.name, "mode": p.gusheh.mode.name if p.gusheh else "",
-            "gusheh": p.gusheh.name if p.gusheh else "", "page": p.page, "number": p.number, "place": p.place,
-            "status": p.status, "proofread": p.proofread, "transcriber": p.transcriber,
-            "editors": [x.email for x in p.editors.all()]} for p in qs]
+    # the values asked for only (not the music), and every piece's proofreaders in one query
+    eds = {}
+    for pid, email in Piece.editors.through.objects.order_by("id").values_list("piece_id", "user__email"):
+        eds.setdefault(pid, []).append(email)
+    rows = Piece.objects.filter(book__isnull=False).order_by(*Piece._meta.ordering).values_list(
+        "id", "title", "book__name", "gusheh__mode__name", "gusheh__name", "page", "number", "place", "status", "proofread", "transcriber")
+    out = [{"id": i, "title": t, "book": b, "mode": m or "", "gusheh": g or "", "page": pg, "number": no, "place": pl,
+            "status": st, "proofread": pr, "transcriber": tr, "editors": eds.get(i, [])}
+           for i, t, b, m, g, pg, no, pl, st, pr, tr in rows]
     return {"people": people, "pieces": out}

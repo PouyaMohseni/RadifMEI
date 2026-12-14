@@ -276,7 +276,9 @@ class Piece(models.Model):
         """An editor a superuser assigned to this piece."""
         if not (user and user.is_authenticated and self.pk and (is_editor(user) or is_agent(user))):
             return False
-        if "editors" in getattr(self, "_prefetched_objects_cache", {}):  # a list with its editors fetched: no query a piece
+        if hasattr(self, "_editors"):  # a list with its editors fetched (views.with_editors): no query a piece
+            return any(e[0] == user.pk for e in self._editors)
+        if "editors" in getattr(self, "_prefetched_objects_cache", {}):
             return any(x.pk == user.pk for x in self.editors.all())
         return self.editors.filter(pk=user.pk).exists()
 
