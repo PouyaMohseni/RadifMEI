@@ -27,6 +27,8 @@
   .tabs { display: flex; gap: 2px; }
   .tabs a, .top button, .top .who { font: 500 14px system-ui, sans-serif; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; cursor: pointer; text-decoration: none; }
   .tabs a:hover, .top button:hover, .top .who:hover { color: var(--teal-dk); border-color: var(--rule); }
+  .tabs a.ed { margin-left: 8px; background: var(--teal); border-color: var(--teal); color: var(--on-teal); }  /* the editor: a place to work, not a page to read */
+  .tabs a.ed:hover { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
   .top .join { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
   .top .join:hover { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
   .acct { display: flex; gap: 6px; padding-left: 10px; border-left: 1px solid var(--rule); }
@@ -127,7 +129,7 @@
 <body>
 <header class="top">
   <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
-  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/primer/">Primer</a><a href="/about/">About</a><a href="/editor/">Editor</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/">Editor</a></nav>
   <span class="acct" id="acct">
     <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
     <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>

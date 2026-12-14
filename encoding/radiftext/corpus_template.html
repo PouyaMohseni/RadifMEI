@@ -36,6 +36,8 @@ nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 nav.tabs a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 3px; border: 1px solid transparent; }
 nav.tabs a:hover { background: var(--hover); }
 nav.tabs a[aria-current="page"] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
+nav.tabs a.ed { margin-left: 8px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }  /* the editor: a place to work, not a page to read */
+nav.tabs a.ed:hover { filter: brightness(.9); }
 select, button, input[type="search"] { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; }
 select, button { cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); }
@@ -475,7 +477,7 @@ table.ladder td.none { color: var(--muted); }
 @media (min-width: 900px) { body.app > .sitefoot { flex: none; margin-top: 8px; padding-top: 6px; } }
 /* narrow screens: the logo and the account on one line, the pages on the next */
 @media (max-width: 640px) { header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; gap: 0; } nav.tabs a { padding: 7px 6px; } }
-@media (max-width: 400px) { nav.tabs a { padding: 7px 4px; font-size: 12.5px; } }  /* six pages (with Proofread and Assign, eight: those wrap) on one row */
+@media (max-width: 400px) { nav.tabs a { padding: 7px 4px; font-size: 12.5px; } }  /* the pages (with Proofread and Assign: those wrap) on one row */
 .acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 3px; border: 1px solid transparent; }
 .acct .who:hover { background: var(--hover); }
 .acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
@@ -494,9 +496,8 @@ table.ladder td.none { color: var(--muted); }
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
-    <a href="/primer/">Primer</a>
     <a href="/about/">About</a>
-    <a href="/editor/">Editor</a>
+    <a class="ed" href="/editor/">Editor</a>
   </nav>
   <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
 </header>
