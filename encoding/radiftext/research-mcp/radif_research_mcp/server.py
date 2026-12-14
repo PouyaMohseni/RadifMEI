@@ -34,7 +34,9 @@ notes, signs_per_100_notes, sign:<name>, sign_rate:<name>. The music tools: pitc
 on), interval_profile (how the melody moves), sign_profile (which signs, how often, by family: radif, western,
 unexplained; by_pitch=true says which notes carry each sign), pitch_signs (for each pitch, which signs it carries),
 seyir (the path through the mode, part by part), motifs (the commonest interval or contour figures), find_melody
-(where a melody occurs: places only), compare (one gusheh across books).
+(where a melody occurs: places only), find_signs (where signs follow one another: tekiyeh then riz), find_rhythm
+(where a rhythm occurs: 8 16 16 4), find_text (where words of a poem are sung or printed, Persian or Latin), compare
+(one gusheh across books).
 
 The lego tools combine with everything else. A note filter, notes={feature: value(s)}, picks notes by what they are
 (pitch, degree from the ending note, note value, length against the piece's median), how they move (interval_in,
@@ -49,8 +51,9 @@ whose names can then go together in a gushehs filter. Books spell gushehs differ
 so to count a gusheh across books group by gusheh_merged (one row per gusheh, its spellings merged by their
 consonants) or filter with gusheh_like. batch asks up to ten questions in one request.
 
-Filters (any tool): book/books, mode/modes (dastgah or avaz), gusheh/gushehs, instrument, school, kind (dastgah or
-avaz), gusheh_like (a gusheh under all its spellings and scripts: "Mokhalef" also finds مخالف and Moxālef),
+Filters (any tool): book/books, mode/modes (dastgah or avaz), gusheh/gushehs, instrument, school, transcriber,
+narration (the master whose radif a book gives: Mirza Abdollah, Abdollah Davami, Mirza Hossein Qoli ...; a teacher's
+own method is named by its narrator), kind (dastgah or avaz), gusheh_like (a gusheh under all its spellings and scripts: "Mokhalef" also finds مخالف and Moxālef),
 year_min, year_max, proofread_only, measured (measured or free), exclude_books, exclude_gushehs (exact names). Names are matched without accents or case (daramad finds Darāmad); every
 answer's scope says how many pieces and books it was made from, how many are proofread, and which names matched:
 check that the match is what you meant.
@@ -169,7 +172,7 @@ def about() -> dict:
 def values(field: str, filters: dict | None = None, limit: int = 100) -> dict:
     """The values a field takes, with how many pieces (and proofread pieces) each has.
 
-    field: book, year, instrument, school, mode (dastgah or avaz), kind, gusheh (with the modes it is in),
+    field: book, year, instrument, school, transcriber, narration, mode (dastgah or avaz), kind, gusheh (with the modes it is in),
     gusheh_merged (gushehs with their spellings across books and scripts merged, with the spellings), proofread, measured,
     sign (every sign written: its family radif / western / unexplained, its type, how often, in how many pieces), or
     pitch (every spelled pitch, with its number of notes).
@@ -183,7 +186,7 @@ def query(filters: dict | None = None, group_by: list[str] | None = None, metric
           sort: str | None = None, limit: int = 50, notes: dict | None = None) -> dict:
     """Count and compare anything per piece, grouped as you like: the general question tool.
 
-    group_by: up to three of book, year, instrument, school, mode, kind, gusheh, gusheh_merged (one row per gusheh
+    group_by: up to three of book, year, instrument, school, transcriber, narration, mode, kind, gusheh, gusheh_merged (one row per gusheh
     across its spellings and scripts), proofread, measured, piece.
     metrics: pieces, gushehs, modes, books, notes, grace_notes, length_beats, systems, timed_pieces, signs,
     radif_signs, western_signs, unexplained_signs, signs_per_100_notes, signed_notes_share, range_quarter_tones,
@@ -264,6 +267,35 @@ def find_melody(query: str, filters: dict | None = None, match: str = "exact", i
     many pieces: is the figure a dastgah's own or shared?"""
     return _ask("find_melody", query=query, filters=filters, match=match, ignore_grace=ignore_grace,
                 merge_repeats=merge_repeats, limit=limit, group_by=group_by)
+
+
+@mcp.tool(annotations=READ)
+def find_signs(query: str, filters: dict | None = None, ignore_grace: bool = True, limit: int = 30,
+               group_by: list[str] | None = None) -> dict:
+    """Where notes in a row carry these signs (ornaments, strokes, marks): one word per note, a sign's name as
+    values("sign") gives it (tekiyeh, riz, rast, chap, dorrab, naleh, staccato, trill ...), names joined by | for either
+    (riz|dorrab), * any note, - a note with no sign. "tekiyeh * riz": a tekiyeh, any note, a riz; "rast chap rast chap":
+    a plectrum pattern. Gives the number of matches, the gushehs they are in and their places; group_by: how often
+    per 1,000 notes in each group."""
+    return _ask("find_signs", query=query, filters=filters, ignore_grace=ignore_grace, limit=limit, group_by=group_by)
+
+
+@mcp.tool(annotations=READ)
+def find_rhythm(query: str, filters: dict | None = None, limit: int = 30, group_by: list[str] | None = None) -> dict:
+    """Where a rhythm occurs (2 to 16 notes, grace notes left out): note values as numbers (4 a quarter, 8 an eighth,
+    16 a 16th, 2 a half, 1 a whole; a dot after one dots it: "8. 16 4") or words (quarter eighth eighth), * any value.
+    Written lengths: a tuplet's notes match only *. Places only, as find_melody; group_by: how often per group."""
+    return _ask("find_rhythm", query=query, filters=filters, limit=limit, group_by=group_by)
+
+
+@mcp.tool(annotations=READ)
+def find_text(query: str, filters: dict | None = None, where: str = "both", limit: int = 30,
+              group_by: list[str] | None = None) -> dict:
+    """Where words of a poem are: sung under the notes (the syllables as the book writes them, Persian script or Latin
+    transliteration; a word's syllables are joined, so "beruye" finds be-rū-ye) or printed as a line of the poem under
+    the music. where: sung, poem or both. Accents, spaces and Persian letter forms (ي ی, ك ک) do not matter. Places
+    only (book, gusheh, page, system), each with in: sung or poem; group_by: how often per group."""
+    return _ask("find_text", query=query, filters=filters, where=where, limit=limit, group_by=group_by)
 
 
 @mcp.tool(annotations=READ)
@@ -377,7 +409,7 @@ def note_table(by: list[str], filters: dict | None = None, notes: dict | None = 
 def pivot(rows: str = "gusheh", cols: str = "book", metric: str = "pieces", filters: dict | None = None,
           notes: dict | None = None, limit: int = 60) -> dict:
     """Any query metric as a table, one field down (rows) and one across (cols), blank where a pair has no pieces.
-    Fields: book, year, instrument, school, mode, kind, gusheh, proofread, measured. Examples: which gushehs each book
+    Fields: book, year, instrument, school, transcriber, narration, mode, kind, gusheh, proofread, measured. Examples: which gushehs each book
     has (filters={"mode": "Shur"}); whether a book's ornament rate holds across dastgahs (rows="book", cols="mode",
     metric="signs_per_100_notes"); how microtonal each dastgah is in each book (rows="mode", metric="koron_share")."""
     return _ask("pivot", rows=rows, cols=cols, metric=metric, filters=filters, notes=notes, limit=limit)
@@ -484,6 +516,8 @@ QUESTIONS = [
     ("Rhythm", [
         ("Which books write the music measured, which in free meter, and how dense are their rhythms?",
          'rhythm_profile(group_by=["book"])'),
+        ("Where does a rhythmic figure (a dotted eighth and a 16th before a quarter) occur, and in which dastgahs?",
+         'find_rhythm("8. 16 4", group_by=["mode"])'),
     ]),
     ("Ornament and performance signs", [
         ("How many ornaments does each book write, radif signs against Western marks?",
@@ -496,6 +530,17 @@ QUESTIONS = [
         ("Which signs go together, and what are the plectrum (rast/chap) patterns?", 'sign_pairs(group_by=["instrument"])'),
         ("What sets one transcriber's notation apart?", 'contrast(a={"book": B}, b={"exclude_books": [B]}, what="signs")'),
         ("Which books use signs no preface explains?", 'values("sign", filters=...) (family "unexplained")'),
+        ("Where do two ornaments follow each other (a tekiyeh, then a riz), and in which books most?",
+         'find_signs("tekiyeh * riz", group_by=["book"])'),
+    ]),
+    ("Poems and lineage", [
+        ("Where is a line of a poem sung, or printed under the music, and in which avazes?",
+         'find_text("ey sarv-e nāz", group_by=["mode"]); find_text("حیرت", where="poem")'),
+        ("Do the books of one master's radif (narration) agree more with each other than with the others?",
+         'query(group_by=["narration", "book"], metrics=["signs_per_100_notes", "range_quarter_tones"]); '
+         'contrast(a={"narration": "Mirza Abdollah"}, b={"narration": "Abdollah Davami"}, what="intervals")'),
+        ("Does one transcriber notate the same way across the radifs he transcribed?",
+         'query(filters={"transcriber": T}, group_by=["book"], metrics=["signs_per_100_notes"])'),
     ]),
     ("Names and canon (lego)", [
         ("Which gushehs are one gusheh under different spellings or scripts across the books?",

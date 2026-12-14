@@ -22,6 +22,12 @@ from pathlib import Path
 import numpy as np
 
 INDEX_JS = Path(__file__).with_name("research_index.js")
+# each book's transcriber and narration (the master whose radif it is; else its narrator), from the edition model
+# (osf_upload/radif_model.json, written here by build.py)
+try:
+    BOOK_META = json.loads(Path(__file__).with_name("book_meta.json").read_text())
+except (OSError, ValueError):
+    BOOK_META = {}
 MAX_GROUPS = 200
 SEYIR_MAX_PARTS = 40
 MOTIF_MIN_PIECES = 2
@@ -66,7 +72,7 @@ def _load_sign_types():
 class Entry:
     """One indexed piece: its metadata and its notes as arrays."""
     __slots__ = ("id", "updated", "meta", "q", "beats", "grace", "spell", "page", "system", "signs", "systems", "timed",
-                 "feat")
+                 "feat", "syl", "poem")
 
 
 _index = {}
@@ -79,7 +85,9 @@ def corpus_qs():
 
 
 def _meta(p):
+    bm = BOOK_META.get(p.book.name) or {}
     return {"book": p.book.name, "year": p.book.year, "instrument": p.book.instrument or "", "school": p.book.school or "",
+            "transcriber": bm.get("transcriber") or "", "narration": bm.get("narration") or "",
             "mode": p.gusheh.mode.name, "kind": p.gusheh.mode.kind, "gusheh": p.gusheh.name, "page": p.page or "",
             "number": p.number or "", "proofread": bool(p.proofread), "place": p.place}
 
@@ -107,6 +115,8 @@ def _entry(p, ix):
     e.page = (pages, np.array([pages.index(n[6]) for n in notes], dtype=np.int16))
     e.system = np.array([n[7] or 0 for n in notes], dtype=np.int16)
     e.signs = {i: tuple(n[9]) for i, n in enumerate(notes) if n[9]}
+    e.syl = {i: n[10] for i, n in enumerate(notes) if len(n) > 10 and n[10]}
+    e.poem = {i: n[11] for i, n in enumerate(notes) if len(n) > 11 and n[11]}
     e.systems, e.timed = (ix or {}).get("systems", 0), bool((ix or {}).get("timed"))
     e.meta["measured"] = "measured" if e.timed else "free"
     e.meta["gusheh_merged"] = gusheh_key(e.meta["gusheh"])
@@ -144,8 +154,10 @@ def norm(s):
     return re.sub(r"[\W_]+", "", "".join(c for c in s if not unicodedata.combining(c)).lower())  # any script's letters
 
 
-FIELDS = ("book", "year", "instrument", "school", "mode", "kind", "gusheh", "gusheh_merged", "proofread", "measured")
+FIELDS = ("book", "year", "instrument", "school", "transcriber", "narration", "mode", "kind", "gusheh", "gusheh_merged",
+          "proofread", "measured")
 FILTER_KEYS = {"book", "books", "mode", "modes", "gusheh", "gushehs", "gusheh_like", "instrument", "school", "kind",
+               "transcriber", "narration",
                "year_min", "year_max", "proofread_only", "exclude_books", "exclude_gushehs", "measured"}
 
 
@@ -167,7 +179,8 @@ def select(es, f):
         raise Bad(f"Unknown filter {sorted(unknown)}; filters: {sorted(FILTER_KEYS)}.")
     matched = {}
     for field, keys in (("book", ("book", "books")), ("mode", ("mode", "modes")), ("gusheh", ("gusheh", "gushehs")),
-                        ("instrument", ("instrument",)), ("school", ("school",)), ("kind", ("kind",))):
+                        ("instrument", ("instrument",)), ("school", ("school",)), ("kind", ("kind",)),
+                        ("transcriber", ("transcriber",)), ("narration", ("narration",))):
         wanted = [w for k in keys for w in _as_list(f.get(k))]
         if not wanted:
             continue
@@ -702,6 +715,147 @@ def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repe
                              per_1000_notes=round(1000 * k / n, 2) if n else 0))
         out["by_group"] = rows
     return out
+
+
+def _place(e, i):
+    pages, pix = e.page
+    return {"piece": e.id, "book": e.meta["book"], "mode": e.meta["mode"], "gusheh": e.meta["gusheh"],
+            "page": pages[pix[i]] if len(pix) else e.meta["page"], "system": int(e.system[i]), "proofread": e.meta["proofread"]}
+
+
+def _found(es, matched, query, hits, per_e, limit, gb):
+    """A search's answer: how many places, by gusheh, the first places, and with group_by how often per group."""
+    per = Counter((h["book"], h["mode"], h["gusheh"]) for h in hits)
+    out = {"scope": scope(es, matched), "query": query, "matches": len(hits),
+           "by_gusheh": [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(50)],
+           "places": hits[:max(1, min(int(limit or 30), 500))]}
+    if gb:
+        rows = []
+        for key, grp in grouped(es, gb)[:MAX_GROUPS]:
+            n = sum(int((~e.grace).sum()) for e in grp)
+            k = sum(per_e[e.id] for e in grp)
+            rows.append(dict(label(key, gb), pieces=len(grp), pieces_with=sum(per_e[e.id] > 0 for e in grp), matches=k,
+                             per_1000_notes=round(1000 * k / n, 2) if n else 0))
+        out["by_group"] = rows
+    return out
+
+
+def _sign_names(names):
+    """A note's signs as they are asked for: riz, tekiyeh, staccato (radif:riz and western:staccato are the same)."""
+    return {x.split(":", 1)[1] if x.split(":", 1)[0] in ("radif", "western") else x for x in names}
+
+
+def find_signs(query_text, f=None, ignore_grace=True, limit=30, group_by=None):
+    """Where notes in a row carry these signs: one word a note, a sign's name (tekiyeh, riz, rast, chap, dorrab,
+    staccato, trill ...), names joined by | for either (riz|dorrab), * any note, - a note with no sign. "tekiyeh * riz":
+    a tekiyeh, any note, then a riz. Only places are returned."""
+    es, matched = select(entries(), f)
+    gb = check_group(group_by)
+    toks = str(query_text or "").replace(",", " ").split()
+    if not 1 <= len(toks) <= SEARCH_LEN[1]:
+        raise Bad(f"Give 1 to {SEARCH_LEN[1]} notes' signs: tekiyeh riz, rast * chap, riz|dorrab, - (no sign).")
+    known = {n for e in es for ss in e.signs.values() for n in _sign_names(ss)}
+    pat = []
+    for t in toks:
+        if t in ("*", "-"):
+            pat.append(t)
+            continue
+        alts = {norm(a) for a in t.split("|") if a}
+        bad = [a for a in alts if a not in {norm(k) for k in known}]
+        if bad:
+            raise Bad(f"No sign named {bad[0]!r} in this scope; values(field='sign') lists them.")
+        pat.append(alts)
+    if all(x in ("*", "-") for x in pat):
+        raise Bad("Name one sign at least.")
+    hits, per_e = [], Counter()
+    for e in es:
+        idx = _melody(e, ignore_grace)
+        have = [{norm(n) for n in _sign_names(e.signs.get(int(i), ()))} for i in idx]
+        for i in range(len(idx) - len(pat) + 1):
+            if all(x == "*" or (x == "-" and not have[i + j]) or (isinstance(x, set) and have[i + j] & x)
+                   for j, x in enumerate(pat)):
+                hits.append(_place(e, int(idx[i])))
+                per_e[e.id] += 1
+    return _found(es, matched, {"signs": toks, "notes": len(pat)}, hits, per_e, limit, gb)
+
+
+RHYTHM_WORDS = {"1": 4, "whole": 4, "2": 2, "half": 2, "4": 1, "quarter": 1, "8": .5, "eighth": .5, "16": .25, "16th": .25,
+                "32": .125, "32nd": .125, "64": .0625, "64th": .0625}
+
+
+def find_rhythm(query_text, f=None, limit=30, group_by=None):
+    """Where a rhythm occurs: note values in a row, as numbers (4 a quarter, 8 an eighth, 16 a 16th, 2 a half; a dot
+    after one dots it: 8. 16 4) or words (quarter, eighth), * any value. Grace notes are left out; written lengths
+    (a tuplet's notes match only *). Only places are returned."""
+    es, matched = select(entries(), f)
+    gb = check_group(group_by)
+    toks = str(query_text or "").replace(",", " ").split()
+    if not 2 <= len(toks) <= SEARCH_LEN[1]:
+        raise Bad(f"Give 2 to {SEARCH_LEN[1]} note values: 8 16 16 4, 8. 16, quarter eighth eighth.")
+    pat = []
+    for t in toks:
+        if t == "*":
+            pat.append(None)
+            continue
+        m = re.fullmatch(r"([a-z0-9]+)(\.*)", t.lower())
+        if not m or m.group(1) not in RHYTHM_WORDS:
+            raise Bad(f"Cannot read {t!r}: note values as 4 (quarter), 8, 16, 2, 1, a dot after one dots it (8.), * any.")
+        v, d = RHYTHM_WORDS[m.group(1)], len(m.group(2))
+        pat.append(v * (2 - 0.5 ** d))
+    hits, per_e = [], Counter()
+    for e in es:
+        idx = _melody(e, True)
+        b = e.beats[idx]
+        for i in range(len(idx) - len(pat) + 1):
+            if all(x is None or abs(float(b[i + j]) - x) < 1e-3 for j, x in enumerate(pat)):
+                hits.append(_place(e, int(idx[i])))
+                per_e[e.id] += 1
+    return _found(es, matched, {"rhythm": toks, "notes": len(pat)}, hits, per_e, limit, gb)
+
+
+_FA = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ة": "ه", "أ": "ا", "إ": "ا", "آ": "ا", "ؤ": "و", "ۀ": "ه"})
+
+
+def text_key(t):
+    """Text as it is searched: no accents, case, spaces, hyphens or marks; Persian letters in one form (ي ی, ك ک)."""
+    t = unicodedata.normalize("NFKD", str(t or "").translate(_FA))
+    t = "".join(ch for ch in t if not unicodedata.combining(ch)).lower()
+    return "".join(ch for ch in t if ch.isalnum())
+
+
+def find_text(query_text, f=None, where="both", limit=30, group_by=None):
+    """Where words of a poem are: in the syllables sung under the notes (written as the book writes them, Persian or
+    Latin; a word's syllables are joined, so "beruye" finds be-rū-ye), or in a line of the poem printed under the
+    music (where="sung", "poem" or "both"). Accents, spaces and Persian letter forms do not matter. Only places are
+    returned, with in: sung or poem."""
+    es, matched = select(entries(), f)
+    gb = check_group(group_by)
+    if where not in ("both", "sung", "poem"):
+        raise Bad("where: sung, poem or both.")
+    q = text_key(query_text)
+    if len(q) < 2:
+        raise Bad("Give a word or a few (two letters at least).")
+    hits, per_e = [], Counter()
+    for e in es:
+        if where in ("both", "sung") and e.syl:
+            keys, at = [], []
+            for i in sorted(e.syl):
+                k = text_key(e.syl[i])
+                keys.append(k)
+                at.extend([i] * len(k))
+            run = "".join(keys)
+            start = run.find(q)
+            while start >= 0:
+                hits.append(dict(_place(e, at[start]), **{"in": "sung"}))
+                per_e[e.id] += 1
+                start = run.find(q, start + len(q))
+        if where in ("both", "poem"):
+            for i, line in sorted(e.poem.items()):
+                n = text_key(line).count(q)
+                for _ in range(n):
+                    hits.append(dict(_place(e, i), **{"in": "poem"}))
+                    per_e[e.id] += 1
+    return _found(es, matched, {"text": str(query_text), "where": where}, hits, per_e, limit, gb)
 
 
 def compare(gusheh, mode=None, books=None, pitch="relative_final"):

@@ -21,6 +21,9 @@ two pieces.
 | `seyir` | the path through the mode, part by part (after Bozkurt's seyir for makam) |
 | `motifs` | the commonest interval or contour figures, in two or more pieces |
 | `find_melody` | where a melody (notes, intervals or contour) occurs: places only |
+| `find_signs` | where signs follow one another (`tekiyeh * riz`, `riz\|dorrab`, `-` a note with none): places only |
+| `find_rhythm` | where a rhythm occurs (`8. 16 4`): places only |
+| `find_text` | where words of a poem are sung or printed (Persian or Latin, accents and spaces ignored): places only |
 | `compare(gusheh)` | one gusheh across the books, side by side |
 | `endings` | how pieces end: ending notes, closing figures (forud) shared by two or more pieces, line-end notes |
 | `pitch_set` | the pitch classes used, the koron and sori ones, and how much of the music is on them |
@@ -41,7 +44,8 @@ two pieces.
 | `research_questions` | the questions below, each with the calls that answer it (also the resource `radif://questions`) |
 
 Every tool takes `filters`: `book`/`books`, `mode`/`modes` (dastgah or avaz), `gusheh`/`gushehs`, `gusheh_like` (a
-gusheh under all its spellings and scripts), `instrument`, `school`, `kind`, `year_min`, `year_max`, `proofread_only`,
+gusheh under all its spellings and scripts), `instrument`, `school`, `transcriber`, `narration` (the master whose
+radif a book gives), `kind`, `year_min`, `year_max`, `proofread_only`,
 `measured`, `exclude_books`, `exclude_gushehs`. Names match without accents or case, and every answer's `scope` says
 which names matched, how many pieces and books it rests on, and how many of them are proofread.
 

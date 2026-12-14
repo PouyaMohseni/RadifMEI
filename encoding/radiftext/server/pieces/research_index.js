@@ -1,13 +1,15 @@
 // The notes of pieces with their signs, for the research API (research.py): what is computed from a piece on the
 // server; none of it leaves the server as it is, only counts and shares made from it. For each RadifText on stdin (a
 // JSON list) one object, or null when the text does not convert:
-//   {notes: [[q, letter, accidental, octave, beats, grace, page, system, bar, [sign, ...]], ...], systems, timed}
+//   {notes: [[q, letter, accidental, octave, beats, grace, page, system, bar, [sign, ...], syllable, poem], ...], systems, timed}
+// syllable: the sung one ("pā-" when its word goes on, "" none); poem: a line of the poem printed from this note ("" none)
 // q: the pitch in quarter tones (24 to the octave, C0 = 0); beats: the written length in quarters (tuplets counted),
 // 0 for a grace note; a sign is "radif:<name>" for a sign of the radif taxonomy (its RadifText name: riz, tekiyeh,
 // rast, naleh, f2 ...), "western:<name>" for a mark of common notation (staccato, accent, fermata, mf ...), or
 // "unexplained:<book>.<id>" for a book's sign no source explains.
 // The melody only, as notes_index.js: the first staff's first layer.
 const path = require("path"), fs = require("fs");
+const { marks } = require("./note_marks.js");
 const RT = require(process.env.RADIFTEXT || [path.join(__dirname, "../radiftext.js"), path.join(__dirname, "../../radiftext.js")].find((p) => fs.existsSync(p)));
 
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -113,7 +115,10 @@ function index(rt) {
       trill: "trill", mordent: "mordent", ornam: "ornament" };
     n[9].push("western:" + (names[el] || el));
   }
+  const mk = marks(r.mei, RT.SIGNS);
+  for (const [id, n] of byId) { const k = mk.get(id); n.push(k ? k.syl : "", k ? k.poem : ""); }
   for (const n of notes) {
+    if (n.length < 12) n.push("", "");
     n[0] = (n[3] * 12 + (STEP[n[1]] ?? 0)) * 2 + (ACC_Q[n[2]] ?? 0);
     n[2] = ACC_NAME[n[2]] || "";
   }

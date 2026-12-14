@@ -727,6 +727,37 @@ class Research(TestCase):
         st, out = self.call("post", "research/find_melody", {"query": "D5 C5"}, tok)
         self.assertEqual(st, 400)
 
+    def test_sign_rhythm_and_text_search_give_places(self):
+        tok = self.research_token()["token"]
+        st, out = self.call("post", "research/find_signs", {"query": "riz tekiyeh"}, tok)
+        self.assertEqual((st, out["matches"]), (200, 0), out)  # the riz is on D5, the tekiyeh two notes later
+        st, out = self.call("post", "research/find_signs", {"query": "riz * tekiyeh", "group_by": ["book"]}, tok)
+        self.assertEqual((st, out["matches"], out["places"][0]["book"]), (200, 1, "Talai 1995"), out)
+        st, out = self.call("post", "research/find_signs", {"query": "rast|tekiyeh"}, tok)
+        self.assertEqual(out["matches"], 5)
+        self.assertEqual(self.call("post", "research/find_signs", {"query": "nosuchsign"}, tok)[0], 400)
+        st, out = self.call("post", "research/find_rhythm", {"query": "4 4 4 2"}, tok)
+        self.assertEqual((st, out["matches"]), (200, 2), out)
+        st, out = self.call("post", "research/find_rhythm", {"query": "8 8 4"}, tok)
+        self.assertEqual(out["matches"], 1)
+        Piece(owner=self.boss, rt=self.HEAD.format(book="Massoudieh 1985", g="Gabri", page="69")
+              + 'G4/8 "na-" A4/8 "zar" Bk4/4 "kard" [poem "نه از حیرت"] C5/2 ||\n').save(by=self.boss)
+        st, out = self.call("post", "research/find_text", {"query": "nazar"}, tok)
+        self.assertEqual((st, out["matches"], out["places"][0]["in"]), (200, 1, "sung"), out)
+        st, out = self.call("post", "research/find_text", {"query": "حيرت"}, tok)  # Arabic ي finds Persian ی
+        self.assertEqual((out["matches"], out["places"][0]["in"]), (1, "poem"), out)
+        self.assertNotIn("zar", json.dumps(out))
+
+    def test_the_site_counts_without_a_sign_in(self):
+        st, out = self.call("post", "research/query", {"group_by": ["book"], "metrics": ["pieces"]})
+        self.assertEqual(st, 200, out)
+        st, out = self.call("post", "research/find_signs", {"query": "riz"})
+        self.assertEqual(st, 200, out)
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "D5 C5 Bk4"})[0], 401)
+        self.assertEqual(self.call("post", "research/compare", {"gusheh": "daramad"})[0], 401)
+        st, out = self.call("post", "research/batch", {"calls": [{"tool": "query", "args": {}}, {"tool": "compare", "args": {"gusheh": "x"}}]})
+        self.assertEqual((out["results"][0].get("answer") is not None, out["results"][1]["status"]), (True, 401), out)
+
     def test_motifs_need_two_pieces(self):
         tok = self.research_token()["token"]
         st, out = self.call("post", "research/motifs", {"length": 2, "min_pieces": 1}, tok)
