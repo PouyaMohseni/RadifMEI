@@ -776,7 +776,7 @@ const spanPages = (it) => ((it.meta && it.meta.span && it.meta.span.pages) || []
 function pageCrop(x, alt) {
   const d = document.createElement("div"), i = new Image(), [t, b] = x.band;
   d.className = "crop"; d.style.aspectRatio = `${x.w} / ${b - t}`;
-  i.decoding = "async"; i.alt = alt; i.src = atApi(x.image); i.style.marginTop = `${(-t / x.w) * 100}%`;
+  i.decoding = "async"; i.loading = "lazy"; i.alt = alt; i.src = atApi(x.image); i.style.marginTop = `${(-t / x.w) * 100}%`;
   d.appendChild(i);
   // a shared system's other part (the piece before or after it): covered, the cut drawn
   for (const [x0, y0, x1, y1] of x.hide || []) { const m = document.createElement("i");

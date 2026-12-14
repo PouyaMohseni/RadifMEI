@@ -1508,7 +1508,8 @@ def image(request, name):
     if not path.exists() or not (public or key_ok(name, request.GET.get("k", ""))):
         raise Http404  # not approved, and no key: as if it were not there
     r = FileResponse(open(path, "rb"), content_type=TYPES[name.rsplit(".", 1)[1]])
-    r["Cache-Control"] = "public, max-age=86400" if public else "private, max-age=3600"
+    # a file's name is its picture's (it does not change under it): kept 30 days; with a key, as long as the key lasts
+    r["Cache-Control"] = "public, max-age=2592000" if public else "private, max-age=172800"
     r["X-Content-Type-Options"] = "nosniff"
     return r
 
