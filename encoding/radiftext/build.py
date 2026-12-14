@@ -272,7 +272,7 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
              .replace('title="Radif Editor"', 'title="Digital Corpus of the Radif"').replace('aria-label="Radif Editor"', 'aria-label="Digital Corpus of the Radif"'))
     brand = re.sub(r'<text[^>]*>editor</text>', '', brand)
     src = (HERE / "corpus_template.html").read_text()
-    for mode, title in (("compare", "Compare"), ("search", "Search"), ("dastgah", "Dastgah"), ("books", "Corpus"), ("proofread", "Proofread"), ("assign", "Assign")):
+    for mode, title in (("compare", "Analysis"), ("search", "Search"), ("dastgah", "Dastgah"), ("books", "Corpus"), ("proofread", "Proofread"), ("assign", "Assign")):
         page = (src.replace("{{PAGE_TITLE}}", title).replace("{{MODE}}", mode).replace("{{BRAND}}", brand)
                    .replace("{{VEROVIO_VERSION}}", VEROVIO).replace("{{DATA_JS}}", js_data)
                    .replace("{{CONVERTER_JS}}", (HERE / "radiftext.js").read_text().split("// ------------------------------------------------------------------ command line")[0])
@@ -285,15 +285,19 @@ def corpus_pages(site, js_data, fonts, examples, aligns, template):
         body = externalize(page, site / "assets", "/assets/")
         t = re.search(r"<title>.*?</title>\n?", body)
         body = body.replace(t.group(0), "", 1)
-        out = "corpus" if mode == "books" else mode  # the Corpus page is at /corpus/; /books/ forwards there
+        out = MOVED.get(mode, mode)  # the Corpus page is at /corpus/, Analysis at /analysis/; their old addresses forward there
         (site / out).mkdir(exist_ok=True)
         (site / out / "index.html").write_text(site_head(t.group(0)) + body + "\n</body>\n</html>\n")
-    (site / "books").mkdir(exist_ok=True)
-    (site / "books" / "index.html").write_text(
-        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Corpus | Digital Corpus of the Radif</title>'
-        '<link rel="canonical" href="/corpus/"><meta http-equiv="refresh" content="0; url=/corpus/">'
-        '<script>location.replace("/corpus/" + location.search + location.hash)</script></head>'
-        '<body><a href="/corpus/">Corpus</a></body></html>\n')
+    for old, new in MOVED.items():
+        (site / old).mkdir(exist_ok=True)
+        (site / old / "index.html").write_text(
+            f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{new.title()} | Digital Corpus of the Radif</title>'
+            f'<link rel="canonical" href="/{new}/"><meta http-equiv="refresh" content="0; url=/{new}/">'
+            f'<script>location.replace("/{new}/" + location.search + location.hash)</script></head>'
+            f'<body><a href="/{new}/">{new.title()}</a></body></html>\n')
+
+
+MOVED = {"books": "corpus", "compare": "analysis"}  # pages renamed: the old address forwards to the new
 
 
 def editor(js_data):

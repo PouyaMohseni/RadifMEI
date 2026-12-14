@@ -490,7 +490,7 @@ table.ladder td.none { color: var(--muted); }
   {{BRAND}}
   <nav class="tabs" aria-label="Pages">
     <a href="/corpus/" id="tabbooks">Corpus</a>
-    <a href="/compare/" id="tabcompare">Compare</a>
+    <a href="/analysis/" id="tabcompare">Analysis</a>
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
@@ -1117,7 +1117,7 @@ function comparePage() {
     const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []);
     const hk = (x) => encodeURIComponent(x).replace(/%20/g, " ").replace(/%2F/g, "/");
     history.replaceState(null, "", "#" + hk(k) + (k2 ? "~" + hk(k2) : ""));
-    document.title = `${k}${k2 ? " vs " + k2 : ""} | Compare | Digital Corpus of the Radif`;
+    document.title = `${k}${k2 ? " vs " + k2 : ""} | Analysis | Digital Corpus of the Radif`;
     const whole = !k.includes(" / ") || (k2 && !k2.includes(" / "));
     const cols = columns(); melodyView(cols); signTable(cols);
     const box = $("pieces"); box.innerHTML = "";
@@ -1660,7 +1660,7 @@ function dastgahPage() {
     const inCorpus = CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name));
     return `<section class="dg" id="${esc(gnorm(d.name))}"><header><h2>${esc(d.name)}</h2><span class="fa" lang="fa" dir="rtl">${esc(d.fa)}</span>
       <span class="meta">${esc([d.kind, d.base ? "on " + d.base + " in the sources' examples" : "", d.counted ? "degrees from " + d.counted + "'s base" : ""].filter(Boolean).join(" · "))}</span>
-      ${inCorpus ? `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>` : ""}</header>
+      ${inCorpus ? `<span class="links"><a href="/analysis/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>` : ""}</header>
       <div class="tablewrap"><table class="ladder"><thead>${head}</thead><tbody>${body}</tbody></table></div></section>`;
   });
   $("dgdiff").innerHTML = diffs.join("") + `<li>Classification: most writers hang Abu Ata, Bayat-e Tork, Afshari and Dashti on Shur and Bayat-e Esfahan on Homayun; Farhat counts all twelve as modal systems and puts Bayat-e Esfahan apart from Homayun (Farhat; English Wikipedia, Dastgāh).</li>`
@@ -1668,7 +1668,7 @@ function dastgahPage() {
     + `<li>Bayat-e Tork's ending: on the shahed (the 3rd) in most radifs, on the 2nd or the base in others (Farhat pp. 43–44; Fakhreddini p. 227).</li>`;
   $("dgcards").innerHTML = cards.join("");
   if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
-  loadList().then(() => { /* the Compare links need the server's pieces */ for (const d of THEORY.dastgahs) { const sec = document.getElementById(gnorm(d.name)); if (sec && !sec.querySelector(".links") && CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name))) sec.querySelector("header").insertAdjacentHTML("beforeend", `<span class="links"><a href="/compare/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>`); } });
+  loadList().then(() => { /* the Compare links need the server's pieces */ for (const d of THEORY.dastgahs) { const sec = document.getElementById(gnorm(d.name)); if (sec && !sec.querySelector(".links") && CORPUS.some((it) => gnorm(it.mode) === gnorm(d.name))) sec.querySelector("header").insertAdjacentHTML("beforeend", `<span class="links"><a href="/analysis/#${esc(encodeURIComponent(d.name))}">Compare its pieces</a></span>`); } });
 }
 // ================================================================ Books: each book's pieces, as far as this person may see them
 // The list comes from the server's corpus, which holds only the pieces this person may see: a book whose pieces are
@@ -1773,7 +1773,7 @@ function booksPage() {
   const byYear = (a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b);
   const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
     return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
-  const cmp = (mode, g) => `/compare/#${esc(encodeURIComponent(g ? mode + " / " + g : mode))}`;
+  const cmp = (mode, g) => `/analysis/#${esc(encodeURIComponent(g ? mode + " / " + g : mode))}`;
   // the filters beside the tabs: instrument, school, dastgah or avaz, gusheh (of that dastgah), and words found in a book's
   // name, its author, a dastgah or a gusheh (Latin or Persian)
   const FL = { q: "", inst: "", school: "", mode: "", gusheh: "" };
