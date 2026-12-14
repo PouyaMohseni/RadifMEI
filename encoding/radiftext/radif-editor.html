@@ -7979,6 +7979,8 @@ function drawCrop() {
   if (!sp || !sp.pages || !sp.pages.length || !dims || dims.length !== urls.length || img.hidden || !img.naturalWidth) { if (m) m.hidden = true; return; }
   if (!m) { m = document.createElement("div"); m.id = "cropmask"; m.className = "cropmask"; img.after(m); }
   const name = (u) => String(u).split("?")[0].split("/").pop(), L = pageLayout(dims), W = L.W, rects = [];
+  // the crop is on the book's scanned pages: a piece shown on pages of its own (none of them the book's) is shown whole
+  if (!urls.some((u) => sp.pages.some((x) => name(x.image) === name(u)))) { if (m) m.hidden = true; return; }
   const H = dims.reduce((t, d, k) => Math.max(t, L.tops[k] + Math.round(d[1] * L.s[k])), 0);
   urls.forEach((u, k) => {
     const pg = sp.pages.find((x) => name(x.image) === name(u)), s = L.s[k], top = L.tops[k], w = dims[k][0], h = dims[k][1];
