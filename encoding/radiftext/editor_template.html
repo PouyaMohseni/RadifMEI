@@ -41,12 +41,17 @@ select, button { font: 500 13px/1 var(--f-body); color: var(--ink); background: 
 button:hover, select:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#helpbtn, #guidebtn { width: 32px; padding: 7px 0; }
-#guidebtn { font: italic 600 14px/1 Georgia, serif; }
+#helpbtn { width: 32px; padding: 7px 0; }
 .viewlist select { margin: 2px 6px 4px; }
 .viewlist button[aria-pressed]::before { content: ""; display: inline-block; width: 16px; }
 .viewlist button[aria-pressed="true"]::before { content: "✓"; color: var(--accent); }
-dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { font-weight: 400; } dialog.guidedlg .dlg-h .gdlang { margin-left: auto; }
+dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { font-weight: 400; } dialog.guidedlg .dlg-h .gdlang { margin-inline-start: auto; }
+#guide .dlg-b[hidden], #synbody [hidden] { display: none; }
+/* a phone: the title and close on the first row, the two switches on the next */
+@media (max-width: 600px) { dialog.guidedlg .dlg-h { flex-wrap: wrap; row-gap: 8px; } dialog.guidedlg #guideclose { order: 1; margin-inline-start: auto; }
+  dialog.guidedlg .dlg-h .seg { order: 2; } #gdtitle { flex: 1 1 calc(100% - 64px); } }
+/* the header keeps its place in both languages: the title and the Syntax tab as wide as their longer word */
+#gdtitle { min-width: 4.2em; } #gdsyn { min-width: 7.2em; } #gdtitle:lang(fa), #gdsyn:lang(fa) { font-family: var(--f-fa); }
 #gdfa { font-family: var(--f-fa); }
 .guide[dir="rtl"] { font-family: var(--f-fa); font-size: 14px; line-height: 1.8; }
 .guide[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
@@ -58,8 +63,8 @@ dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { font-weight:
 .guide p, .guide ul { margin: 0 0 8px; } .guide ul { padding-left: 20px; } .guide li { margin: 2px 0; }
 .guide code { font: 12.5px/1.4 var(--f-mono); color: var(--accent); }
 .guide pre { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; overflow-x: auto; }
-.guide pre code { color: var(--ink); white-space: pre; }
-.guide table { border-collapse: collapse; margin: 0 0 10px; } .guide td, .guide th { border-bottom: 1px solid var(--rule); padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
+.guide pre code { color: var(--ink); white-space: pre; } .guide td code { white-space: nowrap; }
+.guide table { border-collapse: collapse; margin: 0 0 10px; min-width: 0; }  /* fits a phone (tables elsewhere keep 480 px and scroll) */ .guide td, .guide th { border-bottom: 1px solid var(--rule); padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
 a.btn { display: inline-flex; align-items: center; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; background: var(--sheet);
   border: 1px solid var(--btn-line); border-radius: 3px; padding: 6px 11px; }
 a.btn:hover { background: var(--hover); border-color: var(--btn-line-low); }
@@ -147,7 +152,7 @@ body.proofing #note { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 3px; }
 nav.links a:hover { background: var(--hover); color: var(--accent); }
-nav.links #helpbtn { margin-left: 4px; } nav.links #guidebtn { margin-left: 2px; }
+nav.links #helpbtn { margin-left: 4px; }
 .filebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .filebtn .ic { width: 14px; height: 14px; }
 .filebtn .chev { width: 9px; height: 9px; color: var(--muted); }
@@ -200,6 +205,24 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 480p
 th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
 th { font: 600 11.5px/1.2 var(--f-body); color: var(--muted); }
 td .fa, .fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
+/* the guide's Syntax tab: its intro and paragraphs; in Persian right to left in Vazirmatn, each piece of code a
+   left-to-right run of its own, the terms in the right column, the tables read from the right */
+.synintro, .help p { margin: 0; font-size: 13px; }
+#synbody .signsh { font: 600 12px/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+#synbody[dir="rtl"] .synintro, .help[dir="rtl"] p { font: 13.5px/1.9 var(--f-fa); }
+.help[dir="rtl"] h3, #synbody[dir="rtl"] .signsh { font: 600 14px/1.5 var(--f-fa); letter-spacing: 0; text-transform: none; color: var(--muted); margin-top: 10px; }
+.help[dir="rtl"] dl { grid-template-columns: fit-content(38%) minmax(0, 1fr); gap: 4px 18px; align-items: baseline; }
+#synbody[dir="rtl"] code.nb { white-space: nowrap; }  /* a short piece of code is never split over two lines */
+/* code with no Persian in it is shown left to right as typed: a bracket alone ([) is never turned round */
+#synbody[dir="rtl"] code.l, .guide[dir="rtl"] code.l { unicode-bidi: bidi-override; direction: ltr; }
+.help[dir="rtl"] dt { direction: ltr; unicode-bidi: isolate; text-align: right; }
+.help[dir="rtl"] dt.w { direction: rtl; font: 600 13px/1.6 var(--f-fa); }
+.help[dir="rtl"] dd { font: 13.5px/1.9 var(--f-fa); }
+#synbody[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+#synbody[dir="rtl"] th, #synbody[dir="rtl"] td { text-align: right; }
+#synbody[dir="rtl"] th { font: 600 12.5px/1.4 var(--f-fa); }
+#synbody td.fa { white-space: nowrap; }
+@media (max-width: 600px) { .help[dir="rtl"] dl { grid-template-columns: minmax(0, 1fr); } .help[dir="rtl"] dt { margin-top: 6px; } }
 /* CodeMirror 5.65.16 (MIT), inlined */
 .CodeMirror{font-family:monospace;height:300px;color:#000;direction:ltr}.CodeMirror-lines{padding:4px 0}.CodeMirror pre.CodeMirror-line,.CodeMirror pre.CodeMirror-line-like{padding:0 4px}.CodeMirror-gutter-filler,.CodeMirror-scrollbar-filler{background-color:#fff}.CodeMirror-gutters{border-right:1px solid #ddd;background-color:#f7f7f7;white-space:nowrap}.CodeMirror-linenumber{padding:0 3px 0 5px;min-width:20px;text-align:right;color:#999;white-space:nowrap}.CodeMirror-guttermarker{color:#000}.CodeMirror-guttermarker-subtle{color:#999}.CodeMirror-cursor{border-left:1px solid #000;border-right:none;width:0}.CodeMirror div.CodeMirror-secondarycursor{border-left:1px solid silver}.cm-fat-cursor .CodeMirror-cursor{width:auto;border:0!important;background:#7e7}.cm-fat-cursor div.CodeMirror-cursors{z-index:1}.cm-fat-cursor .CodeMirror-line::selection,.cm-fat-cursor .CodeMirror-line>span::selection,.cm-fat-cursor .CodeMirror-line>span>span::selection{background:0 0}.cm-fat-cursor .CodeMirror-line::-moz-selection,.cm-fat-cursor .CodeMirror-line>span::-moz-selection,.cm-fat-cursor .CodeMirror-line>span>span::-moz-selection{background:0 0}.cm-fat-cursor{caret-color:transparent}@-moz-keyframes blink{50%{background-color:transparent}}@-webkit-keyframes blink{50%{background-color:transparent}}@keyframes blink{50%{background-color:transparent}}.cm-tab{display:inline-block;text-decoration:inherit}.CodeMirror-rulers{position:absolute;left:0;right:0;top:-50px;bottom:0;overflow:hidden}.CodeMirror-ruler{border-left:1px solid #ccc;top:0;bottom:0;position:absolute}.cm-s-default .cm-header{color:#00f}.cm-s-default .cm-quote{color:#090}.cm-negative{color:#d44}.cm-positive{color:#292}.cm-header,.cm-strong{font-weight:700}.cm-em{font-style:italic}.cm-link{text-decoration:underline}.cm-strikethrough{text-decoration:line-through}.cm-s-default .cm-keyword{color:#708}.cm-s-default .cm-atom{color:#219}.cm-s-default .cm-number{color:#164}.cm-s-default .cm-def{color:#00f}.cm-s-default .cm-variable-2{color:#05a}.cm-s-default .cm-type,.cm-s-default .cm-variable-3{color:#085}.cm-s-default .cm-comment{color:#a50}.cm-s-default .cm-string{color:#a11}.cm-s-default .cm-string-2{color:#f50}.cm-s-default .cm-meta{color:#555}.cm-s-default .cm-qualifier{color:#555}.cm-s-default .cm-builtin{color:#30a}.cm-s-default .cm-bracket{color:#997}.cm-s-default .cm-tag{color:#170}.cm-s-default .cm-attribute{color:#00c}.cm-s-default .cm-hr{color:#999}.cm-s-default .cm-link{color:#00c}.cm-s-default .cm-error{color:red}.cm-invalidchar{color:red}.CodeMirror-composing{border-bottom:2px solid}div.CodeMirror span.CodeMirror-matchingbracket{color:#0b0}div.CodeMirror span.CodeMirror-nonmatchingbracket{color:#a22}.CodeMirror-matchingtag{background:rgba(255,150,0,.3)}.CodeMirror-activeline-background{background:#e8f2ff}.CodeMirror{position:relative;overflow:hidden;background:#fff}.CodeMirror-scroll{overflow:scroll!important;margin-bottom:-50px;margin-right:-50px;padding-bottom:50px;height:100%;outline:0;position:relative;z-index:0}.CodeMirror-sizer{position:relative;border-right:50px solid transparent}.CodeMirror-gutter-filler,.CodeMirror-hscrollbar,.CodeMirror-scrollbar-filler,.CodeMirror-vscrollbar{position:absolute;z-index:6;display:none;outline:0}.CodeMirror-vscrollbar{right:0;top:0;overflow-x:hidden;overflow-y:scroll}.CodeMirror-hscrollbar{bottom:0;left:0;overflow-y:hidden;overflow-x:scroll}.CodeMirror-scrollbar-filler{right:0;bottom:0}.CodeMirror-gutter-filler{left:0;bottom:0}.CodeMirror-gutters{position:absolute;left:0;top:0;min-height:100%;z-index:3}.CodeMirror-gutter{white-space:normal;height:100%;display:inline-block;vertical-align:top;margin-bottom:-50px}.CodeMirror-gutter-wrapper{position:absolute;z-index:4;background:0 0!important;border:none!important}.CodeMirror-gutter-background{position:absolute;top:0;bottom:0;z-index:4}.CodeMirror-gutter-elt{position:absolute;cursor:default;z-index:4}.CodeMirror-gutter-wrapper ::selection{background-color:transparent}.CodeMirror-gutter-wrapper ::-moz-selection{background-color:transparent}.CodeMirror-lines{cursor:text;min-height:1px}.CodeMirror pre.CodeMirror-line,.CodeMirror pre.CodeMirror-line-like{-moz-border-radius:0;-webkit-border-radius:0;border-radius:0;border-width:0;background:0 0;font-family:inherit;font-size:inherit;margin:0;white-space:pre;word-wrap:normal;line-height:inherit;color:inherit;z-index:2;position:relative;overflow:visible;-webkit-tap-highlight-color:transparent;-webkit-font-variant-ligatures:contextual;font-variant-ligatures:contextual}.CodeMirror-wrap pre.CodeMirror-line,.CodeMirror-wrap pre.CodeMirror-line-like{word-wrap:break-word;white-space:pre-wrap;word-break:normal}.CodeMirror-linebackground{position:absolute;left:0;right:0;top:0;bottom:0;z-index:0}.CodeMirror-linewidget{position:relative;z-index:2;padding:.1px}.CodeMirror-rtl pre{direction:rtl}.CodeMirror-code{outline:0}.CodeMirror-gutter,.CodeMirror-gutters,.CodeMirror-linenumber,.CodeMirror-scroll,.CodeMirror-sizer{-moz-box-sizing:content-box;box-sizing:content-box}.CodeMirror-measure{position:absolute;width:100%;height:0;overflow:hidden;visibility:hidden}.CodeMirror-cursor{position:absolute;pointer-events:none}.CodeMirror-measure pre{position:static}div.CodeMirror-cursors{visibility:hidden;position:relative;z-index:3}div.CodeMirror-dragcursors{visibility:visible}.CodeMirror-focused div.CodeMirror-cursors{visibility:visible}.CodeMirror-selected{background:#d9d9d9}.CodeMirror-focused .CodeMirror-selected{background:#d7d4f0}.CodeMirror-crosshair{cursor:crosshair}.CodeMirror-line::selection,.CodeMirror-line>span::selection,.CodeMirror-line>span>span::selection{background:#d7d4f0}.CodeMirror-line::-moz-selection,.CodeMirror-line>span::-moz-selection,.CodeMirror-line>span>span::-moz-selection{background:#d7d4f0}.cm-searching{background-color:#ffa;background-color:rgba(255,255,0,.4)}.cm-force-border{padding-right:.1px}@media print{.CodeMirror div.CodeMirror-cursors{visibility:hidden}}.cm-tab-wrap-hack:after{content:''}span.CodeMirror-selectedtext{background:0 0}.CodeMirror-dialog{position:absolute;left:0;right:0;background:inherit;z-index:15;padding:.1em .8em;overflow:hidden;color:inherit}.CodeMirror-dialog-top{border-bottom:1px solid #eee;top:0}.CodeMirror-dialog-bottom{border-top:1px solid #eee;bottom:0}.CodeMirror-dialog input{border:none;outline:0;background:0 0;width:20em;color:inherit;font-family:monospace}.CodeMirror-dialog button{font-size:70%}
 .left .CodeMirror { height: 100%; min-height: 50vh; background: var(--code-bg); color: var(--ink); font: 13.5px/1.65 var(--f-mono); }
@@ -340,7 +363,7 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   .brand { grid-column: 1 / 4; grid-row: 1; font-size: 16px; margin: 0; }
   nav.links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; margin: 0; min-width: 0; }
   nav.links a { padding: 6px 5px; font-size: 12.5px; }
-  nav.links #helpbtn, nav.links #guidebtn { padding: 6px 8px; margin-left: 2px; width: auto; }
+  nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; width: auto; }
   #exmenu { grid-column: 1 / 4; grid-row: 3; min-width: 0; }
   #exbtn { width: 100%; max-width: none; min-width: 0; }
   /* three rows: the name and account; the pages and ?; the piece, View, File and Share */
@@ -467,7 +490,7 @@ body.aligning .pane.left, body.aligning .split { display: none !important; }
 body.aligning #alignbtn { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 5px 12px; background: var(--sheet); }
-.seg button + button { border-left: 1px solid var(--rule); }
+.seg button + button { border-inline-start: 1px solid var(--rule); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--sheet); }
 .al-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; background: var(--accent-soft); border-bottom: 1px solid var(--pane-line); }
 .al-bar[hidden], .al-time[hidden] { display: none; }
@@ -814,8 +837,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="prlink" href="proofread/" title="Model readings to check and approve" hidden>Proofread</a>
       <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
-      <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
-      <button type="button" id="guidebtn" aria-label="RadifText guide" title="RadifText: how a piece is written">i</button>
+      <button id="helpbtn" aria-label="Guide" title="Guide: RadifText and its syntax, in English or Persian">?</button>
     </nav>
     <span class="acctwrap" id="acctwrap" hidden>
       <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Log in</span></button>
@@ -1078,15 +1100,12 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </dialog>
 
 <dialog id="guide" class="guidedlg">
-  <div class="dlg-h"><span id="gdtitle">RadifText</span><span class="seg gdlang" role="group" aria-label="Language"><button type="button" id="gden" aria-pressed="true">English</button><button type="button" id="gdfa" lang="fa" aria-pressed="false">فارسی</button></span><button id="guideclose" aria-label="Close">×</button></div>
+  <div class="dlg-h"><span id="gdtitle">Guide</span><span class="seg" role="group" aria-label="Part"><button type="button" id="gdrt" aria-pressed="true">RadifText</button><button type="button" id="gdsyn" aria-pressed="false">Syntax</button></span><span class="seg gdlang" role="group" aria-label="Language"><button type="button" id="gden" aria-pressed="true">English</button><button type="button" id="gdfa" lang="fa" aria-pressed="false">فارسی</button></span><button id="guideclose" aria-label="Close">×</button></div>
   <div class="dlg-b"><div class="guide" id="guidebody"></div></div>
-</dialog>
-
-<dialog id="help">
-  <div class="dlg-h"><span>Syntax</span><button id="helpclose" aria-label="Close">×</button></div>
-  <div class="dlg-b">
-    <p style="margin:0;font-size:13px">New to radif in MEI? The <a href="primer/" target="_blank" rel="noopener">Radif MEI Primer</a> teaches it step by step.</p>
-    <div class="help">
+  <div class="dlg-b" id="synbody" hidden>
+    <p class="synintro" data-l="en">New to radif in MEI? The <a href="primer/" target="_blank" rel="noopener">Radif MEI Primer</a> teaches it step by step.</p>
+    <p class="synintro" data-l="fa" lang="fa" hidden>تازه با ردیف در MEI آشنا می‌شوید؟ <a href="primer/" target="_blank" rel="noopener">Radif MEI Primer</a> آن را گام‌به‌گام آموزش می‌دهد (به انگلیسی).</p>
+<div class="help" data-l="en">
         <h3>Keys</h3>
         <dl>
           <dt>[  ·  Ctrl Space</dt><dd>sign suggestions: type <code>[</code> and a few letters (<code>[ta</code> finds tekiyeh); after the name, its settings. Each sign shows its glyph in the book's school.</dd>
@@ -1142,7 +1161,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>"+jā-"  "*ʿešq"</dt><dd>a word the singer adds (<code>+</code>) or repeats (<code>*</code>).</dd>
         </dl>
         <h3>Signs, in brackets after the note</h3>
-        <p style="margin:0;font-size:13px">A sign is <code>[name setting setting …]</code>. The name is the value's Persian term from the dataset, in plain letters (mezrāb-e rāst → <code>rast</code>, eshāreh be pāyin → <code>payin</code>), and a Western loanword keeps its Western name (<code>trill</code>, <code>vibrato</code>, <code>repeat</code>); the settings are the grammar's own values in English. One name per value: a combination is a setting, never a new name.</p>
+        <p>A sign is <code>[name setting setting …]</code>. The name is the value's Persian term from the dataset, in plain letters (mezrāb-e rāst → <code>rast</code>, eshāreh be pāyin → <code>payin</code>), and a Western loanword keeps its Western name (<code>trill</code>, <code>vibrato</code>, <code>repeat</code>); the settings are the grammar's own values in English. One name per value: a combination is a setting, never a new name.</p>
         <dl>
           <dt>[rast]  [chap]  [unplucked]</dt><dd>stroke: right, left, unplucked (no stroke, drawn as a slash notehead).</dd>
           <dt>[riz]  [riz short]  [riz long]</dt><dd>riz; short, and long (riz boland).</dd>
@@ -1169,7 +1188,90 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>["poco rit."]</dt><dd>printed text.</dd>
         </dl>
       </div>
-    <h3 style="font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0">Signs</h3>
+    <div class="help" data-l="fa" lang="fa" dir="rtl" hidden>
+        <h3>میان‌برها</h3>
+        <dl>
+          <dt>[  ·  Ctrl Space</dt><dd>پیشنهاد علامت: <code class="nb l">[</code> و چند حرف بنویسید (<code class="nb l">[ta</code> تکیه را پیدا می‌کند)؛ پس از نام، تنظیم‌های آن. هر علامت نشانه‌اش را به شیوه‌ی مکتب کتاب نشان می‌دهد.</dd>
+          <dt class="w">کلیک روی علامت</dt><dd>در نت‌نگاری، <code class="nb l">[ … ]</code> آن را در متن برمی‌گزیند. <b>Share</b> پیوندی را کپی می‌کند که دقیقاً همین متن را باز می‌کند.</dd>
+          <dt class="w">دوبار کلیک</dt><dd>روی نتی در متن، آن را در نت‌نگاری نشان می‌دهد؛ روی نتی در نت‌نگاری، متنش را برمی‌گزیند.</dd>
+          <dt>Ctrl/⌘ X  C  V  Z</dt><dd>بریدن، کپی، چسباندن، واگرد. اگر چیزی برگزیده نباشد، بریدن و کپی همه‌ی سطر را برمی‌دارند.</dd>
+          <dt>Ctrl/⌘ /</dt><dd>سطر را یادداشت (<code class="nb l">%</code>) می‌کند یا از یادداشت درمی‌آورد.</dd>
+          <dt>Ctrl/⌘ D  ·  Ctrl/⌘ L</dt><dd>برگزیدن مورد همسان بعدی (چند مکان‌نما) · برگزیدن سطر.</dd>
+          <dt>Ctrl+Shift+D  ·  Ctrl+Shift+K</dt><dd>دوتا کردن سطر · پاک کردن سطر.</dd>
+          <dt>Ctrl+Shift+↑ ↓</dt><dd>بردن سطر به بالا یا پایین (در مک ⌘+Ctrl+↑ ↓).</dd>
+          <dt>Ctrl/⌘ F  ·  Ctrl/⌘ G</dt><dd>جستجو · یافتن مورد بعدی.</dd>
+          <dt>Space  ·  ← →  ·  Ctrl ← →</dt><dd>بیرون از متن، مانند MuseScore: پخش یا توقف از مکان‌نمای آبی · بردن مکان‌نما یک نت به عقب یا جلو · یک میزان به عقب یا جلو (هنگام پخش هم).</dd>
+          <dt>Home  ·  End  ·  L  ·  − +</dt><dd>مکان‌نما به آغاز · به پایان · تکرار پیوسته روشن یا خاموش · کندتر، تندتر (هنگام پخش هم).</dd>
+          <dt class="w">کلیک · Shift+کلیک · Esc</dt><dd>در نت‌نگاری: گذاشتن مکان‌نما روی یک نت (هر جای حامل: نزدیک‌ترین نت) · نشان کردن بازه‌ی تکرار از مکان‌نما تا آن نت · پاک کردن بازه. نوار لغزنده هم مکان‌نما را جابه‌جا می‌کند. <b>Sound</b> کرن و سری و شیوه‌ی اجرای هر علامت را تنظیم می‌کند.</dd>
+          <dt>Ctrl/⌘ Enter  ·  S  ·  P</dt><dd>رسم دوباره · دریافت MEI · چاپ یا ذخیره‌ی نت‌نگاری به‌صورت PDF.</dd>
+        </dl>
+        <h3>سرخط‌ها</h3>
+        <dl>
+          <dt>book:</dt><dd>یکی از نسخه‌های مجموعه‌داده (<code class="nb l">Vaziri 1922</code>). همه‌ی مشخصات و نشانه‌های آن را با خود می‌آورد.</dd>
+          <dt>dastgah: avaz: gusheh:</dt><dd>جای قطعه؛ <code class="nb l">piece:</code> برای چیزی که گوشه نیست. <code class="nb l">number:</code> همان‌گونه که چاپ شده. <code class="nb l">order: 2</code> وقتی دومین گوشه‌ای است که در صفحه‌اش آغاز می‌شود: همراه با <code class="nb l">page:</code> جای قطعه را در کتاب می‌دهد (پوشه‌ها ترتیب کتاب‌ها را دنبال می‌کنند).</dd>
+          <dt>key:</dt><dd>به ترتیب چاپ: <code class="nb l">F#5 Bb4 Ek5</code> (# دیز، b بمل، k کرن، s سری). نت‌ها از آن پس با آن به صدا درمی‌آیند. جایی که کتاب سرکلید را عوض می‌کند، سطری جداگانه با <code class="nb l">key:</code> میان دو سطر چاپی: سرکلید تازه از سطر بعدی؛ درون یک سطر، درست پس از خط میزانی که در آن چاپ شده: <code class="nb l">| [key: F#5 C#5] D5/4 …</code> (<code class="nb l">[key:]</code> به‌تنهایی: از آنجا بی‌سرکلید). به همین ترتیب <code class="nb l">page: 13</code> در سطری جداگانه: صفحه‌ی بعدی کتاب با سطر چاپی بعدی آغاز می‌شود.</dd>
+          <dt>time:</dt><dd><code class="nb l">3/4</code>، یا <code class="nb l">free</code> (یا <code class="nb l">none</code>) برای وزن آزاد.</dd>
+          <dt>clef:</dt><dd><code class="nb l">G8</code> برای کلید سل با ۸ زیر آن (یک اکتاو بم‌تر صدا می‌دهد)، چنان‌که بسیاری از کتاب‌های تار چاپ می‌کنند؛ <code class="nb l">F</code> کلید فا؛ <code class="nb l">G</code> پیش‌فرض است.</dd>
+          <dt>clef: G F  ·  + | …</dt><dd>حامل دوتایی (پیانو): حامل پایینیِ هر سطر چاپی در سطر بعد، که با <code class="nb l">+</code> آغاز می‌شود؛ دو حامل میزان‌های یکسان دارند و هر یک هم‌اندازه‌ی دیگری است.</dd>
+          <dt>[clef: G]  [clef: F]</dt><dd>کلیدی که درون موسیقی چاپ شده، پیش از نتی که کنارش آمده (در سطر <code class="nb l">+</code>: کلید حامل پایینی).</dd>
+          <dt>time:</dt><dd>کسر میزان، <code class="nb l">time: 4/4</code> (<code class="nb l">free</code> یا <code class="nb l">none</code> برای وزن آزاد). تغییری که درون موسیقی چاپ شده: کسر میزان درست پس از خط میزانش، <code class="nb l">| 6/4 C5/4 …</code>، یا <code class="nb l">| free …</code> (یا <code class="nb l">| none …</code>) برای وزن آزاد از آنجا. خط‌های میزان <code class="nb l">|</code> شما نگه داشته می‌شوند؛ میزانی که کسرش را پر نکند تنها هشدار می‌گیرد.</dd>
+          <dt>[8 below]</dt><dd>۸ زیر یک نت: همان‌گونه که چاپ شده نوشته می‌شود و یک اکتاو بم‌تر صدا می‌دهد (<code class="nb l">[8 above]</code>: یک اکتاو زیرتر). روی یک بخش با خط نقطه‌چین: <code class="nb l">&lt;&lt; … &gt;&gt;[8 below]</code>، یکی در هر سطر چاپی که از آن می‌گذرد. I8 یا II8 (اکتاو تنها در بار نخست، یا تنها در تکرار): <code class="nb l">&lt;&lt; … &gt;&gt;[8 below II]</code>، <code class="nb l">[8 above I]</code>، گرداگرد همه‌ی جمله‌ای که زیر یا روی آن چاپ شده.</dd>
+          <dt>poem: poet: form:</dt><dd>شعری که خوانده می‌شود، شاعر و قالب آن. <code class="l">couplet: half-line / half-line</code> برای شعری که جدا از نت‌ها چاپ شده.</dd>
+          <dt>lyrics:</dt><dd>زبان و شیوه‌ی آوانگاری: <code class="nb l">fa-Latn vaziri-1922</code>. هجاهایی که به خط فارسی‌اند خودبه‌خود شناخته می‌شوند.</dd>
+          <dt>heading: page: instrument: school:</dt><dd>عنوان‌های چاپی (هر کدام در یک سطر)، شماره‌ی صفحه، ساز حامل، مکتب (که قلم نشانه‌ها را تعیین می‌کند).</dd>
+        </dl>
+        <h3>نت‌ها</h3>
+        <dl>
+          <dt>D3+A3/4</dt><dd>آکورد (کمیاب): نت‌هایش با <code class="nb l">+</code> به هم پیوسته، از بم به زیر؛ علامت‌های پس از آن روی آکورد می‌نشینند.</dd>
+          <dt>… &amp; E3/2</dt><dd>صدای دوم در میزان: پس از <code class="nb l">&amp;</code>، از آغاز میزان، نت‌هایی که دسته‌شان رو به سوی دیگر چاپ شده (سیم دست‌بازی که زیر ملودی نگه داشته می‌شود)، <code class="l">| G4/8. A4/16 {G4/16 F4/16 F4/16 E4/16} &amp; E3/2 |</code>. هر صدا میزان را پر می‌کند.</dd>
+          <dt>x/8</dt><dd>زمانی که می‌گذرد و چیزی برایش چاپ نشده: صدای دومی که از میانه‌ی میزانش آغاز می‌شود، <code class="nb l">&amp; x/4 E3/2</code>.</dd>
+          <dt>&lt;&lt; … &gt;&gt;[poem "…"]</dt><dd>سطری از شعر که یکجا زیر یک جمله چاپ شده (نه بخش‌بخش زیر نت‌ها: آن هجای آوازی است، <code class="nb l">G4 "pā"</code>)، روی نت‌هایی که زیرشان آمده، همان‌گونه که چاپ شده: <code>&lt;&lt; … &gt;&gt;[poem "۱- شبی یاد دارم که چشمم نخفت"]</code>. زیر حامل نشان داده می‌شود.</dd>
+          <dt>G4  Bk4  F#4/8  E4/8.</dt><dd>نام نت، علامت عرضی، اکتاو، <code class="nb l">/</code> و کشش (<code class="nb l">1 2 4 8 16 32</code>)، نقطه‌ها. اگر کشش نیاید، کشش نت پیشین تکرار می‌شود.</dd>
+          <dt>r/4  r</dt><dd>سکوت.</dd>
+          <dt>~G4/8  ~~G4/8  ^A4/32</dt><dd><code class="nb l">~</code> نت زینت، <code class="nb l">~~</code> نت زینت با خط مورب (آچیاکاتورا)، <code class="nb l">^</code> نت کوچک (cue).</dd>
+          <dt>~{A4/16 G4}  ~~{A4/16 G4}</dt><dd>گروهی از نت‌های زینت با دم پیوسته؛ <code class="nb l">~~{</code> با خط مورب.</dd>
+          <dt>{ … }  3{ … }  6:4{ … }</dt><dd>اتصال دم؛ چندتایی (۳ در زمان ۲، ۶ در زمان ۴).</dd>
+          <dt>riz{ D5/2 D6/2 }</dt><dd>ریز میان دو نت (دسته‌هایشان با خط‌های ترمولو به هم پیوسته): این دو نت به درازای یکی از آن‌ها پی‌درپی نواخته می‌شوند.</dd>
+          <dt>( … )  )(  B4-</dt><dd>خط لگاتو؛ <code class="nb l">)(</code> یک لگاتو را روی همان نت می‌بندد و لگاتوی بعدی را می‌گشاید؛ <code class="nb l">-</code> پس از یک نت، آن را با خط اتحاد به نت بعدی می‌پیوندد.</dd>
+          <dt>|  ||  |:  :|  |.  -|</dt><dd>خط‌های میزان (<code class="nb l">-|</code> نقطه‌چین یا خط‌چین). در وزن آزاد، هر سطر یک بخش بی‌میزان است.</dd>
+          <dt>[1  [2  ]</dt><dd>خانه‌ی اول و دوم، درست پس از خط میزان: <code class="l">|: … | [1 g4 a4 :| [2 b4 c5 ] | …</code>. خانه‌ی اول تا <code class="nb l">:|</code> خودش ادامه دارد؛ خانه‌ی دوم تا یک <code class="nb l">]</code> تنها، یا تا <code class="nb l">||</code>، <code class="nb l">|.</code> یا <code class="nb l">|:</code> بعدی. همان‌گونه که چاپ شده نواخته می‌شود: تکرار با خانه‌ی اول، سپس خانه‌ی دوم.</dd>
+          <dt>[segno]  [dal-segno]  [fine]</dt><dd>پرش‌ها: 𝄋 جایی که موسیقی از سر گرفته می‌شود؛ D.S.، بازگشت به آن (پس از نتش) که همان‌گونه که نوشته شده و بی‌تکرارها تا نتِ دارای <code class="nb l">[fine]</code> نواخته می‌شود. همان‌گونه که چاپ شده، در گیومه: <code class="nb l">[dal-segno "𝄋"]</code> (سِنیوی دوم)، <code class="nb l">[dal-segno "D.S. al Fine"]</code>، <code class="nb l">[fine below "fine"]</code>.</dd>
+        </dl>
+        <h3>هجاهای آوازی، پس از نت</h3>
+        <dl>
+          <dt>"bi"  "aq-"  "de="  "lo_"  ""</dt><dd>یک واژه‌ی کامل؛ <code class="nb l">-</code> واژه ادامه دارد (خط تیره‌ی چاپی)؛ <code class="nb l">=</code> واژه بی هیچ نشانه‌ی چاپی ادامه دارد؛ <code class="nb l">_</code> خط کشش هجا؛ <code class="nb l">""</code> روی نتی بعدتر: خط پیش از آن می‌ایستد؛ <code class="nb l">"_"</code> به‌تنهایی: خطی از این نت تا هجای بعدی.</dd>
+          <dt>"ey|ke"</dt><dd>بیت نخست و بیت دوم روی یک نت.</dd>
+          <dt>"+jā-"  "*ʿešq"</dt><dd>واژه‌ای که خواننده می‌افزاید (<code class="nb l">+</code>) یا تکرار می‌کند (<code class="nb l">*</code>).</dd>
+        </dl>
+        <h3>علامت‌ها، در کروشه پس از نت</h3>
+        <p>هر علامت <code class="nb l">[name setting setting …]</code> است. نام، اصطلاح فارسیِ آن مقدار در مجموعه‌داده است به حروف لاتین ساده (مضراب راست ← <code class="nb l">rast</code>، اشاره به پایین ← <code class="nb l">payin</code>)، و وام‌واژه‌ی غربی نام غربی خود را نگه می‌دارد (<code class="nb l">trill</code>، <code class="nb l">vibrato</code>، <code class="nb l">repeat</code>)؛ تنظیم‌ها مقدارهای خودِ دستور به انگلیسی‌اند. برای هر مقدار یک نام: ترکیب، تنظیم است و هرگز نام تازه‌ای نیست.</p>
+        <dl>
+          <dt>[rast]  [chap]  [unplucked]</dt><dd>مضراب: راست، چپ، بی‌مضراب (بی زخمه، با سر نت مورب رسم می‌شود).</dd>
+          <dt>[riz]  [riz short]  [riz long]</dt><dd>ریز؛ کوتاه، و بلند (ریز بلند).</dd>
+          <dt>[dorrab]  [dorrab inverted 3]  [dorrab riz]</dt><dd>درّاب؛ معکوس؛ <code class="nb l">2</code> یا <code class="nb l">3</code> = انگشت نت آخرش؛ <code class="nb l">riz</code> = که در ریز ادامه می‌یابد (علامتش روی علامت ریز چاپ شده).</dd>
+          <dt>[trill koron single-string riz-short]</dt><dd>تریل: علامت عرضی نت بالا (<code class="nb l">koron</code>، <code class="nb l">sori</code>، <code class="nb l">flat</code>، <code class="nb l">koron-flat</code>، <code class="nb l">sori-flat</code>) یا <code class="nb l">third</code> / <code class="nb l">fourth</code>؛ <code class="nb l">lower</code> برای تریل با نت پایین (علامت عرضی آن‌گاه از آنِ نت پایین است و زیر آن رسم می‌شود)؛ <code class="nb l">single-string</code> روی یک سیم؛ نواخته با <code class="nb l">riz</code>، <code class="nb l">riz-short</code>، <code class="nb l">riz-long</code>، <code class="nb l">dorrab</code> یا <code class="nb l">dorrab-inverted</code>. چارک‌تری <code class="nb l">[trill flat single-string]</code> است.</dd>
+          <dt>[tekiyeh]  [payin]  [bala-payin]  [payin-bala]  [zinat]</dt><dd>شکل‌های اشاره؛ تنظیم‌ها: یک علامت عرضی، و <code class="nb l">trill</code>، <code class="nb l">riz</code>، <code class="nb l">riz-short</code>، <code class="nb l">riz-long</code> یا <code class="nb l">dorrab</code>؛ <code class="nb l">third</code> یا <code class="nb l">fourth</code> وقتی نت یک سوم یا یک چهارم دورتر است (<code class="nb l">[tekiyeh third]</code>).</dd>
+          <dt>[naleh]  [malesh]  [vibrato]</dt><dd>ویبراتو: نرم، قوی، نامشخص؛ رو به بالا، رو به پایین، هر دو، یک‌سویه.</dd>
+          <dt>[f2]  [f2 s3]  [s1]  [thumb]  [f0]  [f0, f4]  [trill, s2]</dt><dd>انگشت (<code class="nb l">f0</code> = سیم دست‌باز؛ دو عدد روی هم، انتخاب میان دو انگشت: <code class="nb l">[f0, f4]</code>، نزدیک‌ترین به نت نخست)، شست، و سیمی که روی آن نواخته می‌شود، به انگلیسی چنان‌که انگشت‌گذاری نوشته می‌شود. انگشت به‌صورت عددش چاپ می‌شود و سیم به‌صورت نشانه‌ای گرد آن: ۱ نیم‌دایره در پایین، ۲ دایره، ۳ نیم‌دایره در بالا. سیم به‌تنهایی عددش را در دایره چاپ می‌کند، ① (During)؛ روی تریل، <code class="nb l">[trill, s2]</code> عدد ۲ را پس از tr چاپ می‌کند.</dd>
+          <dt>[rast, malesh]  [riz+rast]</dt><dd>چند علامت روی یک نت.</dd>
+          <dt>&lt;&lt; … &gt;&gt;[repeat 3 higher 1]</dt><dd>جمله‌ای که تکرار می‌شود: چند بار شنیده می‌شود (۲ تا ۱۲)، <code class="nb l">higher</code> / <code class="nb l">lower</code> / <code class="nb l">same</code> (زیرتر / بم‌تر / همان)، گامی از ۱ تا ۳، و «متن» چاپی. <code class="nb l">[repeat]</code> به‌تنهایی: شمار تکرار چاپ نشده.</dd>
+          <dt>{G4/16 A4} / / /</dt><dd>یک خط مورب پس از یک شکل، یکی برای هر تکرار. کتاب نشان نمی‌دهد کدام نت‌ها تکرار می‌شوند، پس جمله (اینجا اتصال دم) برداشت شماست؛ وقتی می‌دانید، با <code class="nb l">&lt;&lt; … &gt;&gt; /</code> نشانش دهید.</dd>
+          <dt>&lt;&lt; … &gt;&gt; ./.</dt><dd>علامت وزیری، معمولاً تنها در میزان بعدی: <code class="nb l">&lt;&lt; … &gt;&gt; | ./. |</code>.</dd>
+          <dt>.//.</dt><dd>دو میزان آخر دوباره: علامتی که روی خط میزانِ میان دو میزان خالی چاپ شده، یک بار میان خط‌های میزان نوشته می‌شود: <code class="nb l">| .//. |</code>.</dd>
+          <dt>.////.</dt><dd>چهار میزان آخر دوباره (چهار خط مورب میان دو نقطه)، یک بار میان خط‌های میزان نوشته می‌شود: <code class="nb l">| .////. |</code>.</dd>
+          <dt>&lt;&lt; … &gt;&gt;[repeat bracket] ./.</dt><dd>قلابی زیر جمله با دو سرِ اریب، و علامتِ پس از آن همان‌گونه که چاپ شده: <code class="nb l">./.</code> یا <code class="nb l">/</code>، یکی برای هر تکرار.</dd>
+          <dt>&lt;&lt; &gt;&gt;[repeat higher]</dt><dd>درست پس از یک تکرار (علامتش یا یکی دیگر از همین‌ها): جمله‌اش یک بار دیگر، در قلابی جداگانه، یک گام زیرتر (<code class="nb l">lower</code>، <code class="nb l">same</code>؛ گامی از ۱ تا ۳) از تکرار پیشین؛ کتابی که آنجا واژه‌ای چاپ کرده، آن را رسم می‌کند (Saba 1981: «بیشتر» برای زیرتر، «کمتر» برای بم‌تر).</dd>
+          <dt>&lt;&lt; … &gt;&gt;[repeat A] … (A)</dt><dd>قلابی با Ⓐ در دایره زیر جمله؛ <code class="nb l">(A)</code> هر جا که جمله بازمی‌گردد Ⓐ را در حامل چاپ می‌کند، به‌جای علامت تکرار (Tajvidi 1991).</dd>
+          <dt>&lt;&lt; … &gt;&gt;[chap]  &lt;&lt; … &gt;&gt;[trill]</dt><dd>یک مضراب یا یک تریل روی یک بخش.</dd>
+          <dt>[rast@up]  [@aux]  [mark@aux-2]</dt><dd>نشانه‌ی خودِ کتاب از جدول آن: برای یک علامت، برای خود نت، یا نشانه‌ای بی‌مقدار دستوری.</dd>
+          <dt>[?mark-1 perf.fing "why"]</dt><dd>نشانه‌ای که هنوز کسی نمی‌تواند بخواند: نشانه‌ای حل‌نشده با خوانش‌های احتمالی و دلیل.</dd>
+          <dt>[arpeggio]</dt><dd>خط موجی عمودی پیش از آکورد: نت‌هایش یکی پس از دیگری از بم‌ترین زده می‌شوند (زخمه)، <code class="nb l">C3+G3+C4/4 [arpeggio]</code>.</dd>
+          <dt>[glissando]  [glissando wavy]  [portamento]</dt><dd>لغزش به نت بعدی: با خطی راست یا موجی؛ پورتامنتو، لغزشی حدود نیم‌پرده به بالا و بازگشت روی همان نت.</dd>
+          <dt>[p]  [staccato]  [fermata]  &lt;&lt; … &gt;&gt;[cresc]</dt><dd>علامت‌های غربی، MEI ساده و بی‌معنای ردیفی، با نام‌های خودِ MEI: <code class="nb l">ppp–fff sf sfz fp</code>، <code class="l">staccato staccatissimo accent tenuto marcato</code>، <code class="nb l">down-bow up-bow pizz-left</code> (+)، <code class="nb l">fermata breath turn</code>؛ برای خود نت: <code class="nb l">ghost</code> (نت ضعیف با زیروبمی نامعین، با سر کوچک)، <code class="nb l">scoop</code> (لغزش رو به بالا به سوی آن؛ <code class="nb l">[scoop wavy]</code> موجی)، <code class="nb l">fall</code> و <code class="nb l">doit</code> (خطی از آن، افتان یا خیزان)؛ <code class="nb">[tempo "آهسته"]</code>، نشانه‌ی مترونوم <code class="nb l">[tempo 4.=56]</code> (پخش از آن نت به بعد از آن پیروی می‌کند)؛ تغییر سرعت روی یک بخش، با واژه‌هایش و خط‌چینی زیر آن: <code class="nb l">&lt;&lt; … &gt;&gt;[tempo "rit."]</code> (بالای آن: <code class="nb l">[tempo "accel." above]</code>؛ پخش برای rit.، rall. و مانند آن‌ها کند و برای accel. و مانند آن تند می‌شود)؛ <code class="nb l">cresc</code> / <code class="nb l">dim</code> روی یک بخش.</dd>
+          <dt>["poco rit."]</dt><dd>متن چاپی.</dd>
+        </dl>
+      </div>
+    <h3 class="signsh" id="signsh">Signs</h3>
     <div class="tablewrap"><table id="signs"></table></div>
   </div>
 </dialog>
@@ -1558,12 +1660,10 @@ $("view").addEventListener("click", () => {
   $("mei").hidden = !on; $("score").hidden = on;
   $("view").setAttribute("aria-pressed", String(on)); $("view").textContent = on ? "Score" : "MEI";
 });
-$("helpbtn").addEventListener("click", () => $("help").showModal());
-$("helpclose").addEventListener("click", () => $("help").close());
-// (i): RadifText for a person, in English or Persian (guide.md, guides-fa/radiftext.md)
+// ?: the guide. RadifText for a person (guide.md, guides-fa/radiftext.md) and the whole syntax, each in English or Persian
 (() => {
   const cache = {}, get = (u) => cache[u] || (cache[u] = fetch(u).then((r) => (r.ok ? r.text() : "")).then((t) => (/^\s*</.test(t) ? "" : t)).catch(() => ""));
-  const inline = (s) => s.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? `<code>${esc(x.slice(1, -1))}</code>` : esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"))).join("");
+  const inline = (s) => s.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? `<code${/[\u0600-\u06ff]/.test(x) ? "" : ' class="l"'}>${esc(x.slice(1, -1))}</code>` : esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"))).join("");
   const cells = (l) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\\|/g, "|")));
   const md = (t) => { const L = t.split("\n"), out = []; let i = 0;
     while (i < L.length) { const l = L[i];
@@ -1578,30 +1678,42 @@ $("helpclose").addEventListener("click", () => $("help").close());
       if (!l.trim()) { i++; continue; }
       const p = []; while (i < L.length && L[i].trim() && !/^(#|\||```|\s*- )/.test(L[i])) p.push(L[i++].trim()); out.push(`<p>${inline(p.join(" "))}</p>`); }
     return out.join(""); };
-  let lang = "en";
+  // the signs, one row each: how to write it, its type, its Persian name, its settings, its MEI class
+  const drawSigns = (fa) => {
+    const rows = Object.entries(SIGNS).map(([name, s]) => {
+      const tokens = s.head ? "#" + s.head : s.type === "Rep" ? "#rep.repeat" : s.west ? (fa ? "غربی، MEI ساده" : "Western, plain MEI") : (fa ? "بی‌مقدار دستوری" : "(no grammar value)");
+      return `<tr><td><code>[${name}]</code></td><td>${s.type || "–"}</td><td class="fa">${s.fa || ""}</td><td>${s.set ? `<code>${s.set}</code>` : ""}</td><td>${/^#/.test(tokens) ? `<code>${tokens}</code>` : tokens}</td></tr>`;
+    });
+    const head = fa ? ["نوشتن", "گونه", "فارسی", "تنظیم‌ها", "کلاس MEI"] : ["Write", "Type", "Persian", "Settings", "MEI @class"];
+    $("signs").innerHTML = `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>`;
+    $("signsh").textContent = fa ? "علامت‌ها" : "Signs"; };
+  let which = "rt", lang = "en", drawn = "";
   try { lang = localStorage.getItem("radif-guide-lang") === "fa" ? "fa" : "en"; } catch (e) {}
   const show = async () => {
-    const fa = lang === "fa";
+    const fa = lang === "fa", syn = which === "syn", L = fa ? "fa" : "en";
     $("gden").setAttribute("aria-pressed", String(!fa)); $("gdfa").setAttribute("aria-pressed", String(fa));
-    $("gdtitle").textContent = fa ? "راهنمای RadifText" : "RadifText"; $("gdtitle").lang = fa ? "fa" : "en";
+    $("gdrt").setAttribute("aria-pressed", String(!syn)); $("gdsyn").setAttribute("aria-pressed", String(syn));
+    // the window's own words in the language chosen (RadifText is a name: the same in both)
+    $("gdtitle").textContent = fa ? "راهنما" : "Guide"; $("gdsyn").textContent = fa ? "دستور نگارش" : "Syntax";
+    for (const el of [$("gdtitle"), $("gdsyn")]) el.lang = L;
+    $("guideclose").setAttribute("aria-label", fa ? "بستن" : "Close");
+    $("synbody").hidden = !syn; $("guidebody").parentElement.hidden = syn;
+    if (syn) {
+      $("synbody").dir = fa ? "rtl" : "ltr"; $("synbody").lang = L;
+      $("synbody").querySelectorAll("[data-l]").forEach((el) => { el.hidden = el.dataset.l !== L; });
+      if (drawn !== L) { drawSigns(fa); drawn = L; }
+      $("synbody").scrollTop = 0; return; }
     const t = await get(fa ? "guides/radiftext.fa.txt" : "guides/radiftext.txt");
-    $("guidebody").dir = fa ? "rtl" : "ltr"; $("guidebody").lang = fa ? "fa" : "en";
+    $("guidebody").dir = fa ? "rtl" : "ltr"; $("guidebody").lang = L;
     $("guidebody").innerHTML = t ? md(t) : "<p>Not found.</p>"; $("guidebody").parentElement.scrollTop = 0; };
   const setLang = (l) => { lang = l; try { localStorage.setItem("radif-guide-lang", l); } catch (e) {} show(); };
+  const open = (w) => { which = w; $("guide").showModal(); show(); };
   $("gden").addEventListener("click", () => setLang("en")); $("gdfa").addEventListener("click", () => setLang("fa"));
-  $("guidebtn").addEventListener("click", () => { $("guide").showModal(); show(); });
+  $("gdrt").addEventListener("click", () => { which = "rt"; show(); }); $("gdsyn").addEventListener("click", () => { which = "syn"; show(); });
+  $("helpbtn").addEventListener("click", () => open("rt"));
   $("guideclose").addEventListener("click", () => $("guide").close());
+  if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { open("syn"); } catch (e) {} }, 0); // /editor/?help: the syntax, opened
 })();
-if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { $("help").showModal(); } catch (e) {} }, 0); // /editor/?help: the syntax, opened
-
-// signs table
-{
-  const rows = Object.entries(SIGNS).map(([name, s]) => {
-    const tokens = s.head ? "#" + s.head : s.type === "Rep" ? "#rep.repeat" : s.west ? "Western, plain MEI" : "(no grammar value)";
-    return `<tr><td><code>[${name}]</code></td><td>${s.type || "–"}</td><td class="fa">${s.fa || ""}</td><td>${s.set ? `<code>${s.set}</code>` : ""}</td><td><code>${tokens}</code></td></tr>`;
-  });
-  $("signs").innerHTML = `<thead><tr><th>Write</th><th>Type</th><th>Persian</th><th>Settings</th><th>MEI @class</th></tr></thead><tbody>${rows.join("")}</tbody>`;
-}
 
 // ---------------------------------------------------------------- convert + render
 function setStatus(msg, cls, stay) {
