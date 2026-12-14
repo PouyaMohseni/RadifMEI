@@ -77,6 +77,8 @@ table.counts { border-collapse: collapse; font-size: 12.5px; margin: 0 12px 12px
 table.counts th, table.counts td { padding: 3px 10px; border-bottom: 1px solid var(--pane-line); text-align: right; white-space: nowrap; }
 table.counts th:first-child, table.counts td:first-child { text-align: left; }
 table.counts thead th { font-weight: 600; color: var(--muted); vertical-align: bottom; }
+table.counts thead tr.grp th { color: var(--ink); text-align: left; border-bottom: 1px solid var(--rule); padding-top: 6px; }
+table.counts thead tr.grp th + th, table.counts .g0 { border-left: 1px solid var(--rule); }
 table.counts td.zero { color: var(--muted); opacity: .45; }
 table.counts td .bar { display: inline-block; height: 7px; background: var(--accent); opacity: .55; border-radius: 1px; margin-right: 6px; vertical-align: 0; }
 table.counts tr.sub td { color: var(--muted); }
@@ -463,7 +465,7 @@ table.ladder td.none { color: var(--muted); }
 .group li .mel { display: block; font: 11.5px/1.4 var(--f-mono); color: var(--muted); margin-top: 2px; }
 .qrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 /* what is searched for: a melody, a rhythm, ornaments or the words of a poem */
-.qkind { display: inline-flex; margin-bottom: 10px; } .qkind button { min-width: 7.5rem; }
+.qkind { display: inline-flex; flex: none; } .qkind button { min-width: 6.5rem; }
 /* the Poem tab's suggestions: the lines of the poems that have the words typed, each with how many books and gushehs */
 #qform { position: relative; }
 .qsug { position: absolute; top: calc(100% + 2px); left: 0; z-index: 40; width: min(720px, 100%); max-height: min(60vh, 460px); overflow-y: auto; margin: 0; padding: 4px; list-style: none;
@@ -475,7 +477,7 @@ table.ladder td.none { color: var(--muted); }
 .qsug li .m { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .qsug li[aria-selected="true"], .qsug li:hover { background: var(--hover); }
 #qmode[hidden], #qopts label[hidden] { display: none; }
-@media (max-width: 640px) { .qkind { display: flex; } .qkind button { flex: 1 1 0; min-width: 0; padding-inline: 6px; } }
+@media (max-width: 640px) { form.qrow .qkind { display: flex; grid-column: 1 / -1; } .qkind button { flex: 1 1 0; min-width: 0; padding-inline: 6px; } }
 .qrow input[type="search"] { flex: 1 1 320px; min-width: 0; font: 15px/1.2 var(--f-mono); padding: 9px 11px; }
 .res { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1000px) { .res.open { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .preview { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; } }
@@ -564,10 +566,8 @@ table.ladder td.none { color: var(--muted); }
   <section class="wide" id="wide" hidden>
     <div class="mcard"><h3>Pieces and length</h3><div class="tablewrap"><table class="counts" id="wtotals"></table></div></div>
     <div class="mcard"><h3>Signs per 100 notes</h3><div class="tablewrap"><table class="counts" id="wsigns"></table></div></div>
-    <div class="mgrid">
-      <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="wints"></table></div></div>
-      <div class="mcard"><h3>Note values</h3><div class="tablewrap"><table class="counts" id="wvals"></table></div></div>
-    </div>
+    <div class="mcard"><h3>Intervals</h3><div class="tablewrap"><table class="counts" id="wints"></table></div></div>
+    <div class="mcard"><h3>Note values</h3><div class="tablewrap"><table class="counts" id="wvals"></table></div></div>
   </section>
   <div class="pieces" id="pieces"></div>
 </main>
@@ -620,8 +620,8 @@ table.ladder td.none { color: var(--muted); }
 </main>
 
 <main id="searchpage" hidden>
-  <span class="seg qkind" id="qkind" role="tablist" aria-label="Search by"><button type="button" role="tab" data-k="melody" aria-selected="true">Melody</button><button type="button" role="tab" data-k="rhythm" aria-selected="false">Rhythm</button><button type="button" role="tab" data-k="signs" aria-selected="false">Ornaments</button><button type="button" role="tab" data-k="words" aria-selected="false">Poem</button></span>
   <form class="qrow" id="qform" role="search">
+    <span class="seg qkind" id="qkind" role="tablist" aria-label="Search by"><button type="button" role="tab" data-k="melody" aria-selected="true">Melody</button><button type="button" role="tab" data-k="rhythm" aria-selected="false">Rhythm</button><button type="button" role="tab" data-k="signs" aria-selected="false">Ornaments</button><button type="button" role="tab" data-k="words" aria-selected="false">Poem</button></span>
     <input type="search" id="q" placeholder="Ak4 G4 F4" aria-label="Notes, intervals or contour" autocomplete="off" spellcheck="false">
     <select id="qmode" aria-label="Match">
       <option value="notes">Same notes</option>
@@ -685,11 +685,11 @@ const EDITIONS = (window.RADIF_DATA || {}).editions || {};
 const BOOK_META = {{BOOK_META_JSON}};
 // the research API (counts, shares and places; the pieces' signs and words stay on the server): several questions in
 // one request, each answer or null
+// (the site's questions are counted by the asker's address, not against a person's research token)
 async function research(calls) {
   if (!API) return calls.map(() => null);
-  let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
   try {
-    const r = await fetch(API + "/api/research/batch", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
+    const r = await fetch(API + "/api/research/batch", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ calls: calls.map(([tool, args]) => ({ tool, args })) }) });
     const j = await r.json();
     return (j.results || []).map((x) => (x && x.answer) || null).concat(calls.map(() => null)).slice(0, calls.length);
@@ -1488,24 +1488,36 @@ function comparePage() {
     const sc = q.scope || {};
     $("wstatus").textContent = `${sc.pieces || 0} pieces · ${sc.books || 0} books · ${sc.proofread_pieces || 0} proofread`;
     const order = (rows) => [...rows].sort((a, b) => (by === "book" ? yearOf({ book: a.book }) - yearOf({ book: b.book }) : 0) || String(a[by]).localeCompare(String(b[by])));
-    const head = (cs) => `<thead><tr><th></th>${cs.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>`;
+    // a header of two rows: the groups over their columns
+    const head2 = (gs) => `<thead><tr class="grp"><th></th>${gs.map(([g, cs]) => `<th colspan="${cs.length}">${esc(g)}</th>`).join("")}</tr><tr><th></th>${gs.flatMap(([, cs]) => cs.map((c, i) => `<th${i === 0 ? ' class="g0"' : ""}>${esc(c)}</th>`)).join("")}</tr></thead>`;
+    const first = (gs) => { const f = new Set(); let n = 0; for (const [, cs] of gs) { f.add(n); n += cs.length; } return f; };
+    const tds = (gs, cells) => { const f = first(gs); return cells.map((c, i) => (f.has(i) ? c.replace(/^<td/, '<td class="g0"') : c)).join(""); };
     const bar = (v, mx, txt) => `<td><span class="bar" style="width:${Math.max(1, Math.round((v || 0) / (mx || 1) * 40))}px"></span>${txt}</td>`;
+    const td = (x) => `<td>${x}</td>`;
     const pc = (v) => (v ? (v * 100).toFixed(1) : "0");
     const rows = order(q.rows || []);
     const mxs = Math.max(...rows.map((r) => r.signs_per_100_notes || 0), 1e-9);
-    $("wtotals").innerHTML = head(["pieces", "gushehs", "notes", "length in quarter notes", "printed lines", "lowest–highest", "a piece's range in quarter tones", "signs per 100 notes", "proofread"])
-      + "<tbody>" + rows.map((r) => `<tr><td>${esc(ROWNAME(by, r[by]))}</td><td>${r.pieces}</td><td>${r.gushehs}</td><td>${r.notes}</td><td>${Math.round(r.length_beats)}</td><td>${r.systems}</td><td>${esc((r.lowest || "–") + "–" + (r.highest || "–"))}</td><td>${r.range_quarter_tones && typeof r.range_quarter_tones === "object" ? `${r.range_quarter_tones.mean} (${r.range_quarter_tones.min}–${r.range_quarter_tones.max})` : r.range_quarter_tones ?? "–"}</td>${bar(r.signs_per_100_notes, mxs, r.signs_per_100_notes)}<td>${r.proofread_pieces}</td></tr>`).join("") + "</tbody>";
-    if (sp) { const gs = order(sp.groups || []), tot = new Map();
-      for (const g of gs) for (const x of g.signs || []) tot.set(x.sign, (tot.get(x.sign) || 0) + x.written);
-      const top = [...tot].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n]) => n), mx = Math.max(1e-9, ...gs.flatMap((g) => (g.signs || []).map((x) => x.per_100_notes)));
-      $("wsigns").innerHTML = head(top) + "<tbody>" + gs.map((g) => { const m = new Map((g.signs || []).map((x) => [x.sign, x]));
-        return `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${top.map((n) => (m.get(n) ? bar(m.get(n).per_100_notes, mx, m.get(n).per_100_notes) : '<td class="zero">0</td>')).join("")}</tr>`; }).join("") + "</tbody>"; }
+    const TG = [["Pieces", ["pieces", "gushehs", "proofread"]], ["Length", ["notes", "quarter notes", "printed lines"]], ["Range", ["lowest – highest", "a piece, in ¼ tones"]], ["Signs", ["per 100 notes"]]];
+    const rng = (r) => (r.range_quarter_tones && typeof r.range_quarter_tones === "object" ? `${r.range_quarter_tones.mean} <span class="muted">(${r.range_quarter_tones.min}–${r.range_quarter_tones.max})</span>` : r.range_quarter_tones ?? "–");
+    $("wtotals").innerHTML = head2(TG) + "<tbody>" + rows.map((r) => `<tr><td>${esc(ROWNAME(by, r[by]))}</td>${tds(TG, [td(r.pieces), td(r.gushehs), td(r.proofread_pieces),
+      td(r.notes), td(Math.round(r.length_beats)), td(r.systems), td(esc((r.lowest || "–") + " – " + (r.highest || "–"))), td(rng(r)), bar(r.signs_per_100_notes, mxs, r.signs_per_100_notes)])}</tr>`).join("") + "</tbody>";
+    // the signs by kind, as the taxonomy has them (a book's own unexplained signs left out), the commonest of each
+    if (sp) { const gs = order(sp.groups || []), tot = new Map(), kind = new Map();
+      const KINDS = [["Strokes", ["stroke", "compound stroke"], 5], ["Eshareh", ["auxiliary-note figure (eshareh)"], 4], ["Trill and vibrato", ["trill", "vibrato"], 4], ["Fingers and strings", ["finger and string"], 2], ["Western marks", ["common notation"], 5]];
+      for (const g of gs) for (const x of g.signs || []) { tot.set(x.sign, (tot.get(x.sign) || 0) + x.written); kind.set(x.sign, x.type); }
+      const SG = KINDS.map(([lab, types, n]) => [lab, [...tot].filter(([nm]) => types.includes(kind.get(nm))).sort((a, b) => b[1] - a[1]).slice(0, n).map(([nm]) => nm)]).filter(([, cs]) => cs.length);
+      const cols = SG.flatMap(([, cs]) => cs), mx = Math.max(1e-9, ...gs.flatMap((g) => (g.signs || []).map((x) => x.per_100_notes)));
+      $("wsigns").innerHTML = head2(SG) + "<tbody>" + gs.map((g) => { const m = new Map((g.signs || []).map((x) => [x.sign, x]));
+        return `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${tds(SG, cols.map((n) => (m.get(n) ? bar(m.get(n).per_100_notes, mx, m.get(n).per_100_notes) : '<td class="zero">0</td>')))}</tr>`; }).join("") + "</tbody>"; }
     if (iv) { const COLS = [["repeat", ["unison"]], ["¼ tone", ["quarter tone"]], ["semitone", ["semitone"]], ["¾ tone", ["three-quarter tone"]], ["tone", ["whole tone", "five-quarter tone"]],
-        ["3rds", ["minor third", "neutral third", "major third", "nine-quarter (wide third)"]], ["4th–5th", ["fourth", "wide fourth", "narrow fifth", "fifth"]], ["larger", ["sixth or seventh", "octave or more"]]];
-      $("wints").innerHTML = head(COLS.map((c) => c[0]).concat(["up", "down"])) + "<tbody>" + order(iv.groups || []).map((g) => `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${COLS.map(([, ks]) => bar(ks.reduce((t, x) => t + ((g.shares || {})[x] || 0), 0), 0.5, pc(ks.reduce((t, x) => t + ((g.shares || {})[x] || 0), 0)) + "%")).join("")}<td>${pc(g.up)}%</td><td>${pc(g.down)}%</td></tr>`).join("") + "</tbody>"; }
-    if (rh) { const VS = ["32nd", "16th", "dotted 16th", "eighth", "dotted eighth", "quarter", "dotted quarter", "half", "grace"];
-      $("wvals").innerHTML = head(VS.concat(["other", "notes a beat"])) + "<tbody>" + order(rh.groups || []).map((g) => { const v = g.values || {}, other = Object.entries(v).filter(([n]) => !VS.includes(n)).reduce((t, [, x]) => t + x, 0);
-        return `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${VS.map((n) => bar(v[n], 0.6, pc(v[n]) + "%")).join("")}<td>${pc(other)}%</td><td>${g.notes_per_beat ?? "–"}</td></tr>`; }).join("") + "</tbody>"; }
+        ["3rd", ["minor third", "neutral third", "major third", "nine-quarter (wide third)"]], ["4th or 5th", ["fourth", "wide fourth", "narrow fifth", "fifth"]], ["larger", ["sixth or seventh", "octave or more"]]];
+      const IG = [["Steps", COLS.slice(0, 5).map((c) => c[0])], ["Leaps", COLS.slice(5).map((c) => c[0])], ["Direction", ["up", "down"]]];
+      const sh = (g, ks) => ks.reduce((t, x) => t + ((g.shares || {})[x] || 0), 0);
+      $("wints").innerHTML = head2(IG) + "<tbody>" + order(iv.groups || []).map((g) => `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${tds(IG, COLS.map(([, ks]) => bar(sh(g, ks), 0.5, pc(sh(g, ks)) + "%")).concat([td(pc(g.up) + "%"), td(pc(g.down) + "%")]))}</tr>`).join("") + "</tbody>"; }
+    if (rh) { const VS = ["32nd", "16th", "dotted 16th", "eighth", "dotted eighth", "quarter", "dotted quarter", "half"];
+      const RG = [["Share of the notes, shortest to longest", VS.map((v) => v.replace("dotted ", "dotted\u00a0"))], ["Other", ["grace", "other"]], ["Density", ["notes a beat"]]];
+      $("wvals").innerHTML = head2(RG) + "<tbody>" + order(rh.groups || []).map((g) => { const v = g.values || {}, other = Object.entries(v).filter(([n]) => !VS.includes(n) && n !== "grace").reduce((t, [, x]) => t + x, 0);
+        return `<tr><td>${esc(ROWNAME(by, g[by]))}</td>${tds(RG, VS.map((n) => bar(v[n], 0.6, pc(v[n]) + "%")).concat([td(pc(v.grace) + "%"), td(pc(other) + "%"), td(g.notes_per_beat ?? "–")]))}</tr>`; }).join("") + "</tbody>"; }
   }
   // the scope's lists: the values the corpus's books have
   const fillScope = () => {
@@ -1688,7 +1700,7 @@ function searchPage() {
     }
   };
   let RESULTS = [], CUR = null, CURMATCH = null, RUNS = 0;
-  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "tekiyeh * riz", words: "nazar or نظر" };
+  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "tekiyeh * riz   ·   riz|dorrab   ·   tekiyeh+riz", words: "nazar   ·   نظر   ·   دل + عشق" };
   // a note's signs as named in a search: riz, tekiyeh, staccato (a setting after : left out; grace is no sign)
   const signsOf = (x) => new Set([...x.n.words].filter((w) => w !== "grace" && w !== "slash").map((w) => w.split(":")[0].toLowerCase()));
   // note values: 4 a quarter, 8 an eighth, 16, 2, 1; a dot after one dots it; * any. In whole notes, as melody() counts
@@ -1723,18 +1735,27 @@ function searchPage() {
           return out; } };
     },
     signs: (q) => {
-      const pat = q.toLowerCase().split(/[\s,]+/).filter(Boolean).map((t) => (t === "*" || t === "-" ? t : new Set(t.split("|").filter(Boolean))));
-      if (!pat.some((x) => x instanceof Set)) return { error: "Name one sign at least: tekiyeh, riz, rast, chap, dorrab, staccato …; * any note, - a note with no sign." };
+      // a note: its sign, | for either, + for both on it (tekiyeh+riz), * any note, - a note with no sign
+      const pat = q.toLowerCase().split(/[\s,]+/).filter(Boolean).map((t) => (t === "*" || t === "-" ? t : t.split("|").filter(Boolean).map((a) => a.split("+").filter(Boolean))));
+      if (!pat.some((x) => Array.isArray(x))) return { error: "Name one sign at least: tekiyeh, riz, rast, chap, dorrab, staccato …; * any note, - a note with no sign." };
       return { shown: q.trim(), tool: "find_signs", MEL: (xs) => (xs[0].n.label != null ? q.trim() : xs.map((x) => [...signsOf(x)].join("+") || "–").join(" ") + "   " + xs.map((x) => noteName(x.n)).join(" ")),
         FIND: (it, S) => { const have = S.map(signsOf), out = [];
-          for (let i = 0; i + pat.length <= S.length; i++) if (pat.every((x, j) => x === "*" || (x === "-" ? !have[i + j].size : [...x].some((n) => have[i + j].has(n))))) out.push(S.slice(i, i + pat.length));
+          for (let i = 0; i + pat.length <= S.length; i++) if (pat.every((x, j) => x === "*" || (x === "-" ? !have[i + j].size : x.some((a) => a.every((n) => have[i + j].has(n)))))) out.push(S.slice(i, i + pat.length));
           return out; } };
     },
     words: (q) => {
       const key = textKey(q), sk0 = textSkel(q), sk = sk0.length >= 3 ? sk0 : "";
+      const parts = q.split("+").map((x) => [textKey(x), textSkel(x).length >= 3 ? textSkel(x) : ""]).filter(([k]) => k);
       if (key.length < 2) return { error: "Two letters at least." };
       return { shown: q.trim(), tool: "find_text", MEL: (xs) => (xs.close ? "≈ " : "") + (xs[0].n.label != null ? xs[0].n.label : xs.length === 1 && xs[0].n.poem && !xs[0].n.syl ? xs[0].n.poem : xs.map((x) => x.n.syl).join(" ").replace(/- /g, "")),
         FIND: (it) => { const ns = notesFor(it), out = [], seen = new Set();
+          if (parts.length > 1) {  // words + words: one line (a printed one, or the words sung on one line of music) with every part
+            const lines = new Map();
+            ns.forEach((n) => { if (n.syl) { const k = n.sys || n.line; if (!lines.has(k)) lines.set(k, []); lines.get(k).push(n); } });
+            const has = (t) => { const k = textKey(t), sk2 = textSkel(t); return parts.every(([pk, ps]) => k.includes(pk) || (ps && sk2.includes(ps))) ? (parts.every(([pk]) => k.includes(pk)) ? 1 : 2) : 0; };
+            for (const xs of lines.values()) { const h = has(xs.map((n) => n.syl.replace(/-$/, "")).join(" ")); if (h) { const f = xs.map((n) => ({ q: n.q, n, ids: [n.id], t: 0 })); f.close = h === 2; out.push(f); } }
+            ns.forEach((n) => { if (n.poem) { const h = has(n.poem); if (h) { const f = [{ q: n.q, n, ids: [n.id], t: 0 }]; f.close = h === 2; out.push(f); } } });
+            return out; }
           // the syllables as one run (exact), then by their consonants (the other script: close, after)
           for (const [f, k, close] of [[textKey, key, false], [textSkel, sk, true]]) { if (!k) continue;
             let run = ""; const at = [];
@@ -1791,9 +1812,9 @@ function searchPage() {
     RESULTS = [];
     const perBook = new Map();
     for (const it of scope) {
-      const S = melody(it, grace, merge), found = FIND ? FIND(it, S) : [];
+      const S = mode === "words" ? null : melody(it, grace, merge), found = FIND ? FIND(it, S) : [];  // words: the syllables only
       if (!FIND) for (let i = 0; i + k <= S.length; i++) if (test(S, i)) found.push(S.slice(i, i + k));
-      const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.notes += S.length; b.hits += found.length; perBook.set(it.book, b);
+      const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.notes += S ? S.length : notesFor(it).filter((n) => !n.isGrace).length; b.hits += found.length; perBook.set(it.book, b);
       if (found.length) RESULTS.push({ it, found });
     }
     // signs and words of the pieces one may not open stay on the server: it answers with their places only
@@ -1843,8 +1864,7 @@ function searchPage() {
     const byId = new Map(shut.map((it) => [String(it.key).replace(/^@/, ""), it])), filters = {};
     if ($("fbook").value) filters.books = [$("fbook").value];
     if ($("fmode").value) filters.modes = [$("fmode").value];
-    let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
-    fetch(API + "/api/research/" + other.tool, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
+    fetch(API + "/api/research/" + other.tool, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: q, filters, limit: 20000 }) })
       .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(j.error || "")))).then((ans) => {
         const per = new Map();
@@ -1894,7 +1914,7 @@ function searchPage() {
     $("qmode").value = b.dataset.k === "melody" ? LASTMEL : b.dataset.k; $("q").value = ""; syncKind(); CUR = null; run(); $("q").focus(); });
   $("qmode").addEventListener("change", () => { if (kindOf($("qmode").value) === "melody") LASTMEL = $("qmode").value; syncKind(); });
   // Poem: as one types, the lines of the poems (printed or sung) that have the words, the line in the most books first
-  let sugAt = -1, sugGen = 0, sugTimer = null;
+  let sugAt = -1, sugGen = 0, sugTimer = null; const SUGS = new Map();  // each question asked once
   const sugClose = () => { $("qsug").hidden = true; sugAt = -1; };
   const sugPick = (t) => { $("q").value = t; sugClose(); CUR = null; run(); };
   const sugShow = (found) => {
@@ -1908,15 +1928,17 @@ function searchPage() {
   const sugAsk = () => { const q = $("q").value.trim(), my = ++sugGen;
     if ($("qmode").value !== "words" || textKey(q).length < 2 || !API) { sugClose(); return; }
     const filters = {}; if ($("fbook").value) filters.books = [$("fbook").value]; if ($("fmode").value) filters.modes = [$("fmode").value];
-    research([["poem_lines", { query: q, filters, limit: 12 }]]).then(([a]) => { if (my === sugGen && document.activeElement === $("q")) sugShow((a && a.found) || []); }); };
-  $("q").addEventListener("input", () => { clearTimeout(sugTimer); sugTimer = setTimeout(sugAsk, 250); });
+    const ck = JSON.stringify([textKey(q), filters]);
+    if (SUGS.has(ck)) { sugShow(SUGS.get(ck)); return; }
+    research([["poem_lines", { query: q, filters, limit: 12 }]]).then(([a]) => { if (a) SUGS.set(ck, a.found || []); if (my === sugGen && document.activeElement === $("q")) sugShow((a && a.found) || []); }); };
+  $("q").addEventListener("input", () => { clearTimeout(sugTimer); sugTimer = setTimeout(sugAsk, 300); });
   $("q").addEventListener("keydown", (e) => { const ul = $("qsug"); if (ul.hidden) return; const items = [...ul.children];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sugAt = (sugAt + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items.forEach((li, i) => li.setAttribute("aria-selected", String(i === sugAt))); items[sugAt].scrollIntoView({ block: "nearest" }); }
     else if (e.key === "Enter" && sugAt >= 0) { e.preventDefault(); sugPick(items[sugAt].querySelector(".t").textContent); }
     else if (e.key === "Escape") sugClose(); });
   $("q").addEventListener("blur", () => setTimeout(sugClose, 150));
-  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; if (!$("q").value.trim()) $("q").value = $("q").placeholder; run(); }); // empty: the example
+  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; if (!$("q").value.trim()) $("q").value = $("q").placeholder.split("   ·   ")[0]; run(); }); // empty: the example
   for (const id of ["qmode", "fbook", "fmode", "qgrace", "qmerge"]) $(id).addEventListener("change", () => { CUR = null; run(); });
   repeatsSwitch("qrep", () => { CUR = null; run(); });
   const p = new URLSearchParams(location.search);
