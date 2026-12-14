@@ -1,4 +1,4 @@
-<title>{{PAGE_TITLE}} | Radif Editor</title>
+<title>{{PAGE_TITLE}} | Radif</title>
 <script>try { if (localStorage.getItem("radif-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@ a { color: var(--accent); }
 header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--bar-line); margin-bottom: 12px; }
 a.brand { display: flex; align-items: center; color: var(--ink); text-decoration: none; margin-right: auto; }
 .logo05 { height: 34px; width: auto; display: block; margin: -4px 0; }
-nav.tabs { display: flex; gap: 4px; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 nav.tabs a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 3px; border: 1px solid transparent; }
 nav.tabs a:hover { background: var(--hover); }
 nav.tabs a[aria-current="page"] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
@@ -43,6 +43,9 @@ button:hover, select:hover { border-color: var(--accent); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
 .controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .controls select { max-width: 100%; }
+#bfilters { display: contents; }
+#ffind { width: 16rem; max-width: 100%; }
+#finst { width: 6.5rem; } #fschool { width: 8rem; } #fmode, #fgusheh { width: 11rem; }  /* fixed: the row keeps its place as the lists fill */
 .muted { color: var(--muted); }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .score { background: var(--score-bg); color: #000; padding: 6px; border-radius: 3px; overflow-x: auto; min-height: 60px; }
@@ -463,7 +466,8 @@ table.ladder td.none { color: var(--muted); }
 .sitefoot .linkbtn { color: var(--muted); font-size: 13px; }
 @media (min-width: 900px) { body.app > .sitefoot { flex: none; margin-top: 8px; padding-top: 6px; } }
 /* narrow screens: the logo and the account on one line, the pages on the next */
-@media (max-width: 640px) { header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; } nav.tabs a { padding: 7px 8px; } }
+@media (max-width: 640px) { header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; gap: 0; } nav.tabs a { padding: 7px 6px; } }
+@media (max-width: 400px) { nav.tabs a { padding: 7px 4px; font-size: 12.5px; } }  /* six pages (with Proofread and Assign, eight: those wrap) on one row */
 .acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 3px; border: 1px solid transparent; }
 .acct .who:hover { background: var(--hover); }
 .acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
@@ -477,11 +481,13 @@ table.ladder td.none { color: var(--muted); }
 <header class="bar">
   {{BRAND}}
   <nav class="tabs" aria-label="Pages">
-    <a href="/books/" id="tabbooks">Books</a>
+    <a href="/books/" id="tabbooks">Corpus</a>
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
     <a href="/assign/" id="tabassign" hidden>Assign</a>
+    <a href="/primer/">Primer</a>
+    <a href="/about/">About</a>
     <a href="/editor/">Editor</a>
   </nav>
   <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
@@ -513,7 +519,13 @@ table.ladder td.none { color: var(--muted); }
 </main>
 
 <main id="bookspage" hidden>
-  <div class="controls"><span class="seg" role="tablist" aria-label="View"><button type="button" role="tab" data-v="contents" aria-selected="true">Books</button><button type="button" role="tab" data-v="gusheh" aria-selected="false">Gushehs</button><button type="button" role="tab" data-v="pages" aria-selected="false" id="bpagestab" hidden>Pages</button></span></div>
+  <div class="controls"><span class="seg" role="tablist" aria-label="View"><button type="button" role="tab" data-v="contents" aria-selected="true">Books</button><button type="button" role="tab" data-v="gusheh" aria-selected="false">Gushehs</button><button type="button" role="tab" data-v="pages" aria-selected="false" id="bpagestab" hidden>Pages</button></span>
+    <span class="filters" id="bfilters" role="search"><input type="search" id="ffind" placeholder="Book, dastgah, gusheh or master" aria-label="Find a book, dastgah, gusheh or master">
+    <label>Instrument <select id="finst"><option value="">All</option></select></label>
+    <label>School <select id="fschool"><option value="">All</option></select></label>
+    <label>Dastgah or avaz <select id="fmode"><option value="">All</option></select></label>
+    <label>Gusheh <select id="fgusheh" disabled><option value="">All</option></select></label>
+    <button type="button" id="fclear" disabled>Clear filters</button></span></div>
   <div class="status" id="bstatus"></div>
   <div class="books" id="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
 </main>
@@ -1097,7 +1109,7 @@ function comparePage() {
     const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []);
     const hk = (x) => encodeURIComponent(x).replace(/%20/g, " ").replace(/%2F/g, "/");
     history.replaceState(null, "", "#" + hk(k) + (k2 ? "~" + hk(k2) : ""));
-    document.title = `${k}${k2 ? " vs " + k2 : ""} | Compare | Radif Editor`;
+    document.title = `${k}${k2 ? " vs " + k2 : ""} | Compare | Radif`;
     const whole = !k.includes(" / ") || (k2 && !k2.includes(" / "));
     const cols = columns(); melodyView(cols); signTable(cols);
     const box = $("pieces"); box.innerHTML = "";
@@ -1754,6 +1766,27 @@ function booksPage() {
   const metaOf = (b, ps) => { const m = (ps.find((it) => it.meta) || {}).meta || {}, c = info[b] || {};
     return { author: c.author || "", year: m.year || c.year || "", instrument: m.instrument || c.instrument || "", school: m.school || c.school || "" }; };
   const cmp = (mode, g) => `/compare/#${esc(encodeURIComponent(g ? mode + " / " + g : mode))}`;
+  // the filters beside the tabs: instrument, school, dastgah or avaz, gusheh (of that dastgah), and words found in a book's
+  // name, its author, a dastgah or a gusheh (Latin or Persian)
+  const FL = { q: "", inst: "", school: "", mode: "", gusheh: "" };
+  const filtering = () => !!(FL.q.trim() || FL.inst || FL.school || FL.mode || FL.gusheh);
+  const shown = () => { if (!filtering()) return CORPUS;
+    const w = gnorm(FL.q), wf = FL.q.trim();
+    return CORPUS.filter((it) => { const m = metaOf(it.book, [it]);
+      if ((FL.inst && m.instrument !== FL.inst) || (FL.school && m.school !== FL.school) || (FL.mode && it.mode !== FL.mode) || (FL.gusheh && it.gusheh !== FL.gusheh)) return false;
+      if (!wf) return true;
+      return (w && gnorm([it.book, m.author, it.mode, it.gusheh].join(" ")).includes(w)) || [faOf(it), DASTGAH_FA[it.mode] || ""].some((x) => x.includes(wf)); }); };
+  const fillFilters = () => {
+    const opts = (id, vals, name, cur) => { const el = $(id), html = `<option value="">All</option>` + vals.map((v) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(name(v))}</option>`).join("");
+      if (el.innerHTML !== html) el.innerHTML = html; el.value = cur; };
+    const ms = CORPUS.map((it) => metaOf(it.book, [it])), uniq = (v) => [...new Set(v.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    opts("finst", uniq(ms.map((m) => m.instrument)), (v) => v, FL.inst);
+    opts("fschool", uniq(ms.map((m) => m.school)), SCHOOL_NAME, FL.school);
+    opts("fmode", [...new Set(CORPUS.map((it) => it.mode).filter(Boolean))].sort((a, b) => dastgahAt(a) - dastgahAt(b) || a.localeCompare(b)), (v) => v, FL.mode);
+    const at = gushehOrder();
+    opts("fgusheh", FL.mode ? [...new Set(CORPUS.filter((it) => it.mode === FL.mode).map((it) => it.gusheh).filter(Boolean))].sort((a, b) => at(FL.mode, a) - at(FL.mode, b) || a.localeCompare(b)) : [], (v) => v, FL.gusheh);
+    $("fgusheh").disabled = !FL.mode; $("fclear").disabled = !filtering();
+  };
   const credits = (it) => (hasCredits(it) ? `<button type="button" class="morebtn" data-credits="${esc(it.key || it.href)}" aria-label="Transcription and proofreading">credits</button>` : "");
   // every dastgah's gushehs in the books' order: each book's place for a gusheh (its rank by page in that dastgah, 0 to 1), averaged
   const gushehOrder = () => {
@@ -1768,7 +1801,7 @@ function booksPage() {
   // the corpus as dastgah -> gusheh -> book -> pieces, with the gusheh's Persian name from any book
   const grid = () => {
     const at = gushehOrder(), modes = new Map(), books = [...new Set(CORPUS.map((it) => it.book))].sort(byYear);
-    for (const it of CORPUS) {
+    for (const it of shown()) {
       if (!modes.has(it.mode)) modes.set(it.mode, new Map());
       const gs = modes.get(it.mode); if (!gs.has(it.gusheh)) gs.set(it.gusheh, { fa: "", by: new Map() });
       const g = gs.get(it.gusheh); g.fa = g.fa || faOf(it);
@@ -1785,14 +1818,15 @@ function booksPage() {
     if (VIEW === "pages" && !pagesOk) { VIEW = "contents"; seg(); }
     const view = VIEW;
     $("books").classList.toggle("one", view === "gusheh");
-    $("bstatus").textContent = CORPUS.length ? "" : "No books yet.";
+    fillFilters();
+    $("bstatus").textContent = !CORPUS.length ? "No books yet." : filtering() && !shown().length ? "Nothing matches these filters." : "";
     if (view === "gusheh") return drawGusheh();
     if (view === "pages") return drawPages();
     drawContents();
   };
   const bookList = () => {
     const books = new Map();
-    for (const it of CORPUS) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
+    for (const it of shown()) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
     const list = [...books].sort((a, b) => byYear(a[0], b[0]));
     const want = decodeURIComponent(location.hash.slice(1));
     return [list, list.find(([b]) => slug(b) === want) || list[0]];
@@ -1808,7 +1842,7 @@ function booksPage() {
       return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${ps.length - np} public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [b, ps] = cur, m = metaOf(b, ps);
-    document.title = `${b} | Books | Radif Editor`;
+    document.title = `${b} | Corpus | Radif`;
     const modes = new Map(); for (const it of ps) { if (!modes.has(it.mode)) modes.set(it.mode, []); modes.get(it.mode).push(it); }
     const order = (a, c) => num(a.page) - num(c.page) || num(numOf(a)) - num(numOf(c)) || a.gusheh.localeCompare(c.gusheh) || (a.meta?.title || "").localeCompare(c.meta?.title || "");
     const first = (v) => Math.min(...v.map((it) => num(it.page)));
@@ -1827,7 +1861,7 @@ function booksPage() {
     const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([m]) => gnorm(m) === want) || list[0];
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [m, gs] = cur, here = books.filter((b) => gs.some(([, x]) => x.by.has(b)));
-    document.title = `${m} | Books | Radif Editor`;
+    document.title = `${m} | Corpus | Radif`;
     const nav = `<nav class="modes" aria-label="Dastgahs">${list.map(([n]) => `<a href="#${esc(gnorm(n))}"${n === m ? ' aria-current="true"' : ""}>${esc(n)}</a>`).join("")}</nav>`;
     const head = `<thead><tr><th></th>${here.map((b) => `<th>${esc(b)}</th>`).join("")}<th></th></tr></thead>`;
     const body = gs.map(([g, x], i) => `<tr class="g"><td>${esc(g)}${x.fa ? `<span class="fa" lang="fa">${esc(x.fa)}</span>` : ""}</td>${here.map((b) => { const v = x.by.get(b);
@@ -1890,7 +1924,7 @@ function booksPage() {
     $("booklist").innerHTML = list.map(([b, ps]) => `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${ps.length} piece${ps.length > 1 ? "s" : ""}</span></a>`).join("");
     if (!cur) return;
     const [b, ps] = cur, key = ((ps.find((it) => it.meta && it.meta.book_key) || {}).meta || {}).book_key || slug(b);
-    document.title = `${b} | Pages | Radif Editor`;
+    document.title = `${b} | Pages | Radif`;
     if (PG.key !== key || !PG.data) {
       Object.assign(PG, { key, data: PG.books[key] || null, sel: "", say: "", edit: false, pop: null, form: "", pending: null, changes: null, side: "pieces", cv: null, ghost: null, sure: false });
       if (!PG.data) {
@@ -2156,6 +2190,10 @@ function booksPage() {
     if (VIEW === "gusheh" || b.dataset.v === "gusheh") history.replaceState(null, "", location.pathname);  // the Gushehs view's address is a dastgah
     VIEW = b.dataset.v; seg(); draw(); });
   $("toc").addEventListener("input", (e) => { if (e.target.id === "bookq") filterRows(e.target.value); });
+  $("ffind").addEventListener("input", (e) => { FL.q = e.target.value; draw(); });
+  for (const [id, k] of [["finst", "inst"], ["fschool", "school"], ["fmode", "mode"], ["fgusheh", "gusheh"]])
+    $(id).addEventListener("change", (e) => { FL[k] = e.target.value; if (k === "mode") FL.gusheh = ""; draw(); });
+  $("fclear").addEventListener("click", () => { Object.assign(FL, { q: "", inst: "", school: "", mode: "", gusheh: "" }); $("ffind").value = ""; draw(); });
   $("toc").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-credits]"); if (!b) return;
     const it = CORPUS.find((x) => (x.key || x.href) === b.dataset.credits); if (it) showCredits(it); });
