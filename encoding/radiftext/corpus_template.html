@@ -1,4 +1,4 @@
-<title>{{PAGE_TITLE}} | Radif</title>
+<title>{{PAGE_TITLE}} | Digital Corpus of the Radif</title>
 <script>try { if (localStorage.getItem("radif-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1109,7 +1109,7 @@ function comparePage() {
     const list = (groups.get(k) || []).concat(k2 ? groups.get(k2) : []);
     const hk = (x) => encodeURIComponent(x).replace(/%20/g, " ").replace(/%2F/g, "/");
     history.replaceState(null, "", "#" + hk(k) + (k2 ? "~" + hk(k2) : ""));
-    document.title = `${k}${k2 ? " vs " + k2 : ""} | Compare | Radif`;
+    document.title = `${k}${k2 ? " vs " + k2 : ""} | Compare | Digital Corpus of the Radif`;
     const whole = !k.includes(" / ") || (k2 && !k2.includes(" / "));
     const cols = columns(); melodyView(cols); signTable(cols);
     const box = $("pieces"); box.innerHTML = "";
@@ -1842,7 +1842,7 @@ function booksPage() {
       return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${ps.length - np} public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [b, ps] = cur, m = metaOf(b, ps);
-    document.title = `${b} | Corpus | Radif`;
+    document.title = `${b} | Corpus | Digital Corpus of the Radif`;
     const modes = new Map(); for (const it of ps) { if (!modes.has(it.mode)) modes.set(it.mode, []); modes.get(it.mode).push(it); }
     const order = (a, c) => num(a.page) - num(c.page) || num(numOf(a)) - num(numOf(c)) || a.gusheh.localeCompare(c.gusheh) || (a.meta?.title || "").localeCompare(c.meta?.title || "");
     const first = (v) => Math.min(...v.map((it) => num(it.page)));
@@ -1861,7 +1861,7 @@ function booksPage() {
     const want = decodeURIComponent(location.hash.slice(1)), cur = list.find(([m]) => gnorm(m) === want) || list[0];
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [m, gs] = cur, here = books.filter((b) => gs.some(([, x]) => x.by.has(b)));
-    document.title = `${m} | Corpus | Radif`;
+    document.title = `${m} | Corpus | Digital Corpus of the Radif`;
     const nav = `<nav class="modes" aria-label="Dastgahs">${list.map(([n]) => `<a href="#${esc(gnorm(n))}"${n === m ? ' aria-current="true"' : ""}>${esc(n)}</a>`).join("")}</nav>`;
     const head = `<thead><tr><th></th>${here.map((b) => `<th>${esc(b)}</th>`).join("")}<th></th></tr></thead>`;
     const body = gs.map(([g, x], i) => `<tr class="g"><td>${esc(g)}${x.fa ? `<span class="fa" lang="fa">${esc(x.fa)}</span>` : ""}</td>${here.map((b) => { const v = x.by.get(b);
@@ -1924,7 +1924,7 @@ function booksPage() {
     $("booklist").innerHTML = list.map(([b, ps]) => `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${ps.length} piece${ps.length > 1 ? "s" : ""}</span></a>`).join("");
     if (!cur) return;
     const [b, ps] = cur, key = ((ps.find((it) => it.meta && it.meta.book_key) || {}).meta || {}).book_key || slug(b);
-    document.title = `${b} | Pages | Radif`;
+    document.title = `${b} | Pages | Digital Corpus of the Radif`;
     if (PG.key !== key || !PG.data) {
       Object.assign(PG, { key, data: PG.books[key] || null, sel: "", say: "", edit: false, pop: null, form: "", pending: null, changes: null, side: "pieces", cv: null, ghost: null, sure: false });
       if (!PG.data) {
