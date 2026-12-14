@@ -33,10 +33,10 @@ header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
 a.brand { display: flex; align-items: center; color: var(--ink); text-decoration: none; margin-right: auto; }
 .logo05 { height: 34px; width: auto; display: block; margin: -4px 0; }
 nav.tabs { display: flex; gap: 4px; }
-nav.tabs a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 6px; border: 1px solid transparent; }
+nav.tabs a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 3px; border: 1px solid transparent; }
 nav.tabs a:hover { background: var(--hover); }
 nav.tabs a[aria-current="page"] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
-select, button, input[type="search"] { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; }
+select, button, input[type="search"] { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; }
 select, button { cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -173,8 +173,9 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 .booklist a:hover { background: var(--hover); } .booklist a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
 .booklist a b { display: block; font-size: 14px; } .booklist a span { font-size: 12px; color: var(--muted); }
 /* narrow screens: the books in one row that scrolls sideways, so a book's contents are on the first screen */
-@media (max-width: 899px) { .booklist { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; scroll-snap-type: x proximity; }
-  .booklist a { flex: 0 0 auto; max-width: 14em; scroll-snap-align: start; } .booklist a span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+/* narrower: the books in two columns, each name and count whole (nothing cut off, nothing to scroll sideways) */
+@media (max-width: 899px) { .booklist { grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); margin-bottom: 10px; }
+  .booklist a { padding: 6px 9px; } .booklist a b { font-size: 13.5px; } .booklist a span { display: block; } }
 .toc { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 .toc > header { padding: 10px 12px; border-bottom: 1px solid var(--pane-line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .toc > header h2 { margin: 0; font-size: 17px; } .toc > header .meta { font-size: 12.5px; color: var(--muted); }
@@ -338,7 +339,7 @@ table.counts.map .fa { font-family: var(--f-fa); color: var(--muted); font-weigh
 table.counts.map .no { color: var(--muted); opacity: .45; }
 table.counts.map td.lk { text-align: right; font-size: 12.5px; }
 nav.modes { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
-nav.modes a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 10px; border-radius: 6px; border: 1px solid transparent; }
+nav.modes a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 10px; border-radius: 3px; border: 1px solid transparent; }
 nav.modes a:hover { background: var(--hover); }
 nav.modes a[aria-current] { background: var(--sheet); border-color: var(--rule); color: var(--accent); }
 .toc [hidden] { display: none; }
@@ -405,7 +406,7 @@ article.piece.closed .meta { color: var(--muted); }
 .dg-intro dd { margin: 0; }
 .dg-intro .cite { font-size: 12.5px; color: var(--muted); }
 .dglist { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-.dglist a { font-size: 13px; padding: 5px 9px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); text-decoration: none; }
+.dglist a { font-size: 13px; padding: 5px 9px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); text-decoration: none; }
 .dglist a small { color: var(--muted); }
 section.dg { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; min-width: 0; scroll-margin-top: 8px; }
 section.dg > header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--pane-line); }
@@ -423,6 +424,14 @@ table.ladder td.none { color: var(--muted); }
 /* search */
 .opts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .opts label { display: inline-flex; gap: 6px; align-items: center; }
+/* a phone: the notes across, the three choices in equal columns, Search across, one option a line */
+@media (max-width: 640px) {
+  form.qrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  form.qrow input[type="search"], form.qrow button[type="submit"] { grid-column: 1 / -1; }
+  form.qrow select { min-width: 0; width: 100%; padding-inline: 6px; }
+  form.qrow button[type="submit"] { padding-block: 10px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .opts { flex-direction: column; gap: 8px; }
+}
 .linkbtn { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
 .group li .mel { display: block; font: 11.5px/1.4 var(--f-mono); color: var(--muted); margin-top: 2px; }
 .qrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -450,11 +459,12 @@ table.ladder td.none { color: var(--muted); }
 .err { color: var(--bad); }
 [hidden] { display: none !important; }
 .acct { display: flex; padding-left: 10px; border-left: 1px solid var(--rule); }
-.themebtn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); cursor: pointer; }
-.themebtn:hover { background: var(--hover); } .themebtn svg { width: 16px; height: 16px; fill: currentColor; }
+.sitefoot { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--bar-line); font-size: 13px; }
+.sitefoot .linkbtn { color: var(--muted); font-size: 13px; }
+@media (min-width: 900px) { body.app > .sitefoot { flex: none; margin-top: 8px; padding-top: 6px; } }
 /* narrow screens: the logo and the account on one line, the pages on the next */
-@media (max-width: 640px) { header.bar .themebtn { order: 1; margin-left: auto; } header.bar .themebtn ~ .acct { margin-left: 0; } header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; } nav.tabs a { padding: 7px 8px; } }
-.acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; }
+@media (max-width: 640px) { header.bar .acct { order: 1; margin-left: auto; border-left: 0; padding-left: 0; } header.bar nav.tabs { order: 2; width: 100%; justify-content: space-between; } nav.tabs a { padding: 7px 8px; } }
+.acct .who { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 5px 10px; border-radius: 3px; border: 1px solid transparent; }
 .acct .who:hover { background: var(--hover); }
 .acct .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 11px/1 var(--f-body); }
 .pageload { margin: 48px auto; text-align: center; color: var(--muted); }
@@ -474,7 +484,6 @@ table.ladder td.none { color: var(--muted); }
     <a href="/assign/" id="tabassign" hidden>Assign</a>
     <a href="/editor/">Editor</a>
   </nav>
-  <button type="button" class="themebtn" id="themebtn" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="themeic" d="M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z"/></svg></button>
   <span class="acct" id="acct" hidden><a class="who" id="whoami" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a></span>
 </header>
 
@@ -571,6 +580,7 @@ table.ladder td.none { color: var(--muted); }
     </aside>
   </div>
 </main>
+<footer class="sitefoot"><button type="button" id="themebtn" class="linkbtn">Dark mode</button></footer>
 
 <dialog id="suredlg" class="suredlg" aria-labelledby="sureh"><h2 id="sureh"></h2><p id="surewhat"></p><div class="two"><button type="button" id="sureno">Cancel</button><button type="button" id="sureyes">Save</button></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/verovio@{{VEROVIO_VERSION}}/dist/verovio-toolkit-wasm.js"></script>
@@ -592,8 +602,8 @@ const EXAMPLE_ALIGN = {{EXAMPLES_ALIGN_JSON}};
 const API = (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}");
 const MODE = "{{MODE}}";
 const $ = (id) => document.getElementById(id);
-{ const SUN = "M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM7.25 0h1.5v2.5h-1.5zM7.25 13.5h1.5V16h-1.5zM0 7.25h2.5v1.5H0zM13.5 7.25H16v1.5h-2.5zM2.2 3.26l1.06-1.06 1.77 1.77-1.06 1.06zM10.97 12.03l1.06-1.06 1.77 1.77-1.06 1.06zM2.2 12.74l1.77-1.77 1.06 1.06-1.77 1.77zM10.97 3.97l1.77-1.77 1.06 1.06-1.77 1.77z", MOON = "M6.2 1.6a6.5 6.5 0 1 0 8.2 8.2A5.5 5.5 0 0 1 6.2 1.6z", root = document.documentElement;
-  const ui = () => { const d = root.dataset.theme === "dark", t = d ? "Light mode" : "Dark mode"; $("themeic").setAttribute("d", d ? SUN : MOON); $("themebtn").title = t; $("themebtn").setAttribute("aria-label", t); };
+{ const root = document.documentElement;  // dark mode: at the foot of the page, as on the home page (not in the bar)
+  const ui = () => { $("themebtn").textContent = root.dataset.theme === "dark" ? "Light mode" : "Dark mode"; };
   ui(); $("themebtn").addEventListener("click", () => { const dark = root.dataset.theme !== "dark"; if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
     try { if (dark) localStorage.setItem("radif-theme", "dark"); else localStorage.removeItem("radif-theme"); } catch (e) {} ui(); }); }
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -1841,7 +1851,7 @@ function booksPage() {
   const bookApi = async (key, path, body) => {
     const r = await fetch(API + "/api/books/" + encodeURIComponent(key) + "/" + path, body ? { method: "POST", headers: { Authorization: "Bearer " + tokOf(), "Content-Type": "application/json" }, body: JSON.stringify(body) } : { headers: { Authorization: "Bearer " + tokOf() } });
     const out = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(r.status === 401 ? "Sign in again in the editor." : out.error || "The server did not answer.");
+    if (!r.ok) throw new Error(r.status === 401 ? "Log in again in the editor." : out.error || "The server did not answer.");
     return out;
   };
   // the systems of a page (a page with no staves found: one, the whole page), and the part of the page each takes
@@ -2140,6 +2150,8 @@ function booksPage() {
   };
   draw();
   window.addEventListener("hashchange", draw);
+  // narrower (the books above the contents): a book picked, its contents come into view
+  $("booklist").addEventListener("click", (e) => { if (e.target.closest("a") && !matchMedia("(min-width: 900px)").matches) setTimeout(() => $("toc").scrollIntoView({ block: "start" }), 0); });
   document.querySelector("#bookspage .seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.dataset.v === VIEW) return;
     if (VIEW === "gusheh" || b.dataset.v === "gusheh") history.replaceState(null, "", location.pathname);  // the Gushehs view's address is a dastgah
     VIEW = b.dataset.v; seg(); draw(); });
@@ -2157,7 +2169,7 @@ function proofreadPage() {
   $("proofreadpage").hidden = false; $("tabproofread").hidden = false; $("tabproofread").setAttribute("aria-current", "page");
   let tok = null; try { tok = localStorage.getItem("radif-editor-token"); } catch (e) {}
   if (!API || !tok) { $("pstatus").innerHTML = 'Sign in <a href="/editor/">in the editor</a> to see the pieces you check.'; return; }
-  const get = async (path) => { const r = await fetch(API + "/api/" + path, { headers: { Authorization: "Bearer " + tok } }); if (!r.ok) throw new Error(r.status === 401 ? "Sign in again in the editor." : "The server did not answer."); return r.json(); };
+  const get = async (path) => { const r = await fetch(API + "/api/" + path, { headers: { Authorization: "Bearer " + tok } }); if (!r.ok) throw new Error(r.status === 401 ? "Log in again in the editor." : "The server did not answer."); return r.json(); };
   // the list of the last visit at once (kept in this browser, for this account), then the server's own
   const KEY = API + "/api/pieces?mine=1&proof=1&for=" + tok.slice(-10);
   const isDone = (p) => (p.proof ? p.proof.proofread : p.align.proof.status === "approved");

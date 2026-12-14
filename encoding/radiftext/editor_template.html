@@ -37,7 +37,7 @@ header.bar .grp { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 a.brand { color: var(--ink); text-decoration: none; align-items: center; }
 .logo05 { height: 34px; width: auto; display: block; margin: -4px 0; }
 .brand span { font: 500 11px/1 var(--f-mono); color: var(--muted); }
-select, button { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+select, button { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -138,13 +138,13 @@ body.proofing #note { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .cm-picked { background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent); border-radius: 2px; }
 .proofbar .ok { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
-nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 6px; }
+nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 3px; }
 nav.links a:hover { background: var(--hover); color: var(--accent); }
 nav.links #helpbtn { margin-left: 4px; }
 .filebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .filebtn .ic { width: 14px; height: 14px; }
 .filebtn .chev { width: 9px; height: 9px; color: var(--muted); }
-.filelist .mh { display: block; padding: 8px 10px 3px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.filelist .mh { display: block; padding: 8px 10px 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .filelist .mh:not(:first-child) { border-top: 1px solid var(--pane-line); margin-top: 4px; }
 .filelist button small { color: var(--muted); font-family: var(--f-mono); font-size: 11px; margin-left: 4px; }
 .acctwrap { position: relative; margin-left: 10px; padding-left: 12px; border-left: 1px solid var(--bar-line, var(--pane-line)); display: inline-flex; }
@@ -183,7 +183,7 @@ nav.links #helpbtn { margin-left: 4px; }
 .plist input { font: 12px var(--f-body); padding: 4px 6px; border: 1px solid var(--btn-line); border-radius: 3px; background: var(--sheet); color: var(--ink); }
 .dlg-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .dlg-b { padding: 12px 16px; overflow: auto; max-height: calc(82vh - 50px); display: grid; gap: 10px; }
-.help h3 { font: 600 12px/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+.help h3 { font: 600 13px/1.2 var(--f-body); color: var(--ink); margin: 6px 0 0; }
 .help dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 13px; }
 .help dt { font: 12.5px/1.5 var(--f-mono); color: var(--accent); }
 .help dd { margin: 0; }
@@ -280,7 +280,7 @@ td .fa, .fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
 #audiobtn { display: inline-flex; align-items: center; gap: 5px; }
 
 #loop[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.tempo { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.tempo { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); }
 .tempo button { border: 0; background: transparent; padding: 7px 9px; }
 .bpm { display: inline-flex; align-items: center; gap: 2px; font: 500 12px/1 var(--f-mono); color: var(--ink); }
 #tempov { width: 3.6em; font: 500 13px/1 var(--f-mono); text-align: center; color: var(--ink); background: transparent; border: 0; padding: 6px 0; -moz-appearance: textfield; }
@@ -296,10 +296,10 @@ td .fa, .fa { font-family: var(--f-fa); direction: rtl; unicode-bidi: isolate; }
 
 #play[aria-pressed="true"] { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--sheet); }
 .sound { display: grid; gap: 12px; font-size: 13px; }
-.sound h3 { font: 600 12px/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 0; }
+.sound h3 { font: 600 13px/1.2 var(--f-body); color: var(--ink); margin: 4px 0 0; }
 .sound .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .sound label { display: inline-flex; gap: 6px; align-items: center; }
-.sound input[type=number] { width: 64px; font: 13px/1 var(--f-mono); padding: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); }
+.sound input[type=number] { width: 64px; font: 13px/1 var(--f-mono); padding: 6px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); color: var(--ink); }
 .sound input[type=range] { width: 160px; accent-color: var(--accent); }
 .sound .g { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; align-items: center; }
 .sound .g code { font: 12.5px/1.4 var(--f-mono); color: var(--accent); }
@@ -328,19 +328,21 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   body { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); padding-block: 8px; gap: 8px; }
   header.bar { padding: 6px; gap: 6px; }
   header.bar .row { gap: 6px; }
-  header.bar .row:first-child { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
+  header.bar .row:first-child { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: center; }
   header.bar .grp { display: contents; }
-  .brand { grid-column: 1 / 3; grid-row: 1; font-size: 16px; margin: 0; }
+  .brand { grid-column: 1 / 4; grid-row: 1; font-size: 16px; margin: 0; }
   nav.links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; margin: 0; min-width: 0; }
   nav.links a { padding: 6px 5px; font-size: 12.5px; }
   nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; width: auto; }
-  #exmenu { grid-column: 1 / 3; min-width: 0; }
+  #exmenu { grid-column: 1 / 4; grid-row: 3; min-width: 0; }
   #exbtn { width: 100%; max-width: none; min-width: 0; }
-  #viewmenu { grid-column: 1; } #filemenu { grid-column: 2; } #share { grid-column: 3; }
-  .acctwrap { grid-column: 3 / 5; grid-row: 1; justify-self: end; margin: 0; padding: 0; border: 0; }
+  /* three rows: the name and account; the pages and ?; the piece, View, File and Share */
+  #viewmenu { grid-column: 4; grid-row: 3; } #filemenu { grid-column: 5; grid-row: 3; } #share { grid-column: 6; grid-row: 3; }
+  .acctwrap { grid-column: 4 / 7; grid-row: 1; justify-self: end; margin: 0; padding: 0; border: 0; }
   header.bar .row:first-child { grid-auto-flow: row dense; }
-  #example { grid-column: 1 / 3; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
+  #example { grid-column: 1 / 4; grid-row: 3; min-width: 0; width: 100%; font-size: 13px; padding: 7px 4px; }
   #viewbtn, #filebtn, #share { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; }
+  #viewbtn .chev, #filebtn .chev, #filebtn .ic { display: none; }  /* the words alone: three buttons beside the piece menu */
   #filemenu, #viewmenu { display: block; min-width: 0; }
   #filebtn, #viewbtn { width: 100%; }
   #livesave { grid-column: 1 / -1; justify-content: center; }
@@ -760,7 +762,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </div>
 <header class="bar">
   <div class="row">
-    <a class="brand" href="./" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><defs><linearGradient id="l05f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43cdd2"/><stop offset=".48" stop-color="#14959b"/><stop offset=".52" stop-color="#0b7a7f"/><stop offset="1" stop-color="#075256"/></linearGradient><linearGradient id="l05g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="l05r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7378" stop-opacity="0"/><stop offset="1" stop-color="#0d7378" stop-opacity=".35"/></linearGradient><filter id="l05s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#04393c" flood-opacity=".45"/></filter></defs><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-weight="bold" font-size="25" letter-spacing="-1"><text x="1" y="22" fill="url(#l05r)" transform="matrix(1 0 0 -.42 0 31.3)">radif</text><text x="1" y="22" fill="url(#l05f)" filter="url(#l05s)">radif</text><text x="1" y="22" fill="url(#l05g)">radif</text></g><text x="63" y="22" font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif" font-size="15" fill="#80898d">editor</text></svg></a>
+    <a class="brand" href="./" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text><text x="63" y="22" font-size="15" style="fill: var(--logo-2, #5a6670)">editor</text></g></svg></a>
     <span id="note" role="status" aria-live="polite"></span>
     <span class="exmenu" id="exmenu"><button type="button" id="exbtn" aria-haspopup="menu" aria-expanded="false" title="Open a piece: dastgāh › gusheh › book"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="exlabel"></span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="exm-panel" id="expanel" hidden></div></span>
     <select id="example" aria-label="Example" hidden></select>
@@ -807,7 +809,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <button id="helpbtn" aria-label="Guide" title="Guide: this book's signs, RadifText, syntax">?</button>
     </nav>
     <span class="acctwrap" id="acctwrap" hidden>
-      <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Sign in</span></button>
+      <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Log in</span></button>
       <span class="morelist acctmenu" id="acctmenu" role="menu" hidden>
         <span class="who" id="acctwho"></span>
         <button type="button" role="menuitem" data-go="new">New piece</button>
@@ -821,7 +823,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <hr>
         <button type="button" role="menuitem" data-go="google" id="acctgoogle" hidden>Connect Google</button>
         <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password</button>
-        <button type="button" role="menuitem" data-go="out">Sign out</button>
+        <button type="button" role="menuitem" data-go="out">Log out</button>
       </span>
     </span>
   </div>
@@ -913,7 +915,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
   </div>
     </div>
     <div class="hsplit" id="hsplit" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the page and recording against the score" title="Drag to resize · double-click: back to the default" tabindex="0" hidden></div>
-    <div class="score" id="score"><div class="placeholder">Loading Verovio</div></div>
+    <div class="score" id="score"><div class="placeholder">Loading…</div></div>
     <pre class="mei" id="mei" hidden></pre>
   </section>
 </div>
@@ -935,14 +937,14 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </dialog>
 
 <dialog id="signdlg" class="signdlg" aria-labelledby="signh">
-  <div class="dlg-h"><span id="signh">Sign in</span><button id="signclose" aria-label="Close">×</button></div>
+  <div class="dlg-h"><span id="signh">Log in</span><button id="signclose" aria-label="Close">×</button></div>
   <div class="dlg-b acct">
     <form id="signform" class="acctform">
-      <span class="seg" id="signseg" role="tablist"><button type="button" id="modein" aria-pressed="true">Sign in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
+      <span class="seg" id="signseg" role="tablist"><button type="button" id="modein" aria-pressed="true">Log in</button><button type="button" id="modenew" aria-pressed="false">New account</button></span>
       <label id="signnamerow" hidden>Name<input id="signname" autocomplete="name" maxlength="80"></label>
       <label id="signemailrow">E-mail<input id="signemail" type="email" autocomplete="username" required></label>
       <label id="signpwrow"><span id="signpwlabel">Password</span><input id="signpw" type="password" autocomplete="current-password" required></label>
-      <span class="row"><button type="submit" class="primary" id="signsend">Sign in</button><button type="button" class="glinkbtn" id="forgot">Forgot password?</button></span>
+      <span class="row"><button type="submit" class="primary" id="signsend">Log in</button><button type="button" class="glinkbtn" id="forgot">Forgot password?</button></span>
       <p id="signmsg" class="muted" role="status"></p>
     </form>
     <div id="gwrap" class="gwrap" hidden>
@@ -1158,7 +1160,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>["poco rit."]</dt><dd>printed text.</dd>
         </dl>
       </div>
-    <h3 style="font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0">Signs</h3>
+    <h3 style="font:600 13px/1.2 var(--f-body);color:var(--ink);margin:6px 0 0">Signs</h3>
     <div class="tablewrap"><table id="signs"></table></div>
   </div>
 </dialog>
@@ -2606,7 +2608,7 @@ function proofUi() {
   $("proofnote").title = pr.note || "";
   $("proofprev").disabled = !proofStep(-1); $("proofnext").disabled = !proofStep(1);
   const su = !!(ACCT.user && (ACCT.user.superuser || CLOUD.may_proofread)), done = !!(CLOUD.proof && CLOUD.proof.proofread);
-  $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser or the piece's editors approve" : "Sign in to approve";
+  $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser or the piece's editors approve" : "Log in to approve";
   if (done) $("proofstate").textContent = "proofread" + (CLOUD.proof.by ? " by " + CLOUD.proof.by : "");
   // on a phone: the place in the queue and the state in one short label, the note behind a button (marked when there is one)
   const st = done || pr.status === "approved" ? "done" : pr.status === "flagged" ? "flagged" : "";
@@ -2784,11 +2786,11 @@ function acctUi() {
   $("acctwrap").hidden = !API;
   try { rangeUi(); } catch (e) {} // the server-run buttons follow the account
   const u = ACCT.user, shown = u ? u.name || u.email : "";
-  $("acctlabel").textContent = u ? shown.split(/[\s@]/)[0] : "Sign in";
+  $("acctlabel").textContent = u ? shown.split(/[\s@]/)[0] : "Log in";
   const av = $("acctav"); av.classList.toggle("anon", !u);
   if (u) av.textContent = shown.trim()[0].toUpperCase();
   else av.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.6" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.9 2.7-4.4 5.2-4.4s4.6 1.5 5.2 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
-  $("acctbtn").title = u ? "Account" : "Sign in";
+  $("acctbtn").title = u ? "Account" : "Log in";
   $("prlink").hidden = !(u && (u.editor || u.superuser)); // proofreading is the editors' work, not shown to visitors
   $("acctin").hidden = !u;
   if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); if ($("researchdlg").open) $("researchdlg").close(); $("livesave").hidden = true; return; }
@@ -3297,8 +3299,8 @@ function signMode(m) {
   $("signpw").autocomplete = newPw ? "new-password" : "current-password";
   if (newPw) $("signpw").minLength = 8; else $("signpw").removeAttribute("minlength"); // the length rule is for new passwords only
   $("forgot").hidden = SIGN !== "in";
-  $("signsend").textContent = { in: "Sign in", new: "Make my account", forgot: "E-mail me a link", reset: "Set password" }[SIGN];
-  $("signh").textContent = { in: "Sign in", new: "New account", forgot: "Forgot password", reset: "New password" }[SIGN];
+  $("signsend").textContent = { in: "Log in", new: "Make my account", forgot: "E-mail me a link", reset: "Set password" }[SIGN];
+  $("signh").textContent = { in: "Log in", new: "New account", forgot: "Forgot password", reset: "New password" }[SIGN];
   $("gwrap").hidden = !(AUTHCFG && AUTHCFG.google_client_id) || SIGN === "forgot" || SIGN === "reset";
   signNote("");
   if (GSI_READY && !$("gwrap").hidden) gsiButton($("gsignin"), isNew ? "signup_with" : "continue_with");
@@ -3355,7 +3357,7 @@ function gsiInit(cfg) {
       try {
         const out = await call("POST", "auth/google/link", { credential: resp.credential });
         ACCT.user = out.user; acctUi();
-        $("glinkmsg").style.color = ""; $("glinkmsg").textContent = `Connected: you can sign in with Google (${out.google_email}).`;
+        $("glinkmsg").style.color = ""; $("glinkmsg").textContent = `Connected: you can log in with Google (${out.google_email}).`;
         $("glink").innerHTML = "";
       } catch (err) { $("glinkmsg").style.color = "var(--bad)"; $("glinkmsg").textContent = err.message; }
       return;
@@ -4651,7 +4653,7 @@ function scoreNotesForAlign() {
 // the same from an audio file of the recording, on the server: a whole recording in a few seconds. The file's times
 // are the recording's times (the same release, from its start); only the range is read when one is set
 $("onsetfile").addEventListener("click", () => {
-  if (!ACCT.token) { hint("Sign in first."); signMode("in"); $("signdlg").showModal(); setupGoogle(); return; }
+  if (!ACCT.token) { hint("Log in first."); signMode("in"); $("signdlg").showModal(); setupGoogle(); return; }
   if (!canRun()) { hint("No access to server runs."); return; }
   $("onsetfilein").click();
 });
@@ -4683,7 +4685,7 @@ function onsetPill(t, done) { $("onsetjob").hidden = t == null; $("onsetjob").cl
 function onsetWait(j, t) { onsetPill(`${j.status === "queued" ? "In the queue" : "Finding onsets"} · ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`); }
 async function findOnsets(mode = "onsets") {
   const r = curRec(); if (!r || !M.yt || M.finding) return;
-  if (mode === "align" && !ACCT.token) { hint("Sign in first."); return; }
+  if (mode === "align" && !ACCT.token) { hint("Log in first."); return; }
   if (mode === "align" && !canRun()) { hint("No access to server runs."); return; }
   const [a, b] = lineDom();
   if (b - a > MAXRANGE + 0.5) { hint("Set a range of at most 10 minutes first."); return; }
