@@ -70,10 +70,9 @@ body {
 .topbar nav { display: flex; gap: 2px; }
 .topbar nav a { font: 500 14px/1 var(--f-body); color: var(--ink); text-decoration: none; border: 1px solid transparent; border-radius: 3px; padding: 8px 12px; }
 .topbar nav a:hover { color: var(--accent); border-color: var(--line); }
-.topbar nav a.ed { margin-left: 8px; background: var(--accent); border-color: var(--accent); color: #fff; }  /* the editor: a place to work, not a page to read */
-.topbar nav a.ed:hover { filter: brightness(.9); color: #fff; }
-:root[data-theme="dark"] .topbar nav a.ed { color: #12191c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topbar nav a.ed { color: #12191c; } }
+.topbar nav a.ed { display: inline-flex; align-items: center; gap: 6px; position: relative; margin-left: 9px; }  /* the editor: a place to work, apart from the pages to read */
+.topbar nav a.ed::before { content: ""; position: absolute; left: -6px; top: 22%; bottom: 22%; border-left: 1px solid var(--rule, var(--line)); }
+.topbar nav a.ed svg { width: 14px; height: 14px; flex: none; }
 @media (max-width: 560px) { .topbar nav { width: 100%; justify-content: space-between; } .topbar nav a { padding: 7px 6px; font-size: 13px; } }
 .wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }
 .intro { grid-column: 1 / -1; display: grid; gap: 10px; max-width: 76ch; }
@@ -158,7 +157,7 @@ table.map td:nth-child(2) { color: var(--muted); }
 
 <nav class="topbar" aria-label="Site">
   <a class="brand" href="../" title="Digital Corpus of the Radif"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
-  <nav aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/">Editor</a></nav>
+  <nav aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.8l2.2 2.2-7.7 7.7-2.9.7.7-2.9z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Editor</a></nav>
 </nav>
 <div class="wrap">
   <header class="intro">
