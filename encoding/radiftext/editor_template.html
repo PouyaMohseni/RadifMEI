@@ -41,12 +41,19 @@ select, button { font: 500 13px/1 var(--f-body); color: var(--ink); background: 
 button:hover, select:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#helpbtn { width: 32px; padding: 7px 0; }
+#helpbtn, #guidebtn { width: 32px; padding: 7px 0; }
+#guidebtn { font: italic 600 14px/1 Georgia, serif; }
 .viewlist select { margin: 2px 6px 4px; }
 .viewlist button[aria-pressed]::before { content: ""; display: inline-block; width: 16px; }
 .viewlist button[aria-pressed="true"]::before { content: "✓"; color: var(--accent); }
-dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { margin-right: auto; font-weight: 400; }
-.guide { font-size: 13.5px; line-height: 1.5; display: block; }
+dialog.guidedlg .dlg-h { gap: 10px; } dialog.guidedlg .dlg-h .seg { font-weight: 400; } dialog.guidedlg .dlg-h .gdlang { margin-left: auto; }
+#gdfa { font-family: var(--f-fa); }
+.guide[dir="rtl"] { font-family: var(--f-fa); font-size: 14px; line-height: 1.8; }
+.guide[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+.guide[dir="rtl"] pre { direction: ltr; text-align: left; }
+.guide[dir="rtl"] td, .guide[dir="rtl"] th { text-align: right; padding: 3px 0 3px 10px; }
+.guide[dir="rtl"] ul { padding-right: 20px; padding-left: 0; }
+.guide { font-size: 13.5px; line-height: 1.5; display: block; min-width: 0; }  /* a long code line scrolls in its box, not the guide */
 .guide h2 { font-size: 16px; margin: 4px 0 8px; } .guide h3 { font-size: 14px; margin: 16px 0 6px; } .guide h4 { font-size: 13.5px; margin: 12px 0 4px; }
 .guide p, .guide ul { margin: 0 0 8px; } .guide ul { padding-left: 20px; } .guide li { margin: 2px 0; }
 .guide code { font: 12.5px/1.4 var(--f-mono); color: var(--accent); }
@@ -140,7 +147,7 @@ body.proofing #note { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 nav.links { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 nav.links a { font: 500 13px/1 var(--f-body); color: var(--ink); text-decoration: none; padding: 7px 8px; border-radius: 3px; }
 nav.links a:hover { background: var(--hover); color: var(--accent); }
-nav.links #helpbtn { margin-left: 4px; }
+nav.links #helpbtn { margin-left: 4px; } nav.links #guidebtn { margin-left: 2px; }
 .filebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .filebtn .ic { width: 14px; height: 14px; }
 .filebtn .chev { width: 9px; height: 9px; color: var(--muted); }
@@ -183,7 +190,7 @@ nav.links #helpbtn { margin-left: 4px; }
 .plist input { font: 12px var(--f-body); padding: 4px 6px; border: 1px solid var(--btn-line); border-radius: 3px; background: var(--sheet); color: var(--ink); }
 .dlg-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); font-weight: 600; }
 .dlg-b { padding: 12px 16px; overflow: auto; max-height: calc(82vh - 50px); display: grid; gap: 10px; }
-.help h3 { font: 600 13px/1.2 var(--f-body); color: var(--ink); margin: 6px 0 0; }
+.help h3 { font: 600 12px/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
 .help dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 13px; }
 .help dt { font: 12.5px/1.5 var(--f-mono); color: var(--accent); }
 .help dd { margin: 0; }
@@ -333,7 +340,7 @@ dialog { border-radius: 4px; border: 1px solid var(--pane-line); box-shadow: 0 1
   .brand { grid-column: 1 / 4; grid-row: 1; font-size: 16px; margin: 0; }
   nav.links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; margin: 0; min-width: 0; }
   nav.links a { padding: 6px 5px; font-size: 12.5px; }
-  nav.links #helpbtn { padding: 6px 8px; margin-left: 2px; width: auto; }
+  nav.links #helpbtn, nav.links #guidebtn { padding: 6px 8px; margin-left: 2px; width: auto; }
   #exmenu { grid-column: 1 / 4; grid-row: 3; min-width: 0; }
   #exbtn { width: 100%; max-width: none; min-width: 0; }
   /* three rows: the name and account; the pages and ?; the piece, View, File and Share */
@@ -806,7 +813,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
       <a id="prlink" href="proofread/" title="Model readings to check and approve" hidden>Proofread</a>
       <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
-      <button id="helpbtn" aria-label="Guide" title="Guide: this book's signs, RadifText, syntax">?</button>
+      <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
+      <button id="helpbtn" aria-label="Syntax" title="Syntax">?</button>
+      <button type="button" id="guidebtn" aria-label="RadifText guide" title="RadifText: how a piece is written">i</button>
     </nav>
     <span class="acctwrap" id="acctwrap" hidden>
       <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Log in</span></button>
@@ -1069,7 +1078,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </dialog>
 
 <dialog id="guide" class="guidedlg">
-  <div class="dlg-h"><span>Guide</span><span class="seg" role="group" aria-label="Guide"><button type="button" id="gdbook" aria-pressed="true">This book</button><button type="button" id="gdrt" aria-pressed="false">RadifText</button><button type="button" id="gdsyn" aria-pressed="false">Syntax</button></span><button id="guideclose" aria-label="Close">×</button></div>
+  <div class="dlg-h"><span id="gdtitle">RadifText</span><span class="seg gdlang" role="group" aria-label="Language"><button type="button" id="gden" aria-pressed="true">English</button><button type="button" id="gdfa" lang="fa" aria-pressed="false">فارسی</button></span><button id="guideclose" aria-label="Close">×</button></div>
   <div class="dlg-b"><div class="guide" id="guidebody"></div></div>
 </dialog>
 
@@ -1160,7 +1169,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <dt>["poco rit."]</dt><dd>printed text.</dd>
         </dl>
       </div>
-    <h3 style="font:600 13px/1.2 var(--f-body);color:var(--ink);margin:6px 0 0">Signs</h3>
+    <h3 style="font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0">Signs</h3>
     <div class="tablewrap"><table id="signs"></table></div>
   </div>
 </dialog>
@@ -1549,8 +1558,9 @@ $("view").addEventListener("click", () => {
   $("mei").hidden = !on; $("score").hidden = on;
   $("view").setAttribute("aria-pressed", String(on)); $("view").textContent = on ? "Score" : "MEI";
 });
-
-// (i): the open piece's book guide (its signs, as the readers get them) and RadifText, for the person who checks a piece
+$("helpbtn").addEventListener("click", () => $("help").showModal());
+$("helpclose").addEventListener("click", () => $("help").close());
+// (i): RadifText for a person, in English or Persian (guide.md, guides-fa/radiftext.md)
 (() => {
   const cache = {}, get = (u) => cache[u] || (cache[u] = fetch(u).then((r) => (r.ok ? r.text() : "")).then((t) => (/^\s*</.test(t) ? "" : t)).catch(() => ""));
   const inline = (s) => s.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? `<code>${esc(x.slice(1, -1))}</code>` : esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"))).join("");
@@ -1568,24 +1578,21 @@ $("view").addEventListener("click", () => {
       if (!l.trim()) { i++; continue; }
       const p = []; while (i < L.length && L[i].trim() && !/^(#|\||```|\s*- )/.test(L[i])) p.push(L[i++].trim()); out.push(`<p>${inline(p.join(" "))}</p>`); }
     return out.join(""); };
-  let which = "book";
-  const syn = document.querySelector("#help .dlg-b"); syn.hidden = true; $("guide").appendChild(syn); $("help").remove();
+  let lang = "en";
+  try { lang = localStorage.getItem("radif-guide-lang") === "fa" ? "fa" : "en"; } catch (e) {}
   const show = async () => {
-    const book = ((src.value.match(/^book:\s*(.+?)\s*$/m) || [])[1] || "");
-    const idx = JSON.parse((await get("guides/index.json")) || "{}"), stem = idx[book];
-    $("gdbook").disabled = !stem; if (!stem && which === "book") which = "rt";
-    for (const [b, w] of [["gdbook", "book"], ["gdrt", "rt"], ["gdsyn", "syn"]]) $(b).setAttribute("aria-pressed", String(which === w));
-    syn.hidden = which !== "syn"; $("guidebody").parentElement.hidden = which === "syn"; if (which === "syn") { syn.scrollTop = 0; return; }
-    const t = await get(which === "book" ? `guides/${stem}.txt` : "guides/radiftext.txt");
+    const fa = lang === "fa";
+    $("gden").setAttribute("aria-pressed", String(!fa)); $("gdfa").setAttribute("aria-pressed", String(fa));
+    $("gdtitle").textContent = fa ? "راهنمای RadifText" : "RadifText"; $("gdtitle").lang = fa ? "fa" : "en";
+    const t = await get(fa ? "guides/radiftext.fa.txt" : "guides/radiftext.txt");
+    $("guidebody").dir = fa ? "rtl" : "ltr"; $("guidebody").lang = fa ? "fa" : "en";
     $("guidebody").innerHTML = t ? md(t) : "<p>Not found.</p>"; $("guidebody").parentElement.scrollTop = 0; };
-  const open = (w) => { which = w; $("guide").showModal(); show(); };
-  $("helpbtn").addEventListener("click", () => open("book"));
-  $("gdsyn").addEventListener("click", () => { which = "syn"; show(); });
-  if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { open("syn"); } catch (e) {} }, 0); // /editor/?help: the syntax, opened
-  $("gdbook").addEventListener("click", () => { which = "book"; show(); });
-  $("gdrt").addEventListener("click", () => { which = "rt"; show(); });
+  const setLang = (l) => { lang = l; try { localStorage.setItem("radif-guide-lang", l); } catch (e) {} show(); };
+  $("gden").addEventListener("click", () => setLang("en")); $("gdfa").addEventListener("click", () => setLang("fa"));
+  $("guidebtn").addEventListener("click", () => { $("guide").showModal(); show(); });
   $("guideclose").addEventListener("click", () => $("guide").close());
 })();
+if (new URLSearchParams(location.search).has("help")) setTimeout(() => { try { $("help").showModal(); } catch (e) {} }, 0); // /editor/?help: the syntax, opened
 
 // signs table
 {
