@@ -127,7 +127,7 @@
 <body>
 <header class="top">
   <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
-  <nav class="tabs" aria-label="Pages"><a href="/books/">Corpus</a><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/primer/">Primer</a><a href="/about/">About</a><a href="/editor/">Editor</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/compare/">Compare</a><a href="/search/">Search</a><a href="/primer/">Primer</a><a href="/about/">About</a><a href="/editor/">Editor</a></nav>
   <span class="acct" id="acct">
     <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
     <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>
@@ -156,7 +156,7 @@
   <div class="hero">
     <h1>Digital Corpus of the Radif</h1>
     <p class="lead">MEI-encoded transcriptions of the Iranian radif</p>
-    <div class="go"><a class="btn main" href="/books/">Corpus</a><a class="btn" href="/compare/">Compare</a><a class="btn" href="/editor/">Open the editor</a></div>
+    <div class="go"><a class="btn main" href="/corpus/">Corpus</a><a class="btn" href="/compare/">Compare</a><a class="btn" href="/editor/">Open the editor</a></div>
   </div>
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
     <a class="score" id="slink" href="/"><span class="stage"><img id="sa" alt="" decoding="async"><img id="sb" alt="" decoding="async"></span></a>
@@ -248,7 +248,7 @@
     const keys = Object.keys(by).sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99);
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     document.getElementById("books").innerHTML = keys.map((k) => `<dt>${esc(k)}</dt><dd>${by[k].sort((a, b) => (a.year || 0) - (b.year || 0))
-      .map((b) => `<a href="/books/#${slug(b.name)}">${esc(b.name)}</a>`).join(", ")}</dd>`).join("");
+      .map((b) => `<a href="/corpus/#${slug(b.name)}">${esc(b.name)}</a>`).join(", ")}</dd>`).join("");
   };
   // the server's books, drawn once: this browser's last copy at once, else the server's answer; the site's own list
   // only when there is no server or it does not answer (so the list does not change a moment after the page opens)

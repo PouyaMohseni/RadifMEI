@@ -168,6 +168,8 @@ nav.links #helpbtn { margin-left: 4px; }
 .acctmenu .who { display: block; padding: 6px 10px 8px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--pane-line); margin-bottom: 4px; overflow-wrap: anywhere; }
 .acctmenu .who b { display: block; color: var(--ink); font-size: 13px; }
 .acctmenu hr { border: 0; border-top: 1px solid var(--pane-line); margin: 4px 0; }
+.acctmenu .mh { display: block; padding: 6px 10px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.acctmenu .acctgrp { display: grid; } .acctmenu .acctgrp[hidden] { display: none; }
 @media (max-width: 700px) { .acctbtn #acctlabel { display: none; } .acctbtn { padding: 3px !important; } }
 .acct h3 { margin: 4px 0 6px; font-size: 13px; }
 .acct section { border-top: 1px solid var(--pane-line); padding-top: 8px; }
@@ -831,11 +833,9 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <button id="livesave" class="livesave" hidden title="Save: everyone sees this version now"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h9l2 2v9h-11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>Save</span></button>
     </span>
     <nav class="links" aria-label="Pages">
-      <a id="bklink" href="books/" title="Each book's pieces">Corpus</a>
+      <a id="bklink" href="corpus/" title="Each book's pieces">Corpus</a>
       <a id="cmplink" href="compare/" title="This gusheh in every book">Compare</a>
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
-      <a id="prlink" href="proofread/" title="Model readings to check and approve" hidden>Proofread</a>
-      <a id="aslink" href="assign/" title="Who proofreads what" hidden>Assign</a>
       <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
       <button id="helpbtn" aria-label="Guide" title="Guide: RadifText and its syntax, in English or Persian">?</button>
     </nav>
@@ -843,15 +843,20 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <button type="button" id="acctbtn" class="acctbtn" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctav" aria-hidden="true"></span><span id="acctlabel">Log in</span></button>
       <span class="morelist acctmenu" id="acctmenu" role="menu" hidden>
         <span class="who" id="acctwho"></span>
+        <span class="mh">Pieces</span>
         <button type="button" role="menuitem" data-go="new">New piece</button>
         <button type="button" role="menuitem" data-go="save">Save this piece</button>
+        <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions of this piece</button>
         <button type="button" role="menuitem" data-go="mine">My pieces</button>
-        <button type="button" role="menuitem" data-go="versions" id="acctver" hidden>Versions</button>
-        <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted</button>
-        <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
-        <hr>
+        <span class="acctgrp" id="acctwork" hidden>
+          <hr><span class="mh">Proofreading</span>
+          <button type="button" role="menuitem" data-go="proofread">Proofread</button>
+          <button type="button" role="menuitem" data-go="review" id="acctreview" hidden>Submitted pieces</button>
+          <button type="button" role="menuitem" data-go="assign" id="acctassign" hidden>Assign</button>
+          <button type="button" role="menuitem" data-go="update" id="acctupdate" hidden>Update the site</button>
+        </span>
+        <hr><span class="mh">Account</span>
         <button type="button" role="menuitem" data-go="research">Research access</button>
-        <hr>
         <button type="button" role="menuitem" data-go="google" id="acctgoogle" hidden>Connect Google</button>
         <button type="button" role="menuitem" data-go="pw" id="acctpw">Change password</button>
         <button type="button" role="menuitem" data-go="out">Log out</button>
@@ -2910,11 +2915,11 @@ function acctUi() {
   if (u) av.textContent = shown.trim()[0].toUpperCase();
   else av.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.6" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.9 2.7-4.4 5.2-4.4s4.6 1.5 5.2 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   $("acctbtn").title = u ? "Account" : "Log in";
-  $("prlink").hidden = !(u && (u.editor || u.superuser)); // proofreading is the editors' work, not shown to visitors
   $("acctin").hidden = !u;
   if (!u) { closeAcctMenu(); if ($("acctdlg").open) $("acctdlg").close(); if ($("researchdlg").open) $("researchdlg").close(); $("livesave").hidden = true; return; }
   $("acctwho").innerHTML = `<b>${esc(u.name || u.email)}</b>${u.name ? esc(u.email) : ""}${u.superuser ? " · superuser" : u.editor ? " · editor" : ""}`;
-  $("acctreview").hidden = !u.editor; $("acctupdate").hidden = !u.superuser; $("aslink").hidden = !u.superuser;
+  // proofreading is the editors' work (Submitted pieces too), assigning it and updating the site the superusers'
+  $("acctwork").hidden = !(u.editor || u.superuser); $("acctreview").hidden = !u.editor; $("acctassign").hidden = !u.superuser; $("acctupdate").hidden = !u.superuser;
   $("acctpw").hidden = u.has_password === false; // signs in with Google only: no password to change
   $("acctgoogle").hidden = true;
   authConfig().then((c) => { if (ACCT.user) $("acctgoogle").hidden = !c.google_client_id || !!ACCT.user.google; });
@@ -3395,6 +3400,7 @@ $("acctmenu").addEventListener("click", async (e) => {
   if (!go) return;
   if (go === "new") { closeAcctMenu(); newPiece(); return; }
   if (go === "update") { closeAcctMenu(); updateSite(); return; }
+  if (go === "proofread" || go === "assign") { closeAcctMenu(); location.href = new URL(go + "/", document.baseURI).href; return; }
   if (go === "research") { closeAcctMenu(); openResearch(); return; }
   if (go === "google") { closeAcctMenu(); openGoogleLink(); return; }
   if (go === "out") { closeAcctMenu(); try { await call("POST", "auth/logout"); } catch (err) {} setToken(""); return; }

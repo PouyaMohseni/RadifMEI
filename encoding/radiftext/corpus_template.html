@@ -43,9 +43,17 @@ button:hover, select:hover { border-color: var(--accent); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
 .controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .controls select { max-width: 100%; }
-#bfilters { display: contents; }
-#ffind { width: 16rem; max-width: 100%; }
-#finst { width: 6.5rem; } #fschool { width: 8rem; } #fmode, #fgusheh { width: 11rem; }  /* fixed: the row keeps its place as the lists fill */
+/* Corpus: the view tabs over the list of books, the filters over the book's contents (the same two columns) */
+#bookspage > .controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 14px; align-items: center; }
+@media (min-width: 900px) { #bookspage > .controls { grid-template-columns: minmax(16em, 1fr) minmax(0, 3fr); } }
+#bookspage > .controls > .seg { display: flex; }
+#bookspage > .controls > .seg button { flex: 1 1 0; padding-left: 8px; padding-right: 8px; }
+#bfilters { display: grid; grid-template-columns: minmax(10rem, 1.6fr) minmax(0, .9fr) minmax(0, .9fr) minmax(0, 1.3fr) minmax(0, 1.1fr) auto; gap: 6px; min-width: 0; }
+#bfilters > * { min-width: 0; width: 100%; }
+#bfilters > #fclear { width: auto; }
+/* narrower: three rows, words and Clear, instrument and school, dastgah and gusheh */
+@media (max-width: 899px) { #bfilters { display: flex; flex-wrap: wrap; } #bfilters > * { width: auto; }
+  #ffind { flex: 1 1 calc(100% - 80px); order: 0; } #fclear { flex: none; order: 1; } #finst, #fschool { flex: 1 1 40%; order: 2; } #fmode { flex: 1 1 56%; order: 3; } #fgusheh { flex: 1 1 36%; order: 3; } }
 .muted { color: var(--muted); }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .score { background: var(--score-bg); color: #000; padding: 6px; border-radius: 3px; overflow-x: auto; min-height: 60px; }
@@ -481,7 +489,7 @@ table.ladder td.none { color: var(--muted); }
 <header class="bar">
   {{BRAND}}
   <nav class="tabs" aria-label="Pages">
-    <a href="/books/" id="tabbooks">Corpus</a>
+    <a href="/corpus/" id="tabbooks">Corpus</a>
     <a href="/compare/" id="tabcompare">Compare</a>
     <a href="/search/" id="tabsearch">Search</a>
     <a href="/proofread/" id="tabproofread" hidden>Proofread</a>
@@ -521,11 +529,11 @@ table.ladder td.none { color: var(--muted); }
 <main id="bookspage" hidden>
   <div class="controls"><span class="seg" role="tablist" aria-label="View"><button type="button" role="tab" data-v="contents" aria-selected="true">Books</button><button type="button" role="tab" data-v="gusheh" aria-selected="false">Gushehs</button><button type="button" role="tab" data-v="pages" aria-selected="false" id="bpagestab" hidden>Pages</button></span>
     <span class="filters" id="bfilters" role="search"><input type="search" id="ffind" placeholder="Book, dastgah, gusheh or master" aria-label="Find a book, dastgah, gusheh or master">
-    <label>Instrument <select id="finst"><option value="">All</option></select></label>
-    <label>School <select id="fschool"><option value="">All</option></select></label>
-    <label>Dastgah or avaz <select id="fmode"><option value="">All</option></select></label>
-    <label>Gusheh <select id="fgusheh" disabled><option value="">All</option></select></label>
-    <button type="button" id="fclear" disabled>Clear filters</button></span></div>
+    <select id="finst" aria-label="Instrument"><option value="">All instruments</option></select>
+    <select id="fschool" aria-label="School"><option value="">All schools</option></select>
+    <select id="fmode" aria-label="Dastgah or avaz"><option value="">All dastgahs and avazes</option></select>
+    <select id="fgusheh" aria-label="Gusheh" disabled><option value="">All gushehs</option></select>
+    <button type="button" id="fclear" disabled>Clear</button></span></div>
   <div class="status" id="bstatus"></div>
   <div class="books" id="books"><nav class="booklist" id="booklist" aria-label="Books"></nav><div id="toc"></div></div>
 </main>
@@ -1776,8 +1784,9 @@ function booksPage() {
       if ((FL.inst && m.instrument !== FL.inst) || (FL.school && m.school !== FL.school) || (FL.mode && it.mode !== FL.mode) || (FL.gusheh && it.gusheh !== FL.gusheh)) return false;
       if (!wf) return true;
       return (w && gnorm([it.book, m.author, it.mode, it.gusheh].join(" ")).includes(w)) || [faOf(it), DASTGAH_FA[it.mode] || ""].some((x) => x.includes(wf)); }); };
+  const ALL = { finst: "All instruments", fschool: "All schools", fmode: "All dastgahs and avazes", fgusheh: "All gushehs" };
   const fillFilters = () => {
-    const opts = (id, vals, name, cur) => { const el = $(id), html = `<option value="">All</option>` + vals.map((v) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(name(v))}</option>`).join("");
+    const opts = (id, vals, name, cur) => { const el = $(id), html = `<option value="">${esc(ALL[id])}</option>` + vals.map((v) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(name(v))}</option>`).join("");
       if (el.innerHTML !== html) el.innerHTML = html; el.value = cur; };
     const ms = CORPUS.map((it) => metaOf(it.book, [it])), uniq = (v) => [...new Set(v.filter(Boolean))].sort((a, b) => a.localeCompare(b));
     opts("finst", uniq(ms.map((m) => m.instrument)), (v) => v, FL.inst);
