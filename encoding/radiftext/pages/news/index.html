@@ -21,6 +21,9 @@
   .tabs { display: flex; gap: 2px; }
   .tabs a { font: 500 14px system-ui, sans-serif; color: var(--ink); border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; text-decoration: none; }
   .tabs a:hover { color: var(--teal-dk); border-color: var(--rule); }
+  .tabs a.ed { margin-left: 8px; background: var(--teal); border-color: var(--teal); color: #fff; }  /* the editor: a place to work, not a page to read */
+  .tabs a.ed:hover { background: var(--teal-dk); border-color: var(--teal-dk); color: #fff; }
+  :root[data-theme="dark"] .tabs a.ed { color: #1a1a1a; }
   @media (max-width: 520px) { .brand svg { width: 112px; } .top { gap: 8px; } .tabs a { padding: 6px 6px; font-size: 13px; } }
   main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px;
          padding: 36px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
@@ -44,7 +47,7 @@
 <body>
 <header class="top">
   <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
-  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/primer/">Primer</a><a href="/about/">About</a><a href="/editor/">Editor</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/">Editor</a></nav>
   <span class="acct"><a id="acct" href="/">Log in</a></span>
 </header>
 <main>
