@@ -85,10 +85,16 @@ def corpus_qs():
     return Piece.objects.filter(owner__is_superuser=True, book__isnull=False, gusheh__isnull=False, example__isnull=True)
 
 
+def _head(rt, key):
+    m = re.search(r"(?m)^" + key + r":[ \t]*(.+)$", rt or "")
+    return m.group(1).strip() if m else ""
+
+
 def _meta(p):
     bm = BOOK_META.get(p.book.name) or {}
     return {"book": p.book.name, "year": p.book.year, "instrument": p.book.instrument or "", "school": p.book.school or "",
             "transcriber": bm.get("transcriber") or "", "narration": bm.get("narration") or "",
+            "poet": _head(p.rt, "poet"), "poem": _head(p.rt, "poem"),
             "mode": p.gusheh.mode.name, "kind": p.gusheh.mode.kind, "gusheh": p.gusheh.name, "page": p.page or "",
             "number": p.number or "", "proofread": bool(p.proofread), "place": p.place}
 
@@ -824,11 +830,44 @@ def text_key(t):
     return "".join(ch for ch in t if ch.isalnum())
 
 
+_TRANSLIT = (("ġ", "gh"), ("ḡ", "gh"), ("š", "sh"), ("č", "ch"), ("ž", "zh"), ("ʿ", ""), ("ʾ", ""), ("’", ""), ("'", ""))
+SKEL_MIN = 3  # a query matches across scripts (by its consonants) only with this many consonants or more
+
+
+def text_skel(t):
+    """Text by its consonants, the same in Persian script and in transliteration (نظر, na zar, nazar: nzr), as gusheh
+    names are merged (skeleton): what lets a Persian query find Latin syllables and the other way round."""
+    t = str(t or "").lower()
+    for a, b in _TRANSLIT:
+        t = t.replace(a, b)
+    return skeleton(t)
+
+
+def _runs(items, key):
+    """Text pieces joined into one run, and for each of its characters the item it came from."""
+    run, owner = "", []
+    for n, x in enumerate(items):
+        k = key(x)
+        run += k
+        owner.extend([n] * len(k))
+    return run, owner
+
+
+def _finds(run, q):
+    """Where q is in run, without overlaps."""
+    out, at = [], run.find(q) if q else -1
+    while at >= 0:
+        out.append(at)
+        at = run.find(q, at + len(q))
+    return out
+
+
 def find_text(query_text, f=None, where="both", limit=200, group_by=None):
     """Where words of a poem are: in the syllables sung under the notes (written as the book writes them, Persian or
     Latin; a word's syllables are joined, so "beruye" finds be-rū-ye), or in a line of the poem printed under the
     music (where="sung", "poem" or "both"). Accents, spaces and Persian letter forms do not matter. Only places are
-    returned, with in: sung or poem."""
+    returned, with in: sung or poem. A query of three consonants or more also finds the same words in the other script
+    (نظر finds na zar, nazar finds نظر), after the exact matches, each marked close: true."""
     es, matched = select(entries(), f)
     gb = check_group(group_by)
     if where not in ("both", "sung", "poem"):
@@ -836,27 +875,120 @@ def find_text(query_text, f=None, where="both", limit=200, group_by=None):
     q = text_key(query_text)
     if len(q) < 2:
         raise Bad("Give a word or a few (two letters at least).")
-    hits, per_e = [], Counter()
+    qs = text_skel(query_text)
+    qs = qs if len(qs) >= SKEL_MIN else ""
+    hits, close, per_e = [], [], Counter()
     for e in es:
+        seen = set()
         if where in ("both", "sung") and e.syl:
-            keys, at = [], []
-            for i in sorted(e.syl):
-                k = text_key(e.syl[i])
-                keys.append(k)
-                at.extend([i] * len(k))
-            run = "".join(keys)
-            start = run.find(q)
-            while start >= 0:
-                hits.append(dict(_place(e, at[start]), **{"in": "sung"}))
-                per_e[e.id] += 1
-                start = run.find(q, start + len(q))
+            notes = sorted(e.syl)
+            for kind, key, q_ in (("exact", text_key, q), ("close", text_skel, qs)):
+                if not q_:
+                    continue
+                run, owner = _runs(notes, lambda i: key(e.syl[i].rstrip("-")))
+                for at in _finds(run, q_):
+                    i = notes[owner[at]]
+                    if i in seen:
+                        continue
+                    seen.add(i)
+                    (hits if kind == "exact" else close).append(dict(_place(e, i), **{"in": "sung"}, **({"close": True} if kind == "close" else {})))
+                    per_e[e.id] += 1
         if where in ("both", "poem"):
             for i, line in sorted(e.poem.items()):
                 n = text_key(line).count(q)
                 for _ in range(n):
                     hits.append(dict(_place(e, i), **{"in": "poem"}))
                     per_e[e.id] += 1
+                if not n and qs and qs in text_skel(line):
+                    close.append(dict(_place(e, i), **{"in": "poem", "close": True}))
+                    per_e[e.id] += 1
+    hits += close
     return _found(es, matched, {"text": str(query_text), "where": where}, hits, per_e, limit, gb)
+
+
+def _words(e):
+    """A piece's sung words, its syllables joined ("na-" "zar" is nazar): [(word, first note, its printed line)]."""
+    if "words" not in e.feat:
+        out, cur, at = [], "", None
+        for i in sorted(e.syl):
+            t = e.syl[i]
+            if at is None:
+                at = i
+            if t.endswith("-"):
+                cur += t[:-1]
+                continue
+            out.append((cur + t, at, int(e.system[at])))
+            cur, at = "", None
+        if cur:
+            out.append((cur, at, int(e.system[at])))
+        e.feat["words"] = out
+    return e.feat["words"]
+
+
+POEM_PHRASE = 7  # a sung match is shown with the words after it, this many words in all
+
+
+def poem_lines(query_text=None, f=None, where="both", limit=20):
+    """The poems of the corpus, indexed: lines printed under the music and lines sung under the notes (a word's
+    syllables joined: na-zar is nazar), the same line in several pieces counted once, with the books and gushehs it is
+    in. With a query (a few letters or words, Persian or Latin, accents and spaces aside): the lines that have it, those
+    that begin with it first, then those in the most books (a sung match with the words that follow it); without, the
+    lines in the most books. A query of three consonants or more also finds lines in the other script (نظر finds na zar),
+    after the others, marked close. For the site's autocomplete and for questions such as which verses avazes share."""
+    es, matched = select(entries(), f)
+    if where not in ("both", "sung", "poem"):
+        raise Bad("where: sung, poem or both.")
+    q = text_key(query_text) if query_text else ""
+    if query_text and len(q) < 2:
+        raise Bad("Give two letters at least.")
+    qs = text_skel(query_text) if query_text else ""
+    qs = qs if len(qs) >= SKEL_MIN else ""
+    lines = {}
+
+    def add(text, kind, e, i, close=False):
+        k = text_key(text)
+        if not k:
+            return
+        x = lines.setdefault(k, {"text": text, "in": set(), "pieces": set(), "books": set(), "places": [], "poets": set(), "close": close})
+        x["close"] = x["close"] and close
+        x["in"].add(kind)
+        x["pieces"].add(e.id)
+        x["books"].add(e.meta["book"])
+        if e.meta.get("poet"):
+            x["poets"].add(e.meta["poet"])
+        p = _place(e, i)
+        key = (p["book"], p["mode"], p["gusheh"])
+        if not any((y["book"], y["mode"], y["gusheh"]) == key for y in x["places"]):
+            x["places"].append(dict(p, **{"in": kind}))
+
+    for e in es:
+        if where in ("both", "poem"):
+            for i, line in sorted(e.poem.items()):
+                if not q or q in text_key(line):
+                    add(line, "poem", e, i)
+                elif qs and qs in text_skel(line):
+                    add(line, "poem", e, i, close=True)
+        if where in ("both", "sung") and e.syl:
+            ws = _words(e)
+            if q:
+                for key, q_, close in ((text_key, q, False), (text_skel, qs, True)):
+                    if not q_:
+                        continue
+                    run, owner = _runs(ws, lambda w: key(w[0]))
+                    for start in _finds(run, q_):
+                        w0, w1 = owner[start], owner[start + len(q_) - 1]
+                        add(" ".join(w for w, _, _ in ws[w0:max(w1 + 1, w0 + POEM_PHRASE)]), "sung", e, ws[w0][1], close)
+            else:  # each printed line's sung words
+                byline = defaultdict(list)
+                for w, i, sy in ws:
+                    byline[sy].append((w, i))
+                for sy, xs in byline.items():
+                    add(" ".join(w for w, _ in xs), "sung", e, xs[0][1])
+    rows = sorted(lines.items(), key=lambda kv: (kv[1]["close"], not (q and kv[0].startswith(q)), -len(kv[1]["books"]), -len(kv[1]["pieces"]), kv[1]["text"]))
+    out = [{"text": x["text"], "in": sorted(x["in"]), "close": x["close"], "books": len(x["books"]), "pieces": len(x["pieces"]),
+            "poets": sorted(x["poets"]), "gushehs": x["places"][:60]}
+           for _, x in rows[:max(1, min(int(limit or 20), 2000))]]
+    return {"scope": scope(es, matched), "query": query_text or "", "lines": len(lines), "found": out}
 
 
 def compare(gusheh, mode=None, books=None, pitch="relative_final"):

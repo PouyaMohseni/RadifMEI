@@ -24,6 +24,7 @@ two pieces.
 | `find_signs` | where signs follow one another (`tekiyeh * riz`, `riz\|dorrab`, `-` a note with none): places only |
 | `find_rhythm` | where a rhythm occurs (`8. 16 4`): places only |
 | `find_text` | where words of a poem are sung or printed (Persian or Latin, accents and spaces ignored): places only |
+| `poem_lines` | the poems indexed: the printed and sung lines that have some words (na-zar is nazar), each with its books and gushehs |
 | `compare(gusheh)` | one gusheh across the books, side by side |
 | `endings` | how pieces end: ending notes, closing figures (forud) shared by two or more pieces, line-end notes |
 | `pitch_set` | the pitch classes used, the koron and sori ones, and how much of the music is on them |

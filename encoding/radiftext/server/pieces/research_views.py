@@ -32,6 +32,7 @@ TOOLS = {
     "find_signs": (R.find_signs, ("query", "filters", "ignore_grace", "limit", "group_by")),
     "find_rhythm": (R.find_rhythm, ("query", "filters", "limit", "group_by")),
     "find_text": (R.find_text, ("query", "filters", "where", "limit", "group_by")),
+    "poem_lines": (R.poem_lines, ("query", "filters", "where", "limit")),
     "compare": (R.compare, ("gusheh", "mode", "books", "pitch")),
     "endings": (R.endings, ("filters", "group_by", "length", "pitch", "top")),
     "pitch_set": (R.pitch_set, ("filters", "group_by", "min_share")),
@@ -54,7 +55,7 @@ BATCH_MAX = 10
 # what the site's pages ask without a sign-in: counts and shares over a scope (Analysis), and where signs, a rhythm or
 # words of a poem are (Search: places only, never a piece's notes or text)
 PUBLIC_TOOLS = {"values", "query", "pitch_profile", "interval_profile", "sign_profile", "rhythm_profile", "pitch_set", "seyir",
-                "find_signs", "find_rhythm", "find_text"}
+                "find_signs", "find_rhythm", "find_text", "poem_lines"}
 
 
 def limits(user, tok):
