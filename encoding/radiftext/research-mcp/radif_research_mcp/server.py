@@ -35,7 +35,8 @@ on), interval_profile (how the melody moves), sign_profile (which signs, how oft
 unexplained; by_pitch=true says which notes carry each sign), pitch_signs (for each pitch, which signs it carries),
 seyir (the path through the mode, part by part), motifs (the commonest interval or contour figures), find_melody
 (where a melody occurs: places only), find_signs (where signs follow one another: tekiyeh then riz), find_rhythm
-(where a rhythm occurs: 8 16 16 4), find_text (where words of a poem are sung or printed, Persian or Latin), compare
+(where a rhythm occurs: 8 16 16 4), find_text (where words of a poem are sung or printed, Persian or Latin), poem_lines
+(the corpus's poems indexed: the lines that have some words, each with the books and gushehs it is in), compare
 (one gusheh across books).
 
 The lego tools combine with everything else. A note filter, notes={feature: value(s)}, picks notes by what they are
@@ -296,6 +297,18 @@ def find_text(query: str, filters: dict | None = None, where: str = "both", limi
     the music. where: sung, poem or both. Accents, spaces and Persian letter forms (ي ی, ك ک) do not matter. Places
     only (book, gusheh, page, system), each with in: sung or poem; group_by: how often per group."""
     return _ask("find_text", query=query, filters=filters, where=where, limit=limit, group_by=group_by)
+
+
+@mcp.tool(annotations=READ)
+def poem_lines(query: str | None = None, filters: dict | None = None, where: str = "both", limit: int = 20) -> dict:
+    """The poems of the corpus, indexed: lines printed under the music and lines sung under the notes (a word's
+    syllables joined: na-zar is nazar), the same line in several pieces counted once, each with how many books and
+    pieces have it, their poets where the pieces name one, and the gushehs it is in (book, dastgah or avaz, gusheh,
+    page). query: a few letters or words (Persian or Latin, accents and spaces aside): the lines that have it, those
+    that begin with it first; without a query, the lines in the most books. where: sung, poem or both. Then
+    find_text(line) gives every place the line is. E.g. which verses several avazes share: poem_lines(limit=50);
+    what is sung in Dashti: poem_lines(filters={"mode": "Dashti"})."""
+    return _ask("poem_lines", query=query, filters=filters, where=where, limit=limit)
 
 
 @mcp.tool(annotations=READ)

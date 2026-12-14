@@ -747,6 +747,14 @@ class Research(TestCase):
         st, out = self.call("post", "research/find_text", {"query": "حيرت"}, tok)  # Arabic ي finds Persian ی
         self.assertEqual((out["matches"], out["places"][0]["in"]), (1, "poem"), out)
         self.assertNotIn("zar", json.dumps(out))
+        st, out = self.call("post", "research/find_text", {"query": "نظر"}, tok)  # Persian finds the Latin syllables
+        self.assertEqual((st, out["matches"], out["places"][0].get("close")), (200, 1, True), out)
+        st, out = self.call("post", "research/poem_lines", {"query": "heyrat"}, tok)  # and Latin the Persian line
+        self.assertEqual((out["found"][0]["text"], out["found"][0]["close"]), ("نه از حیرت", True), out)
+        st, out = self.call("post", "research/poem_lines", {"query": "naz"}, tok)
+        self.assertEqual((st, out["found"][0]["text"], out["found"][0]["in"]), (200, "nazar kard", ["sung"]), out)
+        st, out = self.call("post", "research/poem_lines", {"query": "حيرت"})  # the site asks without a sign-in
+        self.assertEqual((st, out["found"][0]["text"], out["found"][0]["gushehs"][0]["gusheh"]), (200, "نه از حیرت", "Gabri"), out)
 
     def test_the_site_counts_without_a_sign_in(self):
         st, out = self.call("post", "research/query", {"group_by": ["book"], "metrics": ["pieces"]})
