@@ -415,7 +415,8 @@ dialog.credits dd:last-of-type { max-height: 12em; overflow-y: auto; white-space
 table.contents .tag.priv { border-color: var(--warn); color: var(--warn); }
 .tag.t-public { border-color: var(--accent); color: var(--accent); }
 .shut { color: var(--muted); }
-.group li.closed { cursor: default; }
+.group li.closed { cursor: default; grid-template-columns: max-content minmax(0, 1fr); }
+.group li.closed .where { white-space: nowrap; } .group li.closed .n { color: var(--muted); margin-left: 6px; }
 article.piece.closed .meta { color: var(--muted); }
 /* proofread */
 .batch { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; margin-bottom: 14px; min-width: 0; }
@@ -476,8 +477,17 @@ table.ladder td.none { color: var(--muted); }
 .qsug li .t:lang(fa), .qsug li .t[dir="rtl"] { font-family: var(--f-fa, inherit); }
 .qsug li .m { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .qsug li[aria-selected="true"], .qsug li:hover { background: var(--hover); }
+@media (max-width: 640px) { .qsug li { flex-direction: column; align-items: stretch; gap: 2px; } .qsug li .m { white-space: normal; } }
 #qmode[hidden], #qopts label[hidden] { display: none; }
-@media (max-width: 640px) { form.qrow .qkind { display: flex; grid-column: 1 / -1; } .qkind button { flex: 1 1 0; min-width: 0; padding-inline: 6px; } }
+@media (max-width: 640px) { form.qrow .qkind, #akind { display: flex; grid-column: 1 / -1; } .qkind button { flex: 1 1 0; min-width: 0; padding-inline: 4px; white-space: nowrap; font-size: 12.5px; }
+  #akind { margin-bottom: 4px; } #ascope #aclear { grid-column: 1 / -1; }
+  /* how it is shown: one choice a line */
+  #ashow { display: grid; gap: 10px; } #ashow > label:has(select) { display: grid; grid-template-columns: auto minmax(0, 1fr); } #ashow select, #keybook { width: auto; flex: 1 1 auto; min-width: 0; max-width: 100%; }
+  .keyset { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; white-space: normal; } .keyset #keyref { grid-column: 1 / -1; } #keyref:not(:empty)::before { content: ""; }
+  form.qrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } form.qrow #qmode { grid-column: 1 / -1; }
+  .tablewrap table.counts td:first-child { white-space: normal; min-width: 6.5rem; max-width: 8.5rem; } }
+/* a wide table scrolls sideways under its first column, which stays */
+.tablewrap table.counts th:first-child, .tablewrap table.counts td:first-child { position: sticky; left: 0; z-index: 1; background: var(--sheet); }
 .qrow input[type="search"] { flex: 1 1 320px; min-width: 0; font: 15px/1.2 var(--f-mono); padding: 9px 11px; }
 .res { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1000px) { .res.open { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .preview { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; } }
@@ -1702,7 +1712,7 @@ function searchPage() {
     }
   };
   let RESULTS = [], CUR = null, CURMATCH = null, RUNS = 0;
-  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "tekiyeh * riz", words: "نظر" };
+  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "riz", words: "نظر" };
   // a note's signs as named in a search: riz, tekiyeh, staccato (a setting after : left out; grace is no sign)
   const signsOf = (x) => new Set([...x.n.words].filter((w) => w !== "grace" && w !== "slash").map((w) => w.split(":")[0].toLowerCase()));
   // note values: 4 a quarter, 8 an eighth, 16, 2, 1; a dot after one dots it; * any. In whole notes, as melody() counts
@@ -1841,10 +1851,13 @@ function searchPage() {
       const ol = g.querySelector("ol"), SHOW = 40;
       res.found.slice(0, SHOW).forEach((xs, idx) => {
         const n0 = xs[0].n, nl = xs[xs.length - 1].n, li = document.createElement("li");
-        if (res.it.closed) {  // where it is in the book, not its text
+        if (res.it.closed) {  // where it is in the book, not its text; matches on one line together (×n)
           const mel = MEL(xs);
-          const at = [n0.page ? "p. " + n0.page : "", n0.sys ? "line " + n0.sys : "", n0.measure && n0.measure !== "1" ? "bar " + n0.measure : ""].filter(Boolean).join(", ");
-          li.className = "closed"; li.innerHTML = `<span class="where">${esc(at)}</span><span><span class="mel">${esc(mel)}</span></span>`;
+          const at = [n0.page ? "p. " + n0.page : "", n0.sys ? "line " + n0.sys : "", n0.measure && n0.measure !== "1" ? "bar " + n0.measure : ""].filter(Boolean).join(" · ");
+          const last = ol.lastElementChild;
+          if (last && last.classList.contains("closed") && last.dataset.at === at + "|" + mel) { const k = +last.dataset.n + 1; last.dataset.n = k; last.querySelector(".n").textContent = "×" + k; li.remove(); return; }
+          li.className = "closed"; li.dataset.at = at + "|" + mel; li.dataset.n = 1;
+          li.innerHTML = `<span class="where">${esc(at)}<span class="n"></span></span><span><span class="mel">${esc(mel)}</span></span>`;
           ol.appendChild(li); return;
         }
         const text = lines(res.it)[n0.line - 1] || "";
@@ -1869,6 +1882,7 @@ function searchPage() {
     fetch(API + "/api/research/" + other.tool, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: q, filters, limit: 20000 }) })
       .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(j.error || "")))).then((ans) => {
+        if (myRun !== RUNS) return;  // a later search has started: this answer is not its
         const per = new Map();
         for (const pl of ans.places || []) { const it = byId.get(String(pl.piece)); if (!it) continue;
           if (!per.has(it)) per.set(it, []);
@@ -1903,7 +1917,7 @@ function searchPage() {
   });
   // the kind of search, as tabs; a melody's way of matching (notes, intervals, contour, close) in the list beside
   const KINDS = ["rhythm", "signs", "words"], kindOf = (m) => (KINDS.includes(m) ? m : "melody");
-  const LABEL = { melody: "Notes, intervals or contour", rhythm: "Note values: 4 a quarter, 8 an eighth, 16; 8. dotted", signs: "Ornaments and signs, one a note: tekiyeh * riz", words: "Words of a poem, sung or printed" };
+  const LABEL = { melody: "Notes, intervals or contour", rhythm: "Note values: 4 a quarter, 8 an eighth, 16; 8. dotted", signs: "Ornaments: a sign's name, one a note (riz, or tekiyeh riz)", words: "Words of a poem, sung or printed" };
   let LASTMEL = "notes";
   const syncKind = () => { const k = kindOf($("qmode").value);
     for (const b of document.querySelectorAll("#qkind button")) b.setAttribute("aria-selected", String(b.dataset.k === k));
