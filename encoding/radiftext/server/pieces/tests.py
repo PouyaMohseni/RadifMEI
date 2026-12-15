@@ -723,9 +723,17 @@ class Research(TestCase):
         tok = self.research_token()["token"]
         st, out = self.call("post", "research/find_melody", {"query": "D5 C5 Bk4"}, tok)
         self.assertEqual((st, out["matches"]), (200, 3), out)
-        self.assertEqual(set(out["places"][0]), {"book", "mode", "gusheh", "page", "system", "proofread"})
-        st, out = self.call("post", "research/find_melody", {"query": "D5 C5"}, tok)
-        self.assertEqual(st, 400)
+        self.assertEqual(set(out["places"][0]), {"piece", "book", "mode", "gusheh", "page", "system", "proofread"})
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "D5"}, tok)[0], 400)
+        st, out = self.call("post", "research/find_melody", {"query": "D5 C5 Bk4", "compact": True}, tok)  # the site's form
+        self.assertEqual((st, len(out["places"][0]), out["places"][0][2]), (200, 3, 1), out)
+        self.assertIn(out["places"][0][1], {"10", "12", "20"})
+        # a note without its octave or accidental matches any; * any note or step
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "D C B"}, tok)[1]["matches"], 3)
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "D5 * Bk4"}, tok)[1]["matches"], 3)
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "D5 C5 Bb4"}, tok)[1]["matches"], 0)
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "-4 * -3"}, tok)[1]["matches"], 3)
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "d * d"}, tok)[1]["matches"], 6)
 
     def test_sign_rhythm_and_text_search_give_places(self):
         tok = self.research_token()["token"]
@@ -767,7 +775,7 @@ class Research(TestCase):
         self.assertEqual(st, 200, out)
         st, out = self.call("post", "research/find_signs", {"query": "riz"})
         self.assertEqual(st, 200, out)
-        self.assertEqual(self.call("post", "research/find_melody", {"query": "D5 C5 Bk4"})[0], 401)
+        self.assertEqual(self.call("post", "research/find_melody", {"query": "D5 C5 Bk4"})[0], 200)
         self.assertEqual(self.call("post", "research/compare", {"gusheh": "daramad"})[0], 401)
         st, out = self.call("post", "research/batch", {"calls": [{"tool": "query", "args": {}}, {"tool": "compare", "args": {"gusheh": "x"}}]})
         self.assertEqual((out["results"][0].get("answer") is not None, out["results"][1]["status"]), (True, 401), out)

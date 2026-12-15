@@ -55,7 +55,7 @@ BATCH_MAX = 10
 # what the site's pages ask without a sign-in: counts and shares over a scope (Analysis), and where signs, a rhythm or
 # words of a poem are (Search: places only, never a piece's notes or text)
 PUBLIC_TOOLS = {"values", "query", "pitch_profile", "interval_profile", "sign_profile", "rhythm_profile", "pitch_set", "seyir",
-                "find_signs", "find_rhythm", "find_text", "poem_lines"}
+                "find_melody", "find_signs", "find_rhythm", "find_text", "poem_lines"}
 
 
 def limits(user, tok):
@@ -97,6 +97,18 @@ def count_call(request, tool=None):
             raise Problem(f"Too many calls: this token may make {lim} research calls a {what}. "
                           + ("Wait a minute." if what == "minute" else "Try again tomorrow (UTC)."), 429)
     return {"per_minute": per_minute, "per_day": per_day, "used_today": cache.get(kd, 0)}
+
+
+FINDS = {"find_melody", "find_signs", "find_rhythm", "find_text"}
+
+
+def compact(out):
+    """A search's places as [piece, page, system] (with "poem" or "sung", and 1 when close, for find_text): what the
+    site lists, a tenth of the size; the piece's book and gusheh it has already."""
+    out["places"] = [[p["piece"], p["page"], p["system"]] + ([p["in"], 1 if p.get("close") else 0] if "in" in p else [])
+                     for p in out.get("places", [])]
+    out["compact"] = True
+    return out
 
 
 def run(fn, args, data):
@@ -166,12 +178,16 @@ def research_call(request, tool):
         raise Problem(f"No tool {tool!r}; tools: {sorted(TOOLS) + ['batch']}.", 404)
     usage = count_call(request, tool)
     fn, args = TOOLS[tool]
-    unknown = set(request.data) - set(args)
+    data = dict(request.data)
+    small = tool in FINDS and bool(data.pop("compact", False))
+    unknown = set(data) - set(args)
     if unknown:
         raise Problem(f"{tool} takes {list(args)}; not {sorted(unknown)}.")
     log.info("research user=%s token=%s tool=%s args=%s", request.api_user.pk if request.api_user else "ip:" + asker(request),
              request.api_token.pk if request.api_token else "-", tool, {k: request.data[k] for k in sorted(request.data)})
-    out = run(fn, args, request.data)
+    out = run(fn, args, data)
+    if small:
+        out = compact(out)
     if usage:
         out["limits"] = usage
     return out

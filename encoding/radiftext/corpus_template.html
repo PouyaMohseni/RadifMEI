@@ -415,6 +415,7 @@ dialog.credits dd:last-of-type { max-height: 12em; overflow-y: auto; white-space
 table.contents .tag.priv { border-color: var(--warn); color: var(--warn); }
 .tag.t-public { border-color: var(--accent); color: var(--accent); }
 .shut { color: var(--muted); }
+.group li.wait { opacity: .55; }
 .group li.closed { cursor: default; grid-template-columns: max-content minmax(0, 1fr); }
 .group li.closed .where { white-space: nowrap; } .group li.closed .n { color: var(--muted); margin-left: 6px; }
 article.piece.closed .meta { color: var(--muted); }
@@ -1741,7 +1742,7 @@ function searchPage() {
         pat.push(VAL[m[1]] * (2 - 0.5 ** m[2].length));
       }
       if (pat.length < 2) return { error: "Two notes at least." };
-      return { shown: q.trim().split(/[\s,]+/).join(" "), MEL: (xs) => xs.map((x) => valName(x.t)).join(" ") + "   " + xs.map((x) => noteName(x.n)).join(" "),
+      return { shown: q.trim().split(/[\s,]+/).join(" "), tool: "find_rhythm", MEL: (xs) => xs.map((x) => valName(x.t)).join(" ") + "   " + xs.map((x) => noteName(x.n)).join(" "),
         FIND: (it) => { const S = melody(it, false, $("qmerge").checked), out = [];
           for (let i = 0; i + pat.length <= S.length; i++) if (pat.every((v, j) => v == null || Math.abs(S[i + j].t - v) < 1e-6)) out.push(S.slice(i, i + pat.length));
           return out; } };
@@ -1788,7 +1789,7 @@ function searchPage() {
     history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
     $("hits").innerHTML = ""; $("preview").hidden = true; $("res").classList.remove("open"); $("bybook").hidden = true;
     $("q").placeholder = PLACEHOLDER[mode] || PLACEHOLDER.notes;
-    let k, test, shown, FIND = null, MEL = (xs) => xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
+    let k, test, shown, QINTS = null, FIND = null, MEL = (xs) => xs.map((x) => noteName(x.n)).join(" ") + "   " + xs.slice(1).map((x, j) => ivName(x.q - xs[j].q)).join(" ");
     const other = OTHER[mode] ? (q ? OTHER[mode](q) : { error: "" }) : null;
     if (other && other.error != null) { $("sstatus").textContent = other.error; return; }
     if (other) ({ FIND, shown, MEL } = other);
@@ -1807,6 +1808,7 @@ function searchPage() {
       else if (Q.kind === "contour") { dirs = Q.c; ints = Q.c.map(() => null); }
       else { const ps = queryPitches(Q.notes); ints = ps.slice(1).map((p, j) => (p == null || ps[j] == null ? null : p - ps[j])); }
       if (mode === "contour" && !dirs) dirs = ints.map((d) => (d == null ? null : Math.sign(d)));
+      QINTS = ints;
       k = ints.length + 1;
       test = (S, i) => {
         for (let j = 0; j < k - 1; j++) {
@@ -1819,78 +1821,68 @@ function searchPage() {
       shown = dirs ? dirs.map((d) => (d == null ? "*" : d > 0 ? "u" : d < 0 ? "d" : "=")).join(" ") : ints.map((d) => (d == null ? "*" : ivName(d))).join(" ");
     }
     if (!other && k < 2 && Q.kind !== "notes") { $("sstatus").textContent = "Two notes at least."; return; }
-    const scope = CORPUS.filter((it) => (!$("fbook").value || it.book === $("fbook").value) && (!$("fmode").value || it.mode === $("fmode").value))
-      .sort((a, b) => a.mode.localeCompare(b.mode) || a.gusheh.localeCompare(b.gusheh) || byYear(a, b));
-    RESULTS = [];
-    const perBook = new Map();
-    for (const it of scope) {
-      const S = mode === "words" ? null : melody(it, grace, merge), found = FIND ? FIND(it, S) : [];  // words: the syllables only
-      if (!FIND) for (let i = 0; i + k <= S.length; i++) if (test(S, i)) found.push(S.slice(i, i + k));
-      const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.notes += S ? S.length : notesFor(it).filter((n) => !n.isGrace).length; b.hits += found.length; perBook.set(it.book, b);
-      if (found.length) RESULTS.push({ it, found });
+    // the search is the server's: every piece, the places it is in (book, gusheh, page, line); a piece one may open is
+    // read, and its matches marked in its text and score, only when one of its places is chosen
+    const ACC_CODE = { flat: "b", sharp: "#", koron: "k", sori: "s", natural: "n", "double-flat": "bb", "double-sharp": "##" };
+    let tool, args = {};
+    if (other) { tool = other.tool; args = { query: q }; if (mode === "signs") args.ignore_grace = !grace; }
+    else {
+      tool = "find_melody"; args = { ignore_grace: !grace, merge_repeats: merge };
+      if (Q.kind === "notes" && mode === "notes") { args.query = Q.notes.map((n) => (n ? n.L + (n.a ? ACC_CODE[n.a] || "" : "") + (n.o != null ? n.o : "") : "*")).join(" "); args.match = "exact"; }
+      else if (mode === "contour") { args.query = shown; args.match = "exact"; }
+      else { args.query = QINTS.map((d) => (d == null ? "*" : (d > 0 ? "+" : "") + d)).join(" "); args.match = mode === "close" ? "close" : "exact"; }
     }
-    // signs and words of the pieces one may not open stay on the server: it answers with their places only
+    const filters = {}; if ($("fbook").value) filters.books = [$("fbook").value]; if ($("fmode").value) filters.modes = [$("fmode").value];
+    Object.assign(args, { filters, limit: 20000, group_by: ["book"], compact: true });
+    const byId = new Map(CORPUS.filter((it) => String(it.key).startsWith("@")).map((it) => [String(it.key).slice(1), it]));
+    // a piece's own matches, in its notes (when it is open): the same search, in the page
+    const findIn = (it) => { if (FIND) return FIND(it, mode === "words" ? null : melody(it, grace, merge));
+      const S = melody(it, grace, merge), out = []; for (let i = 0; i + k <= S.length; i++) if (test(S, i)) out.push(S.slice(i, i + k)); return out; };
     const myRun = ++RUNS;
-    let note = "";
-    const finish = () => {
-    if (myRun !== RUNS) return;
-    RESULTS.sort((a, b) => a.it.mode.localeCompare(b.it.mode) || a.it.gusheh.localeCompare(b.it.gusheh) || byYear(a.it, b.it));
-    const total = RESULTS.reduce((t, r) => t + r.found.length, 0);
-    $("sstatus").innerHTML = `<b>${esc(shown)}</b> · ${total} match${total === 1 ? "" : "es"} in ${RESULTS.length} piece${RESULTS.length === 1 ? "" : "s"}`
-      + (Q && Q.bad && Q.bad.length ? ` · <span class="err">not read: ${Q.bad.map(esc).join(" ")}</span>` : "") + (note ? ` · <span class="err">${esc(note)}</span>` : "");
-    const rows = [...perBook].sort((a, b) => (+(a[0].match(/\d{4}/) || [0])[0]) - (+(b[0].match(/\d{4}/) || [0])[0]));
-    const mx = Math.max(1e-9, ...rows.map(([, b]) => b.hits / Math.max(1, b.notes)));
-    $("booktable").innerHTML = `<thead><tr><th>Book</th><th>matches</th><th>notes</th><th>per 100 notes</th></tr></thead><tbody>`
-      + rows.map(([nm, b]) => { const r = b.hits / Math.max(1, b.notes) * 100; return `<tr><td>${esc(nm)}</td><td>${b.hits}</td><td>${b.notes}</td><td><span class="bar" style="width:${Math.round(r / 100 / mx * 60)}px"></span>${r.toFixed(1)}</td></tr>`; }).join("") + "</tbody>";
-    $("bybook").hidden = !total || rows.length < 2;
-    if (!total) { $("hits").innerHTML = '<div class="empty">No match.</div>'; return; }
-    const lines = (it) => it._lines || (it._lines = it.rt.split(/\r?\n/));
-    for (const res of RESULTS) {
-      const g = document.createElement("section"); g.className = "group";
-      g.innerHTML = `<header><b>${esc(res.it.book)}</b><span>${esc(res.it.mode)} / ${esc(res.it.gusheh)}</span><span class="muted">${res.found.length}</span>${res.it.owner ? `<span class="tag">${esc(res.it.owner)}</span>` : ""}${tagChips(res.it)}</header><ol></ol>`;
-      const ol = g.querySelector("ol"), SHOW = 40;
-      res.found.slice(0, SHOW).forEach((xs, idx) => {
-        const n0 = xs[0].n, nl = xs[xs.length - 1].n, li = document.createElement("li");
-        if (res.it.closed) {  // where it is in the book, not its text; matches on one line together (×n)
-          const mel = MEL(xs);
-          const at = [n0.page ? "p. " + n0.page : "", n0.sys ? "line " + n0.sys : "", n0.measure && n0.measure !== "1" ? "bar " + n0.measure : ""].filter(Boolean).join(" · ");
-          const last = ol.lastElementChild;
-          if (last && last.classList.contains("closed") && last.dataset.at === at + "|" + mel) { const k = +last.dataset.n + 1; last.dataset.n = k; last.querySelector(".n").textContent = "×" + k; li.remove(); return; }
-          li.className = "closed"; li.dataset.at = at + "|" + mel; li.dataset.n = 1;
-          li.innerHTML = `<span class="where">${esc(at)}<span class="n"></span></span><span><span class="mel">${esc(mel)}</span></span>`;
-          ol.appendChild(li); return;
-        }
-        const text = lines(res.it)[n0.line - 1] || "";
-        const a = n0.col - 1, b = nl.line === n0.line ? nl.col - 1 + nl.len : text.length;
-        const from = Math.max(0, a - 30), to = Math.min(text.length, b + 30);
-        const mel = MEL(xs);
-        li.innerHTML = `<span class="where">line ${n0.line}</span><span><code>${from ? "… " : ""}${esc(text.slice(from, a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, to))}${to < text.length ? " …" : ""}</code><span class="mel">${esc(mel)}</span></span>`;
-        li.onclick = () => preview(res, idx, li);
-        ol.appendChild(li);
-      });
-      if (res.found.length > SHOW) g.insertAdjacentHTML("beforeend", `<div class="more">${res.found.length - SHOW} more in this piece: its score shows them all.</div>`);
-      $("hits").appendChild(g);
-    }
-    const first = $("hits").querySelector("li:not(.closed)"); if (first && innerWidth >= 1000) first.click();
-    };
-    const shut = scope.filter((it) => it.closed);
-    if (!other || !other.tool || !API || !shut.length) { finish(); return; }
+    RESULTS = [];
     $("sstatus").innerHTML = `<b>${esc(shown)}</b> · searching`;
-    const byId = new Map(shut.map((it) => [String(it.key).replace(/^@/, ""), it])), filters = {};
-    if ($("fbook").value) filters.books = [$("fbook").value];
-    if ($("fmode").value) filters.modes = [$("fmode").value];
-    fetch(API + "/api/research/" + other.tool, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: q, filters, limit: 20000 }) })
+    if (!API) { $("sstatus").textContent = "Search needs the server."; return; }
+    fetch(API + "/api/research/" + tool, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args) })
       .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(j.error || "")))).then((ans) => {
-        if (myRun !== RUNS) return;  // a later search has started: this answer is not its
+        if (myRun !== RUNS) return;  // a later search has started
         const per = new Map();
-        for (const pl of ans.places || []) { const it = byId.get(String(pl.piece)); if (!it) continue;
-          if (!per.has(it)) per.set(it, []);
-          const xs = [{ q: null, ids: [], t: 0, n: { page: pl.page, sys: pl.system, measure: "", words: new Set(), syl: "", poem: "", label: pl.in === "poem" ? "in the poem" : pl.in === "sung" ? "sung" : "" } }];
-          xs.close = !!pl.close; per.get(it).push(xs); }
-        for (const [it, found] of per) { RESULTS.push({ it, found }); const b = perBook.get(it.book) || { notes: 0, hits: 0 }; b.hits += found.length; perBook.set(it.book, b); }
-        if ((ans.matches || 0) > (ans.places || []).length) note = `the first ${(ans.places || []).length} of ${ans.matches} places in the closed pieces`;
-      }).catch(() => { note = "the closed pieces were not searched"; }).finally(finish);
+        for (const a of ans.places || []) { const pl = Array.isArray(a) ? { piece: a[0], page: a[1], system: a[2], in: a[3], close: !!a[4] } : a; const it = byId.get(String(pl.piece)); if (!it) continue; if (!per.has(it)) per.set(it, []); per.get(it).push(pl); }
+        RESULTS = [...per].map(([it, places]) => ({ it, places, found: null }))
+          .sort((a, b) => a.it.mode.localeCompare(b.it.mode) || a.it.gusheh.localeCompare(b.it.gusheh) || byYear(a.it, b.it));
+        const total = ans.matches || 0, more = total > (ans.places || []).length;
+        $("sstatus").innerHTML = `<b>${esc(shown)}</b> · ${total} match${total === 1 ? "" : "es"} in ${RESULTS.length} piece${RESULTS.length === 1 ? "" : "s"}`
+          + (Q && Q.bad && Q.bad.length ? ` · <span class="err">not read: ${Q.bad.map(esc).join(" ")}</span>` : "") + (more ? ` · <span class="err">the first ${(ans.places || []).length} shown</span>` : "");
+        const rows = (ans.by_group || []).filter((r) => r.notes).sort((a, b) => yearOf({ book: a.book }) - yearOf({ book: b.book }));
+        const mx = Math.max(1e-9, ...rows.map((r) => r.matches / r.notes));
+        $("booktable").innerHTML = `<thead><tr><th>Book</th><th>matches</th><th>notes</th><th>per 100 notes</th></tr></thead><tbody>`
+          + rows.map((r) => { const v = r.matches / r.notes * 100; return `<tr><td>${esc(r.book)}</td><td>${r.matches}</td><td>${r.notes}</td><td><span class="bar" style="width:${Math.round(v / 100 / mx * 60)}px"></span>${v.toFixed(1)}</td></tr>`; }).join("") + "</tbody>";
+        $("bybook").hidden = !total || rows.length < 2;
+        if (!RESULTS.length) { $("hits").innerHTML = '<div class="empty">No match.</div>'; return; }
+        const label = (pl) => (pl.close ? "≈ " : "") + (pl.in === "poem" ? "in the poem" : pl.in === "sung" ? "sung" : shown);
+        for (const res of RESULTS) {
+          const g = document.createElement("section"); g.className = "group";
+          g.innerHTML = `<header><b>${esc(res.it.book)}</b><span>${esc(res.it.mode)} / ${esc(res.it.gusheh)}</span><span class="muted">${res.places.length}</span>${res.it.owner ? `<span class="tag">${esc(res.it.owner)}</span>` : ""}${tagChips(res.it)}</header><ol></ol>`;
+          const ol = g.querySelector("ol"), SHOW = 60;
+          res.places.slice(0, SHOW).forEach((pl, idx) => {  // a place: page and line (matches on one line together, ×n)
+            const at = [pl.page ? "p. " + pl.page : "", pl.system ? "line " + pl.system : ""].filter(Boolean).join(" · "), key = at + "|" + label(pl);
+            const last = ol.lastElementChild;
+            if (last && last.dataset.at === key) { const n = +last.dataset.n + 1; last.dataset.n = n; last.querySelector(".n").textContent = "×" + n; return; }
+            const li = document.createElement("li"); li.className = res.it.closed ? "closed" : "place"; li.dataset.at = key; li.dataset.n = 1;
+            li.innerHTML = `<span class="where">${esc(at)}<span class="n"></span></span><span><span class="mel">${esc(label(pl))}</span></span>`;
+            if (!res.it.closed) li.onclick = async () => {
+              li.classList.add("wait");
+              if (res.it.light) await ensureFull([res.it]);
+              if (res.found == null) res.found = res.it.rt ? findIn(res.it) : [];
+              li.classList.remove("wait");
+              if (!res.found.length) { location.href = res.it.href; return; }  // not found in the page: the piece itself
+              preview(res, Math.min(idx, res.found.length - 1), li); };
+            ol.appendChild(li);
+          });
+          if (res.places.length > SHOW) g.insertAdjacentHTML("beforeend", `<div class="more">${res.places.length - SHOW} more in this piece${res.it.closed ? "" : ": its score shows them all"}.</div>`);
+          $("hits").appendChild(g);
+        }
+        const first = $("hits").querySelector("li.place"); if (first && innerWidth >= 1000) first.click();
+      }).catch((e) => { if (myRun === RUNS) $("sstatus").innerHTML = `<b>${esc(shown)}</b> · <span class="err">${esc(typeof e === "string" && e ? e : "The server did not answer.")}</span>`; });
   };
   async function preview(res, k, li) {
     for (const x of document.querySelectorAll(".group li.cur")) x.classList.remove("cur");
@@ -1966,7 +1958,7 @@ function searchPage() {
   syncKind();
   run();
   const took = (ok) => { if (ok) { fillFilters(); $("fbook").value = p.get("book") || $("fbook").value; $("fmode").value = p.get("dastgah") || $("fmode").value; CUR = null; run(); } };
-  loadServer(took).then(took);
+  loadList(took);  // the list is here (the page waited for it); took: when the server's differs from the one kept
 }
 
 // ================================================================ Dastgah: each one's notes and their parts, from the literature
@@ -2628,7 +2620,7 @@ function proofreadPage() {
     if (MODE === "compare") comparePage(); else if (MODE === "dastgah") dastgahPage(); else if (MODE === "books") booksPage(); else if (MODE === "proofread") proofreadPage(); else if (MODE === "assign") assignPage(); else searchPage(); };
   if (API && ["compare", "books", "search"].includes(MODE)) {
     const t = setTimeout(() => { $("pageload").hidden = false; }, 300);
-    await Promise.race([MODE === "search" ? loadServer() : loadList(), new Promise((r) => setTimeout(r, 10000))]);
+    await Promise.race([loadList(), new Promise((r) => setTimeout(r, 10000))]);  // the list only: Search asks the server
     clearTimeout(t);
   }
   start();
