@@ -661,76 +661,105 @@ def motifs(f=None, length=3, unit="interval", top=20, min_pieces=3, ignore_grace
     return {"scope": scope(es, matched), "unit": unit, "length": length, "min_pieces": min_pieces, "motifs": rows}
 
 
+NOTE_TOKEN = re.compile(r"([A-Ga-g])(bb|##|[#bksnx])?(-?\d)?")
+SPELL = re.compile(r"([A-G])(bb|##|[#bks])?(-?\d+)")
+
+
 def _parse_query(text):
-    """A melody as notes (D5 C5 Bk4), intervals in quarter tones (-4 -4 +2) or a contour (u d d): its kind and steps."""
+    """A melody as notes (D5 C5 Bk4; a note without its octave or accidental matches any: A, Bk), intervals in quarter
+    tones (-4 -4 +2) or a contour (u d d); * any note or step. Its kind and its steps (None: any)."""
     toks = str(text or "").replace(",", " ").split()
-    if not toks:
-        raise Bad("Give a melody: notes (D5 C5 Bk4), intervals in quarter tones (-4 -4 +2), or a contour (u d d).")
-    if all(t.lower() in ("u", "d", "=") for t in toks):
-        return "contour", [t.lower() for t in toks]
-    if all(re.fullmatch(r"[+-]?\d+", t) for t in toks):
-        return "interval", [int(t) for t in toks]
-    qs = []
+    if not toks or all(t == "*" for t in toks):
+        raise Bad("Give a melody: notes (D5 C5 Bk4), intervals in quarter tones (-4 -4 +2), or a contour (u d d); * for any.")
+    if all(t.lower() in ("u", "d", "=", "*") for t in toks):
+        return "contour", [None if t == "*" else t.lower() for t in toks]
+    if all(t == "*" or re.fullmatch(r"[+-]?\d+", t) for t in toks):
+        return "interval", [None if t == "*" else int(t) for t in toks]
+    notes = []
     for t in toks:
-        m = re.fullmatch(r"([A-Ga-g])(bb|##|b|#|k|s|n)?(-?\d)", t)
+        if t == "*":
+            notes.append(None)
+            continue
+        m = NOTE_TOKEN.fullmatch(t)
         if not m:
-            raise Bad(f"Cannot read {t!r}: notes as D5, Bk4 (koron), Fs4 (sori), Eb5, F#4.")
-        acc = {"bb": -4, "##": 4, "b": -2, "#": 2, "k": -1, "s": 1, "n": 0, None: 0}[m.group(2)]
-        qs.append((int(m.group(3)) * 12 + STEP[m.group(1).upper()]) * 2 + acc)
-    return "notes", qs
+            raise Bad(f"Cannot read {t!r}: notes as D5, Bk4 (koron), Fs4 (sori), Eb5, F#4 (A: any octave), * any.")
+        acc = {"x": "##", "n": ""}.get(m.group(2), m.group(2))
+        notes.append((m.group(1).upper(), acc, int(m.group(3)) if m.group(3) else None))
+    return "notes", notes
+
+
+def _q_of(note):
+    """A full note's pitch in quarter tones (None if its octave is not given)."""
+    L, acc, o = note
+    if o is None:
+        return None
+    return (o * 12 + STEP[L]) * 2 + {"bb": -4, "##": 4, "b": -2, "#": 2, "k": -1, "s": 1, "": 0, None: 0}[acc]
+
+
+def _note_ok(spell, tok):
+    """Whether a written note (its spelling, Bk4) is the note asked for (a letter, and its accidental and octave when given)."""
+    if tok is None:
+        return True
+    m = SPELL.fullmatch(spell)
+    if not m:
+        return False
+    L, acc, o = tok
+    return m.group(1) == L and (acc is None or (m.group(2) or "") == acc) and (o is None or int(m.group(3)) == o)
 
 
 def find_melody(query_text, f=None, match="exact", ignore_grace=True, merge_repeats=False, limit=200, group_by=None):
-    """Where a melody occurs: notes at their pitch (or, with match="transposed", at any pitch), intervals, or a contour,
-    optionally within a quarter tone (match="close"). Only places are returned (book, gusheh, page, system), never the
-    notes around them. With group_by, how often it occurs in each group (per 1,000 notes)."""
+    """Where a melody occurs: notes at their pitch (a note without its octave or accidental matches any; with
+    match="transposed", the notes' intervals at any pitch), intervals, or a contour, optionally within a quarter tone
+    (match="close"); * any note or step. Only places are returned (book, gusheh, page, system), never the notes around
+    them. With group_by, how often it occurs in each group (per 1,000 notes)."""
     es, matched = select(entries(), f)
     gb = check_group(group_by)
     kind, steps = _parse_query(query_text)
     n_notes = len(steps) if kind == "notes" else len(steps) + 1
-    if not SEARCH_LEN[0] <= n_notes <= SEARCH_LEN[1]:
-        raise Bad(f"A melody of {SEARCH_LEN[0]} to {SEARCH_LEN[1]} notes.")
+    if not 2 <= n_notes <= SEARCH_LEN[1]:
+        raise Bad(f"A melody of 2 to {SEARCH_LEN[1]} notes.")
     if match not in ("exact", "close", "transposed"):
         raise Bad("match: exact, close (within a quarter tone) or transposed (notes at any pitch).")
+    if kind == "notes" and match != "exact":  # by their intervals: each note's pitch is needed
+        qs = [_q_of(t) if t else None for t in steps]
+        if any(t and q is None for t, q in zip(steps, qs)):
+            raise Bad("For transposed or close, give each note its octave (Ak4), or give intervals.")
+        kind, steps = "interval", [None if a is None or b is None else b - a for a, b in zip(qs, qs[1:])]
     tol = 1 if match == "close" else 0
-    hits, per, per_e = [], Counter(), Counter()
+    hits, per_e = [], Counter()
     for e in es:
         idx = _melody(e, ignore_grace)
         q = e.q[idx].astype(int)
         if merge_repeats and len(q):
             keep = np.concatenate([[True], np.diff(q) != 0])
             idx, q = idx[keep], q[keep]
-        if kind == "contour":
-            seq = np.sign(np.diff(q))
-            pat = np.array([{"u": 1, "d": -1, "=": 0}[s] for s in steps])
-        elif kind == "interval" or match == "transposed":
-            seq = np.diff(q)
-            pat = np.array(steps if kind == "interval" else np.diff(steps))
-        else:
-            seq, pat = q, np.array(steps)
-        L = len(pat)
-        for i in range(len(seq) - L + 1):
-            w = seq[i:i + L]
-            if (kind == "contour" and np.array_equal(w, pat)) or (kind != "contour" and np.all(np.abs(w - pat) <= tol)):
-                first = idx[i]
-                pages, pix = e.page
-                hits.append({"book": e.meta["book"], "mode": e.meta["mode"], "gusheh": e.meta["gusheh"],
-                             "page": pages[pix[first]] if len(pix) else e.meta["page"], "system": int(e.system[first]),
-                             "proofread": e.meta["proofread"]})
-                per[(e.meta["book"], e.meta["mode"], e.meta["gusheh"])] += 1
+        if kind == "notes":
+            L = len(steps)
+            sp = [e.spell[int(i)] for i in idx]
+            for i in range(len(idx) - L + 1):
+                if all(_note_ok(sp[i + j], t) for j, t in enumerate(steps)):
+                    hits.append(_place(e, int(idx[i])))
+                    per_e[e.id] += 1
+            continue
+        d = np.diff(q)
+        L = len(steps)
+        for i in range(len(d) - L + 1):
+            w = d[i:i + L]
+            ok = True
+            for j, st in enumerate(steps):
+                if st is None:
+                    continue
+                if kind == "contour":
+                    if np.sign(w[j]) != {"u": 1, "d": -1, "=": 0}[st]:
+                        ok = False
+                        break
+                elif abs(int(w[j]) - st) > tol:
+                    ok = False
+                    break
+            if ok:
+                hits.append(_place(e, int(idx[i])))
                 per_e[e.id] += 1
-    by_place = [{"book": b, "mode": m, "gusheh": g, "times": n} for (b, m, g), n in per.most_common(1000)]
-    out = {"scope": scope(es, matched), "query": {"kind": kind, "notes": n_notes, "match": match}, "matches": len(hits),
-           "by_gusheh": by_place, "places": hits[:max(1, min(int(limit or 200), MAX_PLACES))]}
-    if gb:
-        rows = []
-        for key, grp in grouped(es, gb)[:MAX_GROUPS]:
-            n = sum(int((~e.grace).sum()) for e in grp)
-            k = sum(per_e[e.id] for e in grp)
-            rows.append(dict(label(key, gb), pieces=len(grp), pieces_with=sum(per_e[e.id] > 0 for e in grp), matches=k,
-                             per_1000_notes=round(1000 * k / n, 2) if n else 0))
-        out["by_group"] = rows
-    return out
+    return _found(es, matched, {"kind": kind, "notes": n_notes, "match": match}, hits, per_e, limit, gb)
 
 
 def _place(e, i):
@@ -750,7 +779,7 @@ def _found(es, matched, query, hits, per_e, limit, gb):
         for key, grp in grouped(es, gb)[:MAX_GROUPS]:
             n = sum(int((~e.grace).sum()) for e in grp)
             k = sum(per_e[e.id] for e in grp)
-            rows.append(dict(label(key, gb), pieces=len(grp), pieces_with=sum(per_e[e.id] > 0 for e in grp), matches=k,
+            rows.append(dict(label(key, gb), pieces=len(grp), pieces_with=sum(per_e[e.id] > 0 for e in grp), matches=k, notes=n,
                              per_1000_notes=round(1000 * k / n, 2) if n else 0))
         out["by_group"] = rows
     return out
