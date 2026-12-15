@@ -1874,7 +1874,7 @@ function searchPage() {
               if (res.it.light) await ensureFull([res.it]);
               if (res.found == null) res.found = res.it.rt ? findIn(res.it) : [];
               li.classList.remove("wait");
-              if (!res.found.length) { location.href = res.it.href; return; }  // not found in the page: the piece itself
+              if (!res.found.length) res.found = [[]];  // the server's place, not found again in the page: the piece, unmarked
               preview(res, Math.min(idx, res.found.length - 1), li); };
             ol.appendChild(li);
           });
@@ -1890,7 +1890,7 @@ function searchPage() {
     const ids = res.found.flat().flatMap((x) => x.ids), curIds = res.found[k].flatMap((x) => x.ids);
     $("preview").hidden = false; $("res").classList.add("open");
     $("pvtitle").textContent = res.it.book; $("pvmeta").textContent = `${res.it.mode} / ${res.it.gusheh}`;
-    $("pvopen").href = res.it.href + "?note=" + encodeURIComponent(curIds[0]);
+    $("pvopen").href = curIds.length ? res.it.href + "?note=" + encodeURIComponent(curIds[0]) : res.it.href;
     if (CUR !== res.it) { CUR = res.it; $("pvscore").innerHTML = '<div class="wait">Drawing</div>'; await draw($("pvscore"), res.it, "", ids, null); }
     for (const g of $("pvscore").querySelectorAll("g.cur")) g.classList.remove("cur");
     let first = null;
@@ -1902,7 +1902,7 @@ function searchPage() {
   }
   // the melody shown: search for it everywhere (its notes as written; Close intervals finds it in other notations)
   $("pvsim").addEventListener("click", () => {
-    if (!CURMATCH) return;
+    if (!CURMATCH || !CURMATCH.length) return;
     $("q").value = CURMATCH.map((x) => noteName(x.n)).join(" ");
     if ($("qmode").value === "notes") $("qmode").value = "close";
     $("fbook").value = ""; CUR = null; run(); window.scrollTo({ top: 0, behavior: "smooth" });
