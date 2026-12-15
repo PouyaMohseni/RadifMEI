@@ -110,7 +110,7 @@ article.piece > header .links { margin-left: auto; display: flex; flex-wrap: wra
 #ascope { gap: 6px; } #ascope .pick { margin-right: 8px; }
 #ascope select { width: 9.5rem; } #ascope #anarr, #ascope #atrans { width: 12.5rem; }  /* fixed: the row keeps its place */
 #ashow { margin: 2px 0 0; align-items: center; } #ashow label { gap: 6px; } #ashow select { font-size: 13px; }
-.keyset { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } #keybook { width: 11rem; } #keyref { font-size: 13px; }
+.keyset { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } #keybook { width: 15rem; } #keyref { font-size: 13px; color: var(--muted); } #keyref:not(:empty)::before { content: "· "; }
 #comparepage > .status { margin-bottom: 8px; } #comparepage > .status:empty { display: none; }
 @media (max-width: 640px) { #ascope { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #ascope > * { min-width: 0; } #ascope .pick { grid-column: 1 / -1; margin: 0; } #ascope select, #ascope #anarr, #ascope #atrans { width: 100%; }
   #ashow { flex-direction: row; } .keyset { white-space: normal; flex-wrap: wrap; } #keybook { width: auto; min-width: 0; max-width: 100%; } }
@@ -534,21 +534,21 @@ table.ladder td.none { color: var(--muted); }
 
 <p id="pageload" class="pageload" hidden>Loading</p>
 <main id="comparepage" hidden>
-  <span class="seg qkind" id="akind" role="tablist" aria-label="What"><button type="button" role="tab" data-k="one" aria-selected="true">Dastgah or gusheh</button><button type="button" role="tab" data-k="all" aria-selected="false">All the corpus</button></span>
+  <span class="seg qkind" id="akind" role="tablist" aria-label="What"><button type="button" role="tab" data-k="one" aria-selected="true">A dastgah or gusheh</button><button type="button" role="tab" data-k="all" aria-selected="false">All the corpus</button></span>
   <div class="abar">
     <div class="arow" id="awhat">
-      <span class="pick" data-for="gsel"><span class="pl">Dastgah / gusheh</span></span><select id="gsel" hidden></select>
-      <span class="pick" data-for="gsel2"><span class="pl">Compare with</span></span><select id="gsel2" hidden></select>
+      <span class="pick" data-for="gsel" title="The dastgah or gusheh"></span><select id="gsel" hidden></select>
+      <span class="pick" data-for="gsel2" title="A second dastgah or gusheh beside it"></span><select id="gsel2" hidden></select>
       <label id="arowslabel" hidden>Rows <select id="arows"><option value="book">Book</option><option value="instrument">Instrument</option><option value="school">School</option><option value="narration">Narration</option><option value="transcriber">Transcriber</option><option value="mode">Dastgah or avaz</option></select></label>
     </div>
     <div class="arow" id="ascope" role="search">
-      <span class="pick" id="bookpick"><span class="pl">Books</span><button type="button" aria-haspopup="true" aria-expanded="false"><span class="v">All</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><div class="pick-panel books-panel" hidden></div></span>
+      <span class="pick" id="bookpick"><button type="button" aria-haspopup="true" aria-expanded="false"><span class="v">All</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><div class="pick-panel books-panel" hidden></div></span>
       <select id="ainst" aria-label="Instrument"><option value="">All instruments</option></select><select id="aschool" aria-label="School"><option value="">All schools</option></select><select id="anarr" aria-label="Narration"><option value="">All narrations</option></select><select id="atrans" aria-label="Transcriber"><option value="">All transcribers</option></select><button type="button" id="aclear" disabled>Clear</button>
     </div>
     <div class="opts" id="ashow">
       <label>Notation <select id="nsel"><option value="">Each book's own</option></select></label>
       <label><input type="checkbox" id="pgs" checked> Book pages</label>
-      <span class="keyset"><label><input type="checkbox" id="onekey" checked> Same key as</label><select id="keybook" aria-label="The book whose key the others move to"></select><span id="keyref" class="muted"></span></span>
+      <span class="keyset"><label><input type="checkbox" id="onekey" checked> All in the key of</label><select id="keybook" aria-label="The book whose key the others move to"></select><span id="keyref" class="muted"></span></span>
       <label><input type="checkbox" id="crep"> Repeats as played</label>
       <label hidden>Theory <select id="tsel"><option value="consensus">Consensus</option><option value="all">All sources</option></select></label>
     </div>
@@ -1281,8 +1281,9 @@ function comparePage() {
     let mels, partMels;
     { const ks = $("keybook"), here = [...new Set(list.flatMap((c) => c.parts.map((it) => it.book)))].sort((a, b) => yearOf({ book: a }) - yearOf({ book: b }) || a.localeCompare(b));
       let want = ks.value; try { want = localStorage.getItem("radif-key-book") || ""; } catch (e) {}
-      ks.innerHTML = ""; ks.add(new Option("Most pieces", "")); for (const b of here) ks.add(new Option(b, b));
-      ks.value = here.includes(want) ? want : ""; }
+      const auto = autoRef((list.flatMap((c) => c.parts)[0] || {}).mode);
+      ks.innerHTML = ""; ks.add(new Option(auto ? `${auto} (most pieces)` : "The book with the most pieces", "")); for (const b of here) if (b !== auto) ks.add(new Option(b, b));
+      ks.value = here.includes(want) && want !== auto ? want : ""; }
     if ($("onekey").checked) {
       const modes = [...new Set(list.flatMap((c) => c.parts.map((it) => it.mode)))];
       const ref = refBook(modes[0]);
@@ -1557,7 +1558,8 @@ function comparePage() {
     const S = { m: null, q: "" };
     const label = () => { const k = sel.value, v = groups.get(k) || [];
       btn.innerHTML = `<span class="v"></span>${k ? `<span class="c">${counted(v)}</span>` : ""}${CHEV}`;
-      btn.firstChild.textContent = !k ? "Nothing" : k === "*" ? "All dastgahs and avazes" : k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all"; };
+      const nm = k === "*" ? "All dastgahs and avazes" : k.includes(" / ") ? k.replace(" / ", " › ") : k + " › all";
+      btn.firstChild.textContent = !k ? "Compare with another…" : none ? "Compared with " + nm : nm; };
     const choose = (k) => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); if (sel.value !== k) { sel.value = k; sel.dispatchEvent(new Event("change")); } label(); };
     const item = (html, k, cur) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html; if (k === sel.value) b.classList.add("cur"); if (cur) b.setAttribute("aria-current", "true");
       b.addEventListener("click", (e) => { e.stopPropagation(); if (typeof k === "function") k(); else choose(k); }); const li = document.createElement("li"); li.appendChild(b); return li; };
@@ -1602,7 +1604,7 @@ function comparePage() {
   const here = () => { const v = [...(groups.get($("gsel").value) || []), ...(groups.get(other()) || [])].filter(passes); const n = new Map(); for (const it of v) n.set(it.book, (n.get(it.book) || 0) + 1);
     return [...n].sort((a, b) => yearOf({ book: a[0] }) - yearOf({ book: b[0] }) || a[0].localeCompare(b[0])); };
   const bookLabel = () => { const bs = here(), on = bs.filter(([b]) => !OFF.has(b));
-    bbtn.querySelector(".v").textContent = on.length === bs.length ? "All" : on.length === 1 ? on[0][0] : `${on.length} of ${bs.length}`; };
+    bbtn.querySelector(".v").textContent = on.length === bs.length ? `All ${bs.length} books` : on.length === 1 ? on[0][0] : `${on.length} of ${bs.length} books`; };
   const bookDraw = () => {
     const bs = here(), all = bs.every(([b]) => !OFF.has(b));
     bpanel.innerHTML = `<label><input type="checkbox" data-all ${all ? "checked" : ""}> All books</label>` + bs.map(([b, n]) => `<label><input type="checkbox" data-b="${esc(b)}" ${OFF.has(b) ? "" : "checked"}> ${esc(b)}<button type="button" class="only" data-only="${esc(b)}">only</button><small>${n}</small></label>`).join("");
@@ -1700,7 +1702,7 @@ function searchPage() {
     }
   };
   let RESULTS = [], CUR = null, CURMATCH = null, RUNS = 0;
-  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "tekiyeh * riz   ·   riz|dorrab   ·   tekiyeh+riz", words: "nazar   ·   نظر   ·   دل + عشق" };
+  const PLACEHOLDER = { notes: "Ak4 G4 F4", int: "Ak4 G4 F4", contour: "Ak4 G4 F4", close: "Ak4 G4 F4", rhythm: "8 16 16 4", signs: "tekiyeh * riz", words: "نظر" };
   // a note's signs as named in a search: riz, tekiyeh, staccato (a setting after : left out; grace is no sign)
   const signsOf = (x) => new Set([...x.n.words].filter((w) => w !== "grace" && w !== "slash").map((w) => w.split(":")[0].toLowerCase()));
   // note values: 4 a quarter, 8 an eighth, 16, 2, 1; a dot after one dots it; * any. In whole notes, as melody() counts
@@ -1932,13 +1934,15 @@ function searchPage() {
     if (SUGS.has(ck)) { sugShow(SUGS.get(ck)); return; }
     research([["poem_lines", { query: q, filters, limit: 12 }]]).then(([a]) => { if (a) SUGS.set(ck, a.found || []); if (my === sugGen && document.activeElement === $("q")) sugShow((a && a.found) || []); }); };
   $("q").addEventListener("input", () => { clearTimeout(sugTimer); sugTimer = setTimeout(sugAsk, 300); });
+  // Tab in an empty box: the example written in, to change or search
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey && !$("q").value) { e.preventDefault(); $("q").value = $("q").placeholder; $("q").dispatchEvent(new Event("input")); } });
   $("q").addEventListener("keydown", (e) => { const ul = $("qsug"); if (ul.hidden) return; const items = [...ul.children];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sugAt = (sugAt + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items.forEach((li, i) => li.setAttribute("aria-selected", String(i === sugAt))); items[sugAt].scrollIntoView({ block: "nearest" }); }
     else if (e.key === "Enter" && sugAt >= 0) { e.preventDefault(); sugPick(items[sugAt].querySelector(".t").textContent); }
     else if (e.key === "Escape") sugClose(); });
   $("q").addEventListener("blur", () => setTimeout(sugClose, 150));
-  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; if (!$("q").value.trim()) $("q").value = $("q").placeholder.split("   ·   ")[0]; run(); }); // empty: the example
+  $("qform").addEventListener("submit", (e) => { e.preventDefault(); CUR = null; if (!$("q").value.trim()) $("q").value = $("q").placeholder; run(); }); // empty: the example
   for (const id of ["qmode", "fbook", "fmode", "qgrace", "qmerge"]) $(id).addEventListener("change", () => { CUR = null; run(); });
   repeatsSwitch("qrep", () => { CUR = null; run(); });
   const p = new URLSearchParams(location.search);
