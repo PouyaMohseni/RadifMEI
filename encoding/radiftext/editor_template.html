@@ -2721,29 +2721,30 @@ function proofStep(d) {
   return null;
 }
 function proofUi() {
-  // only when the piece was opened from the Proofread page (?proof); opened any other way, it is a piece like any other
+  // with ?proof in the address (the Proofread page's links, or typed after /p/<id>/); without it, a piece like any other.
+  // Previous and Next go through the batch last opened from the Proofread page, when the piece is in it
   const q = proofQueue(), i = CLOUD ? q.indexOf(CLOUD.id) : -1;
-  const pr = /[?&]proof\b/.test(location.search) && i >= 0 && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr;
+  const pr = /[?&]proof\b/.test(location.search) && CLOUD && ALIGN && ALIGN.proof; $("proofbar").hidden = !pr;
   if (document.body.classList.contains("proofing") !== !!pr) { document.body.classList.toggle("proofing", !!pr); setTimeout(() => { pageZoom(); render(); }, 0); }
   if (!pr) return;
   $("proofwhere").textContent = [pr.book, pr.batch != null ? "batch " + pr.batch : "", i >= 0 ? `${i + 1} of ${q.length}` : ""].filter(Boolean).join(" · ");
   $("proofstate").textContent = pr.status === "approved" ? `approved${pr.by ? " by " + pr.by : ""}` : pr.status === "flagged" ? "flagged" : "to check";
   if (document.activeElement !== $("proofnote")) $("proofnote").value = pr.note || "";
   $("proofnote").title = pr.note || "";
-  $("proofprev").disabled = !proofStep(-1); $("proofnext").disabled = !proofStep(1);
+  $("proofprev").disabled = i < 0 || !proofStep(-1); $("proofnext").disabled = i < 0 || !proofStep(1);
   const su = !!(ACCT.user && (ACCT.user.superuser || CLOUD.may_proofread)), done = !!(CLOUD.proof && CLOUD.proof.proofread);
   $("proofok").disabled = !su; $("proofok").title = su ? "" : ACCT.user ? "Only a superuser or the piece's editors approve" : "Log in to approve";
   if (done) $("proofstate").textContent = "proofread" + (CLOUD.proof.by ? " by " + CLOUD.proof.by : "");
   // on a phone: the place in the queue and the state in one short label, the note behind a button (marked when there is one)
   const st = done || pr.status === "approved" ? "done" : pr.status === "flagged" ? "flagged" : "";
-  $("proofpos").textContent = `${i + 1}/${q.length}`; $("proofpos").className = "proofpos" + (st ? " " + st : "");
+  $("proofpos").textContent = i >= 0 ? `${i + 1}/${q.length}` : pr.order != null ? `${pr.order}` : "·"; $("proofpos").className = "proofpos" + (st ? " " + st : "");
   $("proofpos").title = [$("proofwhere").textContent, $("proofstate").textContent].join(" · ");
   $("proofnotebtn").classList.toggle("has", !!$("proofnote").value.trim());
 }
 function proofGo(d) {
   const todo = proofTodo();
   if (todo && CLOUD && d > 0) { const t = todo.filter((x) => x !== CLOUD.id || !(CLOUD.proof && CLOUD.proof.proofread)); store.set("radif-proof-todo", JSON.stringify(t)); }
-  const id = proofStep(d); if (id) location.href = "/p/" + encodeURIComponent(id) + "/?proof";
+  const id = CLOUD && proofQueue().includes(CLOUD.id) && proofStep(d); if (id) location.href = "/p/" + encodeURIComponent(id) + "/?proof";
 }
 // what the proofreader changed in the model's reading: notes added and taken out, durations changed, signs by name
 function proofStats(before, after) {
