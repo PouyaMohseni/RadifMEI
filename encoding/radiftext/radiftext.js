@@ -1857,6 +1857,7 @@ ${close}</body>
             return cx > u.x1 && cx < u.x2 && cy > u.y1 && cy < u.y2;
           });
           if (!intruder) { groups.clear(); groups.set(page, u); }
+          else if (stepFrame(groups, page, ids, label, mine)) { drawn.push([ids, mine]); continue; }
         }
       }
       let first = true;
@@ -1879,6 +1880,36 @@ ${close}</body>
       }
       drawn.push([ids, mine]);
     }
+  }
+
+  // A box over systems one under the other whose single rectangle would take in notes that are not repeated (the
+  // phrase ends partway along its last system, notes follow it): one frame still, as the book prints it, each
+  // system's part as wide as its own notes, the parts joined across the gap between the systems. Its number at the
+  // top right of the first part. False when the parts do not meet (no common width): then a box per system.
+  function stepFrame(groups, page, ids, label, mine) {
+    const SVGNS = "http://www.w3.org/2000/svg", pad = 90;
+    const parts = [...groups.values()].map((b) => ({ x1: b.x1 - pad, x2: b.x2 + pad, y1: b.y1 - pad, y2: b.y2 + pad })).sort((p, q) => p.y1 - q.y1);
+    for (let i = 1; i < parts.length; i++) {
+      const p = parts[i - 1], q = parts[i];
+      if (Math.min(p.x2, q.x2) - Math.max(p.x1, q.x1) < 2 * pad) return false;
+      const mid = (p.y2 + q.y1) / 2; p.y2 = mid; q.y1 = mid;
+    }
+    const pts = [];
+    for (const p of parts) pts.push([p.x2, p.y1], [p.x2, p.y2]); // down the right side
+    for (const p of [...parts].reverse()) pts.push([p.x1, p.y2], [p.x1, p.y1]); // up the left side
+    const path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("d", "M" + pts.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join(" L") + " Z");
+    path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "18");
+    path.setAttribute("class", "radif-repeat-box"); path.setAttribute("data-from", ids[0]); path.setAttribute("data-to", ids[ids.length - 1]);
+    page.appendChild(path); mine.push(path);
+    if (label) {
+      const t = document.createElementNS(SVGNS, "text"), p = parts[0];
+      t.setAttribute("x", p.x2 + 50); t.setAttribute("y", p.y1 + 260);
+      t.setAttribute("text-anchor", "start"); t.setAttribute("font-size", "360"); t.setAttribute("font-family", "Times, serif");
+      t.setAttribute("font-weight", "bold"); t.textContent = label; t.setAttribute("class", "radif-repeat-n"); t.setAttribute("data-from", ids[0]); t.setAttribute("data-to", ids[ids.length - 1]);
+      page.appendChild(t); mine.push(t);
+    }
+    return true;
   }
 
   // The repeat bracket of the books: a horizontal line under the notes whose ends turn off at about 135°,
