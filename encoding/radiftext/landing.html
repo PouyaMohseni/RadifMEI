@@ -60,22 +60,17 @@
   #sopen { margin-left: 6px; }
   figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; background: var(--sheet); font-size: 14px; color: var(--muted); }
   #scap { min-width: 0; }
-  #scap .cg { color: var(--ink); font-weight: 500; }
-  #scap .cb { margin-left: 10px; }
+  #scap b { color: var(--ink); font-weight: 600; }
   figcaption a { color: var(--teal-dk); font-weight: 500; text-decoration: none; }
   figcaption a:hover { text-decoration: underline; }
   .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
   section { min-width: 0; }
   h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
-  .bk { width: 100%; border-collapse: collapse; font-size: 15px; }
-  .bk th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 0 10px 4px 0; border-bottom: 1px solid var(--rule); }
-  .bk td { padding: 3px 10px 3px 0; }
-  .bk tr + tr td { border-top: 1px solid var(--rule); }
-  .bk td.i { color: var(--muted); }
-  .bk .n { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .bk td.n span { color: var(--muted); }
-  .bk a { text-decoration: none; }
-  .bk a:hover { text-decoration: underline; }
+  .inst { display: grid; grid-template-columns: 5.5em 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+  .inst dt { color: var(--muted); }
+  .inst dd { margin: 0; }
+  .inst a { text-decoration: none; }
+  .inst a:hover { text-decoration: underline; }
   form.q { display: flex; gap: 6px; }
   form.q input { flex: 1; min-width: 0; font: 15px ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; }
   form.q input:focus { outline: none; border-color: var(--teal); }
@@ -176,7 +171,7 @@
   <div class="cols">
     <section aria-labelledby="hbooks">
       <h2 id="hbooks">Books</h2>
-      <table class="bk" id="books"></table>
+      <dl class="inst" id="books"></dl>
     </section>
     <section aria-labelledby="hsearch">
       <h2 id="hsearch">Search the notes</h2>
@@ -221,14 +216,14 @@
   if (!S.length) { $("scores").hidden = true; return; }
   let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb"), seq = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // the gusheh and its dastgah, then the book and its instrument; the notation only when it is not the book's own
-  // (Fereydouni in Talai's, Saba in Vaziri's)
+  // one phrase: "Qaracheh in Shur, from Talai 1995 for setar"; the notation only when it is not the book's own
+  // ("…, in Vaziri notation")
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const parts = (x) => {
+  const rest = (x) => {
     const own = x.notation && x.book && x.notation.split(" ")[0] === x.book.split(" ")[0];
-    return [[x.gusheh, x.dastgah].filter(Boolean).join(", "), [x.book, x.instrument, own ? "" : x.notation].filter(Boolean).join(", ")];
+    return (x.dastgah ? ` in ${x.dastgah}` : "") + (x.book ? `, from ${x.book}` : "") + (x.instrument ? ` for ${x.instrument}` : "") + (x.notation && !own ? `, in ${x.notation}` : "");
   };
-  const cap = (x) => parts(x).filter(Boolean).join(", ");
+  const cap = (x) => (x.gusheh || "") + rest(x);
   $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
   const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
   const show = (k) => {
@@ -238,7 +233,7 @@
     img.alt = cap(x); img.src = "/scores/" + x.file + (x.v ? "?v=" + x.v : "");
     const swap = () => { if (tok !== seq) return; img.classList.add("on"); other.classList.remove("on"); front = img; back = other; };
     (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);
-    { const [g, b] = parts(x); $("scap").innerHTML = `<span class="cg">${esc(g)}</span><span class="cb">${esc(b)}</span>`; }
+    $("scap").innerHTML = `<b>${esc(x.gusheh || "")}</b>${esc(rest(x))}`;
     $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap(x));
     for (const d of $("sdots").children) d.setAttribute("aria-current", String(+d.dataset.k === i));
     { const n = S[(i + 1) % S.length]; new Image().src = "/scores/" + n.file + (n.v ? "?v=" + n.v : ""); } // the next one, ready
@@ -258,15 +253,16 @@
 (() => {
   const EDITIONS = {{EDITIONS_JSON}};
   const slug = (b) => b.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  // one row a book, the books with the most pieces proofread first (then the most pieces, then by name); a list
-  // without counts (the site's own, no server) by year
+  // a line for each instrument: the books with the most pieces proofread first, and the instrument whose books have
+  // the most first; a list without counts (the site's own, no server) by year
   const draw = (list) => {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    const counted = list.some((b) => b.proofread != null);
-    const rows = [...list].sort(counted ? (a, b) => (b.proofread || 0) - (a.proofread || 0) || (b.pieces || 0) - (a.pieces || 0) || a.name.localeCompare(b.name)
-      : (a, b) => (a.year || 0) - (b.year || 0));
-    document.getElementById("books").innerHTML = `<thead><tr><th>Book</th><th>Instrument</th>${counted ? '<th class="n">Proofread</th>' : ""}</tr></thead><tbody>` +
-      rows.map((b) => `<tr><td><a href="/corpus/#${slug(b.name)}">${esc(b.name)}</a></td><td class="i">${esc(b.instrument || "")}</td>${counted ? `<td class="n">${b.proofread || 0}<span> / ${b.pieces || 0}</span></td>` : ""}</tr>`).join("") + "</tbody>";
+    const by = {}, sum = {};
+    for (const b of list) { const k = b.instrument || "other"; (by[k] ||= []).push(b); sum[k] = (sum[k] || 0) + (b.proofread || 0); }
+    const order = (a, b) => (b.proofread || 0) - (a.proofread || 0) || (a.year || 0) - (b.year || 0);
+    const keys = Object.keys(by).sort((a, b) => sum[b] - sum[a] || a.localeCompare(b));
+    document.getElementById("books").innerHTML = keys.map((k) => `<dt>${esc(k)}</dt><dd>${by[k].sort(order)
+      .map((b) => `<a href="/corpus/#${slug(b.name)}">${esc(b.name)}</a>`).join(", ")}</dd>`).join("");
   };
   // the server's books, drawn once: this browser's last copy at once, else the server's answer; the site's own list
   // only when there is no server or it does not answer (so the list does not change a moment after the page opens)
