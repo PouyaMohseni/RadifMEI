@@ -53,22 +53,29 @@
   .pager { display: inline-flex; align-items: center; gap: 6px; }
   .pager button { font: 15px/1 system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; width: 32px; height: 32px; cursor: pointer; padding: 0; }
   .pager button:hover { border-color: var(--teal); color: var(--teal-dk); }
-  .dots { display: flex; flex-wrap: wrap; gap: 0; padding: 2px 10px 0; }
+  .dots { display: flex; flex-wrap: wrap; gap: 0; margin-left: auto; }
   .dots button { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }  /* the dot small, the place to click not */
   .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
   .dots button[aria-current="true"]::before { background: var(--teal); }
   #sopen { margin-left: 6px; }
-  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 16px; border-top: 1px solid var(--rule); background: var(--sheet); font-size: 14px; color: var(--muted); }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; background: var(--sheet); font-size: 14px; color: var(--muted); }
+  #scap { min-width: 0; }
+  #scap .cg { color: var(--ink); font-weight: 500; }
+  #scap .cb { margin-left: 10px; }
   figcaption a { color: var(--teal-dk); font-weight: 500; text-decoration: none; }
   figcaption a:hover { text-decoration: underline; }
   .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
   section { min-width: 0; }
   h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
-  .inst { display: grid; grid-template-columns: 5.5em 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
-  .inst dt { color: var(--muted); }
-  .inst dd { margin: 0; }
-  .inst a { text-decoration: none; }
-  .inst a:hover { text-decoration: underline; }
+  .bk { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .bk th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 0 10px 4px 0; border-bottom: 1px solid var(--rule); }
+  .bk td { padding: 3px 10px 3px 0; }
+  .bk tr + tr td { border-top: 1px solid var(--rule); }
+  .bk td.i { color: var(--muted); }
+  .bk .n { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bk td.n span { color: var(--muted); }
+  .bk a { text-decoration: none; }
+  .bk a:hover { text-decoration: underline; }
   form.q { display: flex; gap: 6px; }
   form.q input { flex: 1; min-width: 0; font: 15px ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; }
   form.q input:focus { outline: none; border-color: var(--teal); }
@@ -164,13 +171,12 @@
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
     <a class="score" id="slink" href="/"><span class="stage"><img id="sa" alt="" decoding="async"><img id="sb" alt="" decoding="async"></span></a>
     <div class="prog" aria-hidden="true"><i id="sbar"></i></div>
-    <div class="dots" id="sdots" role="tablist" aria-label="Pieces"></div>
-    <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
+    <figcaption><span id="scap" aria-live="polite"></span><div class="dots" id="sdots" role="tablist" aria-label="Pieces"></div><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
   </figure>
   <div class="cols">
     <section aria-labelledby="hbooks">
       <h2 id="hbooks">Books</h2>
-      <dl class="inst" id="books"></dl>
+      <table class="bk" id="books"></table>
     </section>
     <section aria-labelledby="hsearch">
       <h2 id="hsearch">Search the notes</h2>
@@ -215,7 +221,14 @@
   if (!S.length) { $("scores").hidden = true; return; }
   let i = Math.floor(Math.random() * S.length), timer = null, held = false, front = $("sa"), back = $("sb"), seq = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cap = (x) => [x.book, x.dastgah, x.gusheh, x.instrument, x.notation].filter(Boolean).join(" · ");
+  // the gusheh and its dastgah, then the book and its instrument; the notation only when it is not the book's own
+  // (Fereydouni in Talai's, Saba in Vaziri's)
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const parts = (x) => {
+    const own = x.notation && x.book && x.notation.split(" ")[0] === x.book.split(" ")[0];
+    return [[x.gusheh, x.dastgah].filter(Boolean).join(", "), [x.book, x.instrument, own ? "" : x.notation].filter(Boolean).join(", ")];
+  };
+  const cap = (x) => parts(x).filter(Boolean).join(", ");
   $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
   const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
   const show = (k) => {
@@ -225,7 +238,7 @@
     img.alt = cap(x); img.src = "/scores/" + x.file + (x.v ? "?v=" + x.v : "");
     const swap = () => { if (tok !== seq) return; img.classList.add("on"); other.classList.remove("on"); front = img; back = other; };
     (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);
-    $("scap").textContent = cap(x);
+    { const [g, b] = parts(x); $("scap").innerHTML = `<span class="cg">${esc(g)}</span><span class="cb">${esc(b)}</span>`; }
     $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap(x));
     for (const d of $("sdots").children) d.setAttribute("aria-current", String(+d.dataset.k === i));
     { const n = S[(i + 1) % S.length]; new Image().src = "/scores/" + n.file + (n.v ? "?v=" + n.v : ""); } // the next one, ready
@@ -243,29 +256,31 @@
 </script>
 <script>
 (() => {
-  const EDITIONS = {{EDITIONS_JSON}}, ORDER = ["tar", "setar", "santour", "oud", "violin", "voice", "piano"];
+  const EDITIONS = {{EDITIONS_JSON}};
   const slug = (b) => b.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  // one row a book, the books with the most pieces proofread first (then the most pieces, then by name); a list
+  // without counts (the site's own, no server) by year
   const draw = (list) => {
-    const by = {};
-    for (const b of list) (by[b.instrument || "other"] ||= []).push(b);
-    const keys = Object.keys(by).sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99);
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    document.getElementById("books").innerHTML = keys.map((k) => `<dt>${esc(k)}</dt><dd>${by[k].sort((a, b) => (a.year || 0) - (b.year || 0))
-      .map((b) => `<a href="/corpus/#${slug(b.name)}">${esc(b.name)}</a>`).join(", ")}</dd>`).join("");
+    const counted = list.some((b) => b.proofread != null);
+    const rows = [...list].sort(counted ? (a, b) => (b.proofread || 0) - (a.proofread || 0) || (b.pieces || 0) - (a.pieces || 0) || a.name.localeCompare(b.name)
+      : (a, b) => (a.year || 0) - (b.year || 0));
+    document.getElementById("books").innerHTML = `<thead><tr><th>Book</th><th>Instrument</th>${counted ? '<th class="n">Proofread</th>' : ""}</tr></thead><tbody>` +
+      rows.map((b) => `<tr><td><a href="/corpus/#${slug(b.name)}">${esc(b.name)}</a></td><td class="i">${esc(b.instrument || "")}</td>${counted ? `<td class="n">${b.proofread || 0}<span> / ${b.pieces || 0}</span></td>` : ""}</tr>`).join("") + "</tbody>";
   };
   // the server's books, drawn once: this browser's last copy at once, else the server's answer; the site's own list
   // only when there is no server or it does not answer (so the list does not change a moment after the page opens)
   const API = (/^(www\.)?radif\.music$|^radif\.simssa\.ca$/.test(location.hostname) ? location.origin : "{{API_URL}}").replace(/\/$/, "");
   if (!API) { draw(EDITIONS); return; }
-  let kept = null; try { kept = JSON.parse(localStorage.getItem("radif-catalog") || "null"); } catch (e) {}
+  let kept = null; try { kept = JSON.parse(localStorage.getItem("radif-catalog-v2") || "null"); } catch (e) {}
   if (kept && kept.length) draw(kept);
   const fallback = setTimeout(() => { if (!kept) draw(EDITIONS); }, 4000);
   fetch(API + "/api/catalog").then((r) => (r.ok ? r.json() : null)).then((c) => {
     clearTimeout(fallback);
     if (!c || !c.books || !c.books.length) { if (!kept) draw(EDITIONS); return; }
     // only books with pieces on the site: a book without any would open an empty page
-    const books = c.books.filter((x) => (x.in_corpus ?? x.pieces) > 0).map((x) => ({ name: x.name, instrument: x.instrument, year: x.year }));
-    try { localStorage.setItem("radif-catalog", JSON.stringify(books)); } catch (e) {}
+    const books = c.books.filter((x) => (x.in_corpus ?? x.pieces) > 0).map((x) => ({ name: x.name, instrument: x.instrument, year: x.year, pieces: x.in_corpus ?? x.pieces, proofread: x.proofread }));
+    try { localStorage.setItem("radif-catalog-v2", JSON.stringify(books)); } catch (e) {}
     if (JSON.stringify(books) !== JSON.stringify(kept)) draw(books);
   }).catch(() => { clearTimeout(fallback); if (!kept) draw(EDITIONS); });
 })();

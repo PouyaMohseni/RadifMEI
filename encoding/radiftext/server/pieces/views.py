@@ -1008,12 +1008,15 @@ def catalog(request):
     # counted in one query, and the public pieces read once (not a query per book and per gusheh: the Books page waits)
     books = Book.objects.annotate(
         n_public=Count("pieces", filter=Q(pieces__status=Piece.PUBLIC), distinct=True),
-        n_corpus=Count("pieces", filter=Q(pieces__status=Piece.PUBLIC) | Q(pieces__owner__is_superuser=True, pieces__gusheh__isnull=False), distinct=True)).order_by(*(Book._meta.ordering or ["pk"]))
+        n_corpus=Count("pieces", filter=Q(pieces__status=Piece.PUBLIC) | Q(pieces__owner__is_superuser=True, pieces__gusheh__isnull=False), distinct=True),
+        n_proofread=Count("pieces", filter=Q(pieces__proofread=True), distinct=True)).order_by(*(Book._meta.ordering or ["pk"]))
     for b in books:
         out["books"].append({"key": b.key, "name": b.name, "author": b.author, "year": b.year, "instrument": b.instrument,
                              "school": b.school, "pieces": b.n_public,
                              # every piece of the book on the site, open or closed (the Books page lists them)
-                             "in_corpus": b.n_corpus})
+                             "in_corpus": b.n_corpus,
+                             # of those, proofread by a person (the front page lists the books by it)
+                             "proofread": b.n_proofread})
     by_g = {}
     for p in public_pieces().filter(gusheh__isnull=False):
         by_g.setdefault(p.gusheh_id, []).append(p)
