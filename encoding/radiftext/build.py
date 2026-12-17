@@ -367,8 +367,13 @@ def editor(js_data):
     shutil.rmtree(site / "scores", ignore_errors=True)  # only this set: no slide left from an earlier one
     (site / "scores").mkdir(exist_ok=True)
     for x in slides:
-        shutil.copy(sl / x["file"], site / "scores" / x["file"])
-        x["v"] = hashlib.sha256((sl / x["file"]).read_bytes()).hexdigest()[:10]  # a new address when the drawing changes (and past any redirect a browser kept)
+        src, scan = sl / x["file"], (sl / x["file"]).with_suffix(".jpg")
+        if scan.exists():  # the book's own printed line (its scan, cut to the system) above the site's drawing of it
+            body, x["h"] = with_scan(src.read_text(), scan.read_bytes(), x["w"], x["h"])
+            (site / "scores" / x["file"]).write_text(body)
+        else:
+            shutil.copy(src, site / "scores" / x["file"])
+        x["v"] = hashlib.sha256((site / "scores" / x["file"]).read_bytes()).hexdigest()[:10]  # a new address when the drawing changes (and past any redirect a browser kept)
     (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL)
                                      .replace("{{SLIDES_JSON}}", json.dumps(slides, ensure_ascii=False))
                                      .replace("{{EDITIONS_JSON}}", json.dumps(eds, ensure_ascii=False)))
@@ -425,6 +430,35 @@ def editor(js_data):
         if "</head>" in t and 'id="chrome"' not in t:
             f.write_text(t.replace("</head>", CHROME + "</head>", 1))
     print(f"wrote radif-editor.html ({len(page) // 1024} KB)")
+
+
+def jpeg_size(data):
+    """A JPEG's width and height, from its frame header (no imaging library in the build)."""
+    i = 2
+    while i < len(data):
+        if data[i] != 0xFF:
+            i += 1; continue
+        m, n = data[i + 1], int.from_bytes(data[i + 2:i + 4], "big")
+        if m in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + n
+    raise ValueError("not a JPEG")
+
+
+def with_scan(svg, jpg, w, h):
+    """One picture of a front-page example: the scan of the printed system on top, as wide as the drawing, then the
+    site's drawing of it. Returns the SVG and its new height."""
+    sw, sh = jpeg_size(jpg)
+    top = round(sh * w / sw, 1)
+    gap = 14
+    y = top + gap
+    head = re.match(r"<svg\b[^>]*>", svg).group(0)
+    inner = re.sub(r'\s(?:width|height|x|y)="[^"]*"', "", head)[:-1] + f' x="0" y="{y}" width="{w}" height="{h}">'
+    data = base64.b64encode(jpg).decode()
+    total = round(y + h, 1)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {total}" width="{w}" height="{total}">'
+            f'<image href="data:image/jpeg;base64,{data}" x="0" y="0" width="{w}" height="{top}" preserveAspectRatio="none"/>'
+            + inner + svg[len(head):] + "</svg>"), total
 
 
 def book_meta():
