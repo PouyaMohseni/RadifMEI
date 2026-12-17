@@ -479,6 +479,9 @@ class Api(TestCase):
                          ("During 1995", "Kereshmeh", "Nur-Ali Borumand"))
         st, cat = self.call("get", "catalog")
         self.assertEqual(cat["modes"][0]["gushehs"][0]["pieces"][0]["id"], p["id"])
+        self.assertEqual(cat["books"][0]["proofread"], 0)
+        Piece.objects.filter(id=p["id"]).update(proofread=True)
+        self.assertEqual(self.call("get", "catalog")[1]["books"][0]["proofread"], 1)
 
     def test_onsets_from_a_file(self):
         import io
