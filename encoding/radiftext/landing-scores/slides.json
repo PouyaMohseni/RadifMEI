@@ -11,15 +11,26 @@
   "h": 116.0
  },
  {
-  "file": "during-2006-shur.svg",
+  "file": "during-2006-qarache.svg",
   "book": "During 2006",
   "instrument": "tar",
   "dastgah": "Shur",
   "gusheh": "Qarache",
   "notation": "During notation",
   "href": "/p/u9dd1e19/",
-  "w": 1248.0,
-  "h": 111.0
+  "w": 1243.0,
+  "h": 139.0
+ },
+ {
+  "file": "saba-1981-bayat-e-tork.svg",
+  "book": "Saba 1981",
+  "instrument": "violin",
+  "dastgah": "Bayat-e Tork",
+  "gusheh": "Avaz",
+  "notation": "Vaziri notation",
+  "href": "/p/u1c6f22a/",
+  "w": 1246.0,
+  "h": 155.0
  },
  {
   "file": "massoudieh-1985-dashti.svg",
@@ -33,26 +44,26 @@
   "h": 191.0
  },
  {
-  "file": "talai-1995-shur.svg",
+  "file": "talai-1995-qaracheh.svg",
   "book": "Talai 1995",
   "instrument": "setar",
   "dastgah": "Shur",
-  "gusheh": "Kereshmeh",
+  "gusheh": "Qaracheh",
   "notation": "Talai notation",
-  "href": "/p/ueff4a69/",
-  "w": 1248.0,
-  "h": 167.0
+  "href": "/p/uf2bb1d1/",
+  "w": 1238.0,
+  "h": 158.0
  },
  {
-  "file": "pirniakan-2001-shur.svg",
-  "book": "Pirniakan 2001",
+  "file": "vohdani-1997-qarache.svg",
+  "book": "Vohdani 1997",
   "instrument": "tar",
   "dastgah": "Shur",
-  "gusheh": "Darāmad-e avval",
+  "gusheh": "Qarache",
   "notation": "Vaziri notation",
-  "href": "/p/u6a62217/",
-  "w": 1248.0,
-  "h": 179.0
+  "href": "/p/u2029759/",
+  "w": 1242.0,
+  "h": 170.0
  },
  {
   "file": "lashgari-2003-shur.svg",
@@ -64,5 +75,38 @@
   "href": "/p/u7304583/",
   "w": 1248.0,
   "h": 208.0
+ },
+ {
+  "file": "fereydouni-2004-qarache.svg",
+  "book": "Fereydouni 2004",
+  "instrument": "tar",
+  "dastgah": "Shur",
+  "gusheh": "Qarache",
+  "notation": "Talai notation",
+  "href": "/p/u38a2beb/",
+  "w": 1242.0,
+  "h": 177.0
+ },
+ {
+  "file": "pirniakan-2011-qarache.svg",
+  "book": "Pirniakan 2011",
+  "instrument": "tar",
+  "dastgah": "Shur",
+  "gusheh": "Qarache",
+  "notation": "Vaziri notation",
+  "href": "/p/u5ceab0a/",
+  "w": 1243.0,
+  "h": 119.0
+ },
+ {
+  "file": "ebrahimi-1998-daramad.svg",
+  "book": "Ebrahimi and Samadpour 1998",
+  "instrument": "setar",
+  "dastgah": "Shur",
+  "gusheh": "Darāmad-e avval",
+  "notation": "Vaziri notation",
+  "href": "/p/ue88e2a6/",
+  "w": 1238.0,
+  "h": 141.0
  }
 ]
