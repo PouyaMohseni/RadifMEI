@@ -2160,7 +2160,9 @@ function booksPage() {
   const bookList = () => {
     const books = new Map();
     for (const it of shown()) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
-    const list = [...books].sort((a, b) => byYear(a[0], b[0]));
+    // the books with the most pieces proofread first, then by year
+    const proofread = (ps) => ps.filter((it) => (it.tags || []).includes("proofread")).length;
+    const list = [...books].sort((a, b) => proofread(b[1]) - proofread(a[1]) || byYear(a[0], b[0]));
     const want = decodeURIComponent(location.hash.slice(1));
     return [list, list.find(([b]) => slug(b) === want) || list[0]];
   };
