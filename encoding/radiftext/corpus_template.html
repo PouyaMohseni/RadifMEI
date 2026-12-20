@@ -7,10 +7,10 @@
 <style>
 /* Compare (one gusheh in every book, or two dastgahs or gushehs side by side) and Search (notes and signs across the corpus): the editor's look */
 :root {
-  --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
-  --accent: #0d7378; --accent-soft: #dcefef; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
-  --score-bg: #ffffff; --hover: #f1f4f4; --bar-line: #dde2e3; --pane-line: #d9dfe0; --hit: #c2410c;
-  --r-shahed: #c2410c; --r-ist: #0d7378; --r-aghaz: #2f7d32; --r-forud: #5b4bb7; --r-moteghayyer: #9a6700; --r-owj: #b42346; --on-role: #ffffff;
+  --paper: #f5f5f5; --sheet: #ffffff; --ink: #212121; --muted: #616161; --rule: #dddddd;
+  --accent: #00695c; --accent-soft: #e0efed; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
+  --score-bg: #ffffff; --hover: #f2f2f2; --bar-line: #e4e4e4; --pane-line: #dddddd; --hit: #c2410c;
+  --r-shahed: #c2410c; --r-ist: #00695c; --r-aghaz: #2f7d32; --r-forud: #5b4bb7; --r-moteghayyer: #9a6700; --r-owj: #b42346; --on-role: #ffffff;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
   --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -61,12 +61,13 @@ button:hover, select:hover { border-color: var(--accent); }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .score { background: var(--score-bg); color: #000; padding: 6px; border-radius: 3px; overflow-x: auto; min-height: 60px; }
 .score svg { display: block; max-width: 100%; height: auto; }
-.score .wait { color: #5a6670; font-size: 13px; padding: 12px; }
+.score .wait { color: #616161; font-size: 13px; padding: 12px; }
 .clip1 { display: inline-block; max-width: 46ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; }
 .score g.note.hit, .score g.note.hit * { fill: var(--hit); color: var(--hit); }
-.score g.note.cur, .score g.note.cur * { fill: #0d7378; color: #0d7378; }
+.score g.note.cur, .score g.note.cur * { fill: #00695c; color: #00695c; }
 .poem { font: 16px/1.9 var(--f-fa); color: #000; display: grid; gap: 2px; justify-content: center; padding: 6px 0 12px; }
 .poem .beyt { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 32px; }
+.pr { width: 12px; height: 12px; margin-left: 6px; vertical-align: -1px; color: var(--accent); flex: none; }
 .tag { display: inline-block; font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--pane-line); color: var(--muted); margin-left: 6px; vertical-align: 1px; }
 
 /* compare */
@@ -197,13 +198,16 @@ table.counts td.cons { text-align: left; } table.counts td.cons.contested b { te
 /* books */
 .books { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 900px) { .books { grid-template-columns: minmax(16em, 1fr) minmax(0, 3fr); } .booklist { position: sticky; top: 8px; max-height: calc(100vh - 136px); overflow-y: auto; overscroll-behavior: contain; align-content: start; } }
-.booklist { display: grid; gap: 6px; min-width: 0; }
-.booklist a { display: block; padding: 8px 10px; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; text-decoration: none; color: var(--ink); }
-.booklist a:hover { background: var(--hover); } .booklist a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+/* the books one list in one frame, a rule between them (not a card each); the one open marked by a bar at its edge */
+.booklist { display: grid; gap: 0; min-width: 0; background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; align-content: start; }
+.booklist a { display: block; padding: 8px 10px 8px 12px; border-top: 1px solid var(--bar-line); border-left: 3px solid transparent; text-decoration: none; color: var(--ink); }
+.booklist a:first-child { border-top: 0; }
+.booklist a:hover { background: var(--hover); } .booklist a[aria-current] { border-left-color: var(--accent); background: var(--hover); }
 .booklist a b { display: block; font-size: 14px; } .booklist a span { font-size: 12px; color: var(--muted); }
 /* narrow screens: the books in one row that scrolls sideways, so a book's contents are on the first screen */
 /* narrower: the books in two columns, each name and count whole (nothing cut off, nothing to scroll sideways) */
 @media (max-width: 899px) { .booklist { grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); margin-bottom: 10px; }
+  .booklist a:first-child { border-top: 1px solid var(--bar-line); } .booklist { border-top: 0; }
   .booklist a { padding: 6px 9px; } .booklist a b { font-size: 13.5px; } .booklist a span { display: block; } }
 .toc { background: var(--sheet); border: 1px solid var(--pane-line); border-radius: 3px; min-width: 0; }
 .toc > header { padding: 10px 12px; border-bottom: 1px solid var(--pane-line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
@@ -513,6 +517,8 @@ table.ladder td.none { color: var(--muted); }
 .err { color: var(--bad); }
 [hidden] { display: none !important; }
 .acct { display: flex; padding-left: 10px; border-left: 1px solid var(--rule); }
+body:not(.app) { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body:not(.app) > .sitefoot { margin-top: auto; }
 .sitefoot { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--bar-line); font-size: 13px; }
 .sitefoot .linkbtn { color: var(--muted); font-size: 13px; }
 @media (min-width: 900px) { body.app > .sitefoot { flex: none; margin-top: 8px; padding-top: 6px; } }
@@ -752,7 +758,8 @@ function item(key, rt, align, href, owner) {
 }
 let CORPUS = Object.keys(EXAMPLES).map((k) => Object.assign(item(k, EXAMPLES[k], EXAMPLE_ALIGN[k] || null, "/" + k + "/"), { tags: ["public"] })).filter((x) => x.book && x.mode);
 // a piece's tags as chips: public, proofread, assigned (to you)
-const tagChips = (it) => (it.tags || []).map((t) => `<span class="tag t-${esc(t)}">${esc(t)}</span>`).join("");
+const TICK = `<svg class="pr" viewBox="0 0 12 12" role="img" aria-label="proofread"><title>Proofread</title><path d="M2.5 6.4l2.3 2.3 4.7-5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const tagChips = (it) => (it.tags || []).filter((t) => t !== "public").map((t) => t === "proofread" ? TICK : `<span class="tag t-${esc(t)}">${esc(t)}</span>`).join("");
 const numOf = (it) => (it.closed || it.light ? it.number : hdrOf(it.rt, "number"));
 // the server's pieces: those of the last visit at once (kept in this browser, for this account), then the server's own;
 // when they differ, the page is drawn again (again(true))
@@ -2157,12 +2164,12 @@ function booksPage() {
     if (view === "pages") return drawPages();
     drawContents();
   };
+  const proofreadN = (ps) => ps.filter((it) => (it.tags || []).includes("proofread")).length;
   const bookList = () => {
     const books = new Map();
     for (const it of shown()) { if (!books.has(it.book)) books.set(it.book, []); books.get(it.book).push(it); }
     // the books with the most pieces proofread first, then by year
-    const proofread = (ps) => ps.filter((it) => (it.tags || []).includes("proofread")).length;
-    const list = [...books].sort((a, b) => proofread(b[1]) - proofread(a[1]) || byYear(a[0], b[0]));
+    const list = [...books].sort((a, b) => proofreadN(b[1]) - proofreadN(a[1]) || byYear(a[0], b[0]));
     const want = decodeURIComponent(location.hash.slice(1));
     return [list, list.find(([b]) => slug(b) === want) || list[0]];
   };
@@ -2174,7 +2181,7 @@ function booksPage() {
   const drawContents = () => {
     const [list, cur] = bookList();
     $("booklist").innerHTML = list.map(([b, ps]) => { const m = metaOf(b, ps), np = ps.filter((it) => !(it.tags || []).includes("public")).length;
-      return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}${np ? `, ${ps.length - np} public` : ""}`].filter(Boolean).join(" · "))}</span></a>`; }).join("");
+      return `<a href="#${esc(slug(b))}"${cur && cur[0] === b ? ' aria-current="true"' : ""}><b>${esc(b)}</b><span>${esc([b.startsWith(m.author || "\0") ? "" : m.author, m.instrument, `${ps.length} piece${ps.length > 1 ? "s" : ""}`, proofreadN(ps) ? `${proofreadN(ps)} proofread` : "", np ? `${ps.length - np} public` : ""].filter(Boolean).join(", "))}</span></a>`; }).join("");
     if (!cur) { $("toc").innerHTML = ""; return; }
     const [b, ps] = cur, m = metaOf(b, ps);
     document.title = `${b} | Corpus | Digital Corpus of the Radif`;
@@ -2187,7 +2194,7 @@ function booksPage() {
           <td class="lk"><a href="${cmp(it.mode, it.gusheh)}">Compare</a>${credits(it)}</td></tr>`; }).join("")}</tbody></table>`).join("");
     const pages = ps.map((it) => num(it.page)).filter((x) => x < 1e9);
     const q = ($("bookq") && $("bookq").value) || "";
-    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><input type="search" id="bookq" placeholder="Find a gusheh" aria-label="Find a gusheh" value="${esc(q)}"><span class="meta">${esc([m.author, m.instrument, m.school ? SCHOOL_NAME(m.school) + " notation" : "", pages.length ? `pp. ${Math.min(...pages)}–${Math.max(...pages)}` : "", `${modes.size} dastgah${modes.size > 1 ? "s" : ""}`].filter(Boolean).join(" · "))}</span></header>${sections}</section>`;
+    $("toc").innerHTML = `<section class="toc"><header><h2>${esc(b)}</h2><input type="search" id="bookq" placeholder="Find a gusheh" aria-label="Find a gusheh" value="${esc(q)}"><span class="meta">${esc([b.startsWith(m.author || "\0") ? "" : m.author, m.instrument, m.school ? SCHOOL_NAME(m.school) + " notation" : "", pages.length ? `pp. ${Math.min(...pages)}–${Math.max(...pages)}` : "", `${modes.size} dastgah${modes.size > 1 ? "s" : ""}`].filter(Boolean).join(", "))}</span></header>${sections}</section>`;
     if (q) filterRows(q);
   };
   // 2. gusheh by gusheh: one dastgah, every gusheh in the books' order, its page in each book

@@ -8,9 +8,9 @@
 <meta name="description" content="What the Radif Editor keeps about you, why, and how to have it deleted.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0d7378">
+<meta name="theme-color" content="#00695c">
 <style>
-  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #0d7378; --teal-dk: #0a5c60; --rule: #dde4e6; --bg: #ffffff; }
+  :root { --ink: #212121; --muted: #616161; --teal: #00695c; --teal-dk: #004d40; --rule: #e0e0e0; --bg: #ffffff; }
   :root[data-theme="dark"] { --ink: #e0e0e0; --muted: #b0b0b0; --teal: #4db6ac; --teal-dk: #80cbc4; --rule: #424242; --bg: #212121; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -30,7 +30,7 @@
   a { color: var(--teal-dk); }
   h1 { font-size: 26px; margin: 8px 0 0; }
   p { margin: 0; }
-  footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
   main h2 { font-size: 17px; margin: 22px 0 4px; }
   main ul { padding-left: 20px; } main li { margin: 6px 0; }
   /* privacy */ main h2 { font-size: 17px; margin: 24px 0 6px; } main h2 + p, main h2 + ul { margin-top: 0; }
@@ -43,7 +43,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
+  <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #00695c)">radif</text></g></svg></a>
   <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.8l2.2 2.2-7.7 7.7-2.9.7.7-2.9z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Editor</a></nav>
   <span class="acct"><a id="acct" href="/">Log in</a></span>
 </header>
@@ -70,7 +70,7 @@
 
   <h2>Deleting it</h2>
   <p>You can delete your pieces in the editor (My pieces) and revoke research tokens under Research access. To have your account and everything in it deleted, write to <a href="mailto:mohseni0pouya@gmail.com">mohseni0pouya@gmail.com</a>. It is deleted at once, and from the nightly copies within 14 days.</p>
-  <footer><a href="/editor/">Open the editor</a> · <a href="/about/">About</a> · <a href="/corpus/">Corpus</a></footer>
+  <footer><a href="/editor/">Open the editor</a> <a href="/about/">About</a> <a href="/corpus/">Corpus</a></footer>
 </main>
 <script>
 // the account as the editor knows it in this browser: name and initial, else Log in (on the front page)

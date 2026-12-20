@@ -8,12 +8,12 @@
 <style>
 /* Converter page: a toolbar, RadifText on the left, the engraving on the right, filling the window. */
 :root {
-  --paper: #eef1f0; --sheet: #ffffff; --ink: #18212a; --muted: #5a6670; --rule: #d3dadb;
-  --accent: #0d7378; --accent-soft: #dcefef; --code-bg: #fbfcfc; --bad: #9a3b12; --bad-soft: #fbece5;
+  --paper: #f5f5f5; --sheet: #ffffff; --ink: #212121; --muted: #616161; --rule: #dddddd;
+  --accent: #00695c; --accent-soft: #e0efed; --code-bg: #fbfbfb; --bad: #9a3b12; --bad-soft: #fbece5;
   --warn: #7a5a00; --warn-soft: #fff4d6; --ok: #2f6b2f; --score-bg: #ffffff;
   --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --f-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --btn-line: #cfd5d6; --btn-line-low: #aab3b4; --bar-line: #dde2e3; --pane-line: #d9dfe0; --hover: #f1f4f4; --accent-dark: #0a5c60;
+  --btn-line: #d0d0d0; --btn-line-low: #b0b0b0; --bar-line: #e4e4e4; --pane-line: #dddddd; --hover: #f2f2f2; --accent-dark: #004d40;
   --f-fa: "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
 }
 /* text on the accent: white, on the dark mode's light teal near-black (as Material did) */
@@ -97,11 +97,11 @@ textarea#src { width: 100%; height: 100%; min-height: 50vh; resize: none; border
 .score { background: var(--score-bg); padding: 8px; overflow: auto; color: #000; min-height: 50vh; }
 .score svg { display: block; max-width: 100%; height: auto; }
 .score g.note { cursor: pointer; }
-.score g.note.sel, .score g.note.sel * { fill: #0d7378; color: #0d7378; }
-.score g.sel-sign, .score g.sel-sign * { fill: #0d7378; color: #0d7378; }
+.score g.note.sel, .score g.note.sel * { fill: #00695c; color: #00695c; }
+.score g.sel-sign, .score g.sel-sign * { fill: #00695c; color: #00695c; }
 .poem { font: 17px/1.9 var(--f-fa); color: #000; display: grid; gap: 2px; justify-content: center; padding: 6px 0 14px; }
 .poem .beyt { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 36px; }
-.placeholder { color: #5a6670; padding: 40px; text-align: center; font-size: 13px; }
+.placeholder { color: #616161; padding: 40px; text-align: center; font-size: 13px; }
 pre.mei { margin: 0; padding: 10px 12px; overflow: auto; font: 12px/1.5 var(--f-mono); white-space: pre; background: var(--code-bg); color: var(--ink); }
 dialog { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); padding: 0; width: min(760px, calc(100vw - 32px)); max-height: 82vh; }
 dialog::backdrop { background: rgb(0 0 0 / .35); }
@@ -794,7 +794,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </div>
 <header class="bar">
   <div class="row">
-    <a class="brand" href="./" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text><text x="63" y="22" font-size="15" style="fill: var(--logo-2, #5a6670)">editor</text></g></svg></a>
+    <a class="brand" href="./" title="Radif Editor"><svg class="logo05" viewBox="0 0 132 36" role="img" aria-label="Radif Editor"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #00695c)">radif</text><text x="63" y="22" font-size="15" style="fill: var(--logo-2, #616161)">editor</text></g></svg></a>
     <span id="note" role="status" aria-live="polite"></span>
     <span class="exmenu" id="exmenu"><button type="button" id="exbtn" aria-haspopup="menu" aria-expanded="false" title="Open a piece: dastgāh › gusheh › book"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="exlabel"></span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="exm-panel" id="expanel" hidden></div></span>
     <select id="example" aria-label="Example" hidden></select>
@@ -836,7 +836,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
       <a id="bklink" href="corpus/" title="Each book's pieces">Corpus</a>
       <a id="cmplink" href="analysis/" title="This gusheh in every book">Analysis</a>
       <a id="srchlink" href="search/" title="A melody in every piece">Search</a>
-      <a id="learn" href="primer/" target="_blank" rel="noopener" title="Radif MEI Primer">Learn</a>
+      <a id="aboutlink" href="about/">About</a>
       <button id="helpbtn" aria-label="Guide" title="Guide: RadifText and its syntax, in English or Persian">?</button>
     </nav>
     <span class="acctwrap" id="acctwrap" hidden>
@@ -2049,10 +2049,10 @@ function viewerPage(b, svgPath) {
   }).join("");
   const title = [hdr("book"), hdr("dastgah"), hdr("gusheh")].filter(Boolean).join(" · ") || b;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)}</title>
-<style>body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#18212a;background:#eef1f0}main{max-width:1100px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left))}
-h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 6px}.rec,.box{background:#fff;border:1px solid #d3dadb;border-radius:3px;padding:12px;margin:0 0 12px}
+<style>body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#212121;background:#f5f5f5}main{max-width:1100px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left))}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 6px}.rec,.box{background:#fff;border:1px solid #dddddd;border-radius:3px;padding:12px;margin:0 0 12px}
 iframe.yt{width:100%;max-width:560px;aspect-ratio:16/9;border:0}iframe.sc{width:100%;height:120px;border:0}.link{font-size:12px;word-break:break-all}
-img,svg{max-width:100%;height:auto}ol{columns:2;font-size:13px}small{color:#5a6670}@media (prefers-color-scheme:dark){body{background:#212121;color:#e0e0e0}.rec,.box{background:#303030;border-color:#424242}.box.score{background:#fff}}</style></head>
+img,svg{max-width:100%;height:auto}ol{columns:2;font-size:13px}small{color:#616161}@media (prefers-color-scheme:dark){body{background:#212121;color:#e0e0e0}.rec,.box{background:#303030;border-color:#424242}.box.score{background:#fff}}</style></head>
 <body><main><h1>${e(title)}</h1><p><small>${e(b)}.rt (the music) · ${e(b)}.align.json (the alignment) · ${e(b)}.mei (MEI 5.1) — made with the Radif Editor, https://radif.music</small></p>
 ${recs || "<p>No recording.</p>"}${svgPath ? `<div class="box score"><img src="${svgPath}" alt="The score"></div>` : ""}${ALIGN.scan ? `<div class="box"><img src="${e(/^https?:/i.test(ALIGN.scan) ? "scans/" + ALIGN.scan.split("/").pop().split("?")[0] : ALIGN.scan)}" alt="The page of the book"></div>` : ""}
 </main><script src="https://w.soundcloud.com/player/api.js"><\/script><script>

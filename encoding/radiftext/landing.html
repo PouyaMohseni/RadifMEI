@@ -9,13 +9,13 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#0d7378">
+<meta name="theme-color" content="#00695c">
 <script>
   // an old link to the editor (/?proof, /#…) still opens the editor
   if (location.search || location.hash) location.replace("/editor/" + location.search + location.hash);
 </script>
 <style>
-  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #0d7378; --teal-dk: #0a5c60; --rule: #dde4e6; --bg: #ffffff; --sheet: #f6f8f8; --paper: #ffffff; --on-teal: #ffffff; }
+  :root { --ink: #212121; --muted: #616161; --teal: #00695c; --teal-dk: #004d40; --rule: #e0e0e0; --bg: #ffffff; --sheet: #f5f5f5; --paper: #ffffff; --on-teal: #ffffff; }
   :root[data-theme="dark"] { --ink: #e0e0e0; --muted: #b0b0b0; --teal: #4db6ac; --teal-dk: #80cbc4; --rule: #424242; --bg: #212121; --sheet: #303030; --paper: #f4f6f6; --on-teal: #1a1a1a; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -36,15 +36,10 @@
   .top .who { display: inline-flex; align-items: center; gap: 8px; }
   .top .av { width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
   main { max-width: 68rem; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 36px; }
-  .hero { display: grid; gap: 18px; }
-  h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; max-width: 22em; }
-  .lead { margin: 0; font-size: 18px; color: var(--muted); max-width: 36em; }
-  .go { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn { text-decoration: none; padding: 9px 16px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); font-weight: 500; background: var(--bg); }
-  .btn:hover, .btn:focus-visible { border-color: var(--teal); color: var(--teal-dk); }
-  .btn.main { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
-  .btn.main:hover, .btn.main:focus-visible { background: var(--teal-dk); border-color: var(--teal-dk); color: var(--on-teal); }
-  @media (pointer: coarse) { .pager button { width: 44px; height: 44px; } .dots button { width: 28px; height: 28px; } }
+  .hero { display: grid; gap: 4px; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; }
+  .lead { margin: 0; font-size: 16px; color: var(--muted); }
+  @media (pointer: coarse) { .pager button { width: 44px; height: 44px; } }
   figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
   .score { display: block; padding: 14px 16px 8px; overflow-x: auto; }
   .stage { display: block; position: relative; width: 100%; max-width: 820px; margin: 0 auto; aspect-ratio: 1248 / 120; }
@@ -53,10 +48,8 @@
   .pager { display: inline-flex; align-items: center; gap: 6px; }
   .pager button { font: 15px/1 system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; width: 32px; height: 32px; cursor: pointer; padding: 0; }
   .pager button:hover { border-color: var(--teal); color: var(--teal-dk); }
-  .dots { display: flex; flex-wrap: wrap; gap: 0; margin-left: auto; }
-  .dots button { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }  /* the dot small, the place to click not */
-  .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
-  .dots button[aria-current="true"]::before { background: var(--teal); }
+  .pager { margin-left: auto; }
+  .count { min-width: 4.5em; text-align: right; margin-right: 4px; font-variant-numeric: tabular-nums; }  /* fixed width: the buttons do not move as it counts */
   #sopen { margin-left: 6px; }
   figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; background: var(--sheet); font-size: 14px; color: var(--muted); }
   #scap { min-width: 0; }
@@ -123,15 +116,12 @@
     .stage { width: 560px; }
   }
   #books { min-height: 9.5rem; }  /* room for the list before it arrives, so nothing below it moves */
-  .prog { height: 2px; background: var(--rule); overflow: hidden; }
-  .prog i { display: block; height: 100%; width: 0; background: var(--teal); }
-  .prog i.run { width: 100%; transition: width linear var(--dur, 4s); }
   main > * { min-width: 0; }  /* a wide child (the example strip on a phone) scrolls inside its frame, not the page */
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
+  <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #00695c)">radif</text></g></svg></a>
   <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.8l2.2 2.2-7.7 7.7-2.9.7.7-2.9z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Editor</a></nav>
   <span class="acct" id="acct">
     <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
@@ -161,12 +151,10 @@
   <div class="hero">
     <h1>Digital Corpus of the Radif</h1>
     <p class="lead">MEI-encoded transcriptions of the Iranian radif</p>
-    <div class="go"><a class="btn main" href="/corpus/">Corpus</a><a class="btn" href="/analysis/">Analysis</a><a class="btn" href="/editor/">Open the editor</a></div>
   </div>
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
     <a class="score" id="slink" href="/"><span class="stage"><img id="sa" alt="" decoding="async"><img id="sb" alt="" decoding="async"></span></a>
-    <div class="prog" aria-hidden="true"><i id="sbar"></i></div>
-    <figcaption><span id="scap" aria-live="polite"></span><div class="dots" id="sdots" role="tablist" aria-label="Pieces"></div><span class="pager"><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
+    <figcaption><span id="scap" aria-live="polite"></span><span class="pager"><span class="count" id="scount"></span><button type="button" id="sprev" aria-label="Previous piece">‹</button><button type="button" id="snext" aria-label="Next piece">›</button><a id="sopen" href="/">Open</a></span></figcaption>
   </figure>
   <div class="cols">
     <section aria-labelledby="hbooks">
@@ -224,8 +212,6 @@
     return (x.dastgah ? ` in ${x.dastgah}` : "") + (x.book ? `, from ${x.book}` : "") + (x.instrument ? ` for ${x.instrument}` : "") + (x.notation && !own ? `, in ${x.notation}` : "");
   };
   const cap = (x) => (x.gusheh || "") + rest(x);
-  $("sdots").innerHTML = S.map((x, k) => `<button type="button" role="tab" aria-label="${cap(x).replace(/"/g, "&quot;")}" data-k="${k}"></button>`).join("");
-  const bar = () => { const b = $("sbar"); b.classList.remove("run"); void b.offsetWidth; if (!still && !held) { b.style.setProperty("--dur", DUR + "ms"); b.classList.add("run"); } };
   const show = (k) => {
     i = (k + S.length) % S.length; const x = S[i];
     // the next picture loads behind the one shown, then takes its place; only the last asked for (quick clicks)
@@ -235,14 +221,12 @@
     (img.decode ? img.decode() : Promise.resolve()).then(swap, swap);
     $("scap").innerHTML = `<b>${esc(x.gusheh || "")}</b>${esc(rest(x))}`;
     $("slink").href = $("sopen").href = x.href; $("slink").setAttribute("aria-label", "Open " + cap(x));
-    for (const d of $("sdots").children) d.setAttribute("aria-current", String(+d.dataset.k === i));
+    $("scount").textContent = `${i + 1} of ${S.length}`;
     { const n = S[(i + 1) % S.length]; new Image().src = "/scores/" + n.file + (n.v ? "?v=" + n.v : ""); } // the next one, ready
-    bar();
   };
-  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1), DUR); bar(); };
+  const run = () => { clearInterval(timer); if (!still && !held) timer = setInterval(() => show(i + 1), DUR); };
   $("sprev").onclick = () => { show(i - 1); run(); };
   $("snext").onclick = () => { show(i + 1); run(); };
-  $("sdots").onclick = (e) => { const d = e.target.closest("button[data-k]"); if (d) { show(+d.dataset.k); run(); } };
   const fig = $("scores");
   fig.addEventListener("mouseenter", () => { held = true; run(); }); fig.addEventListener("mouseleave", () => { held = false; run(); });
   fig.addEventListener("focusin", () => { held = true; run(); }); fig.addEventListener("focusout", () => { held = false; run(); });

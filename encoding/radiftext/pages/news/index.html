@@ -8,9 +8,9 @@
 <meta name="description" content="What is new in the Radif Editor.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0d7378">
+<meta name="theme-color" content="#00695c">
 <style>
-  :root { --ink: #1d2a2c; --muted: #66757a; --teal: #0d7378; --teal-dk: #0a5c60; --rule: #dde4e6; --bg: #ffffff; }
+  :root { --ink: #212121; --muted: #616161; --teal: #00695c; --teal-dk: #004d40; --rule: #e0e0e0; --bg: #ffffff; }
   :root[data-theme="dark"] { --ink: #e0e0e0; --muted: #b0b0b0; --teal: #4db6ac; --teal-dk: #80cbc4; --rule: #424242; --bg: #212121; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -37,7 +37,7 @@
   table.news a { text-decoration: none; }
   table.news a:hover { text-decoration: underline; }
   @media (max-width: 560px) { table.news, table.news tbody, table.news tr, table.news td { display: block; } table.news td:first-child { padding-bottom: 2px; } table.news td:last-child { border-top: 0; padding: 0 0 8px; text-align: left; } }
-  footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .acct { display: flex; padding-left: 10px; border-left: 1px solid var(--rule); }
   .acct a { display: inline-flex; align-items: center; gap: 8px; font: 500 14px system-ui, sans-serif; color: var(--ink); border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; text-decoration: none; }
   .acct a:hover { color: var(--teal-dk); border-color: var(--rule); }
@@ -46,7 +46,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #0d7378)">radif</text></g></svg></a>
+  <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #00695c)">radif</text></g></svg></a>
   <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.8l2.2 2.2-7.7 7.7-2.9.7.7-2.9z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Editor</a></nav>
   <span class="acct"><a id="acct" href="/">Log in</a></span>
 </header>
@@ -59,7 +59,7 @@
       <tr><td>The first <a href="/proofread/">agentic OMR</a> of radif books turned printed pages into RadifText, starting with Talai 1995, and saved each reading as a private piece ready for proofreading.</td><td><time datetime="2026-11-12">12 Nov 2026</time></td></tr>
       <tr><td><a href="/primer/">RadifText</a>, a plain-text encoding for the Iranian radif with one line per printed system, was introduced: the Radif Editor draws and plays it as you type, and exports it to <a href="/about/">MEI</a> with its ornaments, strokes and koron and sori accidentals.</td><td><time datetime="2026-11-05">5 Nov 2026</time></td></tr>
   </table>
-  <footer><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/editor/">Open the editor</a></footer>
+  <footer><a href="/">Home</a> <a href="/about/">About</a> <a href="/editor/">Open the editor</a></footer>
 </main>
 <script>
 // the account as the editor knows it in this browser: name and initial, else Log in (on the front page)
