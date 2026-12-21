@@ -405,12 +405,15 @@ li.CodeMirror-hint-active { background: var(--accent-soft); color: var(--accent)
 .hint-fa { font: 13px/1 var(--f-fa); color: var(--muted); direction: rtl; }
 .score g.ornam, .score g.trill, .score g.mordent, .score g.fing, .score g.dir, .score g.artic, .score g.dynam, .score g.fermata, .score g.hairpin { cursor: pointer; }
 .printbox { display: none; }
+.printfoot { display: none; }
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 12mm 12mm 16mm; }           /* room at the foot for the provenance line */
   .wrap { display: none !important; }
   .printbox { display: block !important; background: #fff; color: #000; }
   .printbox svg { display: block; width: 100%; height: auto; break-inside: avoid; }
-  .printbox .dlcap { margin-top: 10px; padding-top: 6px; border-top: 1px solid #ccc; font: 9px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #555; text-align: center; }
+  /* the provenance at the foot of every printed page (position: fixed repeats it per page in print) */
+  .printfoot { display: block; position: fixed; left: 0; right: 0; bottom: 4mm; text-align: center;
+    font: 8px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #666; }
   .printbox .poem { font: 15pt/1.9 var(--f-fa); color: #000; display: grid; gap: 2px; justify-content: center; padding: 6pt 0; }
   body { display: block; background: #fff; padding: 0; min-height: 0; }
   header.bar, .left, .msgs, pre.mei, dialog { display: none !important; }
@@ -814,7 +817,6 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
         <span class="morelist filelist" id="filelist" hidden>
           <span class="mh">Download</span>
           <button type="button" id="download" title="The music with its alignment (Ctrl/⌘ S)">MEI <small>.mei</small></button>
-          <button type="button" id="savemeiplayed" title="The score with a second staff of what is played (the ornaments written out)">MEI as played <small>.mei</small></button>
           <button type="button" id="savexml" title="music21, MuseScore, Finale, Sibelius, Dorico">MusicXML <small>.musicxml</small></button>
           <button type="button" id="savemidi" title="As played: ornaments and repeats written out, koron and sori bent">MIDI <small>.mid</small></button>
           <button type="button" id="pdf" title="Ctrl/⌘ P">Score <small>PDF</small></button>
@@ -822,7 +824,6 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
           <button type="button" id="copy">Copy MEI</button>
           <span class="mh">Save</span>
           <button type="button" id="savert">Music <small>.rt</small></button>
-          <button type="button" id="saveal">Alignment <small>.align.json</small></button>
           <button type="button" id="savezip">Package <small>.zip</small></button>
           <span class="mh">Open</span>
           <button type="button" id="openrt">Music <small>.rt</small></button>
@@ -958,6 +959,7 @@ button.nopage:not([aria-pressed="true"]) { opacity: .5; }
 </div>
 
 <div id="printbox" class="printbox" aria-hidden="true"></div>
+<div id="printfoot" class="printfoot" aria-hidden="true"></div>
 
 <dialog id="suredlg" class="signdlg suredlg" aria-labelledby="sureh">
   <div class="dlg-h"><span id="sureh"></span></div>
@@ -1970,7 +1972,8 @@ function renderPrint() {
   let svg = "";
   for (let p = 1; p <= tk.getPageCount(); p++) svg += RadifText.fixSVG(tk.renderToSVG(p));
   const couplets = (last.header.couplet || []).map((c) => `<div class="beyt">${c.split(/\s+\/\s+/).map((l) => `<span>${esc(l)}</span>`).join("")}</div>`).join("");
-  box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "") + `<div class="dlcap">${esc(dlLines().shown.join("   ·   "))}</div>`;
+  box.innerHTML = svg + (couplets ? `<div class="poem" dir="rtl" lang="fa">${couplets}</div>` : "");
+  $("printfoot").textContent = dlProvLine();  // the running footer, repeated at the foot of every printed page
   box.style.cssText = "display:block;position:absolute;left:-10000px;top:0;width:186mm"; // measurable while the helpers run
   try { RadifText.drawStrings(last.mei, box); } catch (e) { console.warn(e); }
   try { RadifText.drawUnpluckedFeet(mei, box); } catch (e) { console.warn(e); }
@@ -2012,56 +2015,59 @@ function selectMei() { const r = document.createRange(); r.selectNodeContents($(
 const fileBase = () => ($("example").value && !$("example").value.startsWith("__") ? $("example").value : "radif");
 function saveFile(data, name, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 
-// ---- provenance stamped into every download: a shown line (which site, which piece, when) and hidden lines (who took
-// it and with what privilege, and the piece's proofreading history) — so a copy can be traced if it leaks. The identity
-// is this browser's logged-in account; an anonymous visitor is recorded as such.
-function dlMeta() {
-  const u = ACCT.user, now = new Date().toISOString();
-  const piece = [hdr("book"), hdr("dastgah") || hdr("avaz"), hdr("gusheh")].filter(Boolean).join(" · ");
+// ---- provenance written into every download and onto the printed score: which site and piece, and who downloaded it,
+// when, with what privilege, and who encoded and proofread it — so a copy can be traced. Plain lines, commas not
+// separators, no trailing periods. The identity is this browser's logged-in account; a visitor who is not signed in
+// is recorded as anonymous. It is visible text (a comment at the top of the file, a footer on each printed page).
+function dlProv() {
+  const u = ACCT.user;
+  const when = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  const piece = [hdr("book"), hdr("dastgah") || hdr("avaz"), hdr("gusheh")].filter(Boolean).join(", ");
   const who = u ? (u.name || u.email || "a registered user") : "an anonymous visitor";
-  const email = (u && u.email) || "";
-  const priv = u ? (u.superuser ? "superuser" : u.editor ? "editor" : "registered user") : "anonymous";
+  const email = (u && u.email) ? " <" + u.email + ">" : "";
+  const role = u ? (u.superuser ? "superuser" : u.editor ? "editor" : "registered user") : "anonymous";
   const pf = (CLOUD && CLOUD.proof) || (ALIGN && ALIGN.proof) || null, owner = (CLOUD && CLOUD.owner_name) || "";
-  const hist = [];
-  if (owner) hist.push("Encoded by " + owner + ".");
-  if (pf && (pf.proofread || pf.status === "approved")) hist.push("Proofread and approved" + (pf.by ? " by " + pf.by : "") + (pf.at ? " on " + String(pf.at).slice(0, 10) : "") + ".");
-  else if (pf && pf.by) hist.push("Proofread" + (pf.by ? " by " + pf.by : "") + (pf.at ? " on " + String(pf.at).slice(0, 10) : "") + ".");
-  return { now, piece, who, email, priv, id: (CLOUD && CLOUD.id) || "", url: location.origin, hist };
+  const lines = ["Digital Corpus of the Radif (" + location.origin + ")"];
+  if (piece) lines.push(piece);
+  lines.push("Downloaded by " + who + email + " (" + role + ") at " + when);
+  if (owner) lines.push("Encoded by " + owner);
+  if (pf && (pf.proofread || pf.status === "approved")) lines.push("Proofread and approved" + (pf.by ? " by " + pf.by : "") + (pf.at ? " at " + String(pf.at).slice(0, 10) : ""));
+  else if (pf && pf.by) lines.push("Proofread" + (pf.by ? " by " + pf.by : "") + (pf.at ? " at " + String(pf.at).slice(0, 10) : ""));
+  return lines;
 }
-function dlLines() {
-  const m = dlMeta();
-  const shown = ["Digital Corpus of the Radif — " + m.url, m.piece ? "Piece: " + m.piece : "", m.id ? "Piece id: " + m.id : "", "Downloaded " + m.now.slice(0, 19).replace("T", " ") + " UTC"].filter(Boolean);
-  const hidden = ["Downloaded by " + m.who + (m.email ? " <" + m.email + ">" : "") + " (" + m.priv + ")"].concat(m.hist);
-  return { shown, hidden, m };
+// one compact line for the running footer on each printed page
+function dlProvLine() {
+  const u = ACCT.user;
+  const when = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  const piece = [hdr("book"), hdr("dastgah") || hdr("avaz"), hdr("gusheh")].filter(Boolean).join(", ");
+  const who = u ? (u.name || u.email || "a registered user") : "an anonymous visitor";
+  const role = u ? (u.superuser ? "superuser" : u.editor ? "editor" : "registered user") : "anonymous";
+  return "Digital Corpus of the Radif (" + location.origin + ")" + (piece ? ", " + piece : "") + ", downloaded by " + who + " (" + role + ") at " + when;
 }
 const xmlEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-// MEI: the shown lines as a comment after the XML declaration; who and the history as a <revisionDesc> in the header
+// MEI: the provenance as a visible comment after the XML declaration, and again as a <revisionDesc> in the header
 function stampMei(mei) {
   if (!mei) return mei;
-  const { shown, hidden, m } = dlLines();
-  const comment = "<!--\n  " + shown.concat(hidden).map(xmlEsc).join("\n  ") + "\n-->\n";
-  const changes = m.hist.map((h) => `<change><changeDesc><p>${xmlEsc(h)}</p></changeDesc></change>`);
-  changes.push(`<change isodate="${xmlEsc(m.now)}"><respStmt><persName>${xmlEsc(m.who)}${m.email ? " (" + xmlEsc(m.email) + ")" : ""}</persName></respStmt><changeDesc><p>Downloaded from ${xmlEsc(m.url)} with ${xmlEsc(m.priv)} privilege.</p></changeDesc></change>`);
-  const rev = `<revisionDesc>${changes.join("")}</revisionDesc>`;
+  const lines = dlProv();
+  const comment = "<!--\n  " + lines.map(xmlEsc).join("\n  ") + "\n-->\n";
+  const rev = `<revisionDesc>${lines.map((l) => `<change><changeDesc><p>${xmlEsc(l)}</p></changeDesc></change>`).join("")}</revisionDesc>`;
   let out = /<\/meiHead>/.test(mei) ? mei.replace("</meiHead>", rev + "\n</meiHead>") : mei;
   out = /<\?xml[^>]*\?>/.test(out) ? out.replace(/(<\?xml[^>]*\?>\s*)/, "$1" + comment) : comment + out;
   return out;
 }
-// MusicXML: the lines as a comment before the root, and a <miscellaneous> block in <identification>
+// MusicXML: the provenance as a visible comment before the root, and as <miscellaneous> fields in <identification>
 function stampMusicXML(xml) {
   if (!xml) return xml;
-  const { shown, hidden, m } = dlLines();
-  const comment = "<!--\n  " + shown.concat(hidden).map(xmlEsc).join("\n  ") + "\n-->\n";
-  const fields = [["source", m.url], ["piece", m.piece], ["downloaded-by", m.who + (m.email ? " <" + m.email + ">" : "")], ["privilege", m.priv], ["downloaded", m.now]].concat(m.hist.map((h, i) => ["history-" + (i + 1), h]));
-  const misc = `<miscellaneous>${fields.filter(([, v]) => v).map(([n, v]) => `<miscellaneous-field name="${xmlEsc(n)}">${xmlEsc(v)}</miscellaneous-field>`).join("")}</miscellaneous>`;
+  const lines = dlProv();
+  const comment = "<!--\n  " + lines.map(xmlEsc).join("\n  ") + "\n-->\n";
+  const misc = `<miscellaneous>${lines.map((l, i) => `<miscellaneous-field name="provenance-${i + 1}">${xmlEsc(l)}</miscellaneous-field>`).join("")}</miscellaneous>`;
   let out = /<\/identification>/.test(xml) ? xml.replace("</identification>", misc + "</identification>") : xml;
   out = out.replace(/(<score-partwise)/, comment + "$1");
   return out;
 }
 // RadifText: % comment lines at the top (stripped by the reader, so they never affect the music)
 function stampRt(text) {
-  const { shown, hidden } = dlLines();
-  return shown.concat(hidden).map((l) => "% " + l).join("\n") + "\n" + text;
+  return dlProv().map((l) => "% " + l).join("\n") + "\n" + text;
 }
 const musicText = () => (src.value.endsWith("\n") ? src.value : src.value + "\n");
 const alignText = () => { flushMarks(); return JSON.stringify(RadifText.fromAlign(ALIGN), null, 1) + "\n"; };
@@ -2158,7 +2164,7 @@ async function openEverything(f) {
 async function saveEverything() {
   const b = fileBase(), recs = (ALIGN.recs || []).map((r, i) => `  ${i + 1}. ${[r.performer || r.label, r.instrument, r.date, r.source].filter(Boolean).join(", ") || "(no details)"}\n     ${r.url}\n     ${(r.sync || "").split(/\s+/).filter(Boolean).length} sync marks`).join("\n");
   const readme = `${b}\n\nindex.html   open this: the recordings (played from their links, online), the score and the page\nscore.svg    the score as drawn\n${ALIGN.scan ? `${ALIGN.scan.split("/").pop()}  the page of the book (in scans/)\n` : ""}${b}.rt          the music, in RadifText (the editor: https://radif.music)\n${b}.align.json  the alignment: the page image, its staves and each note's place on it, and the recordings with\n                each one's sync marks (note id = time in seconds)\n${b}.mei         MEI 5.1: the music with the alignment (<facsimile> zones, <performance> recordings)\n\nRecordings:\n${recs || "  none"}\n${ALIGN.scan ? `\nPage image: ${ALIGN.scan}\n` : ""}`;
-  const files = [[b + ".rt", stampRt(musicText())], [b + ".align.json", alignText()], [b + ".mei", outMei()], ["README.txt", readme + "\n" + dlLines().shown.concat(dlLines().hidden).join("\n") + "\n"]];
+  const files = [[b + ".rt", stampRt(musicText())], [b + ".align.json", alignText()], [b + ".mei", outMei()], ["README.txt", readme + "\n" + dlProv().join("\n") + "\n"]];
   // the score as drawn, and a page that plays the recordings (from their links) beside the score and the page
   const svgs = Array.from($("score").querySelectorAll(":scope > svg")).map((x) => x.outerHTML);
   if (svgs.length) files.push(["score.svg", svgs.length === 1 ? svgs[0] : `<svg xmlns="http://www.w3.org/2000/svg">${svgs.join("")}</svg>`]);
@@ -2194,11 +2200,6 @@ async function saveEverything() {
     try { save(stampMusicXML(RadifMusicXML.toMusicXML(last.mei, { signs: SIGNS })), base() + ".musicxml", "application/vnd.recordare.musicxml+xml"); }
     catch (e) { setStatus("MusicXML: " + e.message, "bad"); }
   });
-  $("savemeiplayed").addEventListener("click", () => {
-    close();
-    if (!last || !last.mei || (last.errors || []).length) { setStatus("MEI as played: fix the errors first", "bad"); return; }
-    save(stampMei(playedOf(last.mei)), base() + "-as-played.mei", "application/mei+xml");
-  });
   $("savemidi").addEventListener("click", () => {
     close();
     if (!last || !last.mei || (last.errors || []).length) { setStatus("MIDI: fix the errors first", "bad"); return; }
@@ -2208,7 +2209,6 @@ async function saveEverything() {
     } catch (e) { setStatus("MIDI: " + e.message, "bad"); }
   });
   $("savert").addEventListener("click", () => { close(); save(stampRt(src.value.endsWith("\n") ? src.value : src.value + "\n"), base() + ".rt", "text/plain"); });
-  $("saveal").addEventListener("click", () => { close(); save(alignText(), base() + ".align.json", "application/json"); });
   $("savezip").addEventListener("click", () => { close(); saveEverything(); });
   $("openzip").addEventListener("click", () => { close(); want = "zip"; $("fileinput").accept = ".zip,application/zip"; $("fileinput").value = ""; $("fileinput").click(); });
   // the Sync bar's Export
