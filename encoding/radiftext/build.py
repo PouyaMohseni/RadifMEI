@@ -388,14 +388,23 @@ def editor(js_data):
     slides = json.loads((sl / "slides.json").read_text()) if (sl / "slides.json").exists() else []
     shutil.rmtree(site / "scores", ignore_errors=True)  # only this set: no slide left from an earlier one
     (site / "scores").mkdir(exist_ok=True)
+    # first make each composite (the book's printed line over the site's drawing), keeping its own size
+    made = []
     for x in slides:
         src, scan = sl / x["file"], (sl / x["file"]).with_suffix(".jpg")
         if scan.exists():  # the book's own printed line (its scan, cut to the system) above the site's drawing of it
             body, x["h"] = with_scan(src.read_text(), scan.read_bytes(), x["w"], x["h"])
-            (site / "scores" / x["file"]).write_text(body)
         else:
-            shutil.copy(src, site / "scores" / x["file"])
-        x["v"] = hashlib.sha256((site / "scores" / x["file"]).read_bytes()).hexdigest()[:10]  # a new address when the drawing changes (and past any redirect a browser kept)
+            body = src.read_text()
+        made.append(body)
+    # then frame them all to one size, each centred, so the carousel never jumps or rescales between slides
+    fw = max(x["w"] for x in slides)
+    fh = max(x["h"] for x in slides)
+    for x, body in zip(slides, made):
+        framed = frame_svg(body, x["w"], x["h"], fw, fh)
+        (site / "scores" / x["file"]).write_text(framed)
+        x["w"], x["h"] = fw, fh
+        x["v"] = hashlib.sha256(framed.encode()).hexdigest()[:10]  # a new address when the drawing changes (and past any redirect a browser kept)
     (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL)
                                      .replace("{{SITE_URL}}", SITE_URL)
                                      .replace("{{SLIDES_JSON}}", json.dumps(slides, ensure_ascii=False))
@@ -489,6 +498,17 @@ def with_scan(svg, jpg, w, h):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {total}" width="{w}" height="{total}">'
             f'<image href="data:image/jpeg;base64,{data}" x="0" y="0" width="{w}" height="{top}" preserveAspectRatio="none"/>'
             + inner + svg[len(head):] + "</svg>"), total
+
+
+def frame_svg(svg, w, h, fw, fh):
+    """Centre a slide's drawing in one shared frame (fw x fh) so every carousel slide is the same size and in the same
+    place: no jumping or rescaling as they change."""
+    head = re.match(r"<svg\b[^>]*>", svg).group(0)
+    inner = svg[len(head):]
+    inner = inner[:inner.rfind("</svg>")]
+    dx, dy = round((fw - w) / 2, 1), round((fh - h) / 2, 1)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {fw} {fh}" width="{fw}" height="{fh}">'
+            f'<g transform="translate({dx},{dy})">{inner}</g></svg>')
 
 
 def book_meta():
