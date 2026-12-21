@@ -1,5 +1,5 @@
-# A copy of the database and the page images every night, on the same volume (/data/backups), the last 14 kept.
-# SQLite's own backup (a consistent copy while the server runs), gzipped; the images as one tar.gz.
+# A copy of the database every night (the last 14 kept) and the page images once a week, on Monday (the last 8 kept),
+# on the same volume (/data/backups). SQLite's own backup (a consistent copy while the server runs), gzipped; the images as one tar.gz.
 # Off the cluster:  kubectl -n radif cp <a running pod>:/data/backups ./radif-backups   (or deploy/pull_backup.sh)
 apiVersion: batch/v1
 kind: CronJob
@@ -31,17 +31,22 @@ spec:
                 - |
                   import datetime, gzip, os, shutil, sqlite3, tarfile
                   d = "/data/backups"; os.makedirs(d, exist_ok=True)
-                  t = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M")
+                  now = datetime.datetime.utcnow()
+                  t = now.strftime("%Y%m%d-%H%M")
+                  # the database every night: a consistent SQLite copy, gzipped
                   tmp = f"{d}/db-{t}.sqlite3"
                   src, dst = sqlite3.connect("/data/db.sqlite3"), sqlite3.connect(tmp)
                   src.backup(dst); dst.close(); src.close()
                   with open(tmp, "rb") as a, gzip.open(tmp + ".gz", "wb") as b:
                       shutil.copyfileobj(a, b)
                   os.remove(tmp)
-                  with tarfile.open(f"{d}/images-{t}.tar.gz", "w:gz") as tf:
-                      tf.add("/data/images", arcname="images")
-                  for kind in ("db-", "images-"):
-                      old = sorted(f for f in os.listdir(d) if f.startswith(kind))[:-14]
+                  # the page images once a week, on Monday (they are ~1 GB each): one tar.gz
+                  if now.weekday() == 0:
+                      with tarfile.open(f"{d}/images-{t}.tar.gz", "w:gz") as tf:
+                          tf.add("/data/images", arcname="images")
+                  # keep the last 14 nightly db copies and the last 8 weekly image copies
+                  for kind, keep in (("db-", 14), ("images-", 8)):
+                      old = sorted(f for f in os.listdir(d) if f.startswith(kind))[:-keep]
                       for f in old:
                           os.remove(os.path.join(d, f))
                   print("backed up", t, sorted(os.listdir(d))[-4:])
