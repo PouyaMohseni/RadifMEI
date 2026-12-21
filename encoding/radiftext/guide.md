@@ -111,6 +111,8 @@ G4/8 [rast] A4 [chap] Bk4/4 [riz below] A4/8 [tekiyeh, chap] G4/4 [trill koron] 
 - Where the book's next page starts inside a piece: a line `page: 132` of its own before that system.
 - Where the key signature changes between systems: a line `key: …` of its own before the system it starts.
   Inside a system, right after its barline: `| [key: Bb4] …`
+- Where the clef changes between systems: a line `clef: G` (treble) or `clef: F` (bass) of its own before the system
+  it starts. The notes keep their own pitches; only how they are drawn changes. Inside a system: `| [clef: F] …`
 - Words printed in the music (a gusheh's name where a new part starts, ad lib): `["فرود"]` on the note they stand by.
 - Sung syllables, after their note: `G4/8 "pā"`. A line after a syllable held under the next notes: `"pā_"`.
 
