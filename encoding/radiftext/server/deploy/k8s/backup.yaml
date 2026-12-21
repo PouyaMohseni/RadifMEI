@@ -1,5 +1,6 @@
-# A copy of the database every night (the last 14 kept) and the page images once a week, on Monday (the last 8 kept),
-# on the same volume (/data/backups). SQLite's own backup (a consistent copy while the server runs), gzipped; the images as one tar.gz.
+# A copy of the database every night and the page images once a week (Monday), on the same volume (/data/backups).
+# Kept: the recent ones, plus one per month (the first of each month) — the db's monthlies forever, the images' for a year.
+# SQLite's own backup (a consistent copy while the server runs), gzipped; the images as one tar.gz.
 # Off the cluster:  kubectl -n radif cp <a running pod>:/data/backups ./radif-backups   (or deploy/pull_backup.sh)
 apiVersion: batch/v1
 kind: CronJob
@@ -29,7 +30,7 @@ spec:
               command: ["python", "-c"]
               args:
                 - |
-                  import datetime, gzip, os, shutil, sqlite3, tarfile
+                  import datetime, gzip, os, re, shutil, sqlite3, tarfile
                   d = "/data/backups"; os.makedirs(d, exist_ok=True)
                   now = datetime.datetime.utcnow()
                   t = now.strftime("%Y%m%d-%H%M")
@@ -44,11 +45,18 @@ spec:
                   if now.weekday() == 0:
                       with tarfile.open(f"{d}/images-{t}.tar.gz", "w:gz") as tf:
                           tf.add("/data/images", arcname="images")
-                  # keep the last 14 nightly db copies and the last 8 weekly image copies
-                  for kind, keep in (("db-", 14), ("images-", 8)):
-                      old = sorted(f for f in os.listdir(d) if f.startswith(kind))[:-keep]
-                      for f in old:
-                          os.remove(os.path.join(d, f))
+                  # keep the most recent, plus the first backup of each month (monthlies: db forever, images a year)
+                  def prune(kind, keep_recent, keep_monthlies):
+                      files = sorted(f for f in os.listdir(d) if f.startswith(kind))
+                      month = lambda f: (re.search(r"(\d{8})-\d{4}", f) or [None, "00000000"])[1][:6]
+                      first_of_month = {}
+                      for f in files: first_of_month.setdefault(month(f), f)
+                      months = sorted(first_of_month)
+                      keep = set(files[-keep_recent:]) | set(first_of_month[m] for m in (months[-keep_monthlies:] if keep_monthlies else months))
+                      for f in files:
+                          if f not in keep: os.remove(os.path.join(d, f))
+                  prune("db-", 14, 0)        # last 14 nights + one per month, kept forever (small)
+                  prune("images-", 8, 12)    # last 8 weeks + the last 12 monthly image copies
                   print("backed up", t, sorted(os.listdir(d))[-4:])
               volumeMounts:
                 - {name: data, mountPath: /data}

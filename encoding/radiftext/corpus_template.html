@@ -7,7 +7,7 @@
 <style>
 /* Compare (one gusheh in every book, or two dastgahs or gushehs side by side) and Search (notes and signs across the corpus): the editor's look */
 :root {
-  --paper: #f5f5f5; --sheet: #ffffff; --ink: #212121; --muted: #616161; --rule: #dddddd;
+  --bg: #ffffff; --paper: #f5f5f5; --sheet: #ffffff; --ink: #212121; --muted: #616161; --rule: #dddddd;
   --accent: #00695c; --accent-soft: #e0efed; --bad: #9a3b12; --bad-soft: #fbece5; --warn: #7a5a00; --warn-soft: #fff4d6;
   --score-bg: #ffffff; --hover: #f2f2f2; --bar-line: #e4e4e4; --pane-line: #dddddd; --hit: #c2410c;
   --r-shahed: #c2410c; --r-ist: #00695c; --r-aghaz: #2f7d32; --r-forud: #5b4bb7; --r-moteghayyer: #9a6700; --r-owj: #b42346; --on-role: #ffffff;
@@ -19,14 +19,14 @@
 /* text on the accent: white, on the dark mode's light teal near-black (as Material did) */
 :root { --on-accent: #fff; }
 :root[data-theme="dark"] {
-  --paper: #212121; --sheet: #303030; --ink: #e0e0e0; --muted: #b0b0b0; --rule: #424242;
+  --bg: #212121; --paper: #212121; --sheet: #303030; --ink: #e0e0e0; --muted: #b0b0b0; --rule: #424242;
   --accent: #4db6ac; --accent-soft: #37504d; --bad: #e57373; --bad-soft: #452f2f; --warn: #ffd54f; --warn-soft: #423a22;
   --score-bg: #f4f2ec; --hover: #3d3d3d; --bar-line: #424242; --pane-line: #424242; --hit: #c2410c; color-scheme: dark; --on-accent: #212121;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --r-shahed: #f08a5d; --r-ist: #4db6ac; --r-aghaz: #7bc77f; --r-forud: #a99cf0; --r-moteghayyer: #e0b54a; --r-owj: #f07a96; --on-role: #212121;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--f-body);
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--f-body);
   padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 10px 24px; }
 a { color: var(--accent); }
 header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--bar-line); margin-bottom: 12px; }
