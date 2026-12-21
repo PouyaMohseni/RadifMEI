@@ -375,8 +375,16 @@ def editor(js_data):
             shutil.copy(src, site / "scores" / x["file"])
         x["v"] = hashlib.sha256((site / "scores" / x["file"]).read_bytes()).hexdigest()[:10]  # a new address when the drawing changes (and past any redirect a browser kept)
     (site / "index.html").write_text((HERE / "landing.html").read_text().replace("{{API_URL}}", API_URL)
+                                     .replace("{{SITE_URL}}", SITE_URL)
                                      .replace("{{SLIDES_JSON}}", json.dumps(slides, ensure_ascii=False))
                                      .replace("{{EDITIONS_JSON}}", json.dumps(eds, ensure_ascii=False)))
+    # robots.txt and a sitemap for search engines: the main pages, each book, and every public piece page
+    pages = ["", "corpus/", "analysis/", "search/", "dastgah/", "about/", "news/", "primer/"]
+    locs = [f"{SITE_URL}/{p}" for p in pages] + sorted({f"{SITE_URL}/{d.name}/" for d in site.iterdir() if d.is_dir() and (d / ".piece").exists()})
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
+         "".join(f"  <url><loc>{u.replace('&', '&amp;')}</loc></url>\n" for u in locs) + "</urlset>\n"
+    (site / "sitemap.xml").write_text(sm)
+    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /authorize/\nSitemap: {SITE_URL}/sitemap.xml\n")
     # the guide for agents, served at /AGENTS.md so an agent reads the current one every time
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.md")
     shutil.copy(HERE / "server" / "AGENTS.md", site / "AGENTS.txt")  # the same as plain text: browsers show it (a .md is downloaded)

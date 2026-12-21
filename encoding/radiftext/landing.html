@@ -4,12 +4,34 @@
 <meta charset="utf-8">
 <script>try { if (localStorage.getItem("radif-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digital Corpus of the Radif</title>
-<meta name="description" content="Digital Corpus of the Radif: MEI-encoded transcriptions of the Iranian radif.">
+<title>Digital Corpus of the Radif — MEI transcriptions of the Iranian radif</title>
+<meta name="description" content="The Digital Corpus of the Radif holds MEI-encoded transcriptions of the radif of Iranian classical music: dozens of printed editions for tar, setar, santur, violin and voice, each gusheh encoded by meaning, with a web editor, search and cross-edition comparison.">
+<meta name="keywords" content="radif, radif dataset, radif corpus, Iranian music, Persian classical music, dastgah, gusheh, MEI, music encoding, symbolic music dataset, tar, setar, santur, ردیف, موسیقی ایرانی">
+<link rel="canonical" href="{{SITE_URL}}/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#00695c">
+<!-- social cards -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Corpus of the Radif">
+<meta property="og:title" content="Digital Corpus of the Radif">
+<meta property="og:description" content="MEI-encoded transcriptions of the radif of Iranian classical music: dozens of editions, each gusheh encoded by meaning, with an editor, search and cross-edition comparison.">
+<meta property="og:url" content="{{SITE_URL}}/">
+<meta property="og:image" content="{{SITE_URL}}/icon-512.png">
+<meta property="og:locale" content="en">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Digital Corpus of the Radif">
+<meta name="twitter:description" content="MEI-encoded transcriptions of the radif of Iranian classical music.">
+<meta name="twitter:image" content="{{SITE_URL}}/icon-512.png">
+<!-- a nastaliq face for the one Persian line on this page -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"Digital Corpus of the Radif","alternateName":"ردیف موسیقی ایرانی","description":"MEI-encoded transcriptions of the radif of Iranian classical music: dozens of printed editions for tar, setar, santur, violin and voice, each gusheh encoded by meaning.","url":"{{SITE_URL}}/","inLanguage":["en","fa"],"keywords":["radif","Iranian classical music","Persian music","dastgah","gusheh","MEI","music encoding"],"license":"{{SITE_URL}}/privacy/","creator":{"@type":"Organization","name":"SIMSSA / DDMAL, McGill University","url":"https://simssa.ca/"},"isAccessibleForFree":true}
+</script>
 <script>
   // an old link to the editor (/?proof, /#…) still opens the editor
   if (location.search || location.hash) location.replace("/editor/" + location.search + location.hash);
@@ -36,9 +58,13 @@
   .top .who { display: inline-flex; align-items: center; gap: 8px; }
   .top .av { width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
   main { max-width: 68rem; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 36px; }
+  /* the title block as a lockup: a short teal bar binds the English title and the Persian name of the corpus beneath it */
   .hero { display: grid; gap: 4px; }
-  h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; }
-  .lead { margin: 0; font-size: 16px; color: var(--muted); }
+  .lockup { display: flex; gap: 14px; align-items: stretch; }
+  .lockup .bar { flex: none; width: 3px; border-radius: 2px; background: var(--ink); }
+  h1 { margin: 0; font-size: clamp(25px, 4vw, 30px); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .fa-title { display: block; margin: 0; font-family: "Noto Nastaliq Urdu", "Vazirmatn", serif; font-size: 22px; line-height: 1.9; color: var(--teal-dk); direction: rtl; unicode-bidi: isolate; }
+  .lead { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
   @media (pointer: coarse) { .pager button { width: 44px; height: 44px; } }
   figure { margin: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
   .score { display: block; padding: 14px 16px 8px; overflow-x: auto; }
@@ -122,7 +148,7 @@
 <body>
 <header class="top">
   <a class="brand" href="/" title="Digital Corpus of the Radif"><svg viewBox="0 0 132 36" role="img" aria-label="Digital Corpus of the Radif"><g font-family="'Trebuchet MS','Lucida Grande',Verdana,sans-serif"><text x="1" y="22" font-weight="bold" font-size="25" letter-spacing="-1" style="fill: var(--logo, #00695c)">radif</text></g></svg></a>
-  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.8l2.2 2.2-7.7 7.7-2.9.7.7-2.9z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Editor</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="/corpus/">Corpus</a><a href="/analysis/">Analysis</a><a href="/search/">Search</a><a href="/about/">About</a><a class="ed" href="/editor/"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Remix Icon quill-pen, Apache 2.0 --><path fill="currentColor" d="M6.93912 14.0328C6.7072 14.6563 6.51032 15.2331 6.33421 15.8155C7.29345 15.1189 8.43544 14.6767 9.75193 14.5121C12.2652 14.198 14.4976 12.5385 15.6279 10.4537L14.1721 8.99888L15.5848 7.58417C15.9185 7.25004 16.2521 6.91614 16.5858 6.58248C17.0151 6.15312 17.5 5.35849 18.0129 4.2149C12.4197 5.08182 8.99484 8.50647 6.93912 14.0328ZM17 8.99739L18 9.99669C17 12.9967 14 15.9967 10 16.4967C7.33146 16.8303 5.66421 18.6636 4.99824 21.9967H3C4 15.9967 6 1.99669 21 1.99669C20.0009 4.99402 19.0018 6.99313 18.0027 7.99402C17.6662 8.33049 17.3331 8.66382 17 8.99739Z"/></svg>Editor</a></nav>
   <span class="acct" id="acct">
     <span id="anon"><button type="button" id="signbtn">Log in</button> <button type="button" class="join" id="joinbtn">Sign up</button></span>
     <span id="me" hidden><a class="who" href="/editor/" title="Open the editor"><span class="av" id="av" aria-hidden="true"></span><span id="who"></span></a> <button type="button" id="out">Log out</button></span>
@@ -149,7 +175,13 @@
 </dialog>
 <main>
   <div class="hero">
-    <h1>Digital Corpus of the Radif</h1>
+    <div class="lockup">
+      <span class="bar" aria-hidden="true"></span>
+      <div class="titles">
+        <h1>Digital Corpus of the Radif</h1>
+        <span class="fa-title" lang="fa" dir="rtl">ردیف موسیقی ایرانی</span>
+      </div>
+    </div>
     <p class="lead">MEI-encoded transcriptions of the Iranian radif</p>
   </div>
   <figure id="scores" aria-roledescription="carousel" aria-label="Pieces in their books' own signs">
