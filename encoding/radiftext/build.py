@@ -321,6 +321,7 @@ def editor(js_data):
                 .replace("{{SIGNS_JSON}}", json.dumps(signs, ensure_ascii=False))
                 .replace("{{PIECE_IDS_JSON}}", json.dumps(piece_ids()))
                 .replace("{{API_URL}}", API_URL)
+                .replace("{{SITE_URL}}", SITE_URL)
                 .replace("{{PERFORM_JS}}", (HERE / "perform.js").read_text())
                 .replace("{{MUSICXML_JS}}", (HERE / "musicxml.js").read_text().split("// ------------------------------------------------------------------ command line")[0])
                 .replace("{{GESTURES_JSON}}", json.dumps(json.loads((ROOT / "gestures.json").read_text()), ensure_ascii=False)))

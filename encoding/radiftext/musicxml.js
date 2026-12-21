@@ -120,8 +120,9 @@
       return `<key${num ? ` number="${num}"` : ""}>${steps}${octs}</key>`;
     };
     const timeXml = (ms) => {
-      if (!ms) return "";
-      if (ms.a.visible === "false" || !ms.a.count) return `<time print-object="no"><senza-misura/></time>`;
+      // no meter at all, or a free/invisible one: mark the music unmeasured, so readers (MuseScore) do not expect
+      // each bar to fill a 4/4 measure and flag the free bars as corrupt
+      if (!ms || ms.a.visible === "false" || !ms.a.count) return `<time print-object="no"><senza-misura/></time>`;
       return `<time><beats>${ms.a.count}</beats><beat-type>${ms.a.unit}</beat-type></time>`;
     };
 

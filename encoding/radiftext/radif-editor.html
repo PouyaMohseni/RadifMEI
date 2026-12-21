@@ -4997,8 +4997,9 @@ ${close}</body>
       return `<key${num ? ` number="${num}"` : ""}>${steps}${octs}</key>`;
     };
     const timeXml = (ms) => {
-      if (!ms) return "";
-      if (ms.a.visible === "false" || !ms.a.count) return `<time print-object="no"><senza-misura/></time>`;
+      // no meter at all, or a free/invisible one: mark the music unmeasured, so readers (MuseScore) do not expect
+      // each bar to fill a 4/4 measure and flag the free bars as corrupt
+      if (!ms || ms.a.visible === "false" || !ms.a.count) return `<time print-object="no"><senza-misura/></time>`;
       return `<time><beats>${ms.a.count}</beats><beat-type>${ms.a.unit}</beat-type></time>`;
     };
 
@@ -5421,6 +5422,7 @@ let tk = null, timer = null, last = null, schoolPinned = null, lastDisplay = nul
 // ---------------------------------------------------------------- controls
 const FIRST = "signs-demo"; // the bundled example that renders first, before the public piece loads
 const DEFAULT_PIECE = "ucd2c617"; // a fresh visit to /editor/ opens this real public piece (During 2006, Shur, Daramad-e avval)
+const CANON_SITE = "https://radif.music"; // the site's canonical address (radif.music), named in downloaded files whatever mirror served the editor
 // the examples in folders: dastgāh / gusheh, one entry per book; the rest under Demos
 {
   const field = (txt, k) => ((txt.match(new RegExp("^" + k + ":\\s*(.+)$", "m")) || [])[1] || "").trim();
@@ -6034,7 +6036,7 @@ function dlProv() {
   const email = (u && u.email) ? " <" + u.email + ">" : "";
   const role = u ? (u.superuser ? "superuser" : u.editor ? "editor" : "registered user") : "anonymous";
   const pf = (CLOUD && CLOUD.proof) || (ALIGN && ALIGN.proof) || null, owner = (CLOUD && CLOUD.owner_name) || "";
-  const lines = ["Digital Corpus of the Radif (" + location.origin + ")"];
+  const lines = ["Digital Corpus of the Radif (" + CANON_SITE + ")"];
   if (piece) lines.push(piece);
   lines.push("Downloaded by " + who + email + " (" + role + ") at " + when);
   if (owner) lines.push("Encoded by " + owner);
@@ -6049,7 +6051,7 @@ function dlProvLine() {
   const piece = [hdr("book"), hdr("dastgah") || hdr("avaz"), hdr("gusheh")].filter(Boolean).join(", ");
   const who = u ? (u.name || u.email || "a registered user") : "an anonymous visitor";
   const role = u ? (u.superuser ? "superuser" : u.editor ? "editor" : "registered user") : "anonymous";
-  return "Digital Corpus of the Radif (" + location.origin + ")" + (piece ? ", " + piece : "") + ", downloaded by " + who + " (" + role + ") at " + when;
+  return "Digital Corpus of the Radif (" + CANON_SITE + ")" + (piece ? ", " + piece : "") + ", downloaded by " + who + " (" + role + ") at " + when;
 }
 const xmlEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // MEI: the provenance as a visible comment after the XML declaration, and again as a <revisionDesc> in the header
