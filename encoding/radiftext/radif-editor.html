@@ -5677,6 +5677,7 @@ $("view").addEventListener("click", () => {
   const on = $("mei").hidden;
   $("mei").hidden = !on; $("score").hidden = on;
   $("view").setAttribute("aria-pressed", String(on)); $("view").textContent = on ? "Score" : "MEI";
+  if (!$("score").hidden) render(); // re-lay-out the score now it is visible (it was not drawn while hidden)
 });
 // ?: the guide. RadifText for a person (guide.md, guides-fa/radiftext.md) and the whole syntax, each in English or Persian
 (() => {
@@ -5792,11 +5793,15 @@ function mainToolkit() { // for printing, and when there is no worker
   if (!tk && typeof verovio !== "undefined") try { const t = new verovio.toolkit(); t.setOptions({ fontAddCustom: FONTS.map((f) => f.zip).filter(Boolean) }); tk = t; } catch (e) { /* not ready yet */ }
   return tk;
 }
+let RENDER_PENDING = false;
 function render() {
   if (!last) return;
+  const box = $("score");
+  // the score is hidden (the MEI view is open): don't lay it out at zero width — draw it when it shows again
+  if (box.offsetParent === null) { RENDER_PENDING = true; return; }
+  RENDER_PENDING = false;
   const school = schoolPinned || last.school;
   const font = (FONTS.find((f) => f.school === school) || FONTS[0]);
-  const box = $("score");
   const width = Math.max(320, box.clientWidth - 16);
   // a phone: each printed system keeps its line, at its own natural width, and the score scrolls sideways (squeezed
   // into the screen's width its notes ran into each other); "the whole score" still fits all of it in the pane
@@ -5863,6 +5868,7 @@ function naturalWidth(box) {
 const SCOREFIT = { whole: store.get("radif-editor-scorefit-v1") === "whole", btn: null, h: 0, t: null };
 // the score's pane changes size (the divider, the window, Sync): fit the whole score again, without drawing it again
 if (window.ResizeObserver) new ResizeObserver(() => {
+  if (RENDER_PENDING && $("score").offsetParent !== null) { render(); return; } // the score became visible: draw the render held while it was hidden
   const h = $("score").clientHeight;
   if (!SCOREFIT.whole || Math.abs(h - SCOREFIT.h) < 2) return;
   SCOREFIT.h = h; clearTimeout(SCOREFIT.t);
@@ -6070,7 +6076,10 @@ function stampMusicXML(xml) {
   const lines = dlProv();
   const comment = "<!--\n  " + lines.map(xmlEsc).join("\n  ") + "\n-->\n";
   const misc = `<miscellaneous>${lines.map((l, i) => `<miscellaneous-field name="provenance-${i + 1}">${xmlEsc(l)}</miscellaneous-field>`).join("")}</miscellaneous>`;
+  // a <credit> so the provenance is drawn on the page when the file is rendered (e.g. MuseScore), like the PDF footer
+  const credit = `<credit page="1"><credit-type>rights</credit-type><credit-words justify="center" valign="bottom" font-size="7">${xmlEsc(lines.join("\n"))}</credit-words></credit>`;
   let out = /<\/identification>/.test(xml) ? xml.replace("</identification>", misc + "</identification>") : xml;
+  out = /<part-list/.test(out) ? out.replace(/(<part-list)/, credit + "$1") : out;
   out = out.replace(/(<score-partwise)/, comment + "$1");
   return out;
 }

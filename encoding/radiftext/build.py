@@ -142,6 +142,21 @@ def font_faces():
 
 
 SITE_URL = "https://radif.music"
+# multilingual search tags shared by every page: English and Persian keywords (دادگان ردیف = radif corpus/dataset),
+# a description, and Open Graph with a Persian alternate locale. The Persian is in the head only, not in the page body.
+SEO_KEYWORDS = ("radif, radif dataset, radif corpus, دادگان ردیف, ردیف موسیقی ایرانی, موسیقی دستگاهی ایران, "
+                "Iranian classical music, Persian art music, dastgah, gusheh, MEI, music encoding, symbolic music dataset")
+def _hesc(s):
+    return str(s).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+def seo_tags(title_text, desc):
+    return ('<meta name="description" content="' + _hesc(desc) + '">\n'
+            '<meta name="keywords" content="' + SEO_KEYWORDS + '">\n'
+            '<meta property="og:type" content="website">\n'
+            '<meta property="og:site_name" content="Digital Corpus of the Radif">\n'
+            '<meta property="og:title" content="' + _hesc(title_text) + '">\n'
+            '<meta property="og:description" content="' + _hesc(desc) + '">\n'
+            '<meta property="og:locale" content="en">\n<meta property="og:locale:alternate" content="fa_IR">\n'
+            '<meta name="twitter:card" content="summary">\n')
 # the server for accounts and saved pieces (server/, Django); RADIF_API_URL= (empty) builds the editor without it
 API_URL = os.environ.get("RADIF_API_URL", "https://radif.music")
 
@@ -198,10 +213,11 @@ def piece_pages(site, examples):
         desc = f"{title}{', p. ' + page if page else ''}: the transcription in RadifText and MEI, with the book's page, recordings and playback. Permanent link: {SITE_URL}/p/{pid}"
         al = aligns.get(name) or {}
         img = (al.get("page") or {}).get("image") or ""
-        head = (f'<base href="/">\n<title>{esc(title)} | Radif Editor</title>\n'
-                f'<meta name="description" content="{esc(desc)}">\n<link rel="canonical" href="{SITE_URL}/{name}/">\n'
+        head = (f'<base href="/">\n<title>{esc(title)} | Digital Corpus of the Radif</title>\n'
+                f'<meta name="description" content="{esc(desc)}">\n<meta name="keywords" content="{SEO_KEYWORDS}">\n<link rel="canonical" href="{SITE_URL}/{name}/">\n'
                 f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n'
-                f'<meta property="og:url" content="{SITE_URL}/{name}/">\n<meta property="og:site_name" content="Radif Editor">\n'
+                f'<meta property="og:url" content="{SITE_URL}/{name}/">\n<meta property="og:site_name" content="Digital Corpus of the Radif">\n'
+                f'<meta property="og:locale" content="en">\n<meta property="og:locale:alternate" content="fa_IR">\n'
                 + (f'<meta property="og:image" content="{SITE_URL}/{esc(img)}">\n<meta name="twitter:card" content="summary_large_image">\n' if img and not img.startswith("data:") else "")
                 + f'<script>window.RADIF_PIECE = {json.dumps(name)};</script>\n')
         out = index.replace("<title>Radif Editor</title>", "", 1).replace("</head>", head + "</head>", 1)
@@ -257,8 +273,11 @@ CHROME = """<style id="chrome">
 
 
 def site_head(title, extra=""):
+    tt = (re.search(r"<title>(.*?)</title>", title) or [None, "Digital Corpus of the Radif"])[1]
+    desc = tt + ". Digital Corpus of the Radif (دادگان ردیف), MEI-encoded transcriptions of the radif of Iranian classical music (ردیف موسیقی ایرانی)."
     return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content\">\n" + title
+            + seo_tags(tt, desc)
             + '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n'
             '<meta name="theme-color" content="#00695c">\n' + extra + "</head>\n<body>\n")
@@ -345,7 +364,9 @@ def editor(js_data):
              '<meta name="theme-color" content="#00695c">\n')
     (site / "index.html").write_text("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                                      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content\">\n"
-                                     + title.group(0) + icons + "</head>\n<body>\n" + site_page + "\n</body>\n</html>\n")
+                                     + title.group(0)
+                                     + seo_tags("Radif Editor", "Write the radif in RadifText and export MEI and MusicXML. Digital Corpus of the Radif (دادگان ردیف), the radif of Iranian classical music (ردیف موسیقی ایرانی).")
+                                     + icons + "</head>\n<body>\n" + site_page + "\n</body>\n</html>\n")
     for f in (HERE / "icons").iterdir():
         if f.name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png"):
             shutil.copy(f, site / f.name)
