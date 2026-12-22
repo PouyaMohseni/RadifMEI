@@ -758,7 +758,6 @@
         const where = { line: li + 1, col: clm[1].length + 1, len: Math.max(1, clm[2].length) };
         if (cur) err({ line: li + 1, col: 1, len: 4 }, "a clef change stands between systems; inside a system, write it right after a barline: | [clef: F] …");
         else if (clefs.length === 2) err(where, "on a grand staff write the clef inside the music per staff: | [clef: F] …");
-        else if (octDown) err(where, "a mid-piece clef change is not written for a G8 (octave-down) header");
         else {
           const v = clm[2].trim();
           const cl = /^G$/i.test(v) ? ["G", "2"] : /^F$/i.test(v) ? ["F", "4"] : null;
@@ -1048,7 +1047,9 @@
       const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig visible="false"/>`) : "";  // free from here: Verovio has no form="invis" (it drew 4/4)
       const keySigXml = m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : "";
       // a clef change from this system on: a staffDef in the scoreDef (the key, if it changes here too, goes inside it)
-      const clefChg = m.clef ? `<staffGrp><staffDef n="1" lines="5" clef.shape="${m.clef[0]}" clef.line="${m.clef[1]}">${keySigXml}</staffDef></staffGrp>` : "";
+      // the notes are encoded at sounding pitch (octDown uniform), so a mid-piece clef keeps the header's octave
+      // displacement (G8's "8 below"): the whole piece is drawn octave-down whatever the clef
+      const clefChg = m.clef ? `<staffGrp><staffDef n="1" lines="5" clef.shape="${m.clef[0]}" clef.line="${m.clef[1]}"${clefDis}>${keySigXml}</staffDef></staffGrp>` : "";
       const change = pb + ((m.key && !m.clef) || sig || clefChg ? `<scoreDef>${m.clef ? "" : keySigXml}${sig}${clefChg}</scoreDef>\n` : "");
       // a bar with two voices (&): the second is layer 2 (Verovio turns the first's stems up, the second's down)
       const second = m.layer2 ? `\n    <layer n="2">\n${writeItems(m.layer2, "      ")}\n    </layer>` : "";
