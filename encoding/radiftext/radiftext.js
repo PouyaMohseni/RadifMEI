@@ -298,6 +298,10 @@
       else if (/^F$/i.test(clef)) { clefShape = "F"; clefLine = "4"; }
       else if (!/^G$/i.test(clef)) err(hdr("clef", clef), `clef "${clef}": write G, G8 for the treble clef with an 8 below, or F for the bass clef`);
     }
+    // clef values a clef: line understands (G treble, G8 treble octave-down, F bass): [shape, line, dis, octave-down]
+    const clefInfo = (v) => /^G8$/i.test(v) ? ["G", "2", ' clef.dis="8" clef.dis.place="below"', 1]
+      : /^G$/i.test(v) ? ["G", "2", "", 0] : /^F$/i.test(v) ? ["F", "4", "", 0] : null;
+    let openOct = octDown; // the octave-down in force where the music begins, for the opening key signature
     const pre = (H.ids ? H.ids.trim() : "n") + (opts.staff === 2 ? "b" : "");
     const [lyrLang, lyrTranslit] = (H.lyrics || "fa-Latn").split(/\s+/);
 
@@ -321,7 +325,7 @@
     let pendingKey = null; // a key change waiting for the next system
     let pendingClef = null; // a clef change waiting for the next system (clef: F on a line of its own); [shape, line]
     let pendingPage = null; // a page of the book starting with the next system (page: 13 on a line of its own)
-    const keySigOf = (list) => list.length ? `<keySig>${list.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - octDown}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
+    const keySigOf = (list, od = octDown) => list.length ? `<keySig>${list.map((k) => `<keyAccid pname="${k.pname}"${k.oct ? ` oct="${+k.oct - od}"` : ""} accid="${k.accid}"/>`).join("")}</keySig>` : "";
     // time: 4/4 (a meter), or free / none / nothing (free meter). The barlines are always the ones written with |: the
     // meter is drawn and checked (a measure that does not hold it is a warning), never used to move a barline.
     const readMeter = (v, where) => {
@@ -349,7 +353,7 @@
     let openSlurs = [], pendingTie = null, lastSpan = null, lastSpanTok = false, prevTok = null, lastGroup = null, keepRep = false, recentSpan = null;
     const declaredUnc = new Set(ed ? ed.unc : []), holds = !!(ed && ed.accid_holds);
     const newMeasure = () => {
-      cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, clef: pendingClef, page: pendingPage, meter, meterChange: false };
+      cur = { events: [], controls: [], right: null, left: pendingLeft, items: null, explicit: false, key: pendingKey, clef: pendingClef, keyOct: octDown, page: pendingPage, meter, meterChange: false };
       if (pendingMeter !== undefined) { meter = pendingMeter; cur.meter = meter; cur.meterChange = true; pendingMeter = undefined; }
       if (ending) { cur.ending = ending; cur.endingRun = endingRun; }
       cur.items = cur.events; pendingLeft = null; pendingKey = null; pendingClef = null; pendingPage = null; measures.push(cur);
@@ -760,10 +764,10 @@
         else if (clefs.length === 2) err(where, "on a grand staff write the clef inside the music per staff: | [clef: F] …");
         else {
           const v = clm[2].trim();
-          const cl = /^G$/i.test(v) ? ["G", "2"] : /^F$/i.test(v) ? ["F", "4"] : null;
-          if (!cl) err(where, `clef "${v}": between systems, clef: G (treble) or clef: F (bass)`);
-          else if (!measures.length) { clefShape = cl[0]; clefLine = cl[1]; } // before any music: the opening clef
-          else pendingClef = cl;
+          const cl = clefInfo(v);  // [shape, line, dis, octave-down]
+          if (!cl) err(where, `clef "${v}": between systems, clef: G (treble), G8 (treble, octave down) or F (bass)`);
+          else if (!measures.length) { clefShape = cl[0]; clefLine = cl[1]; clefDis = cl[2]; octDown = cl[3]; openOct = cl[3]; } // before any music: the opening clef
+          else { pendingClef = cl; octDown = cl[3]; }  // from the next system on; the notes after here shift by the new clef's octave
         }
         continue;
       }
@@ -1045,11 +1049,11 @@
       else if (!m.explicit && !m.meter) a.push('right="invis"');
       const pb = m.page ? `<pb n="${esc(m.page)}"/>\n` : "";
       const sig = m.meterChange ? (m.meter ? `<meterSig count="${m.meter.count}" unit="${m.meter.unit}"/>` : `<meterSig visible="false"/>`) : "";  // free from here: Verovio has no form="invis" (it drew 4/4)
-      const keySigXml = m.key ? keySigOf(m.key) || "<keySig sig=\"0\"/>" : "";
-      // a clef change from this system on: a staffDef in the scoreDef (the key, if it changes here too, goes inside it)
-      // the notes are encoded at sounding pitch (octDown uniform), so a mid-piece clef keeps the header's octave
-      // displacement (G8's "8 below"): the whole piece is drawn octave-down whatever the clef
-      const clefChg = m.clef ? `<staffGrp><staffDef n="1" lines="5" clef.shape="${m.clef[0]}" clef.line="${m.clef[1]}"${clefDis}>${keySigXml}</staffDef></staffGrp>` : "";
+      const keySigXml = m.key ? keySigOf(m.key, m.keyOct) || "<keySig sig=\"0\"/>" : "";
+      // a clef change from this system on: a staffDef in the scoreDef (the key, if it changes here too, goes inside it).
+      // the clef carries its own octave displacement (G8's "8 below"); the notes in its system were encoded with the
+      // matching octave-down, so each section reads at its written pitch, G and G8 switching freely
+      const clefChg = m.clef ? `<staffGrp><staffDef n="1" lines="5" clef.shape="${m.clef[0]}" clef.line="${m.clef[1]}"${m.clef[2] || ""}>${keySigXml}</staffDef></staffGrp>` : "";
       const change = pb + ((m.key && !m.clef) || sig || clefChg ? `<scoreDef>${m.clef ? "" : keySigXml}${sig}${clefChg}</scoreDef>\n` : "");
       // a bar with two voices (&): the second is layer 2 (Verovio turns the first's stems up, the second's down)
       const second = m.layer2 ? `\n    <layer n="2">\n${writeItems(m.layer2, "      ")}\n    </layer>` : "";
@@ -1100,7 +1104,7 @@
     const side = (fa) => H.heading.filter((h) => isPersian(h) === fa);
     const headings = [[side(false), "left", lyrLang], [side(true), "right", "fa"]].filter(([l]) => l.length)
       .map(([l, al, lang]) => `<rend halign="${al}" valign="top" xml:lang="${lang}">${l.map(esc).join("<lb/>")}</rend>`).join("");
-    const keySig = keySigOf(keyList);
+    const keySig = keySigOf(keyList, openOct);
     const meter0 = measures.length ? measures[0].meter : meter; // the opening meter (later changes are scoreDefs in the measures)
     const meterSig = meter0 ? `<meterSig count="${meter0.count}" unit="${meter0.unit}"/>` : "";
     const title = H.title || [H.book, H.number ? "no. " + H.number : "", H.gusheh || H.piece || ""].filter(Boolean).join(", ") || "RadifText";
