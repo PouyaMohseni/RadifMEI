@@ -116,7 +116,25 @@ G4/8 [rast] A4 [chap] Bk4/4 [riz below] A4/8 [tekiyeh, chap] G4/4 [trill koron] 
   `G8` sections are encoded an octave lower, the others at their written pitch, and `G` and `G8` may switch back and
   forth. Inside a system a drawn-only clef goes after a barline: `| [clef: F] …`
 - Words printed in the music (a gusheh's name where a new part starts, ad lib): `["فرود"]` on the note they stand by.
+  Put `below` or `above` after the words to place the text: `["II" below]`.
+  A word that names a sub-section can carry a **class**, written after the words, so the reader and the export know what
+  it is: `["فرود" forud]`, `["پنجه مویه" gusheh]`, `["نوع دیگر" variant]`. The class becomes `type="radif-…"` on the
+  `<dir>`. The classes:
+  - `forud` — a cadential return/descent (فرود).
+  - `gusheh` — a named gusheh used here as a sub-section (پروانه, زابل, شکسته…). (`subgusheh` is accepted too.)
+  - `variant` — another *version* of the same material: the نوع… family (نوع دیگر, نوع سوم).
+  - `tahrir` — a vocal melisma (تحریر).
+  - `eshareh` — a passing *allusion* to another gusheh (اشاره به بیداد), not that gusheh itself.
+  - `modulation` — a change of mode (تغییر مقام از … به …).
+  - `ossia` — an alternative way to play the same passage (برداشت, "ossia").
+  - `force` — which force plays: orchestra, voice, music (ارکستر, آواز, موزیک).
+  - `verse` — a sung-poetry marker (شعر).
+  - `section` — a structural role or position: intro, closing, a phrase/part number (مقدمه, درآمد, جمله دوم, قسمت سوم).
+  A class and a place may be combined: `["پنجه" gusheh below]`. A word with no class stays a plain `<dir>`, as before.
+  A **tempo, dynamic or playing direction is not one of these** — write `rit.`/`accel.` as `<< … >>[tempo "rit."]`,
+  a metronome as `[tempo 4=72]`, a dynamic as `[p]`, left-hand pluck as `[pizz-left]`; do not put them in `["…"]`.
 - Sung syllables, after their note: `G4/8 "pā"`. A line after a syllable held under the next notes: `"pā_"`.
+  A syllable is `"pā"`, **not** `["pā"]` — the brackets make it a printed direction, not sung text.
 
 ```
 G4/8 A4 G4/4 ||

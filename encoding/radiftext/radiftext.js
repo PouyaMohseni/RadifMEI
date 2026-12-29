@@ -91,6 +91,14 @@
   };
   for (const d of ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "sf", "sfz", "fp"]) SIGNS[d] = { type: null, el: "dynam", text: d, west: true };
 
+  // A class for a printed word in the music: ["فرود" forud] tags the <dir> as type="radif-forud".
+  // These are the sub-gusheh / structural kinds a transcriber writes in brackets; an untagged ["…"] stays a plain <dir>.
+  const DIRCLASS = {
+    forud: "forud", gusheh: "subgusheh", subgusheh: "subgusheh", variant: "variant",
+    tahrir: "tahrir", eshareh: "eshareh", modulation: "modulation", ossia: "ossia",
+    force: "force", verse: "verse", section: "section",
+  };
+
   const ACC = { k: "koron", s: "sori", b: "f", "#": "s", n: "n" };            // in note names: Bk4, F#4
   const ACC_WORD = { koron: "koron", sori: "sori", flat: "f", natural: "n" };               // as a setting of a sign
   const NESTED_CS = { riz: ["c.riz"], "riz-short": ["c.riz", "c.riz.short"], "riz-long": ["c.riz", "c.riz.long"],
@@ -374,10 +382,16 @@
     function addSign(note, tok, isSpan) {
       for (const part of splitSigns(tok.text)) {
         if (!part) continue;
-        if (part.startsWith('"')) { // free text direction: ["rall."], ["II" below] where the book prints it under the staff
-          const m = part.match(/^"([^"]*)"\s*(below|above)?\s*$/);
-          if (!m) { err(tok, `printed words go in quotes, then below or above if you like: ["II" below]`); continue; }
-          (cur || newMeasure(), cur).controls.push(`<dir staff="1" startid="#${note.id}" place="${m[2] || "above"}">${esc(m[1])}</dir>`);
+        if (part.startsWith('"')) { // a word printed in the music: ["rall."], ["II" below], a tagged ["فرود" forud], ["پنجه" gusheh below]
+          const m = part.match(/^"([^"]*)"\s*(.*?)\s*$/);
+          if (!m) { err(tok, `printed words go in quotes, then a class and/or below/above if you like: ["فرود" forud]`); continue; }
+          let place = null, dtype = "";
+          for (const w of (m[2] ? m[2].split(/\s+/) : [])) {
+            if (w === "below" || w === "above") place = w;
+            else if (DIRCLASS[w]) dtype = ` type="radif-${DIRCLASS[w]}"`;
+            else { err(tok, `["…" ${w}]: after the words put a class (${Object.keys(DIRCLASS).join(", ")}) and/or below/above: ["فرود" forud]`); }
+          }
+          (cur || newMeasure(), cur).controls.push(`<dir${dtype} staff="1" startid="#${note.id}" place="${place || "above"}">${esc(m[1])}</dir>`);
           continue;
         }
         if (part.startsWith("?")) { unresolvedMark(note, part.slice(1), tok); continue; }
