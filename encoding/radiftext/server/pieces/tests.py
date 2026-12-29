@@ -1043,9 +1043,10 @@ class BookPages(TestCase):
         for bad in ({"first": [1, 4], "last": [2, 1]}, {"first": [3, 1], "last": [3, 1]}, {"first": [2, 1], "last": [1, 3]},
                     {"first": [1, "2"], "last": [2, 1]}, {"first": [1, 1]}):
             self.assertEqual(self.call("post", url, dict(bad, piece=self.p1), self.ed)[0], 400, bad)
-        # the corpus: each page's band, from half way above the first system to half way below the last
+        # the corpus: each page's band — the piece's first system reaches up to the staff above's bottom (to keep the
+        # gusheh title in the gap), the last ends half way below its last staff
         span = {x["id"]: x.get("span") for x in self.call("get", "corpus", token=self.ed)[1]["pieces"]}[self.p1]
-        self.assertEqual([(x["n"], x["band"]) for x in span["pages"]], [(1, [30, 100]), (2, [0, 30])])
+        self.assertEqual([(x["n"], x["band"]) for x in span["pages"]], [(1, [20, 100]), (2, [0, 30])])
         self.assertIn("?k=", span["pages"][0]["image"])
         # none: cleared
         st, out = self.call("post", url, {"piece": self.p1, "first": None, "last": None}, self.ed)

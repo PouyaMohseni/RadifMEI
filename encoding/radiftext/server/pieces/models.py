@@ -130,13 +130,15 @@ class BookPage(models.Model):
     def __str__(self):
         return f"{self.book} {self.n}"
 
-    def band(self, first=None, last=None):
+    def band(self, first=None, last=None, head=False):
         """[top, bottom] of the part of the page from system `first` to system `last` (whole page without them): half
-        way to the staff above and below, the page's edge for the first and last staff."""
+        way to the staff above and below, the page's edge for the first and last staff. head: `first` is a piece's own
+        first system — reach the top up to the bottom of the staff above, so the gusheh's title printed in the gap
+        above it is kept whole (the half-way point cuts through it)."""
         st = [s for s in (self.staves or []) if isinstance(s, (list, tuple)) and len(s) >= 2]
         top, bot = 0, self.height
         if first and st and 1 < first <= len(st):
-            top = round((st[first - 2][1] + st[first - 1][0]) / 2)
+            top = round(st[first - 2][1]) if head else round((st[first - 2][1] + st[first - 1][0]) / 2)
         if last and st and 1 <= last < len(st):
             bot = round((st[last - 1][1] + st[last][0]) / 2)
         return [top, bot]

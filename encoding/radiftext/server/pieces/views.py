@@ -811,7 +811,8 @@ def span_json(p, bp, key=False, systems=False):
         x = bp.get((p.book_id, n))
         if not x:
             continue
-        band = x.band(p.span_first_sys if n == p.span_first_page else None, p.span_last_sys if n == p.span_last_page else None)
+        band = x.band(p.span_first_sys if n == p.span_first_page else None, p.span_last_sys if n == p.span_last_page else None,
+                      head=(n == p.span_first_page))
         hide = []  # [x0, y0, x1, y1]: a shared system's part before the piece's start, after its end (another piece's)
         if n == p.span_first_page and p.span_first_x:
             t, b = x.band(p.span_first_sys, p.span_first_sys)
