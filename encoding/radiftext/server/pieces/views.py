@@ -945,7 +945,7 @@ def corpus_version(user, light, ids):
         ed = ",".join(sorted(user.editing.values_list("id", flat=True))) if is_editor(user) else ""
         who = f"{user.pk}:{int(user.is_superuser)}:{int(is_editor(user))}:{ed}"
     from .images import _day  # the page images' keys change each day
-    raw = f"corpus-v2|{_day()}|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}|{BookPage.objects.count()}"
+    raw = f"corpus-v3|{_day()}|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}|{BookPage.objects.count()}"
     return '"' + hashlib.sha1(raw.encode()).hexdigest()[:24] + '"'
 
 
