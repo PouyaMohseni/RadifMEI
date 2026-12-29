@@ -2232,8 +2232,11 @@ function booksPage() {
   };
   // the systems of a page (a page with no staves found: one, the whole page), and the part of the page each takes
   const sysOf = (pg) => (pg.staves && pg.staves.length ? pg.staves : [[0, pg.h]]);
+  // a gap between two staves is cut half way, or where the lower staff says (its third number: set where a gusheh's
+  // title is printed in the gap, so the title goes with the system below it, as the server crops)
+  const above = (st, k) => (st[k - 1].length > 2 && st[k - 1][2] != null ? st[k - 1][2] : (st[k - 2][1] + st[k - 1][0]) / 2);
   const bandOf = (pg, k) => { const st = sysOf(pg), n = st.length;
-    return [k === 1 ? 0 : (st[k - 2][1] + st[k - 1][0]) / 2, k === n ? pg.h : (st[k - 1][1] + st[k][0]) / 2]; };
+    return [k === 1 ? 0 : above(st, k), k === n ? pg.h : above(st, k + 1)]; };
   const cmpAt = (a, b) => a[0] - b[0] || a[1] - b[1];
   const covers = (sp, at) => !!(sp && cmpAt(sp.first, at) <= 0 && cmpAt(at, sp.last) <= 0);
   const flat = () => PG.data.pages.flatMap((pg) => sysOf(pg).map((_, i) => [pg.n, i + 1]));

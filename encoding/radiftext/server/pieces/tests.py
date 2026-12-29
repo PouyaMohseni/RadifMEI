@@ -1043,10 +1043,14 @@ class BookPages(TestCase):
         for bad in ({"first": [1, 4], "last": [2, 1]}, {"first": [3, 1], "last": [3, 1]}, {"first": [2, 1], "last": [1, 3]},
                     {"first": [1, "2"], "last": [2, 1]}, {"first": [1, 1]}):
             self.assertEqual(self.call("post", url, dict(bad, piece=self.p1), self.ed)[0], 400, bad)
-        # the corpus: each page's band — a piece-to-piece gap is split a third of the way down (the gusheh title stays
-        # with its own piece), so the first system's top and the last system's bottom sit at that third, not half way
+        # the corpus: each page's band, from half way above the first system to half way below the last
         span = {x["id"]: x.get("span") for x in self.call("get", "corpus", token=self.ed)[1]["pieces"]}[self.p1]
-        self.assertEqual([(x["n"], x["band"]) for x in span["pages"]], [(1, [27, 100]), (2, [0, 27])])
+        self.assertEqual([(x["n"], x["band"]) for x in span["pages"]], [(1, [30, 100]), (2, [0, 30])])
+        # a staff's third number cuts the gap above it there instead (a gusheh title printed in the gap goes below)
+        from .models import BookPage
+        BookPage.objects.filter(n=1).update(staves=[[10, 20], [40, 50, 24], [70, 80]])
+        pg = BookPage.objects.get(n=1)
+        self.assertEqual((pg.band(2, 2), pg.band(1, 1), pg.band(3, 3)), ([24, 60], [0, 24], [60, 100]))
         self.assertIn("?k=", span["pages"][0]["image"])
         # none: cleared
         st, out = self.call("post", url, {"piece": self.p1, "first": None, "last": None}, self.ed)

@@ -91,7 +91,7 @@ class Command(BaseCommand):
             label = pg.get("label") or ""  # printed page numbers only from the manifest: the pieces' pages mix printed and scan numbers
             BookPage.objects.update_or_create(book=book, n=n, defaults=dict(
                 label=str(label)[:20], image=name, width=size[0], height=size[1],
-                staves=[[round(t), round(b)] for t, b in pg.get("staves") or []]))
+                staves=[[round(v) for v in st[:3]] for st in pg.get("staves") or []]))  # [top, bottom(, cut above)]
             n_pages += 1
         set_n = kept = 0
         for p, sp in matched:
