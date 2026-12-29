@@ -812,7 +812,7 @@ def span_json(p, bp, key=False, systems=False):
         if not x:
             continue
         band = x.band(p.span_first_sys if n == p.span_first_page else None, p.span_last_sys if n == p.span_last_page else None,
-                      head=(n == p.span_first_page))
+                      head=(n == p.span_first_page), tail=(n == p.span_last_page))
         hide = []  # [x0, y0, x1, y1]: a shared system's part before the piece's start, after its end (another piece's)
         if n == p.span_first_page and p.span_first_x:
             t, b = x.band(p.span_first_sys, p.span_first_sys)
@@ -945,7 +945,7 @@ def corpus_version(user, light, ids):
         ed = ",".join(sorted(user.editing.values_list("id", flat=True))) if is_editor(user) else ""
         who = f"{user.pk}:{int(user.is_superuser)}:{int(is_editor(user))}:{ed}"
     from .images import _day  # the page images' keys change each day
-    raw = f"corpus-v3|{_day()}|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}|{BookPage.objects.count()}"
+    raw = f"corpus-v4|{_day()}|{int(light)}|{','.join(sorted(ids or ()))}|{who}|{agg['n']}|{agg['t']}|{Book.objects.count()}|{BookPage.objects.count()}"
     return '"' + hashlib.sha1(raw.encode()).hexdigest()[:24] + '"'
 
 
