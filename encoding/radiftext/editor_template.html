@@ -2884,7 +2884,13 @@ async function refreshCloud(id) {
   let p;
   try { p = await call("GET", "pieces/" + encodeURIComponent(id)); } catch (e) { return; }
   const base = store.get("radif-editor-base-v3");
-  if (p.rt === src.value) { setCloud(p); return; }
+  if (p.rt === src.value) {
+    // the text is the one saved; page images the site changed since (a crop cut again) replace the ones kept here,
+    // with the site's pins on them (pins on the old images would not fit)
+    const site = RadifText.toAlign(p.align || null), bare = (s) => String(s || "").split(/\s+/).filter(Boolean).map((u) => u.split("?")[0].split("/").pop()).join(" ");
+    if (site.scan && bare(site.scan) !== bare(ALIGN.scan)) { for (const k of ["scan", "staves", "facs", "detect"]) ALIGN[k] = site[k]; saveAlign(); setCloud(p); update(); return; }
+    setCloud(p); return;
+  }
   // unsaved edits win only while they are of this piece and the saved one has not changed since they began
   const mine = store.get("radif-editor-example-v3") === "@" + id && src.value.trim();
   if (src.value === base || !mine) return openCloud(id, p);
